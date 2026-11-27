@@ -76,13 +76,16 @@ export interface SegmentedControlProps<T extends string>
   /** Hide label text; each label moves into its segment's Tooltip instead.
    *  Requires <TooltipProvider> like any Tooltip usage. */
   iconOnly?: boolean;
+  /** Optional cap on each segment's label width (any CSS length, e.g. "10rem").
+   *  A longer label truncates with an ellipsis and shows the full text on hover. Default: no cap. */
+  segmentMaxWidth?: string;
   /** Overflow handling for many options: the group gets `max-w-full overflow-x-auto` with a hidden scrollbar,
    *  segments never shrink or wrap, and the checked segment is kept in view (only the group scrolls, never an ancestor). Default false. */
   scrollable?: boolean;
 }
 
 function SegmentedControlInner<T extends string>(
-  { options, value, onValueChange, size, className, iconOnly = false, scrollable = false, "aria-label": ariaLabel, ...props }: SegmentedControlProps<T>,
+  { options, value, onValueChange, size, className, iconOnly = false, scrollable = false, segmentMaxWidth, "aria-label": ariaLabel, ...props }: SegmentedControlProps<T>,
   ref: React.ForwardedRef<HTMLDivElement>,
 ) {
   const name = useId();
@@ -142,7 +145,15 @@ function SegmentedControlInner<T extends string>(
                 {option.icon}
               </span>
             )}
-            {!iconOnly && <span className="whitespace-nowrap">{option.label}</span>}
+            {!iconOnly &&
+              (segmentMaxWidth ? (
+                // Capped label: truncate inside the caller's max width; full text in title.
+                <span className="min-w-0 truncate whitespace-nowrap" style={{ maxWidth: segmentMaxWidth }} title={option.label}>
+                  {option.label}
+                </span>
+              ) : (
+                <span className="whitespace-nowrap">{option.label}</span>
+              ))}
           </label>
         );
         // In iconOnly mode the label text survives as the tooltip content

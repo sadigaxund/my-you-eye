@@ -4967,6 +4967,11 @@
           "optional": true,
           "doc": "Hide label text; each label moves into its segment's Tooltip instead."
         },
+        "segmentMaxWidth": {
+          "type": "string",
+          "optional": true,
+          "doc": "Optional cap on each segment's label width (any CSS length, e.g. \"10rem\")."
+        },
         "scrollable": {
           "type": "boolean",
           "optional": true,

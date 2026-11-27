@@ -87,14 +87,15 @@ const StatGrid = forwardRef<HTMLDivElement, StatGridProps>(
         {items.map((item, i) =>
           compact ? (
             // Value: nowrap + truncate (+ title when plain text). Label: truncate.
+            // max-w-full: items-start/center/end shrink-wrap the lines, so cap them at the column or truncate never engages.
             <div key={i} className={cn("flex min-w-0 flex-col", COMPACT_ALIGN[align])} style={item.style}>
               <p
-                className="min-w-0 truncate whitespace-nowrap text-base font-semibold"
+                className="min-w-0 max-w-full truncate whitespace-nowrap text-base font-semibold"
                 title={typeof item.value === "string" ? item.value : undefined}
               >
                 {item.value}
               </p>
-              <p className="min-w-0 truncate text-xs text-muted" title={item.label}>{item.label}</p>
+              <p className="min-w-0 max-w-full truncate text-xs text-muted" title={item.label}>{item.label}</p>
             </div>
           ) : (
             <StatCard
