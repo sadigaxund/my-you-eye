@@ -92,8 +92,8 @@ html[data-theme="comic"].dark {
   --font-sans: var(--font-comic);
   --font-mono: "Courier New", var(--font-comic), monospace;
   --theme-font: comic;
-  --shadow-card: 3px 3px 0 oklch(0.08 0.02 40 / 0.15);
-  --shadow-elevated: 5px 5px 0 oklch(0.08 0.02 40 / 0.2);
+  --elevation-card: 3px 3px 0 oklch(0.08 0.02 40 / 0.15);
+  --elevation-elevated: 5px 5px 0 oklch(0.08 0.02 40 / 0.2);
   --texture-size: 170px;
   --texture-opacity: 0.5;
   --texture-opacity-surface: 0.35;
@@ -141,6 +141,6 @@ html[data-theme="comic"].dark {
   --color-code-bg: oklch(0.12 0.02 50);
   --color-code-fg: oklch(0.90 0.015 65);
   --color-code-muted: oklch(0.55 0.02 55);
-  --shadow-card: 3px 3px 0 oklch(0 0 0 / 0.3);
-  --shadow-elevated: 5px 5px 0 oklch(0 0 0 / 0.35);
+  --elevation-card: 3px 3px 0 oklch(0 0 0 / 0.3);
+  --elevation-elevated: 5px 5px 0 oklch(0 0 0 / 0.35);
 }

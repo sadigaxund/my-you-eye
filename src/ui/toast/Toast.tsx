@@ -13,7 +13,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full justify-between gap-stack rounded-ui border p-panel shadow-elevated data-[swipe=end]:animate-out data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=cancel]:translate-x-0",
+  "group pointer-events-auto relative flex w-full justify-between gap-stack rounded-ui border p-panel shadow-card data-[swipe=end]:animate-out data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=cancel]:translate-x-0",
   {
     variants: {
       variant: {
@@ -295,7 +295,7 @@ export function Toaster({
                   : undefined
               }
               className={cn(
-                "fixed z-[var(--z-toast)] flex flex-col gap-inline w-full max-w-sm",
+                "fixed z-[var(--z-toast)] flex flex-col gap-stack w-full max-w-sm",
                 MOBILE_PLACEMENT[mobilePlacement],
                 DESKTOP_PLACEMENT[placement],
               )}

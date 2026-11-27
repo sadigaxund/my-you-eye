@@ -40,8 +40,8 @@
   --color-code-muted: oklch(0.35 0 0);
   --border-width: 2px;
   --backdrop-blur: 0px;
-  --shadow-card: none;
-  --shadow-elevated: none;
+  --elevation-card: none;
+  --elevation-elevated: none;
   --texture-opacity: 0;
   --texture-opacity-surface: 0;
   --opacity-focus-dim: 0.25;

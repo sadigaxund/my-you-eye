@@ -284,7 +284,7 @@ the "Stress" showcase demo (rule 11) proves it in the showcase. Cheap to check, 
    `bg` in a dark palette). Unchecked/inactive/placeholder/disabled states need an edge or a
    contrast-checked pair, not just a different fill. Any new fg-on-bg token pair goes into
    `PAIRS` in `scripts/check-contrast.mjs` so the gate enforces it. A theme `.dark` block that
-   introduces surfaces must also define its `--shadow-*` tiers — 5% black on black is invisible.
+   introduces surfaces must also define its shadow tiers (`--elevation-subtle/card/elevated` — themes override `--elevation-*`, never `--shadow-*`, which Tailwind inlines at build time) — 5% black on black is invisible.
    (Switch #37, dark shadows #38, `--color-muted` on `--color-secondary`.)
 9. **Keyboard and focus are explicit.** Roving-tabindex groups have exactly one tab stop after
    every render, including after a mouse click. Locked/disabled items are real `disabled`
@@ -514,7 +514,7 @@ Every profile must define the complete color token set (enforced by `scripts/che
 1. Become a base token in `src/styles/tokens.css` inside `@theme`
 2. Be defined in every theme file
 
-Token categories: `--color-*`, `--radius-*`, `--spacing-*`, `--opacity-*`, `--shadow-*`, `--font-*`, `--font-weight-*`, `--text-*`, `--leading-*`, `--tracking-*`, `--border-width`, `--backdrop-blur`, `--grid-unit`, `--duration-*`, `--ease-*`, `--z-*`, `--focus-ring-*`, `--density-*`, `--texture-*`, `--texture-type`, `--scale`.
+Token categories: `--color-*`, `--radius-*`, `--spacing-*`, `--opacity-*`, `--shadow-*` (theme overrides go to `--elevation-*`), `--font-*`, `--font-weight-*`, `--text-*`, `--leading-*`, `--tracking-*`, `--border-width`, `--backdrop-blur`, `--grid-unit`, `--duration-*`, `--ease-*`, `--z-*`, `--focus-ring-*`, `--density-*`, `--texture-*`, `--texture-type`, `--scale`.
 
 ### TexturedSurface — layer × strength system
 

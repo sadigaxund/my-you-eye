@@ -121,8 +121,8 @@ html[data-theme="glass"]::before {
   --radius-ui-lg: 24px;
 
   /* Shadows (Tinted with primary hue for a premium feel) */
-  --shadow-card: 0 8px 32px 0 oklch(0.2 0.1 290 / 0.10);
-  --shadow-elevated: 0 16px 48px 0 oklch(0.2 0.1 290 / 0.18);
+  --elevation-card: 0 8px 32px 0 oklch(0.2 0.1 290 / 0.10);
+  --elevation-elevated: 0 16px 48px 0 oklch(0.2 0.1 290 / 0.18);
 
   /* Opacities */
   --opacity-dim: 0.6;
@@ -188,6 +188,6 @@ html[data-theme="glass"]::before {
   --color-code-muted: oklch(0.65 0.04 290);
 
   /* Shadows (Deeper for dark mode definition) */
-  --shadow-card: 0 8px 32px 0 oklch(0 0 0 / 0.40);
-  --shadow-elevated: 0 16px 48px 0 oklch(0 0 0 / 0.60);
+  --elevation-card: 0 8px 32px 0 oklch(0 0 0 / 0.40);
+  --elevation-elevated: 0 16px 48px 0 oklch(0 0 0 / 0.60);
 }

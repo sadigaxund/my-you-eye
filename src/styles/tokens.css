@@ -246,9 +246,9 @@
      is the single-layer, low-commitment version for hover-lift affordances
      (Button/TableRow/TreeItem micro-interactions) where --shadow-card would
      read as too heavy. */
-  --shadow-subtle: 0 1px 2px 0 oklch(0 0 0 / 0.05);
-  --shadow-card: 0 1px 2px 0 oklch(0 0 0 / 0.06), 0 2px 6px -2px oklch(0 0 0 / 0.05);
-  --shadow-elevated: 0 4px 10px -2px oklch(0 0 0 / 0.08), 0 12px 28px -6px oklch(0 0 0 / 0.10);
+  --shadow-subtle: var(--elevation-subtle);
+  --shadow-card: var(--elevation-card);
+  --shadow-elevated: var(--elevation-elevated);
   /* Fixed, theme-invariant dimming tone for Spotlight's box-shadow cut-out
      (src/motion/spotlight). Deliberately NOT --color-fg: fg is themed and
      flips to a LIGHT lightness in every dark variant (see themes/dark.css
@@ -420,4 +420,14 @@
 
   /* ---- Scale ---- */
   --scale: 1;
+}
+
+/* Runtime shadow values. Tailwind v4 copies a `--shadow-*` theme value into the
+   `shadow-*` utility at build time, so a theme or `.dark` block that overrides
+   `--shadow-*` never reaches the utilities. The @theme tokens therefore point at
+   these plain variables, and themes override `--elevation-*` instead. */
+:root {
+  --elevation-subtle: 0 1px 2px 0 oklch(0 0 0 / 0.05);
+  --elevation-card: 0 1px 2px 0 oklch(0 0 0 / 0.06), 0 2px 6px -2px oklch(0 0 0 / 0.05);
+  --elevation-elevated: 0 4px 10px -2px oklch(0 0 0 / 0.08), 0 12px 28px -6px oklch(0 0 0 / 0.10);
 }

@@ -50,7 +50,7 @@
      blocks; this brings the default theme in line (#38). Same three-tier,
      two-layer shape as the base tokens (identical offsets/blur/spread) —
      only the alphas are raised for a dark canvas. */
-  --shadow-subtle: 0 1px 2px 0 oklch(0 0 0 / 0.30);
-  --shadow-card: 0 1px 2px 0 oklch(0 0 0 / 0.40), 0 2px 6px -2px oklch(0 0 0 / 0.30);
-  --shadow-elevated: 0 4px 10px -2px oklch(0 0 0 / 0.50), 0 12px 28px -6px oklch(0 0 0 / 0.35);
+  --elevation-subtle: 0 1px 2px 0 oklch(0 0 0 / 0.30);
+  --elevation-card: 0 1px 2px 0 oklch(0 0 0 / 0.40), 0 2px 6px -2px oklch(0 0 0 / 0.30);
+  --elevation-elevated: 0 4px 10px -2px oklch(0 0 0 / 0.50), 0 12px 28px -6px oklch(0 0 0 / 0.35);
 }
