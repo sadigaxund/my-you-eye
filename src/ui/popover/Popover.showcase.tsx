@@ -105,13 +105,13 @@ const entry: ShowcaseEntry = {
             <PopoverTrigger asChild><Button variant="secondary">Share link</Button></PopoverTrigger>
             <PopoverContent>
               <div className="flex flex-col gap-3">
-                <p className="text-sm font-medium">Anyone with the link can view</p>
-                <Input size="sm" defaultValue="https://my-you-eye.dev/p/9f2a41" readOnly />
+                <p className="text-base font-medium">Anyone with the link can view</p>
+                <Input defaultValue="https://my-you-eye.dev/p/9f2a41" readOnly />
                 <div className="flex justify-end gap-2">
                   <PopoverClose asChild>
-                    <Button size="sm" variant="ghost">Cancel</Button>
+                    <Button variant="secondary">Cancel</Button>
                   </PopoverClose>
-                  <Button size="sm">Copy</Button>
+                  <Button>Copy</Button>
                 </div>
               </div>
             </PopoverContent>
