@@ -13,19 +13,9 @@ const LONG = "x".repeat(220);
 const entry: ShowcaseEntry = {
   title: "MediaGrid",
   group: "display",
-  parent: "MediaGrid",
+  parent: "Media",
   description: "Responsive auto-fill grid for cover tiles, with an empty state.",
   demos: [
-    {
-      name: "Default",
-      render: () => (
-        <MediaGrid>
-          <MediaCard title="Hurry Up, We're Dreaming" subtitle="M83" cover={COVER_A} onSelect={() => {}} />
-          <MediaCard title="xx" subtitle="The xx" cover={COVER_B} onSelect={() => {}} />
-          <MediaCard title="Drukqs" subtitle="Aphex Twin" cover={COVER_A} onSelect={() => {}} />
-        </MediaGrid>
-      ),
-    },
     {
       name: "Min card width",
       render: () => (

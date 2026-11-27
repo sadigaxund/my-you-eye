@@ -15,6 +15,7 @@ const SRC = "https://picsum.photos/seed/uikit/400/300";
 const entry: ShowcaseEntry = {
   title: "Image",
   group: "display",
+  parent: "Media",
   demos: [
     {
       name: "Fit modes",

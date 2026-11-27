@@ -48,6 +48,7 @@ function TrackList() {
 const entry: ShowcaseEntry = {
   title: "MediaRow",
   group: "display",
+  parent: "Media",
   description: "List row with cover, two-line text, meta and trailing actions that never trigger the row select.",
   demos: [
     { name: "Track list", description: "Click selects; action buttons are siblings and do not.", render: () => <TrackList /> },
@@ -76,7 +77,6 @@ const entry: ShowcaseEntry = {
       render: () => (
         <div className="flex max-w-md flex-col gap-1">
           <MediaRow coverShape="circle" title="Daft Punk" subtitle="Artist" cover={COVER_B} meta="12 albums" onSelect={() => {}} />
-          <MediaRow coverShape="circle" title="No artwork" subtitle="Artist" meta="3 albums" onSelect={() => {}} />
         </div>
       ),
     },
