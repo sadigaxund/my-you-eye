@@ -125,6 +125,13 @@ interface ToastProps {
   duration?: number;
   /** Accessible label of the toast region (Radix default "Notifications (F8)"). */
   label?: string;
+  /**
+   * Extra distance from the top/bottom edge, any CSS length (e.g. "4rem" to
+   * clear a fixed bottom bar). Sets `--toast-offset-top` / `--toast-offset-bottom`
+   * on the viewport. Apps may instead set those variables from CSS (no
+   * re-render). Do NOT include the safe-area inset: it is always added.
+   */
+  offset?: { top?: string; bottom?: string };
   children?: ReactNode;
 }
 
@@ -134,20 +141,20 @@ export type ToasterProps = ToastProps;
 // resets the opposing edge so the unprefixed (mobile) and `sm:` sets can
 // override one another.
 const MOBILE_PLACEMENT: Record<ToasterPlacement, string> = {
-  "top-left": "top-panel bottom-auto left-panel right-auto translate-x-0",
-  "top-center": "top-panel bottom-auto left-1/2 right-auto -translate-x-1/2",
-  "top-right": "top-panel bottom-auto right-panel left-auto translate-x-0",
-  "bottom-left": "bottom-panel top-auto left-panel right-auto translate-x-0",
-  "bottom-center": "bottom-panel top-auto left-1/2 right-auto -translate-x-1/2",
-  "bottom-right": "bottom-panel top-auto right-panel left-auto translate-x-0",
+  "top-left": "top-[calc(var(--spacing-panel)+var(--toast-offset-top)+var(--spacing-safe-top))] bottom-auto left-panel right-auto translate-x-0",
+  "top-center": "top-[calc(var(--spacing-panel)+var(--toast-offset-top)+var(--spacing-safe-top))] bottom-auto left-1/2 right-auto -translate-x-1/2",
+  "top-right": "top-[calc(var(--spacing-panel)+var(--toast-offset-top)+var(--spacing-safe-top))] bottom-auto right-panel left-auto translate-x-0",
+  "bottom-left": "bottom-[calc(var(--spacing-panel)+var(--toast-offset-bottom)+var(--spacing-safe-bottom))] top-auto left-panel right-auto translate-x-0",
+  "bottom-center": "bottom-[calc(var(--spacing-panel)+var(--toast-offset-bottom)+var(--spacing-safe-bottom))] top-auto left-1/2 right-auto -translate-x-1/2",
+  "bottom-right": "bottom-[calc(var(--spacing-panel)+var(--toast-offset-bottom)+var(--spacing-safe-bottom))] top-auto right-panel left-auto translate-x-0",
 };
 const DESKTOP_PLACEMENT: Record<ToasterPlacement, string> = {
-  "top-left": "sm:top-panel sm:bottom-auto sm:left-panel sm:right-auto sm:translate-x-0",
-  "top-center": "sm:top-panel sm:bottom-auto sm:left-1/2 sm:right-auto sm:-translate-x-1/2",
-  "top-right": "sm:top-panel sm:bottom-auto sm:right-panel sm:left-auto sm:translate-x-0",
-  "bottom-left": "sm:bottom-panel sm:top-auto sm:left-panel sm:right-auto sm:translate-x-0",
-  "bottom-center": "sm:bottom-panel sm:top-auto sm:left-1/2 sm:right-auto sm:-translate-x-1/2",
-  "bottom-right": "sm:bottom-panel sm:top-auto sm:right-panel sm:left-auto sm:translate-x-0",
+  "top-left": "sm:top-[calc(var(--spacing-panel)+var(--toast-offset-top)+var(--spacing-safe-top))] sm:bottom-auto sm:left-panel sm:right-auto sm:translate-x-0",
+  "top-center": "sm:top-[calc(var(--spacing-panel)+var(--toast-offset-top)+var(--spacing-safe-top))] sm:bottom-auto sm:left-1/2 sm:right-auto sm:-translate-x-1/2",
+  "top-right": "sm:top-[calc(var(--spacing-panel)+var(--toast-offset-top)+var(--spacing-safe-top))] sm:bottom-auto sm:right-panel sm:left-auto sm:translate-x-0",
+  "bottom-left": "sm:bottom-[calc(var(--spacing-panel)+var(--toast-offset-bottom)+var(--spacing-safe-bottom))] sm:top-auto sm:left-panel sm:right-auto sm:translate-x-0",
+  "bottom-center": "sm:bottom-[calc(var(--spacing-panel)+var(--toast-offset-bottom)+var(--spacing-safe-bottom))] sm:top-auto sm:left-1/2 sm:right-auto sm:-translate-x-1/2",
+  "bottom-right": "sm:bottom-[calc(var(--spacing-panel)+var(--toast-offset-bottom)+var(--spacing-safe-bottom))] sm:top-auto sm:right-panel sm:left-auto sm:translate-x-0",
 };
 const SWIPE_DIRECTION: Record<ToasterPlacement, "left" | "right" | "up" | "down"> = {
   "top-left": "left",
@@ -226,6 +233,7 @@ export function Toaster({
   limit,
   duration,
   label,
+  offset,
 }: ToasterProps) {
   const [toasts, setToasts] = useState<ToastData[]>([]);
 
@@ -254,6 +262,15 @@ export function Toaster({
           <ToastItem key={t.id} {...t} onOpenChange={(open) => !open && remove(t.id)} />
         ))}
         <Viewport
+          data-slot="toast-viewport"
+          style={
+            offset
+              ? ({
+                  ...(offset.top !== undefined && { "--toast-offset-top": offset.top }),
+                  ...(offset.bottom !== undefined && { "--toast-offset-bottom": offset.bottom }),
+                } as React.CSSProperties)
+              : undefined
+          }
           className={cn(
             "fixed z-[var(--z-toast)] flex flex-col gap-inline w-full max-w-sm",
             MOBILE_PLACEMENT[mobilePlacement],

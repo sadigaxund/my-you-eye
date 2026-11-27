@@ -50,6 +50,7 @@ html[data-theme="metallic"].dark {
   --color-muted: oklch(0.43 0.005 255);
 
   --color-primary: oklch(0.40 0.04 255);
+  --color-primary-soft: color-mix(in oklab, var(--color-primary) 16%, transparent);
   --color-primary-fg: oklch(1 0 0);
   --color-secondary: oklch(0.82 0.025 255);
   --color-secondary-fg: oklch(0.15 0.005 255);
@@ -115,6 +116,7 @@ html[data-theme="metallic"].dark {
   --color-muted: oklch(0.65 0.005 255);
 
   --color-primary: oklch(0.68 0.06 255);
+  --color-primary-soft: color-mix(in oklab, var(--color-primary) 16%, transparent);
   --color-primary-fg: oklch(0.10 0.005 255);
   --color-secondary: oklch(0.28 0.03 255);
   --color-secondary-fg: oklch(0.93 0.003 255);
