@@ -58,7 +58,7 @@ export type { MultiSelectProps, MultiSelectOption } from "./ui/multi-select";
 export { RadioGroup, RadioGroupItem, radioGroupItemVariants } from "./ui/radio-group";
 export type { RadioGroupProps, RadioGroupItemProps } from "./ui/radio-group";
 export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "./ui/select";
-export type { SelectTriggerProps, SelectItemProps } from "./ui/select";
+export type { SelectProps, SelectTriggerProps, SelectItemProps } from "./ui/select";
 export { SegmentedControl, segmentedControlVariants } from "./ui/segmented-control";
 export type { SegmentedControlProps, SegmentedOption } from "./ui/segmented-control";
 export { SettingsRow, settingsRowVariants } from "./ui/settings-row";
@@ -189,12 +189,16 @@ export {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuLabel,
   DropdownSubmenu,
   DropdownSubmenuTrigger,
   DropdownSubmenuContent,
 } from "./ui/dropdown-menu";
+export type { DropdownMenuItemProps, DropdownMenuCheckboxItemProps, DropdownMenuRadioItemProps } from "./ui/dropdown-menu";
 export { Popover, PopoverTrigger, PopoverContent, PopoverClose } from "./ui/popover";
 export { TooltipProvider, Tooltip, TooltipContent } from "./ui/tooltip";
 
