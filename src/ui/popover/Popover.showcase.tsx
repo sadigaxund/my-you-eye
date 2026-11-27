@@ -1,5 +1,5 @@
 import type { ShowcaseEntry } from "../../showcase/types";
-import { Popover, PopoverTrigger, PopoverContent, PopoverClose } from ".";
+import { Popover, PopoverTrigger, PopoverAnchor, PopoverContent, PopoverClose } from ".";
 import { Button } from "../button";
 import { Input } from "../input";
 
@@ -8,6 +8,31 @@ const entry: ShowcaseEntry = {
   group: "overlay",
   description: "A click-triggered floating panel for secondary controls, positioned by Radix and portalled above the page.",
   demos: [
+    {
+      name: "Anchored to a field",
+      description: "PopoverAnchor positions the panel against an element that is not the trigger; focus stays in the field.",
+      render: () => (
+        <Popover>
+          <div className="flex w-96 max-w-full items-center gap-2">
+            <PopoverAnchor asChild>
+              <div className="min-w-0 flex-1">
+                <Input placeholder="Search artists" aria-label="Search artists" />
+              </div>
+            </PopoverAnchor>
+            <PopoverTrigger asChild>
+              <Button variant="secondary">Filters</Button>
+            </PopoverTrigger>
+          </div>
+          <PopoverContent
+            align="start"
+            className="w-[var(--radix-popover-trigger-width)] p-3"
+            onOpenAutoFocus={(e) => e.preventDefault()}
+          >
+            <p className="text-sm text-muted">Opens under the field, as wide as the field, not under the button.</p>
+          </PopoverContent>
+        </Popover>
+      ),
+    },
     {
       name: "Default",
       render: () => (
