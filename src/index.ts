@@ -103,6 +103,8 @@ export type {
   CodeTokenKind,
   HighlightedLine,
 } from "./ui/code-block";
+export { Collapsible, collapsibleRegionVariants } from "./ui/collapsible";
+export type { CollapsibleProps } from "./ui/collapsible";
 export { DeviceFrame, deviceFrameVariants } from "./ui/device-frame";
 export type { DeviceFrameProps, DeviceFrameVariant } from "./ui/device-frame";
 export {

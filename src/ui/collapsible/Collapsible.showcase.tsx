@@ -1,0 +1,102 @@
+import { useState } from "react";
+import type { ShowcaseEntry } from "../../showcase/types";
+import { Collapsible } from ".";
+import { Button } from "../button";
+import { Input } from "../input";
+import { Label } from "../label";
+import { Switch } from "../switch";
+
+function AdvancedDemo() {
+  return (
+    <div className="max-w-md">
+      <Collapsible title="Advanced options">
+        <div className="flex flex-col gap-3 pt-2 ps-6">
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="co-template">Filename template</Label>
+            <Input id="co-template" defaultValue="%(artist)s - %(title)s" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="co-bitrate">Bitrate (kbps)</Label>
+            <Input id="co-bitrate" defaultValue="256" />
+          </div>
+          <div className="flex items-center gap-2">
+            <Switch id="co-meta" aria-label="Embed metadata" />
+            <Label htmlFor="co-meta">Embed metadata</Label>
+          </div>
+        </div>
+      </Collapsible>
+      <p className="mt-2 text-sm text-muted">Type in a field, close the section, reopen it: the values stay.</p>
+    </div>
+  );
+}
+
+function ControlledDemo() {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="flex max-w-md flex-col gap-3">
+      <div className="flex items-center gap-3">
+        <Button size="sm" variant="secondary" onClick={() => setOpen((o) => !o)}>
+          {open ? "Collapse from outside" : "Expand from outside"}
+        </Button>
+        <span className="text-sm text-muted font-mono">open = {String(open)}</span>
+      </div>
+      <Collapsible title="Current source" open={open} onOpenChange={setOpen}>
+        <p className="pt-2 ps-6 text-sm text-fg">Local library, 1,284 tracks, last scanned 2 minutes ago.</p>
+      </Collapsible>
+    </div>
+  );
+}
+
+const longTitle = "A very long section title that would normally wrap across several lines in a narrow sidebar and push the layout around";
+const unbroken = "x".repeat(220);
+
+const entry: ShowcaseEntry = {
+  title: "Collapsible",
+  group: "display",
+  description: "A disclosure section that keeps its content mounted, so form state survives closing.",
+  demos: [
+    { name: "Advanced options", description: "Closed content stays mounted but is inert.", render: () => <AdvancedDemo /> },
+    { name: "Controlled", render: () => <ControlledDemo /> },
+    {
+      name: "Default open",
+      render: () => (
+        <div className="max-w-md">
+          <Collapsible title="Output format" defaultOpen>
+            <p className="pt-2 ps-6 text-sm text-fg">FLAC, 16-bit / 44.1 kHz, with embedded cover art.</p>
+          </Collapsible>
+        </div>
+      ),
+    },
+    {
+      name: "Disabled",
+      render: () => (
+        <div className="max-w-md">
+          <Collapsible title="Advanced options (unavailable while exporting)" disabled>
+            <p className="pt-2 ps-6 text-sm text-fg">Not reachable.</p>
+          </Collapsible>
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      render: () => (
+        <div className="flex flex-col gap-3">
+          <div className="w-80">
+            <Collapsible title={longTitle} defaultOpen>
+              <p className="pt-2 ps-6 text-sm text-fg wrap-anywhere">{unbroken}</p>
+            </Collapsible>
+          </div>
+          <div className="w-80">
+            <Collapsible title={unbroken}>
+              <p className="pt-2 ps-6 text-sm text-fg">Hidden until opened.</p>
+            </Collapsible>
+          </div>
+          <div className="w-80">
+            <Collapsible title="Empty section" defaultOpen>{null}</Collapsible>
+          </div>
+        </div>
+      ),
+    },
+  ],
+};
+export default entry;
