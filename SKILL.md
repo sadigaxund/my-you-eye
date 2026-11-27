@@ -415,6 +415,12 @@ instead (`--focus-outline-*`, `--focus-ring-offset`); an invisible outline is
 always present so focus stays visible in Windows forced-colors mode. Touch
 targets: override `--spacing-touch-target` (default 44px).
 
+**Extra tokens.** `bg-primary-soft` (16% primary tint for fills, never a text
+background); `font-display` (`--font-display`, defaults to `--font-sans`; set it
+to retheme headings, no component uses it by default); safe-area insets
+`pt-safe-top` / `pb-safe-bottom` / `bottom-safe-bottom` etc. (`env(safe-area-inset-*)`,
+`0px` otherwise; the host's meta viewport needs `viewport-fit=cover` for non-zero values).
+
 Character guide: `default` neutral/safe · `contrast` accessibility-first,
 data-dense tools · `stark` minimal editorial · `brutal` bold borders, hard
 shadows · `neon` vibrant dev-tool energy · `glass` translucent modern SaaS ·
