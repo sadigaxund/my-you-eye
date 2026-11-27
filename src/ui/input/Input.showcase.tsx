@@ -42,6 +42,17 @@ const entry: ShowcaseEntry = {
             placeholder="Search files"
             aria-label="Search files"
           />
+          <Input
+            variant="filled"
+            leading={
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 text-muted fill-none stroke-current" strokeWidth="1.5">
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="M10.5 10.5L14 14" />
+              </svg>
+            }
+            placeholder="Filled with leading icon"
+            aria-label="Filled search"
+          />
           <Input size="sm" trailing={<span className="text-xs text-muted">px</span>} placeholder="Border width" aria-label="Border width in pixels" />
         </div>
       ),
