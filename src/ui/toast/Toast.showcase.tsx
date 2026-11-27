@@ -85,6 +85,7 @@ interface HostOptions {
   placement: Placement;
   mobilePlacement: Placement;
   limit?: number;
+  offset?: ToasterProps["offset"];
 }
 let hostOptions: HostOptions = { placement: "bottom-right", mobilePlacement: "bottom-right" };
 let hostToast: ReturnType<typeof useToast>["toast"] | null = null;
@@ -115,9 +116,9 @@ function ToastBridge() {
 }
 
 function SharedToaster({ children }: { children: ReactNode }) {
-  const { placement, mobilePlacement, limit } = useHostOptions();
+  const { placement, mobilePlacement, limit, offset } = useHostOptions();
   return (
-    <Toaster placement={placement} mobilePlacement={mobilePlacement} limit={limit} duration={4000}>
+    <Toaster placement={placement} mobilePlacement={mobilePlacement} limit={limit} offset={offset} duration={4000}>
       <ToastBridge />
       {children}
     </Toaster>
@@ -157,6 +158,21 @@ function LimitButtons() {
   );
 }
 
+function OffsetButtons() {
+  const show = () => {
+    setHostOptions({ placement: "bottom-center", mobilePlacement: "bottom-center", offset: { bottom: "4rem" } });
+    hostToast?.({ title: "Above the bar", description: "Lifted 4rem by the offset prop.", tone: "soft" });
+  };
+
+  return (
+    <div className="flex flex-wrap justify-center gap-3">
+      <Button variant="secondary" onClick={show}>
+        Bottom toast (offset 4rem)
+      </Button>
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "Toast",
   group: "feedback",
@@ -171,6 +187,11 @@ const entry: ShowcaseEntry = {
       name: "Limit and duration",
       description: "Toaster limit keeps only the newest toasts; duration and politeness can be set per toast.",
       render: () => <LimitButtons />,
+    },
+    {
+      name: "Offset",
+      description: "offset lifts the stack clear of a fixed bottom bar; the safe-area inset is added automatically.",
+      render: () => <OffsetButtons />,
     },
     {
       name: "Trigger toasts",
