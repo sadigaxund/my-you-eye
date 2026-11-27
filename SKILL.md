@@ -385,7 +385,7 @@ Some components export sub-parts. Import them by name:
 **DropdownMenu:** `DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuLabel, DropdownSubmenu, DropdownSubmenuTrigger, DropdownSubmenuContent`
 **Popover:** `Popover, PopoverTrigger, PopoverContent, PopoverClose`
 **Tooltip:** `TooltipProvider, Tooltip, TooltipContent`
-**Select:** `Select, SelectTrigger, SelectContent, SelectItem, SelectValue`
+**Select:** `Select, SelectTrigger, SelectContent, SelectItem, SelectValue`. An "Off" option may use `<SelectItem value="">`; `""` is mapped transparently, shows its label, and `onValueChange` reports `""`. Only `value={undefined}` shows the placeholder.
 **Tabs:** `Tabs, TabsList, TabsTrigger, TabsContent`
 **Card:** `Card, CardHeader, CardTitle, CardContent, CardFooter`
 **Table:** `Table, TableHeader, TableBody, TableRow, TableHead, TableCell`

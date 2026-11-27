@@ -1,10 +1,35 @@
+import { useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from ".";
+
+function EmptyValueDemo() {
+  const [value, setValue] = useState("");
+  return (
+    <div className="flex flex-col gap-3 max-w-xs mx-auto">
+      <Select value={value} onValueChange={setValue}>
+        <SelectTrigger aria-label="Loudness">
+          <SelectValue placeholder="Choose loudness" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="">Off</SelectItem>
+          <SelectItem value="normalize">Normalize</SelectItem>
+          <SelectItem value="boost">Boost</SelectItem>
+        </SelectContent>
+      </Select>
+      <p className="text-sm text-muted">Current value: {JSON.stringify(value)}</p>
+    </div>
+  );
+}
 
 const entry: ShowcaseEntry = {
   title: "Select",
   group: "inputs",
   demos: [
+    {
+      name: "Empty value (Off)",
+      description: 'An item with value="" is selectable, shows its own label and reports "" back.',
+      render: () => <EmptyValueDemo />,
+    },
     {
       name: "Icon + label",
       description:
