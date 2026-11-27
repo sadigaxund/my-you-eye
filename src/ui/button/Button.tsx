@@ -11,7 +11,7 @@ const buttonVariants = cva(
   // ring never gets clipped by an ancestor's overflow-hidden, unlike an
   // outside ring). Transition timing is explicit token duration/ease rather
   // than Tailwind's un-tokenized `transition-colors` default.
-  "inline-flex items-center justify-center gap-inline font-medium transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50",
+  "button-icons inline-flex items-center justify-center gap-inline font-medium transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
@@ -34,7 +34,7 @@ const buttonVariants = cva(
         compact: "h-6 px-2 text-xs touch-target",
         sm: "h-8 px-3 text-xs touch-target",
         md: "h-10 px-4 text-sm touch-target",
-        lg: "h-12 px-6 text-base",
+        lg: "h-12 px-6 text-base [--button-icon:var(--icon-size-lg)]",
         // Compact icon-only control (no text label) — for inline, dense
         // contexts like a table-cell audio player's play/pause toggle,
         // where the text-sized "sm" button's horizontal padding reads as
@@ -43,11 +43,11 @@ const buttonVariants = cva(
         // Micro icon-only tier (#17): sidebar-header rows of New/Refresh/
         // Collapse icons at 16–22px, below icon-sm. Composes with Tooltip
         // like any Button (consumers label these via the tooltip).
-        xs: "size-5 p-0",
+        xs: "size-5 p-0 [--button-icon:var(--icon-size-xs)]",
         // Icon-only 32px square: matches sm controls (Input sm, SegmentedControl md).
         icon: "size-8 p-0 touch-target",
         // Icon-only 48px square (primary transport / play buttons).
-        "icon-lg": "size-12 p-0",
+        "icon-lg": "size-12 p-0 [--button-icon:var(--icon-size-lg)]",
       },
       shape: {
         default: "rounded-ui",
