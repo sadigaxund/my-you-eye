@@ -37,8 +37,8 @@ export const sizeDemos: ShowcaseDemo[] = [
             showLineNumbers
           />
         </div>
-        <div className="w-80 text-lg">
-          <CodeBlock code="" header="empty" size="inherit" showLineNumbers />
+        <div className="w-80">
+          <CodeBlock code="" header="empty" showLineNumbers />
         </div>
       </div>
     ),
