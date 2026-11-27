@@ -1,4 +1,5 @@
-import { forwardRef, useCallback, useState, createContext, useContext } from "react";
+import { forwardRef, useCallback, useEffect, useState, createContext, useContext } from "react";
+import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
 import {
   Provider,
@@ -133,6 +134,8 @@ interface ToastProps {
   limit?: number;
   /** Default auto-dismiss delay in ms (Radix default 5000). A toast's own `duration` wins. */
   duration?: number;
+  /** Element the toast region is portalled into. Default `document.body`; `null` renders it in place. */
+  container?: HTMLElement | null;
   /** Accessible label of the toast region (Radix default "Notifications (F8)"). */
   label?: string;
   /**
@@ -249,8 +252,12 @@ export function Toaster({
   duration,
   label,
   offset,
+  container,
 }: ToasterProps) {
   const [toasts, setToasts] = useState<ToastData[]>([]);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const portalTarget = !mounted || container === null ? null : (container ?? document.body);
 
   const toast = useCallback(
     (data: Omit<ToastData, "id">) => {
@@ -276,22 +283,28 @@ export function Toaster({
         {toasts.map((t) => (
           <ToastItem key={t.id} {...t} onOpenChange={(open) => !open && remove(t.id)} />
         ))}
-        <Viewport
-          data-slot="toast-viewport"
-          style={
-            offset
-              ? ({
-                  ...(offset.top !== undefined && { "--toast-offset-top": offset.top }),
-                  ...(offset.bottom !== undefined && { "--toast-offset-bottom": offset.bottom }),
-                } as React.CSSProperties)
-              : undefined
-          }
-          className={cn(
-            "fixed z-[var(--z-toast)] flex flex-col gap-inline w-full max-w-sm",
-            MOBILE_PLACEMENT[mobilePlacement],
-            DESKTOP_PLACEMENT[placement],
-          )}
-        />
+        {(() => { const viewport = (
+            <Viewport
+              data-slot="toast-viewport"
+              style={
+                offset
+                  ? ({
+                      ...(offset.top !== undefined && { "--toast-offset-top": offset.top }),
+                      ...(offset.bottom !== undefined && { "--toast-offset-bottom": offset.bottom }),
+                    } as React.CSSProperties)
+                  : undefined
+              }
+              className={cn(
+                "fixed z-[var(--z-toast)] flex flex-col gap-inline w-full max-w-sm",
+                MOBILE_PLACEMENT[mobilePlacement],
+                DESKTOP_PLACEMENT[placement],
+              )}
+            />
+          );
+          // Portalled like Dialog content so an isolated/transformed ancestor can't
+          // trap it under the page; in place before mount (SSR) or if container=null.
+          return portalTarget ? createPortal(viewport, portalTarget) : viewport;
+        })()}
       </Provider>
     </ToastContext.Provider>
   );
