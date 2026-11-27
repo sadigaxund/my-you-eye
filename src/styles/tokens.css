@@ -207,6 +207,10 @@
      scale so a data-grid thumbnail and an Avatar read as the same "small
      image chip" size. */
   --spacing-thumb: 2rem;
+  /* ProgressRing diameters: xs sits beside an icon-sm Button in a list row. */
+  --spacing-progress-ring-xs: 1rem;
+  --spacing-progress-ring-sm: 1.25rem;
+  --spacing-progress-ring-md: 1.5rem;
   /* CellType thumbnail size for `compact` contexts — sized to fit inside a
      TreeView "normal" density row (--spacing-tree-row, 1.5rem) with a little
      margin to spare, instead of overflowing it the way the full --spacing-thumb
