@@ -321,6 +321,12 @@
   --z-overlay: 50;
   --z-toast: 60;
 
+  /* ---- MediaGrid ----
+     Minimum cover-tile width of the auto-fill grid; the -sm value applies below
+     the sm breakpoint. A caller can override per grid via `minCardWidth`. */
+  --media-grid-min: 7.375rem;
+  --media-grid-min-sm: 6rem;
+
   /* ---- Touch target ----
      Minimum hit-area edge for coarse pointers (44px, WCAG 2.5.5 / Apple HIG).
      Used by `min-h-touch-target` and the `touch-target` utility in globals.css.
