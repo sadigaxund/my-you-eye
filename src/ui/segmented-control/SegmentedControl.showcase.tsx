@@ -30,6 +30,24 @@ const layouts = [
   },
 ] as const;
 
+const months = [
+  { value: "jan", label: "January" }, { value: "feb", label: "February" }, { value: "mar", label: "March" },
+  { value: "apr", label: "April" }, { value: "may", label: "May" }, { value: "jun", label: "June" },
+  { value: "jul", label: "July" }, { value: "aug", label: "August" }, { value: "sep", label: "September" },
+  { value: "oct", label: "October" }, { value: "nov", label: "November" }, { value: "dec", label: "December" },
+] as const;
+
+function ScrollableDemo() {
+  const [month, setMonth] = useState<(typeof months)[number]["value"]>("jul");
+  return (
+    <div className="flex w-80 flex-col gap-3">
+      <SegmentedControl scrollable options={months} value={month} onValueChange={setMonth} aria-label="Month" />
+      <SegmentedControl scrollable size="md" options={months.slice(0, 2)} value={month} onValueChange={setMonth} aria-label="Two options, no overflow" />
+      <p className="text-xs text-muted">Month: {month}</p>
+    </div>
+  );
+}
+
 function ControlledDemo() {
   const [mode, setMode] = useState<(typeof modes)[number]["value"]>("source");
   return (
@@ -85,6 +103,11 @@ const entry: ShowcaseEntry = {
     {
       name: "Controlled",
       render: () => <ControlledDemo />,
+    },
+    {
+      name: "Scrollable",
+      description: "scrollable keeps 12 options in a w-80 box: horizontal scroll, no wrapping, active segment kept in view.",
+      render: () => <div className="flex justify-center"><ScrollableDemo /></div>,
     },
   ],
 };
