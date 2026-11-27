@@ -59,6 +59,8 @@ export { RadioGroup, RadioGroupItem, radioGroupItemVariants } from "./ui/radio-g
 export type { RadioGroupProps, RadioGroupItemProps } from "./ui/radio-group";
 export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "./ui/select";
 export type { SelectProps, SelectTriggerProps, SelectItemProps } from "./ui/select";
+export { RangeSlider, rangeSliderVariants } from "./ui/range-slider";
+export type { RangeSliderProps, RangeSliderOverlay } from "./ui/range-slider";
 export { SegmentedControl, segmentedControlVariants } from "./ui/segmented-control";
 export type { SegmentedControlProps, SegmentedOption } from "./ui/segmented-control";
 export { SettingsRow, settingsRowVariants } from "./ui/settings-row";
