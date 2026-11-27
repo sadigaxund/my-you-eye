@@ -1,7 +1,7 @@
 {
   "package": "my-you-eye",
   "generated": "auto — do not edit by hand; run `npm run manifest`",
-  "count": 134,
+  "count": 146,
   "components": [
     {
       "name": "Beat",
@@ -2544,6 +2544,62 @@
       ]
     },
     {
+      "name": "SortableList",
+      "group": "data",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/sortable-list",
+      "variants": {},
+      "props": {
+        "items": {
+          "type": "T[]",
+          "optional": false
+        },
+        "getKey": {
+          "type": "(item: T) => string",
+          "optional": false
+        },
+        "renderItem": {
+          "type": "(item: T, state: SortableItemState) => ReactNode",
+          "optional": false
+        },
+        "onReorder": {
+          "type": "(from: number, to: number) => void",
+          "optional": false,
+          "doc": "Called once per move: final indices for a pointer drag, intermediate ones for the keyboard."
+        },
+        "getLabel": {
+          "type": "(item: T) => string",
+          "optional": true,
+          "doc": "Handle names and announcements."
+        },
+        "label": {
+          "type": "string",
+          "optional": false,
+          "doc": "Accessible name of the list."
+        },
+        "disabled": {
+          "type": "boolean",
+          "optional": true
+        },
+        "empty": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Rendered instead of the list when `items` is empty."
+        }
+      },
+      "demos": [
+        "Playlists",
+        "Disabled",
+        "Empty",
+        "Stress"
+      ],
+      "description": "A dependency-free reorderable list with pointer, touch and keyboard support and screen-reader announcements.",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLUListElement>, \"children\" | \"aria-label\">"
+      ]
+    },
+    {
       "name": "Table",
       "group": "data",
       "tier": "ui",
@@ -2788,6 +2844,53 @@
       "description": "A collapsible hierarchical list for nested data, with indent guide lines, controlled expand/collapse, arrow-key navigation, typed value rendering, and controlled selection with rename and drag hooks."
     },
     {
+      "name": "AmbientBackdrop",
+      "group": "decorators",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/decorators/ambient-backdrop",
+      "variants": {},
+      "props": {
+        "src": {
+          "type": "string | null",
+          "optional": true,
+          "doc": "Image url."
+        },
+        "blur": {
+          "type": "number | string",
+          "optional": true,
+          "doc": "Blur radius."
+        },
+        "dim": {
+          "type": "number",
+          "optional": true,
+          "doc": "Brightness multiplier, 0-1."
+        },
+        "saturate": {
+          "type": "number",
+          "optional": true,
+          "doc": "Saturation multiplier."
+        },
+        "overlay": {
+          "type": "number",
+          "optional": true,
+          "doc": "Opacity (0-1) of the `--color-bg` overlay that keeps text legible."
+        }
+      },
+      "demos": [
+        "Now playing card",
+        "Cross-fade",
+        "Overrides",
+        "With TexturedSurface",
+        "Empty src",
+        "Stress"
+      ],
+      "description": "Blurred, dimmed copy of an image behind any content, cross-fading on change. Not for use inside Canvas.",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ]
+    },
+    {
       "name": "TexturedSurface",
       "group": "decorators",
       "tier": "ui",
@@ -2842,6 +2945,51 @@
       "extends": [
         "VariantProps<typeof texturedSurfaceVariants>",
         "Omit<HTMLAttributes<HTMLDivElement>, \"color\">"
+      ]
+    },
+    {
+      "name": "ActionBar",
+      "group": "display",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/action-bar",
+      "variants": {
+        "variant": [
+          "elevated",
+          "flat"
+        ]
+      },
+      "props": {
+        "aria-label": {
+          "type": "string",
+          "optional": false,
+          "doc": "Accessible name of the region (required: the bar is a landmark)."
+        },
+        "offset": {
+          "type": "string",
+          "optional": true,
+          "doc": "Extra distance from the bottom edge: any CSS length or var()."
+        },
+        "progress": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Slot drawn flush on the top edge (e.g. a thin progress line)."
+        }
+      },
+      "demos": [
+        "In a scrolling container",
+        "With progress",
+        "With offset",
+        "Flat",
+        "Stress"
+      ],
+      "description": "A bar pinned to the bottom of its scroll container, with an optional progress line.",
+      "variantDefaults": {
+        "variant": "elevated"
+      },
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"aria-label\">",
+        "VariantProps<typeof actionBarVariants>"
       ]
     },
     {
@@ -2936,6 +3084,7 @@
       "props": {},
       "demos": [
         "Variants",
+        "Content only",
         "With footer actions",
         "Size"
       ],
@@ -2958,6 +3107,11 @@
         "variant": [
           "default",
           "elevated"
+        ],
+        "size": [
+          "inherit",
+          "sm",
+          "xs"
         ]
       },
       "props": {
@@ -3044,15 +3198,66 @@
         "Focus range (dims everything outside it)",
         "Bare (embedded in another surface)",
         "Syntax highlighting (CSS / HTML / SQL / YAML / Python)",
+        "Sizes",
+        "Stress",
         "Pre-tokenised lines",
         "Extending the built-in tokenizer"
       ],
       "variantDefaults": {
-        "variant": "default"
+        "variant": "default",
+        "size": "xs"
       },
       "extends": [
         "HTMLAttributes<HTMLPreElement>",
         "VariantProps<typeof codeBlockVariants>"
+      ]
+    },
+    {
+      "name": "Collapsible",
+      "group": "display",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/collapsible",
+      "variants": {},
+      "props": {
+        "title": {
+          "type": "ReactNode",
+          "optional": false,
+          "doc": "Header content (the whole header is the toggle button)."
+        },
+        "children": {
+          "type": "ReactNode",
+          "optional": false,
+          "doc": "Always mounted; inert while closed, so typed state survives a close/reopen."
+        },
+        "open": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Controlled open state."
+        },
+        "defaultOpen": {
+          "type": "boolean",
+          "optional": true
+        },
+        "onOpenChange": {
+          "type": "(open: boolean) => void",
+          "optional": true
+        },
+        "disabled": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "demos": [
+        "Advanced options",
+        "Controlled",
+        "Default open",
+        "Disabled",
+        "Stress"
+      ],
+      "description": "A disclosure section that keeps its content mounted, so form state survives closing.",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"title\" | \"children\">"
       ]
     },
     {
@@ -3307,6 +3512,16 @@
         "caption": {
           "type": "string",
           "optional": true
+        },
+        "fallback": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Shown in place of the image when `src` is empty or the image fails to load."
+        },
+        "onFallback": {
+          "type": "() => void",
+          "optional": true,
+          "doc": "Called when the fallback is shown because the image failed to load (not for an empty `src`)."
         }
       },
       "demos": [
@@ -3314,7 +3529,9 @@
         "Border radius",
         "Aspect ratio",
         "Styles",
-        "With caption"
+        "With caption",
+        "Fallback",
+        "Stress"
       ],
       "variantDefaults": {
         "fit": "cover",
@@ -3360,6 +3577,239 @@
       ],
       "extends": [
         "HTMLAttributes<HTMLDivElement>"
+      ]
+    },
+    {
+      "name": "Marquee",
+      "group": "display",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/marquee",
+      "variants": {},
+      "props": {
+        "children": {
+          "type": "string",
+          "optional": false,
+          "doc": "The single line of text."
+        },
+        "speed": {
+          "type": "number",
+          "optional": true,
+          "doc": "Scroll speed in px/s."
+        },
+        "pauseOnHover": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Pause while the pointer is over it (keyboard focus always pauses)."
+        }
+      },
+      "demos": [
+        "Fits",
+        "Clipped",
+        "Speed",
+        "Resizable container",
+        "Stress"
+      ],
+      "description": "One-line text that scrolls back and forth only when clipped; still it shows an ellipsis.",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"children\">"
+      ]
+    },
+    {
+      "name": "MediaCard",
+      "group": "display",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/patterns/media-card",
+      "variants": {
+        "active": [
+          "false",
+          "true"
+        ],
+        "interactive": [
+          "false",
+          "true"
+        ]
+      },
+      "props": {
+        "title": {
+          "type": "string",
+          "optional": false
+        },
+        "subtitle": {
+          "type": "string",
+          "optional": true
+        },
+        "cover": {
+          "type": "string | null",
+          "optional": true
+        },
+        "fallbackIcon": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Shown when there is no cover or it fails to load."
+        },
+        "shape": {
+          "type": "\"square\" | \"circle\"",
+          "optional": true
+        },
+        "overlayAction": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Action over the cover (e.g."
+        },
+        "onSelect": {
+          "type": "() => void",
+          "optional": true,
+          "doc": "Without it the card is static (no button)."
+        }
+      },
+      "demos": [
+        "Albums grid",
+        "Artists",
+        "With play overlay",
+        "Stress"
+      ],
+      "description": "Cover-first tile with a single click target and an optional action over the cover.",
+      "parent": "MediaGrid",
+      "variantDefaults": {
+        "active": "false",
+        "interactive": "false"
+      },
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"title\" | \"onSelect\">",
+        "Pick<VariantProps<typeof mediaCardVariants>, \"active\">"
+      ]
+    },
+    {
+      "name": "MediaGrid",
+      "group": "display",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/patterns/media-grid",
+      "variants": {},
+      "props": {
+        "children": {
+          "type": "ReactNode",
+          "optional": true
+        },
+        "empty": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Shown instead of the grid when there are no children."
+        },
+        "minCardWidth": {
+          "type": "string",
+          "optional": true,
+          "doc": "Minimum card width (CSS length)."
+        }
+      },
+      "demos": [
+        "Default",
+        "Min card width",
+        "Empty",
+        "Stress"
+      ],
+      "description": "Responsive auto-fill grid for cover tiles, with an empty state.",
+      "parent": "MediaGrid",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ]
+    },
+    {
+      "name": "MediaRow",
+      "group": "display",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/patterns/media-row",
+      "variants": {
+        "size": [
+          "md",
+          "sm"
+        ],
+        "active": [
+          "false",
+          "true"
+        ],
+        "interactive": [
+          "false",
+          "true"
+        ]
+      },
+      "props": {
+        "title": {
+          "type": "string",
+          "optional": false
+        },
+        "subtitle": {
+          "type": "string",
+          "optional": true
+        },
+        "cover": {
+          "type": "string | null",
+          "optional": true
+        },
+        "fallbackIcon": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Shown when there is no cover or it fails to load."
+        },
+        "coverShape": {
+          "type": "\"square\" | \"circle\"",
+          "optional": true
+        },
+        "index": {
+          "type": "number",
+          "optional": true,
+          "doc": "Leading position number."
+        },
+        "meta": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Duration, count... (tabular-nums, muted)."
+        },
+        "actions": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Rendered as siblings of the main button: clicking them never triggers `onSelect`."
+        },
+        "active": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Current item: `aria-current`, primary border and tinted background."
+        },
+        "playing": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Decorative activity glyph over the cover."
+        },
+        "onSelect": {
+          "type": "() => void",
+          "optional": true,
+          "doc": "Without it the row is static (the main area is a div)."
+        },
+        "hint": {
+          "type": "string",
+          "optional": true,
+          "doc": "`title` attribute of the main area."
+        }
+      },
+      "demos": [
+        "Track list",
+        "Active & playing",
+        "Static rows",
+        "Circle covers",
+        "Stress"
+      ],
+      "description": "List row with cover, two-line text, meta and trailing actions that never trigger the row select.",
+      "variantDefaults": {
+        "size": "md",
+        "active": "false",
+        "interactive": "false"
+      },
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"title\" | \"onSelect\">",
+        "Pick<VariantProps<typeof mediaRowVariants>, \"size\">"
       ]
     },
     {
@@ -3685,28 +4135,55 @@
           "default",
           "success",
           "warning"
+        ],
+        "rounded": [
+          "false",
+          "true"
+        ],
+        "size": [
+          "md",
+          "sm",
+          "xs"
         ]
       },
       "props": {
         "value": {
           "type": "number",
-          "optional": false
+          "optional": true,
+          "doc": "Fill percentage 0-100."
+        },
+        "segments": {
+          "type": "ProgressSegment[]",
+          "optional": true,
+          "doc": "Equal-share cells in one track, each filled to its own percentage. `aria-valuenow` is the rounded mean."
         },
         "label": {
           "type": "string",
           "optional": true
+        },
+        "showLabel": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Show the label row."
         }
       },
       "demos": [
         "Variants",
-        "No label"
+        "No label",
+        "Sizes",
+        "Segments",
+        "Flush on a card edge",
+        "Stress"
       ],
       "variantDefaults": {
-        "variant": "default"
+        "variant": "default",
+        "rounded": "true",
+        "size": "md"
       },
       "extends": [
-        "HTMLAttributes<HTMLDivElement>",
-        "VariantProps<typeof barVariants>"
+        "Omit<HTMLAttributes<HTMLDivElement>, \"children\">",
+        "Pick<VariantProps<typeof barVariants>, \"variant\">",
+        "VariantProps<typeof trackVariants>"
       ]
     },
     {
@@ -3811,6 +4288,11 @@
           "optional": true,
           "doc": "Accessible label of the toast region (Radix default \"Notifications (F8)\")."
         },
+        "offset": {
+          "type": "{ top?: string; bottom?: string }",
+          "optional": true,
+          "doc": "Extra distance from the top/bottom edge, any CSS length (e.g. \"4rem\" to clear a fixed bottom bar)."
+        },
         "children": {
           "type": "ReactNode",
           "optional": true
@@ -3819,6 +4301,7 @@
       "demos": [
         "Placement",
         "Limit and duration",
+        "Offset",
         "Trigger toasts"
       ],
       "description": "A transient notification for success, danger, and default states, triggered imperatively via the useToast hook.",
@@ -3826,6 +4309,54 @@
         "variant": "default",
         "tone": "solid"
       }
+    },
+    {
+      "name": "AutocompleteInput",
+      "group": "inputs",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/autocomplete-input",
+      "variants": {},
+      "props": {
+        "value": {
+          "type": "string",
+          "optional": false
+        },
+        "onValueChange": {
+          "type": "(value: string) => void",
+          "optional": false
+        },
+        "suggest": {
+          "type": "(query: string) => Promise<string[]>",
+          "optional": true,
+          "doc": "Async suggestions for the current text (also called with \"\" on focus)."
+        },
+        "onPick": {
+          "type": "(value: string) => void",
+          "optional": true,
+          "doc": "Fired when a suggestion is chosen (after onValueChange)."
+        },
+        "debounceMs": {
+          "type": "number",
+          "optional": true,
+          "doc": "Delay before `suggest` runs after typing."
+        },
+        "maxSuggestions": {
+          "type": "number",
+          "optional": true,
+          "doc": "Cap on listed suggestions."
+        }
+      },
+      "demos": [
+        "Basic",
+        "Dense row",
+        "In a Dialog",
+        "Stress"
+      ],
+      "description": "Free-text input with async suggestions; typed text stays valid even when nothing matches.",
+      "extends": [
+        "Omit<InputProps, \"value\" | \"defaultValue\" | \"onChange\" | \"role\">"
+      ]
     },
     {
       "name": "Button",
@@ -3837,35 +4368,61 @@
         "variant": [
           "danger",
           "ghost",
+          "ghost-soft",
           "primary",
           "secondary"
         ],
         "size": [
+          "icon",
+          "icon-lg",
           "icon-sm",
           "lg",
           "md",
           "sm",
           "xs"
+        ],
+        "shape": [
+          "default",
+          "round"
         ]
       },
       "props": {
         "loading": {
           "type": "boolean",
           "optional": true
+        },
+        "pressed": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Makes the button an independent on/off toggle."
+        },
+        "onPressedChange": {
+          "type": "(pressed: boolean) => void",
+          "optional": true,
+          "doc": "Called after `onClick` (unless it called `preventDefault`) with the next pressed value."
+        },
+        "pressedVariant": {
+          "type": "ButtonProps[\"variant\"]",
+          "optional": true,
+          "doc": "Variant used while pressed."
         }
       },
       "demos": [
         "Variants",
         "Sizes",
+        "Icon-only tiers",
+        "Round transport",
         "Icon-only (compact)",
         "Touch target",
         "Outline focus",
+        "Toggle (pressed)",
         "Disabled & loading"
       ],
       "description": "A clickable action trigger with primary, secondary, ghost, and danger variants, three sizes, and loading/disabled states.",
       "variantDefaults": {
         "variant": "primary",
-        "size": "md"
+        "size": "md",
+        "shape": "default"
       },
       "extends": [
         "ButtonHTMLAttributes<HTMLButtonElement>",
@@ -4004,11 +4561,18 @@
       "props": {
         "onDrop": {
           "type": "(files: File[]) => void",
-          "optional": true
+          "optional": true,
+          "doc": "Receives the files that passed validation (per file: valid files are still delivered when others are rejected)."
+        },
+        "onReject": {
+          "type": "(rejected: FileDropRejection[]) => void",
+          "optional": true,
+          "doc": "Rejected files with the reason. `count` rejects the whole batch when `multiple={false}` and more than one file arrives."
         },
         "accept": {
           "type": "string",
-          "optional": true
+          "optional": true,
+          "doc": "HTML `accept` format: comma list of `.ext`, `type/*` or `type/subtype`."
         },
         "multiple": {
           "type": "boolean",
@@ -4025,6 +4589,51 @@
         "disabled": {
           "type": "boolean",
           "optional": true
+        },
+        "label": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Main line."
+        },
+        "hint": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Secondary line."
+        },
+        "dragLabel": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Main line while dragging over."
+        },
+        "icon": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Replaces the upload glyph."
+        },
+        "successLabel": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Success line."
+        },
+        "busyLabel": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Main line while busy."
+        },
+        "busy": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Disabled + spinner + aria-busy; drops and clicks are ignored."
+        },
+        "state": {
+          "type": "FileDropState",
+          "optional": true,
+          "doc": "Controlled override of the visual state."
+        },
+        "successDuration": {
+          "type": "number",
+          "optional": true,
+          "doc": "ms before the success state clears on its own."
         }
       },
       "demos": [
@@ -4032,7 +4641,12 @@
         "Sizes",
         "States",
         "Disabled",
-        "Single image only"
+        "Single image only",
+        "Custom strings",
+        "Audio by extension",
+        "Busy",
+        "Controlled state",
+        "Stress"
       ],
       "description": "A drag-and-drop file target with click-to-browse, type/size validation and inline feedback.",
       "variantDefaults": {
@@ -4172,6 +4786,96 @@
       ]
     },
     {
+      "name": "RangeSlider",
+      "group": "inputs",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/range-slider",
+      "variants": {
+        "size": [
+          "md",
+          "sm"
+        ],
+        "disabled": [
+          "false",
+          "true"
+        ]
+      },
+      "props": {
+        "min": {
+          "type": "number",
+          "optional": false
+        },
+        "max": {
+          "type": "number",
+          "optional": false
+        },
+        "step": {
+          "type": "number",
+          "optional": true,
+          "doc": "Default 1."
+        },
+        "value": {
+          "type": "[number, number]",
+          "optional": false
+        },
+        "onValueChange": {
+          "type": "(value: [number, number]) => void",
+          "optional": false
+        },
+        "minGap": {
+          "type": "number",
+          "optional": true,
+          "doc": "Minimum distance kept between the two thumbs."
+        },
+        "disabled": {
+          "type": "boolean",
+          "optional": true
+        },
+        "overlays": {
+          "type": "RangeSliderOverlay[]",
+          "optional": true,
+          "doc": "Shaded spans drawn behind the thumbs (e.g. silent regions)."
+        },
+        "marker": {
+          "type": "number | null",
+          "optional": true,
+          "doc": "Position marker (e.g. playhead). null/undefined hides it."
+        },
+        "onSeek": {
+          "type": "(value: number) => void",
+          "optional": true,
+          "doc": "Called with the value under the pointer when the bare track is clicked."
+        },
+        "formatValue": {
+          "type": "(value: number) => string",
+          "optional": true,
+          "doc": "Used for aria-valuetext."
+        },
+        "thumbLabels": {
+          "type": "[string, string]",
+          "optional": true,
+          "doc": "Accessible names of the two thumbs."
+        }
+      },
+      "demos": [
+        "Basic",
+        "Min gap",
+        "Overlays & marker",
+        "Disabled",
+        "Stress"
+      ],
+      "description": "A two-thumb range slider with a minimum gap, shaded spans and a position marker.",
+      "variantDefaults": {
+        "size": "md",
+        "disabled": "false"
+      },
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"onChange\" | \"defaultValue\" | \"children\">",
+        "Omit<VariantProps<typeof rangeSliderVariants>, \"disabled\">"
+      ]
+    },
+    {
       "name": "SegmentedControl",
       "group": "inputs",
       "tier": "ui",
@@ -4201,13 +4905,19 @@
           "type": "boolean",
           "optional": true,
           "doc": "Hide label text; each label moves into its segment's Tooltip instead."
+        },
+        "scrollable": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Overflow handling for many options: the group gets `max-w-full overflow-x-auto` with a hidden scrollbar, segments never shrink or wrap, and the checked segment is kept in view (only the group scrolls, never an ancestor)."
         }
       },
       "demos": [
         "Sizes",
         "Disabled segment",
         "Icon only",
-        "Controlled"
+        "Controlled",
+        "Scrollable"
       ],
       "description": "A single-choice segmented toggle built on native radios — a form control, not navigation. Use it instead of Tabs when the choice sets a value rather than switching panels.",
       "variantDefaults": {
@@ -4233,8 +4943,14 @@
           "true"
         ]
       },
-      "props": {},
+      "props": {
+        "children": {
+          "type": "ReactNode",
+          "optional": true
+        }
+      },
       "demos": [
+        "Empty value (Off)",
         "Icon + label",
         "Sizes",
         "States",
@@ -4242,7 +4958,10 @@
       ],
       "variantDefaults": {
         "size": "md"
-      }
+      },
+      "extends": [
+        "React.ComponentPropsWithoutRef<typeof Root>"
+      ]
     },
     {
       "name": "SettingsRow",
@@ -4401,6 +5120,116 @@
         "React.ComponentPropsWithoutRef<typeof Root>",
         "VariantProps<typeof switchVariants>"
       ]
+    },
+    {
+      "name": "TagInput",
+      "group": "inputs",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/tag-input",
+      "variants": {},
+      "props": {
+        "value": {
+          "type": "string[]",
+          "optional": false
+        },
+        "onChange": {
+          "type": "(next: string[]) => void",
+          "optional": false
+        },
+        "suggest": {
+          "type": "(query: string) => Promise<string[]>",
+          "optional": true,
+          "doc": "Async suggestions for the current draft text (called with \"\" on focus)."
+        },
+        "separators": {
+          "type": "string[]",
+          "optional": true,
+          "doc": "Extra text that commits the draft when typed or pasted."
+        },
+        "normalize": {
+          "type": "(value: string) => string",
+          "optional": true,
+          "doc": "Transform a value before it is added (for example Title Case)."
+        },
+        "creatable": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "When false, only suggestions can be added."
+        },
+        "commitOnBlur": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Commit pending text on blur."
+        },
+        "tone": {
+          "type": "BadgeProps[\"variant\"]",
+          "optional": true
+        },
+        "size": {
+          "type": "\"sm\" | \"md\"",
+          "optional": true
+        },
+        "placeholder": {
+          "type": "string",
+          "optional": true
+        },
+        "disabled": {
+          "type": "boolean",
+          "optional": true
+        },
+        "debounceMs": {
+          "type": "number",
+          "optional": true
+        },
+        "maxSuggestions": {
+          "type": "number",
+          "optional": true
+        },
+        "max": {
+          "type": "number",
+          "optional": true,
+          "doc": "Cap on the number of chips."
+        },
+        "onCreate": {
+          "type": "(value: string) => void",
+          "optional": true,
+          "doc": "Called for each value typed or pasted into existence (not for picked suggestions)."
+        },
+        "className": {
+          "type": "string",
+          "optional": true
+        },
+        "id": {
+          "type": "string",
+          "optional": true
+        },
+        "aria-label": {
+          "type": "string",
+          "optional": true
+        },
+        "aria-labelledby": {
+          "type": "string",
+          "optional": true
+        },
+        "aria-describedby": {
+          "type": "string",
+          "optional": true
+        },
+        "aria-invalid": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "demos": [
+        "Basic",
+        "Separators & paste",
+        "Not creatable",
+        "Sizes & tones",
+        "Disabled",
+        "Stress"
+      ],
+      "description": "Chip input with async suggestions, creation, paste splitting and edit-on-click."
     },
     {
       "name": "Textarea",
@@ -4893,10 +5722,13 @@
       "folder": "ui/drawer",
       "variants": {
         "side": [
+          "bottom",
           "left",
           "right"
         ],
         "size": [
+          "auto",
+          "full",
           "lg",
           "md",
           "sm"
@@ -4905,7 +5737,10 @@
       "props": {},
       "demos": [
         "Left & Right",
-        "Sizes"
+        "Sizes",
+        "Bottom sheet",
+        "Full-height sheet",
+        "Stress"
       ],
       "variantDefaults": {
         "side": "right",
@@ -4922,7 +5757,11 @@
       "props": {},
       "demos": [
         "Default",
-        "With submenu"
+        "With submenu",
+        "Checkbox items",
+        "Radio items",
+        "Trailing slot",
+        "Stress"
       ],
       "description": "A click-triggered action menu with labels, separators, destructive items, disabled items and nested submenus."
     },
@@ -5011,6 +5850,7 @@
       "variants": {},
       "props": {},
       "demos": [
+        "Anchored to a field",
         "Default",
         "Positioning",
         "With close button"
@@ -5227,6 +6067,11 @@
           "type": "boolean",
           "optional": true
         },
+        "layout": {
+          "type": "\"stacked\" | \"inline\"",
+          "optional": true,
+          "doc": "\"stacked\" (default): label above control. \"inline\": from the `sm` breakpoint the field becomes a two-column subgrid row (label | control, hint/error under the control) and must sit inside a `FormGrid` (or any grid defining two columns)."
+        },
         "className": {
           "type": "string",
           "optional": true
@@ -5239,7 +6084,34 @@
       "demos": [
         "Default",
         "With hint",
-        "Required with error"
+        "Required with error",
+        "Inline layout",
+        "Stress"
+      ],
+      "parent": "FormField"
+    },
+    {
+      "name": "FormGrid",
+      "group": "patterns",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/patterns/form-grid",
+      "variants": {},
+      "props": {
+        "labelWidth": {
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "optional": true,
+          "doc": "Label column width from the `sm` breakpoint up."
+        }
+      },
+      "demos": [
+        "Label widths",
+        "Stress"
+      ],
+      "description": "A two-column label and control grid that inline FormFields join, so every control aligns.",
+      "parent": "FormField",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
       ]
     },
     {
@@ -5467,13 +6339,26 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "optional": true,
           "doc": "Forwarded to every StatCard."
+        },
+        "density": {
+          "type": "\"default\" | \"compact\"",
+          "optional": true,
+          "doc": "`default` = a bordered StatCard per item. `compact` = borderless inline figures (value `text-base font-semibold` over a muted `text-xs` label, tighter gap) for narrow settings rows; `size`, `delta`, `icon` and `sparkline` are not rendered in compact mode."
+        },
+        "responsive": {
+          "type": "\"viewport\" | \"container\"",
+          "optional": true,
+          "doc": "What `columns` responds to. `viewport` (default) = today's `sm:`/`lg:` breakpoints. `container` = the same steps driven by the grid's own width via container queries (`@sm` and `@2xl` of an `@container` wrapper), so a 3-column grid in a 400px sidebar on a wide screen does not claim three wide cards."
         }
       },
       "demos": [
         "4-column KPI row",
         "3-column with sparklines",
         "Size",
-        "positiveIsGood"
+        "positiveIsGood",
+        "Compact",
+        "Container responsive",
+        "Stress"
       ],
       "description": "A KPI row as one component: a data-driven StatGrid over StatCard, instead of a call-site grid of individually placed StatCards.",
       "extends": [
@@ -5515,13 +6400,30 @@
         "onClearAll": {
           "type": "() => void",
           "optional": true
+        },
+        "searchGrow": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Search slot grows (`flex-1 min-w-56`) from the container breakpoint to fill spare row width."
+        },
+        "metaAlign": {
+          "type": "\"start\" | \"end\"",
+          "optional": true,
+          "doc": "Meta row layout. `start` (default) = count, chips, Clear all flowing left. `end` = chips on the left (wrapping on their own) and a trailing group (Clear all, then count) pushed to the right edge."
+        },
+        "renderChip": {
+          "type": "(chip: ToolbarFilterChip) => ReactNode",
+          "optional": true,
+          "doc": "Custom chip rendering, e.g. a truncating `field: value` chip."
         }
       },
       "demos": [
         "All slots filled",
         "With leading label",
         "Result count + removable filter chips",
-        "Narrow / responsive collapse"
+        "Narrow / responsive collapse",
+        "Grow + end-aligned meta",
+        "Stress"
       ],
       "description": "A composable app toolbar: leading label, search, filters, and actions up top, with an optional result-count and active-filter-chip row below.",
       "extends": [
