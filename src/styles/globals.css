@@ -175,6 +175,16 @@ html {
 /* The unfocused `outline-color` is pinned to the token too: otherwise it is
    `currentcolor`, and a `transition-colors` element (Button, Tabs, ...) would
    visibly fade the outline from its text colour to transparent on focus. */
+/* Hides a scroll container's scrollbar while it stays scrollable (e.g. a
+   SegmentedControl that scrolls horizontally). The only sanctioned opt-out
+   of the global scrollbar styling above. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility focus-ring {
   outline-color: var(--focus-outline-color);
   &:focus-visible {

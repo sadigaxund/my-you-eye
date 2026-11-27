@@ -50,7 +50,7 @@ export {
 export { FileDrop, fileDropVariants } from "./ui/file-drop";
 export { FindWidget } from "./ui/find-widget";
 export type { FindWidgetProps, FindOptions } from "./ui/find-widget";
-export type { FileDropProps } from "./ui/file-drop";
+export type { FileDropProps, FileDropRejection, FileDropRejectReason, FileDropState } from "./ui/file-drop";
 export { Input, inputVariants } from "./ui/input";
 export type { InputProps } from "./ui/input";
 export { Label, labelVariants } from "./ui/label";
@@ -152,7 +152,7 @@ export type { ThreadProps, ThreadStopProps } from "./ui/thread";
 export { Alert, alertVariants } from "./ui/alert";
 export type { AlertProps } from "./ui/alert";
 export { Progress } from "./ui/progress";
-export type { ProgressProps } from "./ui/progress";
+export type { ProgressProps, ProgressSegment } from "./ui/progress";
 export { Skeleton, skeletonVariants } from "./ui/skeleton";
 export type { SkeletonProps } from "./ui/skeleton";
 export { Spinner, spinnerVariants } from "./ui/spinner";

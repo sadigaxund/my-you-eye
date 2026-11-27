@@ -28,6 +28,22 @@ export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {
   columns?: 2 | 3 | 4 | 5 | 6;
   /** Forwarded to every StatCard. Default "md". */
   size?: "sm" | "md" | "lg";
+  /**
+   * `default` = a bordered StatCard per item. `compact` = borderless inline
+   * figures (value `text-base font-semibold` over a muted `text-xs` label,
+   * tighter gap) for narrow settings rows; `size`, `delta`, `icon` and
+   * `sparkline` are not rendered in compact mode.
+   */
+  density?: "default" | "compact";
+  /**
+   * What `columns` responds to. `viewport` (default) = today's `sm:`/`lg:`
+   * breakpoints. `container` = the same steps driven by the grid's own width
+   * via container queries (`@sm` and `@2xl` of an `@container` wrapper), so a
+   * 3-column grid in a 400px sidebar on a wide screen does not claim three
+   * wide cards. In container mode the wrapper (which receives `ref`,
+   * `className` and rest props) contains the grid.
+   */
+  responsive?: "viewport" | "container";
 }
 
 // Literal per-column class strings (never interpolated — the Tailwind
@@ -44,23 +60,60 @@ export const STAT_GRID_COLUMNS_CLASS: Record<NonNullable<StatGridProps["columns"
   6: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-6",
 };
 
+// Container-query mirror of the map above (container-width equivalents of
+// sm = @sm, lg = @2xl). Literal strings for the Tailwind scanner.
+const STAT_GRID_CONTAINER_COLUMNS_CLASS: Record<NonNullable<StatGridProps["columns"]>, string> = {
+  2: "grid-cols-1 @sm:grid-cols-2",
+  3: "grid-cols-1 @sm:grid-cols-2 @2xl:grid-cols-3",
+  4: "grid-cols-1 @sm:grid-cols-2 @2xl:grid-cols-4",
+  5: "grid-cols-1 @sm:grid-cols-2 @2xl:grid-cols-5",
+  6: "grid-cols-1 @sm:grid-cols-2 @2xl:grid-cols-6",
+};
+
 const StatGrid = forwardRef<HTMLDivElement, StatGridProps>(
-  ({ className, items, columns = 4, size = "md", ...props }, ref) => (
-    <div ref={ref} className={cn("grid gap-panel", STAT_GRID_COLUMNS_CLASS[columns], className)} {...props}>
-      {items.map((item, i) => (
-        <StatCard
-          key={i}
-          label={item.label}
-          value={item.value}
-          delta={item.delta}
-          icon={item.icon}
-          sparkline={item.sparkline}
-          size={size}
-          style={item.style}
-        />
-      ))}
-    </div>
-  ),
+  ({ className, items, columns = 4, size = "md", density = "default", responsive = "viewport", ...props }, ref) => {
+    const compact = density === "compact";
+    const columnsClass = (responsive === "container" ? STAT_GRID_CONTAINER_COLUMNS_CLASS : STAT_GRID_COLUMNS_CLASS)[columns];
+    const grid = (
+      <div
+        ref={responsive === "container" ? undefined : ref}
+        className={cn("grid", compact ? "gap-inline" : "gap-panel", columnsClass, responsive === "viewport" && className)}
+        {...(responsive === "viewport" ? props : {})}
+      >
+        {items.map((item, i) =>
+          compact ? (
+            // Value: nowrap + truncate (+ title when plain text). Label: truncate.
+            <div key={i} className="flex min-w-0 flex-col" style={item.style}>
+              <p
+                className="min-w-0 truncate whitespace-nowrap text-base font-semibold"
+                title={typeof item.value === "string" ? item.value : undefined}
+              >
+                {item.value}
+              </p>
+              <p className="min-w-0 truncate text-xs text-muted" title={item.label}>{item.label}</p>
+            </div>
+          ) : (
+            <StatCard
+              key={i}
+              label={item.label}
+              value={item.value}
+              delta={item.delta}
+              icon={item.icon}
+              sparkline={item.sparkline}
+              size={size}
+              style={item.style}
+            />
+          ),
+        )}
+      </div>
+    );
+    if (responsive === "viewport") return grid;
+    return (
+      <div ref={ref} className={cn("@container", className)} {...props}>
+        {grid}
+      </div>
+    );
+  },
 );
 StatGrid.displayName = "StatGrid";
 

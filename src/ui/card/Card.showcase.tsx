@@ -27,6 +27,15 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Content only",
+      description: "CardContent as the first child keeps full top padding.",
+      render: () => (
+        <div className="flex justify-center"><Card className="max-w-sm">
+          <CardContent>A header-less card for previews and now-playing panels.</CardContent>
+        </Card></div>
+      ),
+    },
+    {
       name: "With footer actions",
       render: () => (
         <div className="flex justify-center"><Card className="max-w-sm">
