@@ -1255,6 +1255,7 @@ Also accepts everything from `React.HTMLAttributes<HTMLDivElement>`, `VariantPro
 | `value` | `T \| undefined` | — |
 | `onValueChange?` | `(value: T) => void` | — |
 | `iconOnly?` | `boolean` | Hide label text; each label moves into its segment's Tooltip instead. |
+| `segmentMaxWidth?` | `string` | Optional cap on each segment's label width (any CSS length, e.g. "10rem"). |
 | `scrollable?` | `boolean` | Overflow handling for many options: the group gets `max-w-full overflow-x-auto` with a hidden scrollbar, segments never shrink or wrap, and the checked segment is kept in view (only the group scrolls, never an ancestor). |
 
 #### `Select`

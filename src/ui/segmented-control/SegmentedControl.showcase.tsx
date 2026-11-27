@@ -106,11 +106,12 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Stress",
-      description: "Long labels, a 220-character token, an empty option list and a w-80 container; icon-only stays square at every size.",
+      description: "Long labels scroll (scrollable) or truncate (segmentMaxWidth); empty list; icon-only stays square.",
       render: () => (
         <TooltipProvider>
           <div className="mx-auto flex w-80 flex-col items-center gap-3">
             <SegmentedControl scrollable size="lg" options={[{ value: "a", label: "A-very-long-realistic-segment-label-for-the-stress-demo" }, { value: "b", label: "A".repeat(220) }]} value="a" aria-label="Long labels" />
+            <SegmentedControl segmentMaxWidth="5.5rem" options={[{ value: "a", label: "A-very-long-realistic-segment-label-for-the-stress-demo" }, { value: "b", label: "Short" }, { value: "c", label: "A".repeat(220) }]} value="a" aria-label="Capped labels" />
             <SegmentedControl options={[]} value={undefined} aria-label="No options" />
             <SegmentedControl iconOnly size="lg" options={layouts} value="split" aria-label="Icon only, lg" />
           </div>

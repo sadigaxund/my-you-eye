@@ -7,6 +7,7 @@ All notable changes to this project are documented here.
 ### Added
 - **`ProgressRing`** — 16/20/24px determinate ring for inline status (`default` / `muted` / `success` / `warning` / `danger`; `0` draws only the track), `--spacing-progress-ring-*` tokens (#90).
 - **Button `size="compact"`** — 24px text tier that fits inside an `sm` Input; `xs` stays the 20px icon-only tier (#89).
+- **SegmentedControl `segmentMaxWidth`** — optional cap on each segment's label width; longer labels truncate with an ellipsis and a full-text tooltip, so a single long option no longer forces scrolling.
 - **SegmentedControl `size="lg"`** (40px, matches Button/Input `md`) and square icon-only segments with size-scaled icons. **StatGrid / StatCard `align`** (`start` | `center` | `end`). **Toaster `container`** prop.
 - **New components** — `TagInput` (chips with async suggestions, creation, separator/paste splitting, edit-on-click, live announcements) (#55); `AutocompleteInput` (free text with debounced async suggestions) (#56); `RangeSlider` (two thumbs, `minGap`, shaded overlays, position marker, `onSeek`) (#57); `SortableList` + `SortableHandle` (pointer, touch and keyboard reordering with announcements, no dependency) (#60); `Collapsible` (content stays mounted, `inert` while closed, animated without measuring) (#61); `ActionBar` (sticky bottom bar with `offset` and a `progress` slot) (#85); `Marquee` (scrolls one line only when clipped, reduced-motion safe) (#63); `FormGrid` (#86).
 - **Media patterns** — `MediaRow` (cover, two-line text, meta, sibling actions, `active` / `playing`) (#58); `MediaCard` + `MediaGrid` (stretched-button tile with overlay action, auto-fill grid with `empty`) (#59).
@@ -35,6 +36,7 @@ All notable changes to this project are documented here.
 - **FileDrop** — the success state clears after 2 s (`successDuration`) and on the next drag-over (#73).
 
 ### Fixed
+- **StatGrid compact** — long values and labels truncate inside their column instead of spilling over neighbouring figures.
 - **Theme shadows** — Tailwind v4 copies a `--shadow-*` theme value into the `shadow-*` utility at build time, so every theme's and the default `.dark` block's shadow overrides (including #38's) never reached the components. `--shadow-*` now points at runtime `--elevation-subtle/card/elevated` variables, which themes override. Toasts use the tighter card shadow with a larger gap so stacked toasts don't smudge.
 - **Input** — leading/trailing slots pad the field by their measured width, so a wide add-on (a `.flac ▾` menu trigger) no longer overlaps typed text; existing hints and units keep today's padding (#88).
 - **MediaRow** — the `playing` indicator no longer draws on top of the fallback icon.
