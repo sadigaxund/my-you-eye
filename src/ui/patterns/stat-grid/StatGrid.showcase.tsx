@@ -20,6 +20,18 @@ const inverted: StatGridItem[] = [
   { label: "Error rate", value: "0.4%", delta: { value: -0.3, label: "vs last week", positiveIsGood: false } },
 ];
 
+const cache: StatGridItem[] = [
+  { label: "Used", value: "12.4 GB" },
+  { label: "Budget", value: "50 GB" },
+  { label: "Tracks", value: "812" },
+];
+
+const stress: StatGridItem[] = [
+  { label: "Average end-to-end request latency across all regions", value: "1,204,882,330 requests" },
+  { label: "X".repeat(220), value: "9".repeat(220) },
+  { label: "Used", value: "812.4 GB" },
+];
+
 const entry: ShowcaseEntry = {
   title: "StatGrid",
   group: "patterns",
@@ -56,6 +68,34 @@ const entry: ShowcaseEntry = {
       render: () => (
         <div className="w-full max-w-3xl mx-auto">
           <StatGrid items={inverted} columns={2} />
+        </div>
+      ),
+    },
+    {
+      name: "Compact",
+      description: "Borderless inline figures for narrow rows; values never wrap.",
+      render: () => (
+        <div className="w-80 mx-auto">
+          <StatGrid density="compact" columns={3} items={cache} />
+        </div>
+      ),
+    },
+    {
+      name: "Container responsive",
+      description: "responsive=\"container\" picks columns from the grid's own width, not the viewport.",
+      render: () => (
+        <div className="w-[400px] mx-auto">
+          <StatGrid responsive="container" columns={3} items={withSparklines.slice(0, 3).map((i) => ({ label: i.label, value: i.value }))} />
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      render: () => (
+        <div className="w-80 mx-auto flex flex-col gap-4">
+          <StatGrid density="compact" columns={3} items={stress} />
+          <StatGrid density="compact" columns={3} items={[]} />
+          <StatGrid responsive="container" columns={2} size="sm" items={stress.slice(0, 1)} />
         </div>
       ),
     },
