@@ -8,7 +8,7 @@ import { Switch } from "../switch";
 
 function AdvancedDemo() {
   return (
-    <div className="max-w-md">
+    <div className="mx-auto max-w-md">
       <Collapsible title="Advanced options">
         <div className="flex flex-col gap-3 pt-2 ps-6">
           <div className="flex flex-col gap-1">
@@ -33,7 +33,7 @@ function AdvancedDemo() {
 function ControlledDemo() {
   const [open, setOpen] = useState(true);
   return (
-    <div className="flex max-w-md flex-col gap-3">
+    <div className="mx-auto flex max-w-md flex-col gap-3">
       <div className="flex items-center gap-3">
         <Button size="sm" variant="secondary" onClick={() => setOpen((o) => !o)}>
           {open ? "Collapse from outside" : "Expand from outside"}
@@ -60,7 +60,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Default open",
       render: () => (
-        <div className="max-w-md">
+        <div className="mx-auto max-w-md">
           <Collapsible title="Output format" defaultOpen>
             <p className="pt-2 ps-6 text-sm text-fg">FLAC, 16-bit / 44.1 kHz, with embedded cover art.</p>
           </Collapsible>
@@ -70,7 +70,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Disabled",
       render: () => (
-        <div className="max-w-md">
+        <div className="mx-auto max-w-md">
           <Collapsible title="Advanced options (unavailable while exporting)" disabled>
             <p className="pt-2 ps-6 text-sm text-fg">Not reachable.</p>
           </Collapsible>
@@ -80,7 +80,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Stress",
       render: () => (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col items-center gap-3">
           <div className="w-80">
             <Collapsible title={longTitle} defaultOpen>
               <p className="pt-2 ps-6 text-sm text-fg wrap-anywhere">{unbroken}</p>

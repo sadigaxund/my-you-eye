@@ -72,7 +72,7 @@ function SortDemo() {
 function StressDemo() {
   const [on, setOn] = useState(true);
   return (
-    <div className="w-80">
+    <div className="flex justify-center">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="secondary">Open stress menu</Button>

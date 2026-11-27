@@ -17,7 +17,7 @@ const entry: ShowcaseEntry = {
         const nodeBoxClass = "absolute flex items-center justify-center rounded-ui-sm border border-border bg-surface text-xs font-medium text-fg";
         const boxStyle = (r: typeof api) => ({ left: r.x, top: r.y, width: r.width, height: r.height });
         return (
-          <div className="relative" style={{ width: 460, height: 260 }}>
+          <div className="relative mx-auto" style={{ width: 460, height: 260 }}>
             <div className={nodeBoxClass} style={boxStyle(api)}>api</div>
             <div className={nodeBoxClass} style={boxStyle(queue)}>queue</div>
             <div className={nodeBoxClass} style={boxStyle(cache)}>cache</div>
@@ -38,7 +38,7 @@ const entry: ShowcaseEntry = {
       name: "Parallel edges (automatic bundling)",
       description: "Three edges between the same two points would overlap into one indistinguishable stroke, so ConnectionLayer spots the shared endpoint pair and fans them out itself (bundleParallelEdges, on by default), which saves the call site any offset math.",
       render: () => (
-        <div className="relative" style={{ width: 320, height: 100 }}>
+        <div className="relative mx-auto" style={{ width: 320, height: 100 }}>
           <ConnectionLayer
             edges={[
               { id: "req", from: { x: 20, y: 50 }, to: { x: 300, y: 50 }, variant: "straight", state: "connected", arrowhead: true, label: "request" },
@@ -52,7 +52,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Edge states share the same visual language as ConnectionLine",
       render: () => (
-        <div className="relative" style={{ width: 300, height: 140 }}>
+        <div className="relative mx-auto" style={{ width: 300, height: 140 }}>
           <ConnectionLayer
             edges={[
               { id: "default", from: { x: 10, y: 15 }, to: { x: 290, y: 15 }, state: "default" },

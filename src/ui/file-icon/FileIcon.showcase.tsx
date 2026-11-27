@@ -45,7 +45,7 @@ const entry: ShowcaseEntry = {
           return undefined;
         };
         return (
-          <div className="flex flex-col items-start gap-2 text-sm">
+          <div className="mx-auto flex w-fit flex-col items-start gap-2 text-sm">
             <span className="flex items-center gap-2"><FileIcon name="readme.md" resolve={mdResolver} /> readme.md</span>
             <span className="flex items-center gap-2"><FileIcon name="package.json" resolve={mdResolver} /> package.json</span>
             <span className="flex items-center gap-2"><FileIcon name="main.tsx" resolve={mdResolver} /> main.tsx (fallback)</span>

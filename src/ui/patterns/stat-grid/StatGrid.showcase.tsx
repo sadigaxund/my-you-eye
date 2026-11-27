@@ -90,6 +90,18 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Alignment",
+      description: "align places tile content at the start (default), centre or end edge; logical, so RTL follows.",
+      render: () => (
+        <div className="flex flex-col gap-4">
+          <StatGrid align="start" columns={3} items={withSparklines} />
+          <StatGrid align="center" columns={3} items={withSparklines} />
+          <StatGrid align="end" columns={3} items={withSparklines} />
+          <StatGrid align="center" density="compact" columns={3} items={cache} />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       render: () => (
         <div className="w-80 mx-auto flex flex-col gap-4">

@@ -30,7 +30,7 @@ export const longValueDemos: ShowcaseDemo[] = [
     name: "Long leaf value",
     description: "A ~250-character leaf value truncates with an ellipsis instead of squeezing its key to zero.",
     render: () => (
-      <div className="max-w-md px-2">
+      <div className="mx-auto max-w-md px-2">
         <TreeView data={longValueData} defaultExpandedDepth={1} />
       </div>
     ),

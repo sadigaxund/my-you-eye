@@ -68,7 +68,7 @@ const entry: ShowcaseEntry = {
       name: "Stress",
       description: "Long labels and messages inside a w-80 container, stacked and inline.",
       render: () => (
-        <div className="flex flex-wrap gap-8">
+        <div className="flex flex-wrap justify-center gap-8">
           <div className="w-80">
             <FormField
               label="LabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabel"

@@ -20,7 +20,7 @@ const titleCase = (v: string) => v.replace(/\b\w/g, (c) => c.toUpperCase());
 function BasicDemo() {
   const [value, setValue] = useState<string[]>(["Burial", "Four Tet"]);
   return (
-    <div className="w-96 max-w-full space-y-2">
+    <div className="mx-auto w-96 max-w-full space-y-2">
       <TagInput value={value} onChange={setValue} suggest={suggestArtists} placeholder="Add artists" aria-label="Artists" />
       <p className="text-xs text-muted">Enter, Tab or a comma adds. Backspace removes the last chip; click a chip to edit it.</p>
     </div>
@@ -30,7 +30,7 @@ function BasicDemo() {
 function SeparatorsDemo() {
   const [value, setValue] = useState<string[]>([]);
   return (
-    <div className="w-96 max-w-full space-y-2">
+    <div className="mx-auto w-96 max-w-full space-y-2">
       <TagInput
         value={value}
         onChange={setValue}
@@ -47,7 +47,7 @@ function SeparatorsDemo() {
 function NotCreatableDemo() {
   const [value, setValue] = useState<string[]>(["Ambient"]);
   return (
-    <div className="w-96 max-w-full">
+    <div className="mx-auto w-96 max-w-full">
       <TagInput value={value} onChange={setValue} suggest={suggestGenres} creatable={false} placeholder="Pick from the list" aria-label="Genre" />
     </div>
   );
@@ -59,7 +59,7 @@ function SizesDemo() {
   const [c, setC] = useState<string[]>(["Burial"]);
   const [d, setD] = useState<string[]>(["Dub Techno"]);
   return (
-    <div className="w-96 max-w-full space-y-3">
+    <div className="mx-auto w-96 max-w-full space-y-3">
       <TagInput size="sm" value={a} onChange={setA} placeholder="Small" aria-label="Small" />
       <TagInput size="md" value={b} onChange={setB} tone="primary" placeholder="Medium, primary" aria-label="Primary" />
       <TagInput size="md" value={c} onChange={setC} tone="success" aria-label="Success" />
@@ -73,7 +73,7 @@ function StressDemo() {
   const [b, setB] = useState<string[]>(["Ambient", "Drum and Bass", "Dream Pop", "Dub Techno", "Electro Swing", "Post-Rock", "Shoegaze", "IDM", "Trip Hop", "Downtempo", "Glitch"]);
   const [c, setC] = useState<string[]>([]);
   return (
-    <div className="w-80 space-y-3">
+    <div className="mx-auto w-80 space-y-3">
       <TagInput value={a} onChange={setA} suggest={suggestGenres} aria-label="Long values" />
       <TagInput value={b} onChange={setB} size="sm" aria-label="Many chips" />
       <TagInput value={c} onChange={setC} placeholder="Empty" aria-label="Empty" />
@@ -93,7 +93,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Disabled",
       render: () => (
-        <div className="w-96 max-w-full">
+        <div className="mx-auto w-96 max-w-full">
           <TagInput value={["Ambient", "Shoegaze"]} onChange={() => {}} disabled aria-label="Genres" />
         </div>
       ),

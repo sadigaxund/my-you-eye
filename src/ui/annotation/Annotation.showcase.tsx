@@ -40,7 +40,7 @@ const entry: ShowcaseEntry = {
       description:
         "containerWidth is the only signal Annotation needs to flip: a label that would run past that edge on `side` renders on the opposite side instead.",
       render: () => (
-        <div className="relative rounded-ui border border-dashed border-border" style={{ width: 380, height: 160 }}>
+        <div className="relative mx-auto rounded-ui border border-dashed border-border" style={{ width: 380, height: 160 }}>
           <Annotation
             target={{ x: 40, y: 50 }}
             label="Flips right — would run off the left edge"
@@ -73,7 +73,7 @@ const entry: ShowcaseEntry = {
       description:
         "progress (0→1) strokes the leader line on via stroke-dashoffset for the first 60%, then fades the label in over the remaining 40%. It is a pure function of the prop and uses no CSS transition.",
       render: () => (
-        <div className="flex gap-6">
+        <div className="flex justify-center gap-6">
           <div className="relative rounded-ui border border-dashed border-border" style={{ width: 220, height: 140 }}>
             <Annotation target={{ x: 200, y: 100 }} label="Drawing…" side="left" progress={0.3} />
           </div>

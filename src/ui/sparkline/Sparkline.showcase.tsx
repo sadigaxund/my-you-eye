@@ -12,15 +12,15 @@ const entry: ShowcaseEntry = {
   demos: [
     {
       name: "Basic",
-      render: () => <Sparkline data={trendUp} />,
+      render: () => <div className="flex justify-center"><Sparkline data={trendUp} /></div>,
     },
     {
       name: "Area fill",
-      render: () => <Sparkline data={trendUp} area />,
+      render: () => <div className="flex justify-center"><Sparkline data={trendUp} area /></div>,
     },
     {
       name: "Downward trend, danger token",
-      render: () => <Sparkline data={trendDown} token="chart-8" area />,
+      render: () => <div className="flex justify-center"><Sparkline data={trendDown} token="chart-8" area /></div>,
     },
     {
       name: "Inside StatCard",
@@ -35,11 +35,11 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Empty",
-      render: () => <Sparkline data={[]} />,
+      render: () => <div className="flex justify-center"><Sparkline data={[]} /></div>,
     },
     {
       name: "Draw-on progress (50%)",
-      render: () => <Sparkline data={trendUp} area progress={0.5} />,
+      render: () => <div className="flex justify-center"><Sparkline data={trendUp} area progress={0.5} /></div>,
     },
   ],
 };

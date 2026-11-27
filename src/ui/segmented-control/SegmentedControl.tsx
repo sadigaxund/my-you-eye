@@ -23,12 +23,22 @@ const segmentedControlVariants = cva(
       xs: "h-5",
       sm: "h-7",
       md: "h-8",
+      lg: "h-10",
     },
   },
   defaultVariants: {
     size: "sm",
   },
 });
+
+// Icon-only: square segments (aspect-square, px-0) with a size-scaled icon.
+const ICON_ONLY_SEGMENT = "aspect-square px-0";
+const ICON_ONLY_ICON = {
+  xs: "[&>svg]:size-3",
+  sm: "[&>svg]:size-4",
+  md: "[&>svg]:size-4",
+  lg: "[&>svg]:size-5",
+} as const;
 
 const segmentedSegmentVariants = cva(
   // Native <input type="radio"> inside the label carries the semantics and
@@ -41,6 +51,7 @@ const segmentedSegmentVariants = cva(
         xs: "px-1.5 text-xs",
         sm: "px-2.5 text-sm",
         md: "px-3 text-sm",
+        lg: "px-4 text-sm",
       },
     },
     defaultVariants: {
@@ -50,9 +61,11 @@ const segmentedSegmentVariants = cva(
 );
 
 /**
- * Heights: `xs` 20px, `sm` 28px (default), `md` 32px. Note the names do not
- * line up with Button/Input (`sm` 32px, `md` 40px): `md` here (32px) matches
- * Button/Input `size="sm"`. Heights are intentionally unchanged.
+ * Heights: `xs` 20px, `sm` 28px (default), `md` 32px, `lg` 40px. The names do
+ * not line up with Button/Input (`sm` 32px, `md` 40px): `md` here matches
+ * Button/Input `size="sm"`, and `lg` (40px) matches Button/Input `size="md"`.
+ * With `iconOnly`, segments are square (width = height of the inner track)
+ * and the icon scales with the size: xs 12px, sm/md 16px, lg 20px.
  */
 export interface SegmentedControlProps<T extends string>
   extends React.HTMLAttributes<HTMLDivElement>,
@@ -109,6 +122,7 @@ function SegmentedControlInner<T extends string>(
             key={option.value}
             className={cn(
               segmentedSegmentVariants({ size }),
+              iconOnly && ICON_ONLY_SEGMENT,
               scrollable && "shrink-0 whitespace-nowrap",
               active ? "bg-primary/15 font-medium text-primary" : "",
               option.disabled && "cursor-not-allowed opacity-40 hover:text-muted",
@@ -124,7 +138,7 @@ function SegmentedControlInner<T extends string>(
               className="sr-only"
             />
             {option.icon && (
-              <span aria-hidden="true" className="[&>svg]:size-3.5">
+              <span aria-hidden="true" className={iconOnly ? cn("flex", ICON_ONLY_ICON[size ?? "sm"]) : "[&>svg]:size-3.5"}>
                 {option.icon}
               </span>
             )}

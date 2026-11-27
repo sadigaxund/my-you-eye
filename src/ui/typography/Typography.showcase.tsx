@@ -33,7 +33,7 @@ const entry: ShowcaseEntry = {
       name: "Prose block",
       description: "Typography is the vertical-rhythm wrapper: it applies the shared space-y-4 stack so headings, paragraphs and lists sit at one consistent interval.",
       render: () => (
-        <Typography className="max-w-prose">
+        <Typography className="mx-auto max-w-prose">
           <h2 className="text-2xl font-semibold text-fg">Release notes — 0.3.2</h2>
           <p className="text-sm text-muted">
             Canvas nodes now read their corner radius from a dedicated token, so no theme can
@@ -67,7 +67,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Text sizes",
       render: () => (
-        <div className="space-y-2">
+        <div className="mx-auto w-fit space-y-2">
           {[["xs", "0.75rem"], ["sm", "0.875rem"], ["base", "1rem"], ["lg", "1.125rem"], ["xl", "1.25rem"], ["2xl", "1.5rem"]].map(([name, rem]) => (
             <div key={name} className="flex items-baseline gap-4">
               <code className="text-xs text-muted w-20 shrink-0">text-{name} ({rem})</code>
@@ -99,7 +99,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Radius & spacing",
       render: () => (
-        <div className="space-y-4">
+        <div className="mx-auto w-fit space-y-4">
           <div>
             <p className="text-xs text-muted mb-2">Border radius</p>
             <div className="flex items-end gap-4">
