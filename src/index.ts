@@ -26,6 +26,8 @@ export type { LayoutNode, LayoutEdge, LayoutPosition, LayeredOptions, GridOption
 // ---------------------------------------------------------------------------
 // Inputs — form controls and anything the user types into or picks from.
 // ---------------------------------------------------------------------------
+export { AutocompleteInput } from "./ui/autocomplete-input";
+export type { AutocompleteInputProps } from "./ui/autocomplete-input";
 export { Button, buttonVariants } from "./ui/button";
 export type { ButtonProps } from "./ui/button";
 export { Checkbox, checkboxVariants } from "./ui/checkbox";
@@ -69,6 +71,8 @@ export { Slider, sliderTrackVariants } from "./ui/slider";
 export type { SliderProps } from "./ui/slider";
 export { Switch, switchVariants } from "./ui/switch";
 export type { SwitchProps } from "./ui/switch";
+export { TagInput } from "./ui/tag-input";
+export type { TagInputProps } from "./ui/tag-input";
 export { Textarea, textareaVariants } from "./ui/textarea";
 export type { TextareaProps } from "./ui/textarea";
 
@@ -199,7 +203,7 @@ export {
   DropdownSubmenuContent,
 } from "./ui/dropdown-menu";
 export type { DropdownMenuItemProps, DropdownMenuCheckboxItemProps, DropdownMenuRadioItemProps } from "./ui/dropdown-menu";
-export { Popover, PopoverTrigger, PopoverContent, PopoverClose } from "./ui/popover";
+export { Popover, PopoverTrigger, PopoverAnchor, PopoverContent, PopoverClose } from "./ui/popover";
 export { TooltipProvider, Tooltip, TooltipContent } from "./ui/tooltip";
 
 // ---------------------------------------------------------------------------

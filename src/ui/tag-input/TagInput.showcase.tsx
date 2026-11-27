@@ -1,0 +1,104 @@
+import { useState } from "react";
+import type { ShowcaseEntry } from "../../showcase/types";
+import { TagInput } from ".";
+
+const ARTISTS = ["Aphex Twin", "Boards of Canada", "Brian Eno", "Burial", "Four Tet", "Jon Hopkins", "Floating Points", "Autechre"];
+const GENRES = ["Ambient", "Drum and Bass", "Dream Pop", "Dub Techno", "Electro Swing", "Post-Rock", "Shoegaze"];
+const LONG_TOKEN = "x".repeat(220);
+
+// Fake async source for the demos: resolves after a short delay, like a server.
+const fakeSuggest = (source: string[]) => (query: string): Promise<string[]> =>
+  new Promise((resolve) => {
+    setTimeout(() => resolve(source.filter((s) => s.toLowerCase().includes(query.toLowerCase()))), 250);
+  });
+
+const suggestArtists = fakeSuggest(ARTISTS);
+const suggestGenres = fakeSuggest(GENRES);
+
+const titleCase = (v: string) => v.replace(/\b\w/g, (c) => c.toUpperCase());
+
+function BasicDemo() {
+  const [value, setValue] = useState<string[]>(["Burial", "Four Tet"]);
+  return (
+    <div className="w-96 max-w-full space-y-2">
+      <TagInput value={value} onChange={setValue} suggest={suggestArtists} placeholder="Add artists" aria-label="Artists" />
+      <p className="text-xs text-muted">Enter, Tab or a comma adds. Backspace removes the last chip; click a chip to edit it.</p>
+    </div>
+  );
+}
+
+function SeparatorsDemo() {
+  const [value, setValue] = useState<string[]>([]);
+  return (
+    <div className="w-96 max-w-full space-y-2">
+      <TagInput
+        value={value}
+        onChange={setValue}
+        separators={[",", ";"]}
+        normalize={titleCase}
+        placeholder="Paste: shoegaze, dream pop; post-rock"
+        aria-label="Genres"
+      />
+      <p className="text-xs text-muted">Comma and semicolon split; values are Title Cased; duplicates ignored.</p>
+    </div>
+  );
+}
+
+function NotCreatableDemo() {
+  const [value, setValue] = useState<string[]>(["Ambient"]);
+  return (
+    <div className="w-96 max-w-full">
+      <TagInput value={value} onChange={setValue} suggest={suggestGenres} creatable={false} placeholder="Pick from the list" aria-label="Genre" />
+    </div>
+  );
+}
+
+function SizesDemo() {
+  const [a, setA] = useState<string[]>(["Shoegaze", "Dream Pop"]);
+  const [b, setB] = useState<string[]>(["Ambient"]);
+  const [c, setC] = useState<string[]>(["Burial"]);
+  const [d, setD] = useState<string[]>(["Dub Techno"]);
+  return (
+    <div className="w-96 max-w-full space-y-3">
+      <TagInput size="sm" value={a} onChange={setA} placeholder="Small" aria-label="Small" />
+      <TagInput size="md" value={b} onChange={setB} tone="primary" placeholder="Medium, primary" aria-label="Primary" />
+      <TagInput size="md" value={c} onChange={setC} tone="success" aria-label="Success" />
+      <TagInput size="md" value={d} onChange={setD} tone="warning" aria-label="Warning" aria-invalid />
+    </div>
+  );
+}
+
+function StressDemo() {
+  const [a, setA] = useState<string[]>([LONG_TOKEN, "Boards of Canada", "A very long genre label that keeps going well past the width of the field"]);
+  const [b, setB] = useState<string[]>(["Ambient", "Drum and Bass", "Dream Pop", "Dub Techno", "Electro Swing", "Post-Rock", "Shoegaze", "IDM", "Trip Hop", "Downtempo", "Glitch"]);
+  const [c, setC] = useState<string[]>([]);
+  return (
+    <div className="w-80 space-y-3">
+      <TagInput value={a} onChange={setA} suggest={suggestGenres} aria-label="Long values" />
+      <TagInput value={b} onChange={setB} size="sm" aria-label="Many chips" />
+      <TagInput value={c} onChange={setC} placeholder="Empty" aria-label="Empty" />
+    </div>
+  );
+}
+
+const entry: ShowcaseEntry = {
+  title: "TagInput",
+  group: "inputs",
+  description: "Chip input with async suggestions, creation, paste splitting and edit-on-click.",
+  demos: [
+    { name: "Basic", render: () => <BasicDemo /> },
+    { name: "Separators & paste", render: () => <SeparatorsDemo /> },
+    { name: "Not creatable", render: () => <NotCreatableDemo /> },
+    { name: "Sizes & tones", render: () => <SizesDemo /> },
+    {
+      name: "Disabled",
+      render: () => (
+        <div className="w-96 max-w-full">
+          <TagInput value={["Ambient", "Shoegaze"]} onChange={() => {}} disabled aria-label="Genres" />
+        </div>
+      ),
+    },
+    { name: "Stress", render: () => <StressDemo /> },
+  ],
+};
+export default entry;

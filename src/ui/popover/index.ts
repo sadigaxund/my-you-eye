@@ -1,1 +1,1 @@
-export { Popover, PopoverTrigger, PopoverContent, PopoverClose } from "./Popover";
+export { Popover, PopoverTrigger, PopoverAnchor, PopoverContent, PopoverClose } from "./Popover";
