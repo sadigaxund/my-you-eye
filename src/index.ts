@@ -131,6 +131,8 @@ export { Kbd } from "./ui/kbd";
 export type { KbdProps } from "./ui/kbd";
 export { Markdown, renderInline } from "./ui/markdown";
 export type { MarkdownProps } from "./ui/markdown";
+export { MediaRow, mediaRowVariants } from "./ui/patterns/media-row";
+export type { MediaRowProps } from "./ui/patterns/media-row";
 export { ScrollArea, scrollAreaVariants } from "./ui/scroll-area";
 export type { ScrollAreaProps } from "./ui/scroll-area";
 export { Separator, separatorVariants } from "./ui/separator";
