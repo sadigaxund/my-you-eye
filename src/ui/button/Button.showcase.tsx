@@ -170,6 +170,12 @@ const entry: ShowcaseEntry = {
           <Button variant="danger" loading>
             Deleting
           </Button>
+          <Button variant="secondary" size="icon-sm" loading aria-label="Play (buffering)">
+            <svg viewBox="0 0 10 10" className="size-3 fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>
+          </Button>
+          <Button variant="primary" size="icon-lg" shape="round" loading aria-label="Play (buffering)">
+            <svg viewBox="0 0 10 10" className="size-6 fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>
+          </Button>
         </div>
       ),
     },
