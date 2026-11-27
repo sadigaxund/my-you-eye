@@ -248,6 +248,10 @@
   --font-comic: "Comic Sans MS", "Chalkboard SE", "Patrick Hand", "Marker Felt", cursive, sans-serif;
   --font-plus-jakarta: "Plus Jakarta Sans", "system-ui", sans-serif;
   --text-xs: 0.75rem;
+  /* CodeBlock text size (#54). A callers-overridable hook: set
+     `--code-block-font-size` on the block or any ancestor to resize the code
+     (and its line-number gutter) in lockstep; unset it defaults to text-xs. */
+  --code-block-font-size: var(--text-xs);
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
