@@ -26,6 +26,8 @@ export type { LayoutNode, LayoutEdge, LayoutPosition, LayeredOptions, GridOption
 // ---------------------------------------------------------------------------
 // Inputs — form controls and anything the user types into or picks from.
 // ---------------------------------------------------------------------------
+export { AutocompleteInput } from "./ui/autocomplete-input";
+export type { AutocompleteInputProps } from "./ui/autocomplete-input";
 export { Button, buttonVariants } from "./ui/button";
 export type { ButtonProps } from "./ui/button";
 export { Checkbox, checkboxVariants } from "./ui/checkbox";

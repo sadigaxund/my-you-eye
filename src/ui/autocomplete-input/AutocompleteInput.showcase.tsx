@@ -1,0 +1,96 @@
+import { useState } from "react";
+import type { ShowcaseEntry } from "../../showcase/types";
+import { AutocompleteInput } from ".";
+import { Input } from "../input";
+import { Button } from "../button";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "../dialog";
+
+const YEARS = ["1998", "1999", "2001", "2004", "2008", "2011", "2015", "2019", "2023"];
+const GENRES = ["Ambient", "Drum and Bass", "Dream Pop", "Dub Techno", "Electro Swing", "Post-Rock", "Shoegaze"];
+const LONG_TOKEN = "x".repeat(220);
+
+// Fake async source for the demos: resolves after a short delay, like a server.
+const fakeSuggest = (source: string[]) => (query: string): Promise<string[]> =>
+  new Promise((resolve) => {
+    setTimeout(() => resolve(source.filter((s) => s.toLowerCase().includes(query.toLowerCase()))), 250);
+  });
+
+const suggestGenres = fakeSuggest(GENRES);
+const suggestYears = fakeSuggest(YEARS);
+const suggestStress = fakeSuggest([
+  LONG_TOKEN,
+  "The longest realistic genre label anyone would ever type into a metadata field for a single track",
+  "Ambient",
+]);
+const suggestNone = fakeSuggest([]);
+
+function BasicDemo() {
+  const [value, setValue] = useState("");
+  return (
+    <div className="w-80 space-y-2">
+      <AutocompleteInput
+        value={value}
+        onValueChange={setValue}
+        suggest={suggestGenres}
+        placeholder="Genre"
+        aria-label="Genre"
+      />
+      <p className="text-xs text-muted">Value: {value || "(empty)"}. Free text stays valid when nothing matches.</p>
+    </div>
+  );
+}
+
+function DenseDemo() {
+  const [year, setYear] = useState("");
+  const [title, setTitle] = useState("");
+  return (
+    <div className="flex w-96 max-w-full items-center gap-2">
+      <Input size="sm" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" aria-label="Title" />
+      <AutocompleteInput size="sm" value={year} onValueChange={setYear} suggest={suggestYears} placeholder="Year" aria-label="Year" inputMode="numeric" />
+    </div>
+  );
+}
+
+function DialogDemo() {
+  const [value, setValue] = useState("");
+  return (
+    <Dialog>
+      <DialogTrigger asChild><Button variant="secondary">Edit genre</Button></DialogTrigger>
+      <DialogContent size="sm">
+        <DialogHeader>
+          <DialogTitle>Edit genre</DialogTitle>
+          <DialogDescription>Escape closes the suggestions first, then the dialog.</DialogDescription>
+        </DialogHeader>
+        <AutocompleteInput value={value} onValueChange={setValue} suggest={suggestGenres} placeholder="Genre" aria-label="Genre" />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function StressDemo() {
+  const [a, setA] = useState("");
+  const [b, setB] = useState(LONG_TOKEN);
+  const [c, setC] = useState("");
+  return (
+    <div className="w-80 space-y-3">
+      {/* Long suggestions truncate; the field keeps the 220-character token inside its box. */}
+      <AutocompleteInput value={a} onValueChange={setA} suggest={suggestStress} placeholder="Longest realistic label" aria-label="Long suggestions" />
+      <AutocompleteInput value={b} onValueChange={setB} suggest={suggestStress} aria-label="Unbroken token" invalid />
+      {/* Zero state: no suggestions means no popover at all. */}
+      <AutocompleteInput value={c} onValueChange={setC} suggest={suggestNone} placeholder="No suggestions" aria-label="Empty source" />
+    </div>
+  );
+}
+
+const entry: ShowcaseEntry = {
+  title: "AutocompleteInput",
+  group: "inputs",
+  description: "Free-text input with async suggestions; typed text stays valid even when nothing matches.",
+  demos: [
+    { name: "Basic", description: "Focus lists everything, typing filters, Enter picks the highlighted option.", render: () => <BasicDemo /> },
+    { name: "Dense row", description: "size sm sits flush next to an Input size sm.", render: () => <DenseDemo /> },
+    { name: "In a Dialog", render: () => <DialogDemo /> },
+    { name: "Stress", render: () => <StressDemo /> },
+  ],
+};
+export default entry;
