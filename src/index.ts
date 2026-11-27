@@ -390,6 +390,8 @@ export { FileTree } from "./ui/patterns/file-tree";
 export type { FileTreeProps, FileTreeNode, FileGitStatus } from "./ui/patterns/file-tree";
 export { FormField } from "./ui/patterns/form-field";
 export type { FormFieldProps } from "./ui/patterns/form-field";
+export { FormGrid } from "./ui/patterns/form-grid";
+export type { FormGridProps } from "./ui/patterns/form-grid";
 export { PageShell } from "./ui/patterns/page-shell";
 export type { PageShellProps } from "./ui/patterns/page-shell";
 export { SequenceDiagram } from "./ui/patterns/sequence-diagram";

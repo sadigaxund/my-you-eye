@@ -159,6 +159,12 @@
   --width-data-list-label-md: 9rem;
   --width-data-list-label-lg: 11rem;
 
+  /* FormGrid label-column widths (#86) — same grid-unit steps as DataList so a
+     form and a detail view side by side line up. */
+  --width-form-grid-label-sm: 8rem;
+  --width-form-grid-label-md: 9rem;
+  --width-form-grid-label-lg: 11rem;
+
   /* SettingsRow control-column widths (#34) — grid-unit multiples so a
      number field, a short enum, a text input and a textarea each get a
      width that matches their content instead of all stretching alike. */
