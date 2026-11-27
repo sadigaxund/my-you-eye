@@ -119,6 +119,56 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    {
+      name: "Grow + end-aligned meta",
+      description: "searchGrow fills spare row width; metaAlign=\"end\" pushes Clear all and the count right.",
+      render: () => (
+        <div className="flex justify-center">
+          <div className="w-full max-w-3xl">
+            <Toolbar
+              searchGrow
+              metaAlign="end"
+              search={<Input type="search" placeholder="Search library..." size="sm" />}
+              filters={
+                <>
+                  <Button size="sm" variant="secondary">Filter</Button>
+                  <Button size="sm" variant="secondary">Sort</Button>
+                </>
+              }
+              chips={[
+                { key: "genre", label: "Genre: Ambient", onRemove: () => undefined },
+                { key: "year", label: "Year: 2024", onRemove: () => undefined },
+                { key: "fav", label: "Favourites", onRemove: () => undefined },
+              ]}
+              onClearAll={() => undefined}
+              resultCount="812 tracks"
+            />
+          </div>
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      render: () => (
+        <div className="flex justify-center">
+          <div className="w-80 flex flex-col gap-4">
+            <Toolbar
+              searchGrow
+              metaAlign="end"
+              search={<Input type="search" placeholder="Search..." size="sm" />}
+              filters={<Button size="sm" variant="secondary">Filter</Button>}
+              chips={[
+                { key: "a", label: "Artist: An extremely long artist name that keeps going and going well past the edge" },
+                { key: "b", label: "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" },
+              ]}
+              onClearAll={() => undefined}
+              resultCount="12,408,112 tracks"
+            />
+            <Toolbar searchGrow metaAlign="end" search={<Input type="search" placeholder="Search..." size="sm" />} />
+          </div>
+        </div>
+      ),
+    },
   ],
 };
 export default entry;
