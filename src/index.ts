@@ -71,6 +71,8 @@ export { Slider, sliderTrackVariants } from "./ui/slider";
 export type { SliderProps } from "./ui/slider";
 export { Switch, switchVariants } from "./ui/switch";
 export type { SwitchProps } from "./ui/switch";
+export { TagInput } from "./ui/tag-input";
+export type { TagInputProps } from "./ui/tag-input";
 export { Textarea, textareaVariants } from "./ui/textarea";
 export type { TextareaProps } from "./ui/textarea";
 
