@@ -1,0 +1,130 @@
+import { forwardRef } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "../../../lib/cn";
+import { Image } from "../../image";
+
+const mediaRowVariants = cva(
+  "flex min-w-0 items-center rounded-ui border border-transparent pe-1 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)]",
+  {
+    variants: {
+      size: { sm: "", md: "" },
+      active: { true: "border-primary bg-primary-soft", false: "" },
+      interactive: { true: "hover:bg-surface-hover", false: "" },
+    },
+    compoundVariants: [{ active: true, interactive: true, class: "hover:bg-primary-soft" }],
+    defaultVariants: { size: "md", active: false, interactive: false },
+  },
+);
+
+const NoteIcon = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-1/2" aria-hidden="true">
+    <path d="M9 18V5l12-2v13" />
+    <circle cx="6" cy="18" r="3" />
+    <circle cx="18" cy="16" r="3" />
+  </svg>
+);
+
+/** Static equaliser bars (decorative). No animation, so nothing to gate on reduced motion. */
+const PlayingGlyph = (
+  <svg viewBox="0 0 16 16" fill="currentColor" className="size-1/2" aria-hidden="true">
+    <rect x="2" y="7" width="3" height="7" rx="1" />
+    <rect x="6.5" y="2" width="3" height="12" rx="1" />
+    <rect x="11" y="5" width="3" height="9" rx="1" />
+  </svg>
+);
+
+export interface MediaRowProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "onSelect">,
+    Pick<VariantProps<typeof mediaRowVariants>, "size"> {
+  title: string;
+  subtitle?: string;
+  cover?: string | null;
+  /** Shown when there is no cover or it fails to load. Default: a music note. */
+  fallbackIcon?: ReactNode;
+  coverShape?: "square" | "circle";
+  /** Leading position number. */
+  index?: number;
+  /** Duration, count... (tabular-nums, muted). */
+  meta?: ReactNode;
+  /** Rendered as siblings of the main button: clicking them never triggers `onSelect`. */
+  actions?: ReactNode;
+  /** Current item: `aria-current`, primary border and tinted background. */
+  active?: boolean;
+  /** Decorative activity glyph over the cover. */
+  playing?: boolean;
+  /** Without it the row is static (the main area is a div). */
+  onSelect?: () => void;
+  /** `title` attribute of the main area. */
+  hint?: string;
+}
+
+const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
+  (
+    { title, subtitle, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", onSelect, hint, className, ...props },
+    ref,
+  ) => {
+    const coverSize = size === "sm" ? "size-9" : "size-12";
+    const body = (
+      <>
+        {index != null && <span className="w-6 shrink-0 text-center text-sm tabular-nums text-muted">{index}</span>}
+        <span className={cn("relative block shrink-0", coverSize)}>
+          <Image
+            src={cover ?? ""}
+            alt=""
+            aspect="square"
+            radius={coverShape === "circle" ? "full" : "sm"}
+            className="size-full"
+            fallback={fallbackIcon ?? NoteIcon}
+          />
+          {playing && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-0 flex items-center justify-center bg-bg/60 text-primary",
+                coverShape === "circle" ? "rounded-full" : "rounded-ui-sm",
+              )}
+            >
+              {PlayingGlyph}
+            </span>
+          )}
+        </span>
+        {/* Text strategy: truncate (+ title with the full string). */}
+        <span className="flex min-w-0 flex-1 flex-col text-start">
+          <span className="truncate text-sm font-medium text-fg" title={title}>{title}</span>
+          {subtitle && <span className="truncate text-xs text-muted" title={subtitle}>{subtitle}</span>}
+        </span>
+        {meta != null && <span className="shrink-0 text-xs tabular-nums text-muted">{meta}</span>}
+      </>
+    );
+    const mainClass = "flex min-w-0 flex-1 items-center gap-3 p-1.5";
+    return (
+      <div
+        ref={ref}
+        data-active={active || undefined}
+        className={cn(mediaRowVariants({ size, active: !!active, interactive: !!onSelect }), className)}
+        {...props}
+      >
+        {onSelect ? (
+          <button
+            type="button"
+            title={hint}
+            aria-current={active ? "true" : undefined}
+            onClick={onSelect}
+            className={cn(mainClass, "cursor-pointer rounded-ui focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset")}
+          >
+            {body}
+          </button>
+        ) : (
+          <div title={hint} aria-current={active ? "true" : undefined} className={mainClass}>
+            {body}
+          </div>
+        )}
+        {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
+      </div>
+    );
+  },
+);
+MediaRow.displayName = "MediaRow";
+
+export { MediaRow, mediaRowVariants };

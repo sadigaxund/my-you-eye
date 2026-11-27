@@ -12,7 +12,7 @@
     "build:lib": "tsup",
     "prebuild:lib": "node scripts/gen-manifest.mjs",
     "postbuild:lib": "node scripts/copy-styles.mjs",
-    "validate": "tsc -p tsconfig.app.json --noEmit && eslint . && node scripts/check-showcase.mjs && node scripts/check-exports.mjs && node scripts/check-motion.mjs && node scripts/check-themes.mjs && node scripts/check-contrast.mjs && npm run build:lib && vite build && node scripts/check-tokens.mjs && node scripts/copy-styles.mjs && node scripts/audit.mjs",
+    "validate": "tsc -p tsconfig.app.json --noEmit && eslint . && node scripts/check-showcase.mjs && node scripts/check-exports.mjs && node scripts/check-motion.mjs && node scripts/check-themes.mjs && node scripts/check-contrast.mjs && npm run build:lib && vite build && node scripts/check-bundle-size.mjs && node scripts/check-tokens.mjs && node scripts/copy-styles.mjs && node scripts/audit.mjs",
     "audit": "node scripts/audit.mjs",
     "release": "node scripts/release.mjs",
     "skills:init": "node bin/my-you-eye.mjs skills:init",
@@ -97,11 +97,11 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dompurify": "^3.4.13",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
     "tailwind-merge": "^3.2.0"
   },
   "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
     "@remotion/player": "^4.0.0",
     "@remotion/transitions": "^4.0.0",
     "remotion": "^4.0.0"
@@ -130,6 +130,8 @@
     "eslint": "^9.25.0",
     "husky": "^9.1.7",
     "lint-staged": "^15.5.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
     "remotion": "^4.0.507",
     "tailwindcss": "^4.1.0",
     "tsup": "^8.4.0",

@@ -14,7 +14,7 @@ import { VideoRoot } from "my-you-eye/video";
 import "my-you-eye/styles.css";
 ```
 
-**134 components** across 13 groups and 4 tiers (`ui` / `motion` / `scenes` / `present`).
+**146 components** across 13 groups and 4 tiers (`ui` / `motion` / `scenes` / `present`).
 
 ## Video schema
 
@@ -582,6 +582,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLUListElement>, "children">
 | `CheckboxTree` | `my-you-eye` | — | Publish-style picker |
 | `DataList` | `my-you-eye` | striped: **false** / true | Density (normal vs compact), Striped, Label width, Alignment, Scrolling |
 | `DataTable` | `my-you-eye` | variant: **default** / striped<br>density: compact / **normal** | Default, Striped, Scrolling + sticky header, Alignment, Truncation, Row click & actions, Empty state |
+| `SortableList` | `my-you-eye` | — | Playlists, Disabled, Empty, Stress |
 | `Table` | `my-you-eye` | variant: **default** / striped | Composition, Variants, Density, Truncation & expand, Sticky header |
 | `Timeline` | `my-you-eye` | — | Horizontal — single lane, Horizontal — lanes, Spans — events with a duration, Shared scale across lanes, Label placement, Density, Progress (playhead reveal), Vertical — single lane, Vertical — lanes |
 | `TreeList` | `my-you-eye` | density: compact / **normal** | Vault browser |
@@ -648,6 +649,21 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `actionsWidth?` | `string` | Width of the trailing actions column under layout="fixed" (any CSS width: "10%", "8rem"). |
 | `emptyState?` | `ReactNode` | Rendered in place of rows when `rows` is empty. |
 
+#### `SortableList`
+
+Also accepts everything from `Omit<HTMLAttributes<HTMLUListElement>, "children" \| "aria-label">`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `items` | `T[]` | — |
+| `getKey` | `(item: T) => string` | — |
+| `renderItem` | `(item: T, state: SortableItemState) => ReactNode` | — |
+| `onReorder` | `(from: number, to: number) => void` | Called once per move: final indices for a pointer drag, intermediate ones for the keyboard. |
+| `getLabel?` | `(item: T) => string` | Handle names and announcements. |
+| `label` | `string` | Accessible name of the list. |
+| `disabled?` | `boolean` | — |
+| `empty?` | `ReactNode` | Rendered instead of the list when `items` is empty. |
+
 #### `Table`
 
 Also accepts everything from `HTMLAttributes<HTMLTableElement>`, `VariantProps<typeof tableVariants>`.
@@ -707,9 +723,22 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children" \|
 
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
+| `AmbientBackdrop` | `my-you-eye` | — | Now playing card, Cross-fade, Overrides, With TexturedSurface, Empty src, Stress |
 | `TexturedSurface` | `my-you-eye` | variant: elevated / **surface**<br>radius: **default** / lg / none / sm | Tuner, Paper grain, Frosted glass, Brushed aluminium, Paper grain — full matrix, Frosted glass — full matrix, Brushed aluminium — full matrix, Theme-driven, Nested inline → theme, Composed |
 
 ### decorators — props
+
+#### `AmbientBackdrop`
+
+Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `src?` | `string \| null` | Image url. |
+| `blur?` | `number \| string` | Blur radius. |
+| `dim?` | `number` | Brightness multiplier, 0-1. |
+| `saturate?` | `number` | Saturation multiplier. |
+| `overlay?` | `number` | Opacity (0-1) of the `--color-bg` overlay that keeps text legible. |
 
 #### `TexturedSurface`
 
@@ -726,18 +755,24 @@ Also accepts everything from `VariantProps<typeof texturedSurfaceVariants>`, `Om
 
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
+| `ActionBar` | `my-you-eye` | variant: **elevated** / flat | In a scrolling container, With progress, With offset, Flat, Stress |
 | `Avatar` | `my-you-eye` | size: lg / **md** / sm | Sizes, Fallback variants, With image, With ring, With status dot |
 | `Badge` | `my-you-eye` | variant: danger / **neutral** / primary / success / warning<br>tone: soft / **solid** | Variants (solid), Variants (soft), Long label |
-| `Card` | `my-you-eye` | variant: **default** / elevated / outlined | Variants, With footer actions, Size |
-| `CodeBlock` | `my-you-eye` | variant: **default** / elevated | Bare (no header, no language), Language-only (badge overlay, no header bar), With header + language, Elevated, Line numbers, No wrap (horizontal scroll), Syntax highlighting (TS), Line highlights, Line highlights (implicit gutter), Multi-color highlights, Substring highlights, Substring highlights on a long line (wrap forced off), Merged highlights, Focus range (dims everything outside it), Bare (embedded in another surface), Syntax highlighting (CSS / HTML / SQL / YAML / Python), Pre-tokenised lines, Extending the built-in tokenizer |
+| `Card` | `my-you-eye` | variant: **default** / elevated / outlined | Variants, Content only, With footer actions, Size |
+| `CodeBlock` | `my-you-eye` | variant: **default** / elevated<br>size: inherit / sm / **xs** | Bare (no header, no language), Language-only (badge overlay, no header bar), With header + language, Elevated, Line numbers, No wrap (horizontal scroll), Syntax highlighting (TS), Line highlights, Line highlights (implicit gutter), Multi-color highlights, Substring highlights, Substring highlights on a long line (wrap forced off), Merged highlights, Focus range (dims everything outside it), Bare (embedded in another surface), Syntax highlighting (CSS / HTML / SQL / YAML / Python), Sizes, Stress, Pre-tokenised lines, Extending the built-in tokenizer |
+| `Collapsible` | `my-you-eye` | — | Advanced options, Controlled, Default open, Disabled, Stress |
 | `DeviceFrame` | `my-you-eye` | variant: **browser** / phone / window | Browser, Window, Phone |
 | `DiffBlock` | `my-you-eye` | variant: **default** / elevated | Unified, Unified — word diff, Unified — word diff, heavily rewritten lines, Split, Split — word diff, Elevated |
 | `DiffStatChip` | `my-you-eye` | size: md / **sm** | Sizes, In context |
 | `EmptyState` | `my-you-eye` | — | Default, With icon and action |
 | `FileIcon` | `my-you-eye` | — | Neutral defaults, Custom resolver |
-| `Image` | `my-you-eye` | fit: contain / **cover** / fill / none / scaleDown<br>radius: full / lg / **md** / none / sm<br>aspect: **auto** / square / tall / video / wide<br>bordered: true<br>shadowed: true | Fit modes, Border radius, Aspect ratio, Styles, With caption |
+| `Image` | `my-you-eye` | fit: contain / **cover** / fill / none / scaleDown<br>radius: full / lg / **md** / none / sm<br>aspect: **auto** / square / tall / video / wide<br>bordered: true<br>shadowed: true | Fit modes, Border radius, Aspect ratio, Styles, With caption, Fallback, Stress |
 | `Kbd` | `my-you-eye` | — | Default, Combinations |
 | `Markdown` | `my-you-eye` | — | Rendered markdown |
+| `Marquee` | `my-you-eye` | — | Fits, Clipped, Speed, Resizable container, Stress |
+| `MediaCard` | `my-you-eye` | active: **false** / true<br>interactive: **false** / true | Albums grid, Artists, With play overlay, Stress |
+| `MediaGrid` | `my-you-eye` | — | Default, Min card width, Empty, Stress |
+| `MediaRow` | `my-you-eye` | size: **md** / sm<br>active: **false** / true<br>interactive: **false** / true | Track list, Active & playing, Static rows, Circle covers, Stress |
 | `ScrollArea` | `my-you-eye` | orientation: **both** / horizontal / vertical | Vertical scroll, Horizontal scroll, Both axes, Rounded corners (radius on ScrollArea itself, not a wrapper), Edge fade |
 | `Separator` | `my-you-eye` | orientation: **horizontal** / vertical | Horizontal, Vertical, Border tiers |
 | `StatusDot` | `my-you-eye` | variant: danger / info / **neutral** / success / warning<br>size: **md** / sm | Variants, Sizes, Pulsing |
@@ -746,6 +781,16 @@ Also accepts everything from `VariantProps<typeof texturedSurfaceVariants>`, `Om
 | `VirtualList` | `my-you-eye` | — | 10,000 rows |
 
 ### display — props
+
+#### `ActionBar`
+
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "aria-label">`, `VariantProps<typeof actionBarVariants>`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `aria-label` | `string` | Accessible name of the region (required: the bar is a landmark). |
+| `offset?` | `string` | Extra distance from the bottom edge: any CSS length or var(). |
+| `progress?` | `ReactNode` | Slot drawn flush on the top edge (e.g. a thin progress line). |
 
 #### `Avatar`
 
@@ -785,6 +830,19 @@ Also accepts everything from `HTMLAttributes<HTMLPreElement>`, `VariantProps<typ
 | `lineId?` | `(lineNumber: number) => string` | Assigns an `id` to each rendered line's row element, keyed by its 1-based line number. |
 | `bare?` | `boolean` | Strips the persistent header bar (filename/language badge) and the block's own opaque background/border, leaving only a hover-revealed copy button in the corner. |
 | `tokens?` | `readonly HighlightedLine[]` | Pre-tokenised lines, bypassing the built-in tokenizer entirely — the escape hatch for a language outside `tokenizeCode`'s built-in set (an external Lezer/CM6 parser, for example). |
+
+#### `Collapsible`
+
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "children">`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `title` | `ReactNode` | Header content (the whole header is the toggle button). |
+| `children` | `ReactNode` | Always mounted; inert while closed, so typed state survives a close/reopen. |
+| `open?` | `boolean` | Controlled open state. |
+| `defaultOpen?` | `boolean` | — |
+| `onOpenChange?` | `(open: boolean) => void` | — |
+| `disabled?` | `boolean` | — |
 
 #### `DeviceFrame`
 
@@ -848,6 +906,8 @@ Also accepts everything from `ImgHTMLAttributes<HTMLImageElement>`, `VariantProp
 | Prop | Type | Description |
 |---|---|---|
 | `caption?` | `string` | — |
+| `fallback?` | `ReactNode` | Shown in place of the image when `src` is empty or the image fails to load. |
+| `onFallback?` | `() => void` | Called when the fallback is shown because the image failed to load (not for an empty `src`). |
 
 #### `Kbd`
 
@@ -860,6 +920,59 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
 | Prop | Type | Description |
 |---|---|---|
 | `content` | `string` | — |
+
+#### `Marquee`
+
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `children` | `string` | The single line of text. |
+| `speed?` | `number` | Scroll speed in px/s. |
+| `pauseOnHover?` | `boolean` | Pause while the pointer is over it (keyboard focus always pauses). |
+
+#### `MediaCard`
+
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "onSelect">`, `Pick<VariantProps<typeof mediaCardVariants>, "active">`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `title` | `string` | — |
+| `subtitle?` | `string` | — |
+| `cover?` | `string \| null` | — |
+| `fallbackIcon?` | `ReactNode` | Shown when there is no cover or it fails to load. |
+| `shape?` | `"square" \| "circle"` | — |
+| `overlayAction?` | `ReactNode` | Action over the cover (e.g. |
+| `onSelect?` | `() => void` | Without it the card is static (no button). |
+
+#### `MediaGrid`
+
+Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `children?` | `ReactNode` | — |
+| `empty?` | `ReactNode` | Shown instead of the grid when there are no children. |
+| `minCardWidth?` | `string` | Minimum card width (CSS length). |
+
+#### `MediaRow`
+
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "onSelect">`, `Pick<VariantProps<typeof mediaRowVariants>, "size">`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `title` | `string` | — |
+| `subtitle?` | `string` | — |
+| `cover?` | `string \| null` | — |
+| `fallbackIcon?` | `ReactNode` | Shown when there is no cover or it fails to load. |
+| `coverShape?` | `"square" \| "circle"` | — |
+| `index?` | `number` | Leading position number. |
+| `meta?` | `ReactNode` | Duration, count... (tabular-nums, muted). |
+| `actions?` | `ReactNode` | Rendered as siblings of the main button: clicking them never triggers `onSelect`. |
+| `active?` | `boolean` | Current item: `aria-current`, primary border and tinted background. |
+| `playing?` | `boolean` | Decorative activity glyph over the cover. |
+| `onSelect?` | `() => void` | Without it the row is static (the main area is a div). |
+| `hint?` | `string` | `title` attribute of the main area. |
 
 #### `ScrollArea`
 
@@ -919,10 +1032,10 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
 | `Alert` | `my-you-eye` | variant: danger / **info** / note / success / tip / warning<br>size: lg / **md** / sm / xl | Variants, With title, With icon, Size, Note & tip, Presentation size (xl) |
-| `Progress` | `my-you-eye` | variant: danger / **default** / success / warning | Variants, No label |
+| `Progress` | `my-you-eye` | variant: danger / **default** / success / warning<br>rounded: false / **true**<br>size: **md** / sm / xs | Variants, No label, Sizes, Segments, Flush on a card edge, Stress |
 | `Skeleton` | `my-you-eye` | shape: circle / rect / **text** | Shapes |
 | `Spinner` | `my-you-eye` | size: lg / **md** / sm | Sizes |
-| `Toast` | `my-you-eye` | variant: danger / **default** / success<br>tone: soft / **solid** | Placement, Limit and duration, Trigger toasts |
+| `Toast` | `my-you-eye` | variant: danger / **default** / success<br>tone: soft / **solid** | Placement, Limit and duration, Offset, Trigger toasts |
 
 ### feedback — props
 
@@ -937,12 +1050,14 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 
 #### `Progress`
 
-Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typeof barVariants>`.
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`, `Pick<VariantProps<typeof barVariants>, "variant">`, `VariantProps<typeof trackVariants>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `value` | `number` | — |
+| `value?` | `number` | Fill percentage 0-100. |
+| `segments?` | `ProgressSegment[]` | Equal-share cells in one track, each filled to its own percentage. `aria-valuenow` is the rounded mean. |
 | `label?` | `string` | — |
+| `showLabel?` | `boolean` | Show the label row. |
 
 #### `Skeleton`
 
@@ -966,30 +1081,47 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `limit?` | `number` | Max toasts shown at once; when exceeded the oldest are removed. |
 | `duration?` | `number` | Default auto-dismiss delay in ms (Radix default 5000). |
 | `label?` | `string` | Accessible label of the toast region (Radix default "Notifications (F8)"). |
+| `offset?` | `{ top?: string; bottom?: string }` | Extra distance from the top/bottom edge, any CSS length (e.g. "4rem" to clear a fixed bottom bar). |
 | `children?` | `ReactNode` | — |
 
 ## inputs
 
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
-| `Button` | `my-you-eye` | variant: danger / ghost / **primary** / secondary<br>size: icon-sm / lg / **md** / sm / xs | Variants, Sizes, Icon-only (compact), Touch target, Outline focus, Disabled & loading |
+| `AutocompleteInput` | `my-you-eye` | — | Basic, Dense row, In a Dialog, Stress |
+| `Button` | `my-you-eye` | variant: danger / ghost / ghost-soft / **primary** / secondary<br>size: icon / icon-lg / icon-sm / lg / **md** / sm / xs<br>shape: **default** / round | Variants, Sizes, Icon-only tiers, Round transport, Icon-only (compact), Touch target, Outline focus, Toggle (pressed), Disabled & loading |
 | `Checkbox` | `my-you-eye` | size: **md** / sm | Sizes, States |
 | `ColorField` | `my-you-eye` | — | Accent color |
 | `Combobox` | `my-you-eye` | — | Basic, Uncontrolled, Disabled |
-| `FileDrop` | `my-you-eye` | state: **default** / dragging / error / success<br>size: lg / **md** / sm | Default, Sizes, States, Disabled, Single image only |
+| `FileDrop` | `my-you-eye` | state: **default** / dragging / error / success<br>size: lg / **md** / sm | Default, Sizes, States, Disabled, Single image only, Custom strings, Audio by extension, Busy, Controlled state, Stress |
 | `Input` | `my-you-eye` | variant: **default** / filled<br>size: **md** / sm<br>invalid: true | Variants, Sizes, Leading & trailing, States |
 | `Label` | `my-you-eye` | — | Default |
 | `MultiSelect` | `my-you-eye` | — | Basic, Uncontrolled, Empty, Disabled |
 | `RadioGroup` | `my-you-eye` | — | Default |
-| `SegmentedControl` | `my-you-eye` | size: md / **sm** / xs | Sizes, Disabled segment, Icon only, Controlled |
-| `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Icon + label, Sizes, States, No indicator |
+| `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Disabled, Stress |
+| `SegmentedControl` | `my-you-eye` | size: md / **sm** / xs | Sizes, Disabled segment, Icon only, Controlled, Scrollable |
+| `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Empty value (Off), Icon + label, Sizes, States, No indicator |
 | `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target |
 | `SettingsSection` | `my-you-eye` | — | Appearance, Shared control width |
 | `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes |
 | `Switch` | `my-you-eye` | size: **md** / sm | Sizes, States, On a surface |
+| `TagInput` | `my-you-eye` | — | Basic, Separators & paste, Not creatable, Sizes & tones, Disabled, Stress |
 | `Textarea` | `my-you-eye` | variant: **default** / filled<br>invalid: true | Variants, States |
 
 ### inputs — props
+
+#### `AutocompleteInput`
+
+Also accepts everything from `Omit<InputProps, "value" \| "defaultValue" \| "onChange" \| "role">`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `value` | `string` | — |
+| `onValueChange` | `(value: string) => void` | — |
+| `suggest?` | `(query: string) => Promise<string[]>` | Async suggestions for the current text (also called with "" on focus). |
+| `onPick?` | `(value: string) => void` | Fired when a suggestion is chosen (after onValueChange). |
+| `debounceMs?` | `number` | Delay before `suggest` runs after typing. |
+| `maxSuggestions?` | `number` | Cap on listed suggestions. |
 
 #### `Button`
 
@@ -998,6 +1130,9 @@ Also accepts everything from `ButtonHTMLAttributes<HTMLButtonElement>`, `Variant
 | Prop | Type | Description |
 |---|---|---|
 | `loading?` | `boolean` | — |
+| `pressed?` | `boolean` | Makes the button an independent on/off toggle. |
+| `onPressedChange?` | `(pressed: boolean) => void` | Called after `onClick` (unless it called `preventDefault`) with the next pressed value. |
+| `pressedVariant?` | `ButtonProps["variant"]` | Variant used while pressed. |
 
 #### `Checkbox`
 
@@ -1033,12 +1168,22 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onDrop">`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `onDrop?` | `(files: File[]) => void` | — |
-| `accept?` | `string` | — |
+| `onDrop?` | `(files: File[]) => void` | Receives the files that passed validation (per file: valid files are still delivered when others are rejected). |
+| `onReject?` | `(rejected: FileDropRejection[]) => void` | Rejected files with the reason. `count` rejects the whole batch when `multiple={false}` and more than one file arrives. |
+| `accept?` | `string` | HTML `accept` format: comma list of `.ext`, `type/*` or `type/subtype`. |
 | `multiple?` | `boolean` | — |
 | `maxSize?` | `number` | — |
 | `size?` | `"sm" \| "md" \| "lg"` | — |
 | `disabled?` | `boolean` | — |
+| `label?` | `ReactNode` | Main line. |
+| `hint?` | `ReactNode` | Secondary line. |
+| `dragLabel?` | `ReactNode` | Main line while dragging over. |
+| `icon?` | `ReactNode` | Replaces the upload glyph. |
+| `successLabel?` | `ReactNode` | Success line. |
+| `busyLabel?` | `ReactNode` | Main line while busy. |
+| `busy?` | `boolean` | Disabled + spinner + aria-busy; drops and clicks are ignored. |
+| `state?` | `FileDropState` | Controlled override of the visual state. |
+| `successDuration?` | `number` | ms before the success state clears on its own. |
 
 #### `Input`
 
@@ -1070,6 +1215,25 @@ Also accepts everything from `ComponentPropsWithoutRef<typeof Root>`, `VariantPr
 
 Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`.
 
+#### `RangeSlider`
+
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \| "defaultValue" \| "children">`, `Omit<VariantProps<typeof rangeSliderVariants>, "disabled">`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `min` | `number` | — |
+| `max` | `number` | — |
+| `step?` | `number` | Default 1. |
+| `value` | `[number, number]` | — |
+| `onValueChange` | `(value: [number, number]) => void` | — |
+| `minGap?` | `number` | Minimum distance kept between the two thumbs. |
+| `disabled?` | `boolean` | — |
+| `overlays?` | `RangeSliderOverlay[]` | Shaded spans drawn behind the thumbs (e.g. silent regions). |
+| `marker?` | `number \| null` | Position marker (e.g. playhead). null/undefined hides it. |
+| `onSeek?` | `(value: number) => void` | Called with the value under the pointer when the bare track is clicked. |
+| `formatValue?` | `(value: number) => string` | Used for aria-valuetext. |
+| `thumbLabels?` | `[string, string]` | Accessible names of the two thumbs. |
+
 #### `SegmentedControl`
 
 Also accepts everything from `React.HTMLAttributes<HTMLDivElement>`, `VariantProps<typeof segmentedControlVariants>`.
@@ -1080,6 +1244,15 @@ Also accepts everything from `React.HTMLAttributes<HTMLDivElement>`, `VariantPro
 | `value` | `T \| undefined` | — |
 | `onValueChange?` | `(value: T) => void` | — |
 | `iconOnly?` | `boolean` | Hide label text; each label moves into its segment's Tooltip instead. |
+| `scrollable?` | `boolean` | Overflow handling for many options: the group gets `max-w-full overflow-x-auto` with a hidden scrollbar, segments never shrink or wrap, and the checked segment is kept in view (only the group scrolls, never an ancestor). |
+
+#### `Select`
+
+Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `children?` | `ReactNode` | — |
 
 #### `SettingsRow`
 
@@ -1117,6 +1290,32 @@ Also accepts everything from `Omit<InputHTMLAttributes<HTMLInputElement>, "type"
 #### `Switch`
 
 Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`, `VariantProps<typeof switchVariants>`.
+
+#### `TagInput`
+
+| Prop | Type | Description |
+|---|---|---|
+| `value` | `string[]` | — |
+| `onChange` | `(next: string[]) => void` | — |
+| `suggest?` | `(query: string) => Promise<string[]>` | Async suggestions for the current draft text (called with "" on focus). |
+| `separators?` | `string[]` | Extra text that commits the draft when typed or pasted. |
+| `normalize?` | `(value: string) => string` | Transform a value before it is added (for example Title Case). |
+| `creatable?` | `boolean` | When false, only suggestions can be added. |
+| `commitOnBlur?` | `boolean` | Commit pending text on blur. |
+| `tone?` | `BadgeProps["variant"]` | — |
+| `size?` | `"sm" \| "md"` | — |
+| `placeholder?` | `string` | — |
+| `disabled?` | `boolean` | — |
+| `debounceMs?` | `number` | — |
+| `maxSuggestions?` | `number` | — |
+| `max?` | `number` | Cap on the number of chips. |
+| `onCreate?` | `(value: string) => void` | Called for each value typed or pasted into existence (not for picked suggestions). |
+| `className?` | `string` | — |
+| `id?` | `string` | — |
+| `aria-label?` | `string` | — |
+| `aria-labelledby?` | `string` | — |
+| `aria-describedby?` | `string` | — |
+| `aria-invalid?` | `boolean` | — |
 
 #### `Textarea`
 
@@ -1519,10 +1718,10 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLElement>, "title">`.
 | `CommandPalette` | `my-you-eye` | — | Basic, With groups |
 | `ContextMenu` | `my-you-eye` | — | Row menu |
 | `Dialog` | `my-you-eye` | size: lg / **md** / sm | Sizes, Form example |
-| `Drawer` | `my-you-eye` | side: left / **right**<br>size: lg / **md** / sm | Left & Right, Sizes |
-| `DropdownMenu` | `my-you-eye` | — | Default, With submenu |
+| `Drawer` | `my-you-eye` | side: bottom / left / **right**<br>size: auto / full / lg / **md** / sm | Left & Right, Sizes, Bottom sheet, Full-height sheet, Stress |
+| `DropdownMenu` | `my-you-eye` | — | Default, With submenu, Checkbox items, Radio items, Trailing slot, Stress |
 | `FindWidget` | `my-you-eye` | — | Live demo over sample text |
-| `Popover` | `my-you-eye` | — | Default, Positioning, With close button |
+| `Popover` | `my-you-eye` | — | Anchored to a field, Default, Positioning, With close button |
 | `Tooltip` | `my-you-eye` | — | Directions |
 
 ### overlay — props
@@ -1575,14 +1774,15 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onClose">`.
 | `Comparison` | `my-you-eye` | — | Side-by-side, Wipe (draggable), Wipe — progress-driven |
 | `ConfirmDialog` | `my-you-eye` | — | Variants, Custom labels, Body slot, Stress |
 | `FileTree` | `my-you-eye` | — | Project tree with git status, Compact density |
-| `FormField` | `my-you-eye` | — | Default, With hint, Required with error |
+| `FormField` | `my-you-eye` | — | Default, With hint, Required with error, Inline layout, Stress |
+| `FormGrid` | `my-you-eye` | — | Label widths, Stress |
 | `PageShell` | `my-you-eye` | — | Default, With actions |
 | `SequenceDiagram` | `my-you-eye` | — | Request flow, Self-messages, spanning note, error path, Progress reveal |
 | `SidebarContainer` | `my-you-eye` | — | Width + collapse are the region's |
 | `SplitPane` | `my-you-eye` | — | Nested grid |
 | `StatCard` | `my-you-eye` | — | Default, Size, Numeric delta, Icon + sparkline |
-| `StatGrid` | `my-you-eye` | — | 4-column KPI row, 3-column with sparklines, Size, positiveIsGood |
-| `Toolbar` | `my-you-eye` | — | All slots filled, With leading label, Result count + removable filter chips, Narrow / responsive collapse |
+| `StatGrid` | `my-you-eye` | — | 4-column KPI row, 3-column with sparklines, Size, positiveIsGood, Compact, Container responsive, Stress |
+| `Toolbar` | `my-you-eye` | — | All slots filled, With leading label, Result count + removable filter chips, Narrow / responsive collapse, Grow + end-aligned meta, Stress |
 
 ### patterns — props
 
@@ -1636,8 +1836,17 @@ Also accepts everything from `Pick<TreeViewProps, "defaultExpandedDepth" \| "exp
 | `error?` | `string` | — |
 | `hint?` | `string` | — |
 | `required?` | `boolean` | — |
+| `layout?` | `"stacked" \| "inline"` | "stacked" (default): label above control. "inline": from the `sm` breakpoint the field becomes a two-column subgrid row (label \| control, hint/error under the control) and must sit inside a `FormGrid` (or any grid defining two columns). |
 | `className?` | `string` | — |
 | `children` | `ReactNode` | — |
+
+#### `FormGrid`
+
+Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `labelWidth?` | `"sm" \| "md" \| "lg"` | Label column width from the `sm` breakpoint up. |
 
 #### `PageShell`
 
@@ -1708,6 +1917,8 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
 | `items` | `StatGridItem[]` | — |
 | `columns?` | `2 \| 3 \| 4 \| 5 \| 6` | Column count at the widest breakpoint. |
 | `size?` | `"sm" \| "md" \| "lg"` | Forwarded to every StatCard. |
+| `density?` | `"default" \| "compact"` | `default` = a bordered StatCard per item. `compact` = borderless inline figures (value `text-base font-semibold` over a muted `text-xs` label, tighter gap) for narrow settings rows; `size`, `delta`, `icon` and `sparkline` are not rendered in compact mode. |
+| `responsive?` | `"viewport" \| "container"` | What `columns` responds to. `viewport` (default) = today's `sm:`/`lg:` breakpoints. `container` = the same steps driven by the grid's own width via container queries (`@sm` and `@2xl` of an `@container` wrapper), so a 3-column grid in a 400px sidebar on a wide screen does not claim three wide cards. |
 
 #### `Toolbar`
 
@@ -1722,6 +1933,9 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
 | `resultCount?` | `ReactNode` | — |
 | `chips?` | `ToolbarFilterChip[]` | — |
 | `onClearAll?` | `() => void` | — |
+| `searchGrow?` | `boolean` | Search slot grows (`flex-1 min-w-56`) from the container breakpoint to fill spare row width. |
+| `metaAlign?` | `"start" \| "end"` | Meta row layout. `start` (default) = count, chips, Clear all flowing left. `end` = chips on the left (wrapping on their own) and a trailing group (Clear all, then count) pushed to the right edge. |
+| `renderChip?` | `(chip: ToolbarFilterChip) => ReactNode` | Custom chip rendering, e.g. a truncating `field: value` chip. |
 
 ## scenes
 

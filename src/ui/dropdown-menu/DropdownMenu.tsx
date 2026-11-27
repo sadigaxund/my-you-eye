@@ -5,12 +5,17 @@ import {
   Portal,
   Content,
   Item,
+  CheckboxItem,
+  RadioGroup,
+  RadioItem,
+  ItemIndicator,
   Separator,
   Label,
   Sub,
   SubTrigger,
   SubContent,
 } from "@radix-ui/react-dropdown-menu";
+import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 // DropdownMenuContent forwards every Radix Content prop — including
@@ -41,22 +46,103 @@ const DropdownMenuContent = forwardRef<React.ComponentRef<typeof Content>, React
 );
 DropdownMenuContent.displayName = "DropdownMenuContent";
 
-const DropdownMenuItem = forwardRef<React.ComponentRef<typeof Item>, React.ComponentPropsWithoutRef<typeof Item> & { destructive?: boolean }>(
-  ({ className, destructive, ...props }, ref) => (
-    <Item
-      ref={ref}
-      className={cn(
-        "relative flex cursor-default select-none items-center rounded-ui-sm px-2 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-        destructive
-          ? "text-danger focus:bg-danger/10"
-          : "text-fg focus:bg-secondary focus:text-secondary-fg",
-        className,
+// Shared row styling for Item / CheckboxItem / RadioItem. `gap-inline` (0.5rem)
+// separates the indicator, label and trailing slot.
+const itemClass = (destructive?: boolean) =>
+  cn(
+    "relative flex cursor-default select-none items-center gap-inline rounded-ui-sm px-2 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+    destructive ? "text-danger focus:bg-danger/10" : "text-fg focus:bg-secondary focus:text-secondary-fg",
+  );
+
+// Text slot strategy: truncate (min-w-0 so the flex child can shrink).
+// `trailing` is pushed to the end (a shortcut, a direction arrow, a count).
+function ItemBody({ children, trailing }: { children?: ReactNode; trailing?: ReactNode }) {
+  return (
+    <>
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      {trailing != null && <span className="ms-auto shrink-0">{trailing}</span>}
+    </>
+  );
+}
+
+export interface DropdownMenuItemProps extends React.ComponentPropsWithoutRef<typeof Item> {
+  destructive?: boolean;
+  /** Content pushed to the end of the row (shortcut, direction arrow). */
+  trailing?: ReactNode;
+}
+
+const DropdownMenuItem = forwardRef<React.ComponentRef<typeof Item>, DropdownMenuItemProps>(
+  ({ className, destructive, trailing, children, ...props }, ref) => (
+    <Item ref={ref} className={cn(itemClass(destructive), className)} {...props}>
+      {typeof children === "string" || typeof children === "number" ? (
+        <ItemBody trailing={trailing}>{children}</ItemBody>
+      ) : trailing != null ? (
+        <>
+          {children}
+          <span className="ms-auto shrink-0">{trailing}</span>
+        </>
+      ) : (
+        children
       )}
-      {...props}
-    />
+    </Item>
   ),
 );
 DropdownMenuItem.displayName = "DropdownMenuItem";
+
+// Fixed-width indicator column: keeps its width unchecked so labels align.
+const indicatorCol = "flex size-4 shrink-0 items-center justify-center";
+
+export interface DropdownMenuCheckboxItemProps extends React.ComponentPropsWithoutRef<typeof CheckboxItem> {
+  destructive?: boolean;
+  trailing?: ReactNode;
+  /** Keep the menu open after toggling (default true = close, the Radix default). */
+  closeOnSelect?: boolean;
+}
+
+const DropdownMenuCheckboxItem = forwardRef<React.ComponentRef<typeof CheckboxItem>, DropdownMenuCheckboxItemProps>(
+  ({ className, destructive, trailing, closeOnSelect = true, onSelect, children, ...props }, ref) => (
+    <CheckboxItem
+      ref={ref}
+      className={cn(itemClass(destructive), className)}
+      onSelect={(e) => {
+        if (!closeOnSelect) e.preventDefault();
+        onSelect?.(e);
+      }}
+      {...props}
+    >
+      <span className={indicatorCol} aria-hidden="true">
+        <ItemIndicator>
+          <svg viewBox="0 0 8 8" className="size-3 fill-current">
+            <path d="M1 4l2 2 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" />
+          </svg>
+        </ItemIndicator>
+      </span>
+      <ItemBody trailing={trailing}>{children}</ItemBody>
+    </CheckboxItem>
+  ),
+);
+DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem";
+
+const DropdownMenuRadioGroup = RadioGroup;
+
+export interface DropdownMenuRadioItemProps extends React.ComponentPropsWithoutRef<typeof RadioItem> {
+  destructive?: boolean;
+  trailing?: ReactNode;
+}
+
+const DropdownMenuRadioItem = forwardRef<React.ComponentRef<typeof RadioItem>, DropdownMenuRadioItemProps>(
+  ({ className, destructive, trailing, children, ...props }, ref) => (
+    <RadioItem ref={ref} className={cn(itemClass(destructive), className)} {...props}>
+      <span className={indicatorCol} aria-hidden="true">
+        <ItemIndicator>
+          <span className="block size-dot rounded-full bg-current" />
+        </ItemIndicator>
+      </span>
+      <ItemBody trailing={trailing}>{children}</ItemBody>
+    </RadioItem>
+  ),
+);
+DropdownMenuRadioItem.displayName = "DropdownMenuRadioItem";
 
 const DropdownMenuSeparator = forwardRef<React.ComponentRef<typeof Separator>, React.ComponentPropsWithoutRef<typeof Separator>>(
   ({ className, ...props }, ref) => (
@@ -122,6 +208,9 @@ export {
   Trigger as DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuLabel,
   DropdownSubmenu,

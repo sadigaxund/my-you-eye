@@ -8,6 +8,11 @@ export interface FormFieldProps {
   error?: string;
   hint?: string;
   required?: boolean;
+  /** "stacked" (default): label above control. "inline": from the `sm`
+   * breakpoint the field becomes a two-column subgrid row (label | control,
+   * hint/error under the control) and must sit inside a `FormGrid` (or any
+   * grid defining two columns). Below `sm` it stacks. */
+  layout?: "stacked" | "inline";
   className?: string;
   children: ReactNode;
 }
@@ -19,7 +24,7 @@ export interface FormFieldProps {
 // moment it appears. Native semantics first: ids only where association
 // requires them; everything else is plain visible text.
 const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
-  ({ label, error, hint, required, className, children, ...props }, ref) => {
+  ({ label, error, hint, required, layout = "stacked", className, children, ...props }, ref) => {
     const id = useId();
     const hintId = `${id}-hint`;
     const errorId = `${id}-error`;
@@ -34,13 +39,9 @@ const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
         })
       : children;
 
-    return (
-      <div ref={ref} className={cn("flex flex-col gap-1.5", className)} {...props}>
-        <Label htmlFor={id}>
-          {label}
-          {required && <span className="ml-1 text-danger">*</span>}
-        </Label>
-        {control}
+    const inline = layout === "inline";
+    const message = (
+      <>
         {hint && !error && (
           <p id={hintId} className="text-xs text-muted">
             {hint}
@@ -50,6 +51,33 @@ const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
           <p id={errorId} role="alert" className="text-xs text-danger">
             {error}
           </p>
+        )}
+      </>
+    );
+
+    return (
+      <div
+        ref={ref}
+        className={cn(
+          "flex flex-col gap-y-1.5",
+          inline && "sm:col-span-full sm:grid sm:grid-cols-subgrid sm:items-center",
+          className,
+        )}
+        {...props}
+      >
+        {/* Label text strategy: wrap-anywhere (long unbroken labels wrap in
+            the label column instead of pushing the control). */}
+        <Label htmlFor={id} className="min-w-0 wrap-anywhere">
+          {label}
+          {required && <span className="ml-1 text-danger">*</span>}
+        </Label>
+        {control}
+        {/* Inline: hint + error share ONE element in column 2, row 2 so the
+            row stays two columns. */}
+        {inline ? (
+          (hint || error) && <div className="flex min-w-0 flex-col gap-y-1.5 sm:col-start-2 wrap-anywhere">{message}</div>
+        ) : (
+          message
         )}
       </div>
     );

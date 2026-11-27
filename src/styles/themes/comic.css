@@ -42,9 +42,11 @@ html[data-theme="comic"].dark {
   --color-fg: oklch(0.08 0.02 40);
   --color-muted: oklch(0.40 0.03 45);
   --color-primary: oklch(0.50 0.22 240);
+  --color-primary-soft: color-mix(in oklab, var(--color-primary) 16%, transparent);
   --color-primary-fg: oklch(1 0 0);
   --color-secondary: oklch(0.78 0.22 85);
   --color-secondary-fg: oklch(0.08 0.02 40);
+  --color-fg-soft: color-mix(in oklab, var(--color-fg) 10%, transparent);
   --color-danger: oklch(0.50 0.28 30);
   --color-danger-fg: oklch(1 0 0);
   --color-success: oklch(0.48 0.20 145);
@@ -105,6 +107,7 @@ html[data-theme="comic"].dark {
   --color-fg: oklch(0.92 0.015 65);
   --color-muted: oklch(0.64 0.02 55);
   --color-primary: oklch(0.62 0.22 240);
+  --color-primary-soft: color-mix(in oklab, var(--color-primary) 16%, transparent);
   --color-primary-fg: oklch(0 0 0);
   --color-secondary: oklch(0.26 0.03 55);
   --color-secondary-fg: oklch(0.92 0.015 65);

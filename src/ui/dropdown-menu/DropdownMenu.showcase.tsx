@@ -1,6 +1,95 @@
 import type { ShowcaseEntry } from "../../showcase/types";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel, DropdownSubmenu, DropdownSubmenuTrigger, DropdownSubmenuContent } from ".";
+import { useState } from "react";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel, DropdownSubmenu, DropdownSubmenuTrigger, DropdownSubmenuContent } from ".";
 import { Button } from "../button";
+
+function PinKeysDemo() {
+  const [artist, setArtist] = useState(true);
+  const [album, setAlbum] = useState(false);
+  const [year, setYear] = useState(true);
+  return (
+    <div className="flex justify-center">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary">Pin metadata</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuLabel>Pinned keys</DropdownMenuLabel>
+          <DropdownMenuCheckboxItem checked={artist} onCheckedChange={setArtist} closeOnSelect={false}>Artist</DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem checked={album} onCheckedChange={setAlbum} closeOnSelect={false}>Album</DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem checked={year} onCheckedChange={setYear} closeOnSelect={false}>Year</DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem checked={false} disabled>Composer (unavailable)</DropdownMenuCheckboxItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
+function SleepTimerDemo() {
+  const [sleep, setSleep] = useState("off");
+  return (
+    <div className="flex justify-center">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary">Sleep timer</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuRadioGroup value={sleep} onValueChange={setSleep}>
+            <DropdownMenuRadioItem value="off">Off</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="15">15 min</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="30">30 min</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="60">60 min</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="end">End of track</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
+function SortDemo() {
+  const [sort, setSort] = useState("title");
+  return (
+    <div className="flex justify-center">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary">Sort by</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+            <DropdownMenuRadioItem value="title" trailing={<span aria-hidden="true" className="text-muted">{"\u2191"}</span>}>Title</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="artist">Artist</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="added">Date added</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem trailing={<span className="text-xs text-muted">Ctrl+R</span>}>Reset sort</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
+function StressDemo() {
+  const [on, setOn] = useState(true);
+  return (
+    <div className="w-80">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary">Open stress menu</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-80">
+          <DropdownMenuCheckboxItem checked={on} onCheckedChange={setOn} trailing="Ctrl+K">
+            AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuRadioGroup value="a">
+            <DropdownMenuRadioItem value="a">Show the full release history for every album by this artist, including live recordings and unreleased demos</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+          <DropdownMenuItem>Short item</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
 
 const entry: ShowcaseEntry = {
   title: "DropdownMenu",
@@ -59,6 +148,26 @@ const entry: ShowcaseEntry = {
         </DropdownMenu>
         </div>
       ),
+    },
+    {
+      name: "Checkbox items",
+      description: "Toggle several keys independently; the indicator column keeps its width when unchecked.",
+      render: () => <PinKeysDemo />,
+    },
+    {
+      name: "Radio items",
+      description: "One choice from a group, announced as menuitemradio with aria-checked.",
+      render: () => <SleepTimerDemo />,
+    },
+    {
+      name: "Trailing slot",
+      description: "A trailing node stays pinned to the end of the row, here a direction arrow on the active sort.",
+      render: () => <SortDemo />,
+    },
+    {
+      name: "Stress",
+      description: "A 220-character token and a long sentence truncate inside a 20rem menu.",
+      render: () => <StressDemo />,
     },
   ],
 };

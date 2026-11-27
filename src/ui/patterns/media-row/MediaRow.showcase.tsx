@@ -1,0 +1,96 @@
+import { useState } from "react";
+import type { ShowcaseEntry } from "../../../showcase/types";
+import { Button } from "../../button";
+import { MediaRow } from ".";
+
+const cover = (a: string, b: string): string =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="40" height="40" fill="url(#g)"/></svg>`,
+  )}`;
+const COVER_A = cover("#e0527a", "#3b2a8c");
+const COVER_B = cover("#2fb5a0", "#1d4e89");
+const COVER_C = cover("#f2a93b", "#b23a48");
+const LONG = "x".repeat(220);
+const SENTENCE = "An exceptionally long track title that keeps going and going well past any sensible width a list row could offer it";
+
+const PlayIcon = (
+  <svg viewBox="0 0 16 16" fill="currentColor" className="size-3" aria-hidden="true">
+    <path d="M4 2.5v11l9-5.5z" />
+  </svg>
+);
+const HeartIcon = (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-3" aria-hidden="true">
+    <path d="M8 13.5S2 9.8 2 5.8A3 3 0 0 1 8 4.6a3 3 0 0 1 6 1.2c0 4-6 7.7-6 7.7z" />
+  </svg>
+);
+const MoreIcon = (
+  <svg viewBox="0 0 16 16" fill="currentColor" className="size-3" aria-hidden="true">
+    <circle cx="3" cy="8" r="1.4" />
+    <circle cx="8" cy="8" r="1.4" />
+    <circle cx="13" cy="8" r="1.4" />
+  </svg>
+);
+
+function TrackList() {
+  const [current, setCurrent] = useState(1);
+  return (
+    <div className="flex max-w-md flex-col gap-1">
+      <MediaRow index={1} title="Midnight City" subtitle="M83" cover={COVER_A} meta="4:03" active={current === 1} onSelect={() => setCurrent(1)}
+        actions={<Button size="icon-sm" variant="ghost" aria-label="Like">{HeartIcon}</Button>} />
+      <MediaRow index={2} title="Intro" subtitle="The xx" cover={COVER_B} meta="2:07" active={current === 2} onSelect={() => setCurrent(2)}
+        actions={<><Button size="icon-sm" variant="ghost" aria-label="Like">{HeartIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button></>} />
+      <MediaRow index={3} title="Windowlicker" subtitle="Aphex Twin" cover={COVER_C} meta="6:07" active={current === 3} onSelect={() => setCurrent(3)}
+        actions={<Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button>} />
+    </div>
+  );
+}
+
+const entry: ShowcaseEntry = {
+  title: "MediaRow",
+  group: "display",
+  description: "List row with cover, two-line text, meta and trailing actions that never trigger the row select.",
+  demos: [
+    { name: "Track list", description: "Click selects; action buttons are siblings and do not.", render: () => <TrackList /> },
+    {
+      name: "Active & playing",
+      render: () => (
+        <div className="flex max-w-md flex-col gap-1">
+          <MediaRow title="Midnight City" subtitle="M83" cover={COVER_A} meta="4:03" active playing onSelect={() => {}} />
+          <MediaRow title="Intro" subtitle="The xx" cover={COVER_B} meta="2:07" onSelect={() => {}} />
+          <MediaRow size="sm" title="Small size" subtitle="size=sm" cover={COVER_C} meta="3:11" playing onSelect={() => {}} />
+        </div>
+      ),
+    },
+    {
+      name: "Static rows",
+      description: "Without onSelect the main area is a plain div.",
+      render: () => (
+        <div className="flex max-w-md flex-col gap-1">
+          <MediaRow index={1} title="Release Radar" subtitle="Playlist" cover={COVER_A} meta="30 tracks" />
+          <MediaRow index={2} title="Discover Weekly" subtitle="Playlist" cover={COVER_B} meta="30 tracks" actions={<Button size="icon-sm" variant="ghost" aria-label="Play">{PlayIcon}</Button>} />
+        </div>
+      ),
+    },
+    {
+      name: "Circle covers",
+      render: () => (
+        <div className="flex max-w-md flex-col gap-1">
+          <MediaRow coverShape="circle" title="Daft Punk" subtitle="Artist" cover={COVER_B} meta="12 albums" onSelect={() => {}} />
+          <MediaRow coverShape="circle" title="No artwork" subtitle="Artist" meta="3 albums" onSelect={() => {}} />
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      render: () => (
+        <div className="flex w-80 flex-col gap-1">
+          <MediaRow index={10} title={LONG} subtitle={LONG} meta="1:23:45" onSelect={() => {}}
+            actions={<><Button size="icon-sm" variant="ghost" aria-label="Play">{PlayIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="Like">{HeartIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button></>} />
+          <MediaRow title={SENTENCE} subtitle={SENTENCE} cover="covers/missing-404.png" meta="4:03" active playing onSelect={() => {}}
+            actions={<Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button>} />
+        </div>
+      ),
+    },
+  ],
+};
+export default entry;

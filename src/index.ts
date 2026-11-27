@@ -26,6 +26,8 @@ export type { LayoutNode, LayoutEdge, LayoutPosition, LayeredOptions, GridOption
 // ---------------------------------------------------------------------------
 // Inputs — form controls and anything the user types into or picks from.
 // ---------------------------------------------------------------------------
+export { AutocompleteInput } from "./ui/autocomplete-input";
+export type { AutocompleteInputProps } from "./ui/autocomplete-input";
 export { Button, buttonVariants } from "./ui/button";
 export type { ButtonProps } from "./ui/button";
 export { Checkbox, checkboxVariants } from "./ui/checkbox";
@@ -48,7 +50,7 @@ export {
 export { FileDrop, fileDropVariants } from "./ui/file-drop";
 export { FindWidget } from "./ui/find-widget";
 export type { FindWidgetProps, FindOptions } from "./ui/find-widget";
-export type { FileDropProps } from "./ui/file-drop";
+export type { FileDropProps, FileDropRejection, FileDropRejectReason, FileDropState } from "./ui/file-drop";
 export { Input, inputVariants } from "./ui/input";
 export type { InputProps } from "./ui/input";
 export { Label, labelVariants } from "./ui/label";
@@ -58,7 +60,9 @@ export type { MultiSelectProps, MultiSelectOption } from "./ui/multi-select";
 export { RadioGroup, RadioGroupItem, radioGroupItemVariants } from "./ui/radio-group";
 export type { RadioGroupProps, RadioGroupItemProps } from "./ui/radio-group";
 export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "./ui/select";
-export type { SelectTriggerProps, SelectItemProps } from "./ui/select";
+export type { SelectProps, SelectTriggerProps, SelectItemProps } from "./ui/select";
+export { RangeSlider, rangeSliderVariants } from "./ui/range-slider";
+export type { RangeSliderProps, RangeSliderOverlay } from "./ui/range-slider";
 export { SegmentedControl, segmentedControlVariants } from "./ui/segmented-control";
 export type { SegmentedControlProps, SegmentedOption } from "./ui/segmented-control";
 export { SettingsRow, settingsRowVariants } from "./ui/settings-row";
@@ -69,12 +73,16 @@ export { Slider, sliderTrackVariants } from "./ui/slider";
 export type { SliderProps } from "./ui/slider";
 export { Switch, switchVariants } from "./ui/switch";
 export type { SwitchProps } from "./ui/switch";
+export { TagInput } from "./ui/tag-input";
+export type { TagInputProps } from "./ui/tag-input";
 export { Textarea, textareaVariants } from "./ui/textarea";
 export type { TextareaProps } from "./ui/textarea";
 
 // ---------------------------------------------------------------------------
 // Display — static presentation surfaces: content, code, media, chrome.
 // ---------------------------------------------------------------------------
+export { ActionBar, actionBarVariants } from "./ui/action-bar";
+export type { ActionBarProps } from "./ui/action-bar";
 export { Avatar, avatarVariants } from "./ui/avatar";
 export type { AvatarProps } from "./ui/avatar";
 export { Badge, badgeVariants } from "./ui/badge";
@@ -101,6 +109,8 @@ export type {
   CodeTokenKind,
   HighlightedLine,
 } from "./ui/code-block";
+export { Collapsible, collapsibleRegionVariants } from "./ui/collapsible";
+export type { CollapsibleProps } from "./ui/collapsible";
 export { DeviceFrame, deviceFrameVariants } from "./ui/device-frame";
 export type { DeviceFrameProps, DeviceFrameVariant } from "./ui/device-frame";
 export {
@@ -131,6 +141,14 @@ export { Kbd } from "./ui/kbd";
 export type { KbdProps } from "./ui/kbd";
 export { Markdown, renderInline } from "./ui/markdown";
 export type { MarkdownProps } from "./ui/markdown";
+export { Marquee } from "./ui/marquee";
+export type { MarqueeProps } from "./ui/marquee";
+export { MediaCard, mediaCardVariants } from "./ui/patterns/media-card";
+export type { MediaCardProps } from "./ui/patterns/media-card";
+export { MediaGrid, mediaGridVariants } from "./ui/patterns/media-grid";
+export type { MediaGridProps } from "./ui/patterns/media-grid";
+export { MediaRow, mediaRowVariants } from "./ui/patterns/media-row";
+export type { MediaRowProps } from "./ui/patterns/media-row";
 export { ScrollArea, scrollAreaVariants } from "./ui/scroll-area";
 export type { ScrollAreaProps } from "./ui/scroll-area";
 export { Separator, separatorVariants } from "./ui/separator";
@@ -148,7 +166,7 @@ export type { ThreadProps, ThreadStopProps } from "./ui/thread";
 export { Alert, alertVariants } from "./ui/alert";
 export type { AlertProps } from "./ui/alert";
 export { Progress } from "./ui/progress";
-export type { ProgressProps } from "./ui/progress";
+export type { ProgressProps, ProgressSegment } from "./ui/progress";
 export { Skeleton, skeletonVariants } from "./ui/skeleton";
 export type { SkeletonProps } from "./ui/skeleton";
 export { Spinner, spinnerVariants } from "./ui/spinner";
@@ -189,13 +207,17 @@ export {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuLabel,
   DropdownSubmenu,
   DropdownSubmenuTrigger,
   DropdownSubmenuContent,
 } from "./ui/dropdown-menu";
-export { Popover, PopoverTrigger, PopoverContent, PopoverClose } from "./ui/popover";
+export type { DropdownMenuItemProps, DropdownMenuCheckboxItemProps, DropdownMenuRadioItemProps } from "./ui/dropdown-menu";
+export { Popover, PopoverTrigger, PopoverAnchor, PopoverContent, PopoverClose } from "./ui/popover";
 export { TooltipProvider, Tooltip, TooltipContent } from "./ui/tooltip";
 
 // ---------------------------------------------------------------------------
@@ -350,6 +372,8 @@ export { DataList } from "./ui/data-list";
 export type { DataListProps, DataListItem } from "./ui/data-list";
 export { DataTable, dataTableVariants } from "./ui/patterns/data-table";
 export type { DataTableProps, DataTableColumn } from "./ui/patterns/data-table";
+export { SortableList, SortableHandle } from "./ui/sortable-list";
+export type { SortableListProps, SortableItemState, SortableHandleProps, SortableHandleElementProps } from "./ui/sortable-list";
 export {
   Table,
   tableVariants,
@@ -390,6 +414,8 @@ export { FileTree } from "./ui/patterns/file-tree";
 export type { FileTreeProps, FileTreeNode, FileGitStatus } from "./ui/patterns/file-tree";
 export { FormField } from "./ui/patterns/form-field";
 export type { FormFieldProps } from "./ui/patterns/form-field";
+export { FormGrid } from "./ui/patterns/form-grid";
+export type { FormGridProps } from "./ui/patterns/form-grid";
 export { PageShell } from "./ui/patterns/page-shell";
 export type { PageShellProps } from "./ui/patterns/page-shell";
 export { SequenceDiagram } from "./ui/patterns/sequence-diagram";
@@ -417,6 +443,8 @@ export type {
   DockOverlayProps,
   DockEdge,
 } from "./ui/split-pane";
+export { AmbientBackdrop } from "./ui/decorators/ambient-backdrop";
+export type { AmbientBackdropProps } from "./ui/decorators/ambient-backdrop";
 export { TexturedSurface, texturedSurfaceVariants } from "./ui/decorators/textured-surface";
 export type { TexturedSurfaceProps, TextureName } from "./ui/decorators/textured-surface";
 export { Toolbar } from "./ui/patterns/toolbar";

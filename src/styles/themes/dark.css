@@ -3,9 +3,11 @@
   --color-fg: oklch(0.95 0 0);
   --color-muted: oklch(0.65 0.01 260);
   --color-primary: oklch(0.65 0.22 265);
+  --color-primary-soft: color-mix(in oklab, var(--color-primary) 16%, transparent);
   --color-primary-fg: oklch(0 0 0);
   --color-secondary: oklch(0.25 0.01 260);
   --color-secondary-fg: oklch(0.95 0 0);
+  --color-fg-soft: color-mix(in oklab, var(--color-fg) 10%, transparent);
   --color-surface: oklch(0.17 0.01 260);
   --color-surface-hover: oklch(0.2 0.01 260);
   --color-surface-active: oklch(0.22 0.01 260);

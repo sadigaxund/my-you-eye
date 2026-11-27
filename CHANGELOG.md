@@ -4,6 +4,34 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- **New components** — `TagInput` (chips with async suggestions, creation, separator/paste splitting, edit-on-click, live announcements) (#55); `AutocompleteInput` (free text with debounced async suggestions) (#56); `RangeSlider` (two thumbs, `minGap`, shaded overlays, position marker, `onSeek`) (#57); `SortableList` + `SortableHandle` (pointer, touch and keyboard reordering with announcements, no dependency) (#60); `Collapsible` (content stays mounted, `inert` while closed, animated without measuring) (#61); `ActionBar` (sticky bottom bar with `offset` and a `progress` slot) (#85); `Marquee` (scrolls one line only when clipped, reduced-motion safe) (#63); `FormGrid` (#86).
+- **Media patterns** — `MediaRow` (cover, two-line text, meta, sibling actions, `active` / `playing`) (#58); `MediaCard` + `MediaGrid` (stretched-button tile with overlay action, auto-fill grid with `empty`) (#59).
+- **`AmbientBackdrop` decorator** — blurred, dimmed copy of an image behind any content, cross-fading on change, driven by `--ambient-*` tokens. Not for use inside `Canvas` (#62).
+- **Button** — `pressed` / `onPressedChange` / `pressedVariant` toggle state with `aria-pressed` (#65); `icon` (32px) and `icon-lg` (48px) icon-only sizes, `shape="round"`, `variant="ghost-soft"` (#78).
+- **DropdownMenu** — `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem` with a fixed indicator column, `closeOnSelect`, and a `trailing` slot on every item (#79).
+- **Drawer `side="bottom"`** — bottom sheet with `size="auto" | "full"`, grab handle, swipe to dismiss and safe-area padding; `DrawerContent` `showClose` (#64).
+- **Image `fallback`** — same-box fallback when `src` is empty or fails, retried when `src` changes; `onFallback`; `loading="lazy"` by default (#66).
+- **Toaster `offset`** — `--toast-offset-top` / `--toast-offset-bottom` variables and an `offset` prop, safe-area aware; `data-slot="toast-viewport"` (#75).
+- **FormField `layout="inline"`** — label and control columns shared across rows inside `FormGrid` (`labelWidth`) (#86).
+- **CodeBlock `size`** — `xs` | `sm` | `inherit`, plus a `--code-block-font-size` token (#54).
+- **Progress** — `size` (`xs` 2px flush, `sm`, `md`) and `segments` multi-cell fill (#83). **StatGrid** — `density="compact"` and `responsive="container"` (#87). **Toolbar** — opt-in `searchGrow`, `metaAlign="end"`, `renderChip` (#84). **SegmentedControl** — `scrollable` (#81).
+- **FileDrop** — `label` / `hint` / `dragLabel` / `icon` / `successLabel` / `busyLabel`, `busy`, controlled `state`, `successDuration`, `onReject`, and keyboard access (#72, #73).
+- **PopoverAnchor** export (#80). **Select** accepts an empty-string item value and shows its label (#74).
+- **Tokens** — `--color-primary-soft`, `--color-fg-soft`, `--font-display`, `--spacing-safe-top/bottom/left/right`, `--z-sticky`, plus a `scrollbar-none` utility (#82).
+- **Bundle-size gate** — `scripts/check-bundle-size.mjs` in `npm run validate` (a Button + Input import must stay under 55 kB); method in `references/bundle-size.md` (#77).
+
+### Changed
+- **`react` / `react-dom` are peer dependencies** (`^19.2.0`) instead of dependencies (#76).
+- **Tree-shaking** — the build marks component factories pure and folds `displayName` into declarations, so an app importing only `Button` + `Input` ships ~37 kB instead of ~460 kB. DOMPurify is lazy-loaded by the HTML cell, which shows escaped source until it loads (#77).
+- **DropdownMenuItem** has a `gap-inline` between children and truncates a plain-text label (#79).
+- **Card** — `CardContent` / `CardFooter` as the first child get full top padding (#71).
+- **FileDrop** — the success state clears after 2 s (`successDuration`) and on the next drag-over (#73).
+
+### Fixed
+- **Input** — `leading` / `trailing` icons no longer paint underneath the field in themes with `backdrop-filter` (#68).
+- **FileDrop `accept`** — parses comma lists and `.ext` tokens like the platform, matches extensions case-insensitively, accepts files with an empty MIME type by extension, validates per file (#72).
+
 ## [2026.11.0] - 2026-11-17
 
 ### Added

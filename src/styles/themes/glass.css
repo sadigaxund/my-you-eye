@@ -64,9 +64,11 @@ html[data-theme="glass"]::before {
 
   /* Colors - Accents */
   --color-primary: oklch(0.55 0.22 290);
+  --color-primary-soft: color-mix(in oklab, var(--color-primary) 16%, transparent);
   --color-primary-fg: oklch(0.98 0 0);
   --color-secondary: oklch(0.88 0.03 290);
   --color-secondary-fg: oklch(0.20 0.04 290);
+  --color-fg-soft: color-mix(in oklab, var(--color-fg) 10%, transparent);
 
   /* Colors - Semantic states (opaque — transparency belongs only on
      --color-surface-*, never on state colors; see AGENTS.md §7) */
@@ -146,6 +148,7 @@ html[data-theme="glass"]::before {
      the now-bright chip still hits AA, matching the pattern every other
      theme uses for its dark-mode primary (see dark.css). */
   --color-primary: oklch(0.72 0.20 290);
+  --color-primary-soft: color-mix(in oklab, var(--color-primary) 16%, transparent);
   --color-primary-fg: oklch(0.15 0.03 290);
   --color-secondary: oklch(0.28 0.05 290);
   --color-secondary-fg: oklch(0.95 0.02 290);

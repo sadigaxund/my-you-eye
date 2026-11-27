@@ -1,4 +1,4 @@
-import { forwardRef, useId } from "react";
+import { forwardRef, useCallback, useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
@@ -49,6 +49,11 @@ const segmentedSegmentVariants = cva(
   },
 );
 
+/**
+ * Heights: `xs` 20px, `sm` 28px (default), `md` 32px. Note the names do not
+ * line up with Button/Input (`sm` 32px, `md` 40px): `md` here (32px) matches
+ * Button/Input `size="sm"`. Heights are intentionally unchanged.
+ */
 export interface SegmentedControlProps<T extends string>
   extends React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof segmentedControlVariants> {
@@ -58,19 +63,43 @@ export interface SegmentedControlProps<T extends string>
   /** Hide label text; each label moves into its segment's Tooltip instead.
    *  Requires <TooltipProvider> like any Tooltip usage. */
   iconOnly?: boolean;
+  /** Overflow handling for many options: the group gets `max-w-full overflow-x-auto` with a hidden scrollbar,
+   *  segments never shrink or wrap, and the checked segment is kept in view (only the group scrolls, never an ancestor). Default false. */
+  scrollable?: boolean;
 }
 
 function SegmentedControlInner<T extends string>(
-  { options, value, onValueChange, size, className, iconOnly = false, "aria-label": ariaLabel, ...props }: SegmentedControlProps<T>,
+  { options, value, onValueChange, size, className, iconOnly = false, scrollable = false, "aria-label": ariaLabel, ...props }: SegmentedControlProps<T>,
   ref: React.ForwardedRef<HTMLDivElement>,
 ) {
   const name = useId();
+  const groupRef = useRef<HTMLDivElement | null>(null);
+  const setRefs = useCallback(
+    (node: HTMLDivElement | null) => {
+      groupRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+  useEffect(() => {
+    const group = groupRef.current;
+    if (!scrollable || !group) return;
+    const seg = group.querySelector<HTMLInputElement>("input:checked")?.closest("label");
+    if (!seg) return;
+    // Direct scrollLeft (not scrollIntoView) so ancestors never scroll. The
+    // group is `relative`, so offsetLeft is measured from its padding edge.
+    const start = seg.offsetLeft;
+    const end = start + seg.offsetWidth;
+    if (start < group.scrollLeft) group.scrollLeft = start;
+    else if (end > group.scrollLeft + group.clientWidth) group.scrollLeft = end - group.clientWidth;
+  }, [value, scrollable]);
   return (
     <div
-      ref={ref}
+      ref={setRefs}
       role="radiogroup"
       aria-label={ariaLabel}
-      className={cn(segmentedControlVariants({ size }), className)}
+      className={cn(segmentedControlVariants({ size }), scrollable && "max-w-full overflow-x-auto scrollbar-none", className)}
       {...props}
     >
       {options.map((option) => {
@@ -80,6 +109,7 @@ function SegmentedControlInner<T extends string>(
             key={option.value}
             className={cn(
               segmentedSegmentVariants({ size }),
+              scrollable && "shrink-0 whitespace-nowrap",
               active ? "bg-primary/15 font-medium text-primary" : "",
               option.disabled && "cursor-not-allowed opacity-40 hover:text-muted",
             )}

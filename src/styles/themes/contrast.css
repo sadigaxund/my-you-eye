@@ -3,9 +3,11 @@
   --color-fg: oklch(0 0 0);
   --color-muted: oklch(0.3 0 0);
   --color-primary: oklch(0.3 0.15 265);
+  --color-primary-soft: color-mix(in oklab, var(--color-primary) 16%, transparent);
   --color-primary-fg: oklch(1 0 0);
   --color-secondary: oklch(0.85 0 0);
   --color-secondary-fg: oklch(0 0 0);
+  --color-fg-soft: color-mix(in oklab, var(--color-fg) 10%, transparent);
   --color-danger: oklch(0.5 0.25 25);
   --color-danger-fg: oklch(1 0 0);
   --color-success: oklch(0.45 0.2 150);
@@ -52,6 +54,7 @@
   --color-fg: oklch(1 0 0);
   --color-muted: oklch(0.7 0 0);
   --color-primary: oklch(0.7 0.2 265);
+  --color-primary-soft: color-mix(in oklab, var(--color-primary) 16%, transparent);
   --color-primary-fg: oklch(0 0 0);
   --color-secondary: oklch(0.2 0 0);
   --color-secondary-fg: oklch(1 0 0);

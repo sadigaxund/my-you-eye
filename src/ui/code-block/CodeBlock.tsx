@@ -20,9 +20,12 @@ export const codeBlockVariants = cva(
         default: "",
         elevated: "shadow-card",
       },
+      // sets --code-block-font-size; "inherit" = 1em of the surrounding text
+      size: { xs: "", sm: "[--code-block-font-size:var(--text-sm)]", inherit: "text-[length:inherit] [--code-block-font-size:1em]" },
     },
     defaultVariants: {
       variant: "default",
+      size: "xs",
     },
   },
 );
@@ -207,7 +210,7 @@ const HIGHLIGHT_BG: Record<string, string> = {
 };
 
 const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
-  ({ className, variant, code, language, header, wrap = true, showLineNumbers = false, highlight = false, highlightLines, highlightColor = "primary", highlightGroups, highlightRanges, focusRange, lineId, bare = false, tokens, ...props }, ref) => {
+  ({ className, variant, size, code, language, header, wrap = true, showLineNumbers = false, highlight = false, highlightLines, highlightColor = "primary", highlightGroups, highlightRanges, focusRange, lineId, bare = false, tokens, ...props }, ref) => {
     const { state: copyState, copy } = useCopy(code);
 
     const lines = useMemo(() => code.split("\n"), [code]);
@@ -267,7 +270,7 @@ const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
     return (
       <div
         className={cn(
-          codeBlockVariants({ variant }),
+          codeBlockVariants({ variant, size }),
           // Overrides the base bg-code-bg/border-border pair (tailwind-merge
           // resolves the conflict, last write wins) so the block blends into
           // whatever surface it's embedded in instead of drawing a second,
@@ -280,7 +283,7 @@ const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
           <span
             ref={rulerRef}
             aria-hidden
-            className="invisible absolute size-0 overflow-hidden whitespace-pre font-mono text-xs leading-relaxed"
+            className="invisible absolute size-0 overflow-hidden whitespace-pre font-mono text-[length:var(--code-block-font-size)] leading-relaxed"
           >
             {"0".repeat(RULER_LEN)}
           </span>
@@ -302,7 +305,7 @@ const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
             {showGutter && (
               <div
                 aria-hidden
-                className="sticky left-0 z-10 select-none shrink-0 bg-code-bg py-panel text-right font-mono text-xs leading-relaxed text-code-muted border-r border-border-subtle"
+                className="sticky left-0 z-10 select-none shrink-0 bg-code-bg py-panel text-right font-mono text-[length:var(--code-block-font-size)] leading-relaxed text-code-muted border-r border-border-subtle"
               >
                 {gutterLines.map((_, i) => (
                   <div key={i} className={cn("pl-compact-x pr-compact-x", lineColor.get(i + 1))}>{i + 1}</div>
@@ -313,7 +316,7 @@ const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
               <pre
                 ref={ref}
                 className={cn(
-                  "flex-1 min-w-0 py-panel font-mono text-xs leading-relaxed text-code-fg relative",
+                  "flex-1 min-w-0 py-panel font-mono text-[length:var(--code-block-font-size)] leading-relaxed text-code-fg relative",
                   effectiveWrap && "whitespace-pre-wrap break-words",
                 )}
                 {...props}
@@ -336,7 +339,7 @@ const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
               <pre
                 ref={ref}
                 className={cn(
-                  "flex-1 min-w-0 py-panel font-mono text-xs leading-relaxed text-code-fg relative",
+                  "flex-1 min-w-0 py-panel font-mono text-[length:var(--code-block-font-size)] leading-relaxed text-code-fg relative",
                   effectiveWrap && "whitespace-pre-wrap break-words",
                 )}
                 {...props}

@@ -1,4 +1,5 @@
 import { forwardRef } from "react";
+import type { ReactNode } from "react";
 import {
   Root,
   Trigger,
@@ -13,6 +14,36 @@ import {
 } from "@radix-ui/react-select";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+
+// Radix treats "" as "no value" (SelectValue shows the placeholder). To let an
+// "Off" item carry the empty string, "" is swapped for a private sentinel on
+// the way in (value / defaultValue / SelectItem value) and back on the way out
+// (onValueChange). `undefined` still means "nothing selected" -> placeholder.
+// Note: a native form `name` posts the sentinel, not "" -- read the value from
+// onValueChange instead.
+const EMPTY = "\u0000my-you-eye-empty";
+const toInternal = (v: string | undefined) => (v === "" ? EMPTY : v);
+const fromInternal = (v: string) => (v === EMPTY ? "" : v);
+
+export interface SelectProps extends React.ComponentPropsWithoutRef<typeof Root> {
+  children?: ReactNode;
+}
+
+/**
+ * Select root. Supports an empty-string option: `<SelectItem value="">Off</SelectItem>`
+ * is selectable, shows its own label in the trigger (not the placeholder), and
+ * `onValueChange("")` reports it back. Pass `value={undefined}` for the placeholder.
+ */
+function Select({ value, defaultValue, onValueChange, ...props }: SelectProps) {
+  return (
+    <Root
+      value={toInternal(value)}
+      defaultValue={toInternal(defaultValue)}
+      onValueChange={onValueChange ? (v) => onValueChange(fromInternal(v)) : undefined}
+      {...props}
+    />
+  );
+}
 
 const triggerVariants = cva(
   "flex w-full items-center justify-between rounded-ui border bg-bg px-3 py-2 text-sm ring-offset-bg placeholder:text-muted focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted",
@@ -75,9 +106,10 @@ export interface SelectItemProps extends React.ComponentPropsWithoutRef<typeof I
 }
 
 const SelectItem = forwardRef<React.ComponentRef<typeof Item>, SelectItemProps>(
-  ({ className, children, showIndicator = true, ...props }, ref) => (
+  ({ className, children, showIndicator = true, value, ...props }, ref) => (
     <Item
       ref={ref}
+      value={toInternal(value) as string}
       className={cn(
         "relative flex w-full cursor-default select-none items-center rounded-ui-sm py-1.5 pr-2 text-sm outline-none focus:bg-secondary focus:text-secondary-fg data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         showIndicator ? "pl-8" : "pl-2",
@@ -105,4 +137,4 @@ const SelectItem = forwardRef<React.ComponentRef<typeof Item>, SelectItemProps>(
 );
 SelectItem.displayName = "SelectItem";
 
-export { Root as Select, SelectTrigger, SelectContent, SelectItem, Value as SelectValue };
+export { Select, SelectTrigger, SelectContent, SelectItem, Value as SelectValue };

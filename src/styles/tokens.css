@@ -8,8 +8,13 @@
   --color-muted: oklch(0.51 0.01 260);
   --color-primary: oklch(0.5 0.2 265);
   --color-primary-fg: oklch(1 0 0);
+  /* Low-alpha tint of --color-primary for progress sweeps and selected
+     backgrounds (and non-Tailwind CSS / style use). A FILL, not a text
+     background, so it has no entry in check-contrast.mjs PAIRS. */
+  --color-primary-soft: color-mix(in oklab, var(--color-primary) 16%, transparent);
   --color-secondary: oklch(0.92 0.01 260);
   --color-secondary-fg: oklch(0.145 0 0);
+  --color-fg-soft: color-mix(in oklab, var(--color-fg) 10%, transparent);
   --color-danger: oklch(0.55 0.22 25);
   --color-danger-fg: oklch(1 0 0);
   --color-success: oklch(0.5 0.16 150);
@@ -120,6 +125,22 @@
   --radius-ui-sm: 4px;
   --radius-ui-lg: 10px;
   --radius-node: 6px;
+  /* Safe-area insets (0px without env() support). Utilities: pt-safe-top,
+     pb-safe-bottom, bottom-safe-bottom, ... Hosts need viewport-fit=cover in
+     their meta viewport for env() to be non-zero. */
+  --spacing-safe-top: env(safe-area-inset-top, 0px);
+  --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --spacing-safe-left: env(safe-area-inset-left, 0px);
+  --spacing-safe-right: env(safe-area-inset-right, 0px);
+  /* Extra Toaster distance from the top/bottom edge, ADDED to --spacing-panel
+     and the safe-area inset (do not include the inset). Apps set these from
+     CSS, e.g. to clear a fixed bottom bar. */
+  --toast-offset-top: 0px;
+  --toast-offset-bottom: 0px;
+  /* Extra distance ActionBar keeps from the bottom of its scroll container, ADDED to
+     the safe-area inset. Apps set it from CSS (e.g. to clear a fixed mini player) or
+     per bar via ActionBar's `offset` prop. */
+  --action-bar-offset: 0px;
   --spacing-panel-sm: 0.75rem;
   --spacing-panel: 1rem;
   --spacing-panel-lg: 1.5rem;
@@ -158,6 +179,12 @@
   --width-data-list-label-sm: 8rem;
   --width-data-list-label-md: 9rem;
   --width-data-list-label-lg: 11rem;
+
+  /* FormGrid label-column widths (#86) — same grid-unit steps as DataList so a
+     form and a detail view side by side line up. */
+  --width-form-grid-label-sm: 8rem;
+  --width-form-grid-label-md: 9rem;
+  --width-form-grid-label-lg: 11rem;
 
   /* SettingsRow control-column widths (#34) — grid-unit multiples so a
      number field, a short enum, a text input and a textarea each get a
@@ -233,6 +260,9 @@
 
   /* ---- Typography ---- */
   --font-sans: "Inter", "system-ui", sans-serif;
+  /* Role slot for headings: defaults to the body family; an app may point it at
+     its own display face. No component uses it by default. */
+  --font-display: var(--font-sans);
   --font-serif: "Georgia", "Times New Roman", serif;
   --font-mono: "JetBrains Mono", "Fira Code", monospace;
   --font-ubuntu: "Ubuntu", "system-ui", sans-serif;
@@ -242,6 +272,10 @@
   --font-comic: "Comic Sans MS", "Chalkboard SE", "Patrick Hand", "Marker Felt", cursive, sans-serif;
   --font-plus-jakarta: "Plus Jakarta Sans", "system-ui", sans-serif;
   --text-xs: 0.75rem;
+  /* CodeBlock text size (#54). A callers-overridable hook: set
+     `--code-block-font-size` on the block or any ancestor to resize the code
+     (and its line-number gutter) in lockstep; unset it defaults to text-xs. */
+  --code-block-font-size: var(--text-xs);
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
@@ -264,6 +298,38 @@
   --tracking-wide: 0.02em;
 
   /* ---- Motion ---- */
+  /* Bottom-sheet slide (Drawer side="bottom"). The exit starts from the swipe
+     offset --sheet-dy. prefers-reduced-motion is handled globally (globals.css). */
+  --animate-sheet-in: sheet-in var(--duration-slow) var(--ease-out);
+  --animate-sheet-out: sheet-out var(--duration-slow) var(--ease-in) forwards;
+  @keyframes sheet-in {
+    from { transform: translateY(100%); }
+    to { transform: translateY(var(--sheet-dy, 0px)); }
+  }
+  @keyframes sheet-out {
+    from { transform: translateY(var(--sheet-dy, 0px)); }
+    to { transform: translateY(100%); }
+  }
+  /* Marquee: back-and-forth scroll with a rest at both ends. Distance and duration
+     are per-instance (--marq-dist / --marq-dur, set inline from the measured overflow). */
+  --animate-marquee: marquee var(--marq-dur, 8s) ease-in-out infinite alternate;
+  @keyframes marquee {
+    0%, 12% { transform: translateX(0); }
+    88%, 100% { transform: translateX(calc(-1 * var(--marq-dist, 0px))); }
+  }
+  /* Cross-fade-in for AmbientBackdrop layers. */
+  --animate-ambient-in: ambient-in var(--duration-slow) var(--ease-out) both;
+  @keyframes ambient-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  /* AmbientBackdrop: blurred cover backdrop. Not colours, so themes may (but need not) override.
+     Light defaults wash the cover toward --color-bg so dark text stays readable;
+     `.dark` (globals.css) dims it instead so light text does. */
+  --ambient-blur: 30px;
+  --ambient-dim: 0.95;
+  --ambient-saturate: 1.25;
+  --ambient-overlay: 0.6;
   --duration-fast: 100ms;
   --duration-normal: 150ms;
   --duration-slow: 300ms;
@@ -275,9 +341,17 @@
   --z-base: 0;
   --z-canvas-grid: 0;
   --z-canvas-controls: 10;
+  /* Sticky chrome (ActionBar): above page content, below dropdowns/popovers/dialogs. */
+  --z-sticky: 20;
   --z-dropdown: 40;
   --z-overlay: 50;
   --z-toast: 60;
+
+  /* ---- MediaGrid ----
+     Minimum cover-tile width of the auto-fill grid; the -sm value applies below
+     the sm breakpoint. A caller can override per grid via `minCardWidth`. */
+  --media-grid-min: 7.375rem;
+  --media-grid-min-sm: 6rem;
 
   /* ---- Touch target ----
      Minimum hit-area edge for coarse pointers (44px, WCAG 2.5.5 / Apple HIG).

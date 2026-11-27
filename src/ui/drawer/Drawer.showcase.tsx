@@ -100,6 +100,109 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    {
+      name: "Bottom sheet",
+      description: "side=\"bottom\" hugs content; drag the handle or header down to dismiss.",
+      render: () => (
+        <div className="flex justify-center">
+          <Drawer>
+            <DrawerTrigger asChild>
+              <Button>Add to playlist</Button>
+            </DrawerTrigger>
+            <DrawerContent side="bottom" size="auto">
+              <DrawerHeader>
+                <DrawerTitle>Add to playlist</DrawerTitle>
+                <DrawerDescription>Choose where to save this track.</DrawerDescription>
+              </DrawerHeader>
+              <DrawerBody>
+                <ul className="flex flex-col gap-stack text-sm">
+                  <li>Morning focus</li>
+                  <li>Road trip 2026</li>
+                  <li>Late night jazz</li>
+                  <li>Workout mix</li>
+                </ul>
+              </DrawerBody>
+              <DrawerFooter>
+                <DrawerClose asChild>
+                  <Button variant="secondary">Cancel</Button>
+                </DrawerClose>
+                <Button>Create new playlist</Button>
+              </DrawerFooter>
+            </DrawerContent>
+          </Drawer>
+        </div>
+      ),
+    },
+    {
+      name: "Full-height sheet",
+      description: "size=\"full\" fills the viewport below the top safe-area inset; the body scrolls.",
+      render: () => (
+        <div className="flex justify-center">
+          <Drawer>
+            <DrawerTrigger asChild>
+              <Button>Open player</Button>
+            </DrawerTrigger>
+            <DrawerContent side="bottom" size="full" showClose={false}>
+              <DrawerHeader className="flex-row items-center justify-between">
+                <DrawerTitle>Now playing</DrawerTitle>
+                <DrawerClose asChild>
+                  <Button variant="ghost" size="sm">Done</Button>
+                </DrawerClose>
+              </DrawerHeader>
+              <DrawerBody>
+                <div className="flex flex-col gap-stack text-sm">
+                  <p>Blue in Green, Miles Davis, Kind of Blue (1959).</p>
+                  <p className="text-muted">Up next</p>
+                  <p>So What</p>
+                  <p>Freddie Freeloader</p>
+                  <p>All Blues</p>
+                  <p>Flamenco Sketches</p>
+                  <p>Blue in Green</p>
+                  <p>So What</p>
+                  <p>Freddie Freeloader</p>
+                  <p>All Blues</p>
+                  <p>Flamenco Sketches</p>
+                  <p>Blue in Green</p>
+                  <p>So What</p>
+                  <p>Freddie Freeloader</p>
+                  <p>All Blues</p>
+                  <p>Flamenco Sketches</p>
+                  <p>Blue in Green</p>
+                  <p>So What</p>
+                  <p>Freddie Freeloader</p>
+                  <p>All Blues</p>
+                  <p>Flamenco Sketches</p>
+                </div>
+              </DrawerBody>
+            </DrawerContent>
+          </Drawer>
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      description: "Long title, unbroken token and empty body in a bottom sheet, triggered from a w-80 container.",
+      render: () => (
+        <div className="mx-auto w-80">
+          <Drawer>
+            <DrawerTrigger asChild>
+              <Button className="w-full">Open stress sheet</Button>
+            </DrawerTrigger>
+            <DrawerContent side="bottom" size="auto">
+              <DrawerHeader>
+                <DrawerTitle className="wrap-anywhere pe-8">
+                  Add this extraordinarily long track title to one of your many playlists right now
+                </DrawerTitle>
+                <DrawerDescription className="wrap-anywhere">
+                  TOKEN_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                </DrawerDescription>
+              </DrawerHeader>
+              <DrawerBody />
+            </DrawerContent>
+          </Drawer>
+        </div>
+      ),
+    },
   ],
 };
 export default entry;
