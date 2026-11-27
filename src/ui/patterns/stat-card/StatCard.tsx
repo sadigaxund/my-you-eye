@@ -57,7 +57,20 @@ export interface StatCardProps extends HTMLAttributes<HTMLDivElement> {
   size?: "sm" | "md" | "lg";
   /** Inline trend chart under the value/delta, composing Sparkline. */
   sparkline?: StatCardSparklineProps;
+  /**
+   * Inline alignment of the content. `start` (default) = today's layout,
+   * icon at the end edge. `center` = icon stacked above a centred column.
+   * `end` = column aligned to the end edge, icon at the start edge.
+   * Logical (RTL-aware) — start/end follow the writing direction.
+   */
+  align?: "start" | "center" | "end";
 }
+
+const ALIGN = {
+  start: { row: "items-start justify-between", col: "items-start text-start", inline: "justify-start" },
+  center: { row: "flex-col-reverse items-center gap-tight", col: "items-center text-center", inline: "justify-center" },
+  end: { row: "flex-row-reverse items-start justify-between", col: "items-end text-end", inline: "justify-end" },
+} as const;
 
 // CardContent is normally the second half of a Header+Content pair and
 // zeroes its own top padding accordingly (the header already carries
@@ -89,17 +102,17 @@ function resolveDelta(delta: StatCardDelta): ResolvedDelta {
 }
 
 const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
-  ({ label, value, delta, icon, size = "md", sparkline, className, ...props }, ref) => {
+  ({ label, value, delta, icon, size = "md", sparkline, align = "start", className, ...props }, ref) => {
     const resolved = delta ? resolveDelta(delta) : null;
     return (
       <Card ref={ref} className={cn(className)} {...props}>
         <CardContent size={size} className={PT_BY_SIZE[size]}>
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col gap-tight">
+          <div className={cn("flex", ALIGN[align].row)}>
+            <div className={cn("flex min-w-0 flex-col gap-tight", ALIGN[align].col)}>
               <p className="text-sm text-muted">{label}</p>
               <p className="text-2xl font-bold">{value}</p>
               {resolved && (
-                <p className="flex items-center gap-tight text-sm">
+                <p className={cn("flex items-center gap-tight text-sm", ALIGN[align].inline)}>
                   <Badge variant={resolved.variant} tone="soft">
                     {resolved.glyph} {resolved.text}
                   </Badge>

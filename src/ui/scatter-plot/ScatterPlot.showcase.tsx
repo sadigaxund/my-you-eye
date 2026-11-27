@@ -21,36 +21,38 @@ const entry: ShowcaseEntry = {
   demos: [
     {
       name: "Single series",
-      render: () => <ScatterPlot series={single} title="Page size vs. load time" />,
+      render: () => <div className="flex justify-center"><ScatterPlot series={single} title="Page size vs. load time" /></div>,
     },
     {
       name: "With trend line",
-      render: () => <ScatterPlot series={single} trendLine title="Page size vs. load time" />,
+      render: () => <div className="flex justify-center"><ScatterPlot series={single} trendLine title="Page size vs. load time" /></div>,
     },
     {
       name: "Multi-series (3, all-pairs cap)",
-      render: () => <ScatterPlot series={multi} title="Usage by plan tier" />,
+      render: () => <div className="flex justify-center"><ScatterPlot series={multi} title="Usage by plan tier" /></div>,
     },
     {
       name: "Long point label (tooltip)",
       render: () => (
+<div className="flex justify-center">
         <ScatterPlot
           series={[{ label: "Deals", data: [{ x: 2, y: 40, label: "Enterprise plan renewal — Acme Corp" }, { x: 4, y: 70 }] }]}
           title="Deal size vs. days to close"
         />
-      ),
+      </div>
+),
     },
     {
       name: "Loading",
-      render: () => <ScatterPlot series={[]} loading title="Page size vs. load time" />,
+      render: () => <div className="flex justify-center"><ScatterPlot series={[]} loading title="Page size vs. load time" /></div>,
     },
     {
       name: "Empty",
-      render: () => <ScatterPlot series={[]} title="Page size vs. load time" />,
+      render: () => <div className="flex justify-center"><ScatterPlot series={[]} title="Page size vs. load time" /></div>,
     },
     {
       name: "Draw-on progress (50%)",
-      render: () => <ScatterPlot series={multi} progress={0.5} title="Usage by plan tier" />,
+      render: () => <div className="flex justify-center"><ScatterPlot series={multi} progress={0.5} title="Usage by plan tier" /></div>,
     },
   ],
 };

@@ -77,7 +77,7 @@ const entry: ShowcaseEntry = {
       name: "Stress",
       description: "Long labels, an unbroken token, the zero state and a narrow container.",
       render: () => (
-        <div className="flex flex-col gap-panel">
+        <div className="flex flex-col items-center gap-panel">
           <div className="w-80">
             <Card className="p-panel">
               <Thread>

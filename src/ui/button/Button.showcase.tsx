@@ -39,6 +39,7 @@ const entry: ShowcaseEntry = {
       name: "Sizes",
       render: () => (
         <div className="flex items-center justify-center gap-3">
+          <Button size="compact">Compact</Button>
           <Button size="sm">Small</Button>
           <Button size="md">Medium</Button>
           <Button size="lg">Large</Button>

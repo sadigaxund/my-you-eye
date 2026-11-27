@@ -4,13 +4,13 @@ import { cn } from "../../lib/cn";
 
 /** Overflow (px) below which the text is just ellipsized, not scrolled. */
 const THRESHOLD = 4;
-/** Seconds of rest added to the scroll time (the keyframes hold at both ends). */
-const HOLD = 2.4;
+/** Share of each pass spent travelling; the keyframes hold 10% at each end, so 0.8. */
+const TRAVEL_SHARE = 0.8;
 
 export interface MarqueeProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   /** The single line of text. */
   children: string;
-  /** Scroll speed in px/s. Default 22. */
+  /** Scroll speed in px/s. Default 30. */
   speed?: number;
   /** Pause while the pointer is over it (keyboard focus always pauses). Default true. */
   pauseOnHover?: boolean;
@@ -37,7 +37,7 @@ function useReducedMotion(): boolean {
  * Text strategy: truncate, with the full string in `title`.
  */
 const Marquee = forwardRef<HTMLDivElement, MarqueeProps>(
-  ({ children, speed = 22, pauseOnHover = true, className, style, ...props }, forwardedRef) => {
+  ({ children, speed = 30, pauseOnHover = true, className, style, ...props }, forwardedRef) => {
     const elRef = useRef<HTMLDivElement | null>(null);
     const [over, setOver] = useState(0);
     const reduced = useReducedMotion();
@@ -66,7 +66,7 @@ const Marquee = forwardRef<HTMLDivElement, MarqueeProps>(
     }, [children]);
 
     const scrolling = !reduced && over > THRESHOLD;
-    const vars = { "--marq-dist": `${over}px`, "--marq-dur": `${over / Math.max(speed, 1) + HOLD}s` } as CSSProperties;
+    const vars = { "--marq-dist": `${over}px`, "--marq-dur": `${over / Math.max(speed, 1) / TRAVEL_SHARE}s` } as CSSProperties;
 
     return (
       <div
@@ -83,9 +83,12 @@ const Marquee = forwardRef<HTMLDivElement, MarqueeProps>(
         {...props}
       >
         {scrolling ? (
+          // `animate-marquee` is a theme token, so its `var(--marq-dur, 8s)` is resolved at :root
+          // (where the per-instance var is unset) and every instance ran at 8s regardless of
+          // distance. The explicit animation-duration below re-reads it on the element.
           <span
             className={cn(
-              "inline-block animate-marquee group-focus-within/marquee:[animation-play-state:paused]",
+              "inline-block animate-marquee will-change-transform backface-hidden [animation-duration:var(--marq-dur)] group-focus-within/marquee:[animation-play-state:paused]",
               pauseOnHover && "group-hover/marquee:[animation-play-state:paused]",
             )}
           >

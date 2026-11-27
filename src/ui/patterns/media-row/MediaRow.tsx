@@ -75,13 +75,16 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
             aspect="square"
             radius={coverShape === "circle" ? "full" : "sm"}
             className="size-full"
-            fallback={fallbackIcon ?? NoteIcon}
+            // While playing, the activity bars replace the fallback glyph (never stacked on it).
+            fallback={playing ? <span /> : (fallbackIcon ?? NoteIcon)}
           />
           {playing && (
             <span
               aria-hidden="true"
               className={cn(
-                "absolute inset-0 flex items-center justify-center bg-bg/60 text-primary",
+                // Scrim under the bars: opaque with no cover; with a cover, dims it.
+                "absolute inset-0 flex items-center justify-center text-primary",
+                cover ? "bg-surface-elevated/70" : "bg-surface-elevated",
                 coverShape === "circle" ? "rounded-full" : "rounded-ui-sm",
               )}
             >

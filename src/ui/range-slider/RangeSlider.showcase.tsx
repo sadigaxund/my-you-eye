@@ -8,7 +8,7 @@ function BasicDemo() {
   const [md, setMd] = useState<[number, number]>([20, 70]);
   const [sm, setSm] = useState<[number, number]>([35, 55]);
   return (
-    <div className="flex flex-col gap-panel max-w-md">
+    <div className="mx-auto flex flex-col gap-panel max-w-md">
       <RangeSlider aria-label="Volume range" min={0} max={100} value={md} onValueChange={setMd} />
       <p className="text-sm text-muted font-mono tabular-nums">{md[0]} – {md[1]}</p>
       <RangeSlider aria-label="Compact range" size="sm" min={0} max={100} value={sm} onValueChange={setSm} />
@@ -20,7 +20,7 @@ function BasicDemo() {
 function MinGapDemo() {
   const [v, setV] = useState<[number, number]>([30, 50]);
   return (
-    <div className="flex flex-col gap-panel max-w-md">
+    <div className="mx-auto flex flex-col gap-panel max-w-md">
       <RangeSlider aria-label="Clip length" min={0} max={100} minGap={15} value={v} onValueChange={setV} />
       <p className="text-sm text-muted">Thumbs always stay at least 15 apart ({v[0]} – {v[1]}).</p>
     </div>
@@ -31,7 +31,7 @@ function TrimDemo() {
   const [v, setV] = useState<[number, number]>([12, 168]);
   const [head, setHead] = useState(64);
   return (
-    <div className="flex flex-col gap-panel max-w-xl">
+    <div className="mx-auto flex flex-col gap-panel max-w-xl">
       <RangeSlider
         aria-label="Trim track"
         min={0}
@@ -62,7 +62,7 @@ function StressDemo() {
   const longName = "Segment boundary for the extended director's cut of the final act including bonus commentary";
   const unbroken = "x".repeat(220);
   return (
-    <div className="flex flex-col gap-panel">
+    <div className="flex flex-col items-center gap-panel">
       <div className="w-80 flex flex-col gap-2">
         <RangeSlider
           aria-label={longName}
@@ -98,7 +98,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Disabled",
       render: () => (
-        <div className="max-w-md">
+        <div className="mx-auto max-w-md">
           <RangeSlider aria-label="Locked range" min={0} max={100} value={[25, 75]} onValueChange={() => undefined} disabled />
         </div>
       ),

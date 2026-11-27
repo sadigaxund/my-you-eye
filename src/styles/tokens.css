@@ -207,6 +207,10 @@
      scale so a data-grid thumbnail and an Avatar read as the same "small
      image chip" size. */
   --spacing-thumb: 2rem;
+  /* ProgressRing diameters: xs sits beside an icon-sm Button in a list row. */
+  --spacing-progress-ring-xs: 1rem;
+  --spacing-progress-ring-sm: 1.25rem;
+  --spacing-progress-ring-md: 1.5rem;
   /* CellType thumbnail size for `compact` contexts — sized to fit inside a
      TreeView "normal" density row (--spacing-tree-row, 1.5rem) with a little
      margin to spare, instead of overflowing it the way the full --spacing-thumb
@@ -310,12 +314,14 @@
     from { transform: translateY(var(--sheet-dy, 0px)); }
     to { transform: translateY(100%); }
   }
-  /* Marquee: back-and-forth scroll with a rest at both ends. Distance and duration
-     are per-instance (--marq-dist / --marq-dur, set inline from the measured overflow). */
-  --animate-marquee: marquee var(--marq-dur, 8s) ease-in-out infinite alternate;
+  /* Marquee: back-and-forth scroll with a rest at both ends (hold 0-10%, linear travel,
+     hold 90-100%). Linear on the run (not ease-in-out) so velocity never nears zero mid-travel,
+     which showed as 1px stepping. Distance and duration are per-instance (--marq-dist /
+     --marq-dur, set inline from the measured overflow). */
+  --animate-marquee: marquee var(--marq-dur, 8s) linear infinite alternate;
   @keyframes marquee {
-    0%, 12% { transform: translateX(0); }
-    88%, 100% { transform: translateX(calc(-1 * var(--marq-dist, 0px))); }
+    0%, 10% { transform: translate3d(0, 0, 0); }
+    90%, 100% { transform: translate3d(calc(-1 * var(--marq-dist, 0px)), 0, 0); }
   }
   /* Cross-fade-in for AmbientBackdrop layers. */
   --animate-ambient-in: ambient-in var(--duration-slow) var(--ease-out) both;

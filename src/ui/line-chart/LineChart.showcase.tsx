@@ -19,7 +19,7 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Multi-series",
-      render: () => <LineChart categories={categories} series={multi} title="Active users, YoY" />,
+      render: () => <div className="flex justify-center"><LineChart categories={categories} series={multi} title="Active users, YoY" /></div>,
     },
     {
       name: "Area fill",
@@ -27,7 +27,7 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "No point markers",
-      render: () => <LineChart categories={categories} series={multi} showPoints={false} title="Active users, YoY" />,
+      render: () => <div className="flex justify-center"><LineChart categories={categories} series={multi} showPoints={false} title="Active users, YoY" /></div>,
     },
     {
       name: "Long category label",
@@ -45,12 +45,12 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Draw-on progress (50%)",
-      render: () => <LineChart categories={categories} series={multi} area progress={0.5} title="Active users, YoY" />,
+      render: () => <div className="flex justify-center"><LineChart categories={categories} series={multi} area progress={0.5} title="Active users, YoY" /></div>,
     },
     {
       name: "Focus a category",
       description: "focus dims every point marker outside the named category to opacity-muted while the lines stay at full opacity, for ChartScene's per-step focus callout.",
-      render: () => <LineChart categories={categories} series={multi} focus={categories[3]} title="Active users, YoY" />,
+      render: () => <div className="flex justify-center"><LineChart categories={categories} series={multi} focus={categories[3]} title="Active users, YoY" /></div>,
     },
   ],
 };

@@ -87,7 +87,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Stress",
       render: () => (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col items-center gap-3">
           <div className="h-72 w-80 overflow-auto rounded-ui border border-border bg-bg">
             <Filler rows={12} />
             <ActionBar aria-label="Stress actions" progress={<div className="h-0.5 w-1/2 bg-primary" />}>

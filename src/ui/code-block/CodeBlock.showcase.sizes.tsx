@@ -27,7 +27,7 @@ export const sizeDemos: ShowcaseDemo[] = [
     name: "Stress",
     description: "A 220-character unbroken token, a long header and an empty block inside a w-80 container at each size.",
     render: () => (
-      <div className="flex flex-wrap gap-6">
+      <div className="flex flex-wrap justify-center gap-6">
         <div className="w-80">
           <CodeBlock
             code={"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nshort"}
@@ -37,8 +37,8 @@ export const sizeDemos: ShowcaseDemo[] = [
             showLineNumbers
           />
         </div>
-        <div className="w-80 text-lg">
-          <CodeBlock code="" header="empty" size="inherit" showLineNumbers />
+        <div className="w-80">
+          <CodeBlock code="" header="empty" showLineNumbers />
         </div>
       </div>
     ),

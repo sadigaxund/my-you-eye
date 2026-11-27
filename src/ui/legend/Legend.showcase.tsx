@@ -15,19 +15,19 @@ const entry: ShowcaseEntry = {
   demos: [
     {
       name: "Rect swatches (bar / area fills)",
-      render: () => <Legend items={items} swatch="rect" />,
+      render: () => <div className="flex justify-center"><Legend items={items} swatch="rect" /></div>,
     },
     {
       name: "Line swatches",
-      render: () => <Legend items={items} swatch="line" />,
+      render: () => <div className="flex justify-center"><Legend items={items} swatch="line" /></div>,
     },
     {
       name: "Dot swatches (scatter / points)",
-      render: () => <Legend items={items} swatch="dot" />,
+      render: () => <div className="flex justify-center"><Legend items={items} swatch="dot" /></div>,
     },
     {
       name: "Vertical orientation",
-      render: () => <Legend items={items} orientation="vertical" />,
+      render: () => <div className="flex justify-center"><Legend items={items} orientation="vertical" /></div>,
     },
   ],
 };

@@ -14,7 +14,7 @@ import { VideoRoot } from "my-you-eye/video";
 import "my-you-eye/styles.css";
 ```
 
-**146 components** across 13 groups and 4 tiers (`ui` / `motion` / `scenes` / `present`).
+**147 components** across 13 groups and 4 tiers (`ui` / `motion` / `scenes` / `present`).
 
 ## Video schema
 
@@ -771,7 +771,7 @@ Also accepts everything from `VariantProps<typeof texturedSurfaceVariants>`, `Om
 | `Markdown` | `my-you-eye` | — | Rendered markdown |
 | `Marquee` | `my-you-eye` | — | Fits, Clipped, Speed, Resizable container, Stress |
 | `MediaCard` | `my-you-eye` | active: **false** / true<br>interactive: **false** / true | Albums grid, Artists, With play overlay, Stress |
-| `MediaGrid` | `my-you-eye` | — | Default, Min card width, Empty, Stress |
+| `MediaGrid` | `my-you-eye` | — | Min card width, Empty, Stress |
 | `MediaRow` | `my-you-eye` | size: **md** / sm<br>active: **false** / true<br>interactive: **false** / true | Track list, Active & playing, Static rows, Circle covers, Stress |
 | `ScrollArea` | `my-you-eye` | orientation: **both** / horizontal / vertical | Vertical scroll, Horizontal scroll, Both axes, Rounded corners (radius on ScrollArea itself, not a wrapper), Edge fade |
 | `Separator` | `my-you-eye` | orientation: **horizontal** / vertical | Horizontal, Vertical, Border tiers |
@@ -1033,9 +1033,10 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 |---|---|---|---|
 | `Alert` | `my-you-eye` | variant: danger / **info** / note / success / tip / warning<br>size: lg / **md** / sm / xl | Variants, With title, With icon, Size, Note & tip, Presentation size (xl) |
 | `Progress` | `my-you-eye` | variant: danger / **default** / success / warning<br>rounded: false / **true**<br>size: **md** / sm / xs | Variants, No label, Sizes, Segments, Flush on a card edge, Stress |
+| `ProgressRing` | `my-you-eye` | size: md / sm / **xs**<br>variant: danger / **default** / muted / success / warning | Values, Sizes, Variants, In a list row, Stress |
 | `Skeleton` | `my-you-eye` | shape: circle / rect / **text** | Shapes |
 | `Spinner` | `my-you-eye` | size: lg / **md** / sm | Sizes |
-| `Toast` | `my-you-eye` | variant: danger / **default** / success<br>tone: soft / **solid** | Placement, Limit and duration, Offset, Trigger toasts |
+| `Toast` | `my-you-eye` | variant: danger / **default** / success<br>tone: **soft** / solid | Placement, Limit and duration, Offset, Stress, Trigger toasts |
 
 ### feedback — props
 
@@ -1059,6 +1060,15 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`,
 | `label?` | `string` | — |
 | `showLabel?` | `boolean` | Show the label row. |
 
+#### `ProgressRing`
+
+Also accepts everything from `Omit<SVGAttributes<SVGSVGElement>, "children">`, `VariantProps<typeof progressRingVariants>`, `VariantProps<typeof fillVariants>`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `value` | `number` | Fill percentage 0-100 (clamped). 0 draws only the track — the "queued" state. |
+| `label?` | `string` | Accessible name. |
+
 #### `Skeleton`
 
 Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typeof skeletonVariants>`.
@@ -1080,6 +1090,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `mobilePlacement?` | `ToasterPlacement` | Where the stack sits below the `sm` breakpoint. |
 | `limit?` | `number` | Max toasts shown at once; when exceeded the oldest are removed. |
 | `duration?` | `number` | Default auto-dismiss delay in ms (Radix default 5000). |
+| `container?` | `HTMLElement \| null` | Element the toast region is portalled into. |
 | `label?` | `string` | Accessible label of the toast region (Radix default "Notifications (F8)"). |
 | `offset?` | `{ top?: string; bottom?: string }` | Extra distance from the top/bottom edge, any CSS length (e.g. "4rem" to clear a fixed bottom bar). |
 | `children?` | `ReactNode` | — |
@@ -1089,17 +1100,17 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
 | `AutocompleteInput` | `my-you-eye` | — | Basic, Dense row, In a Dialog, Stress |
-| `Button` | `my-you-eye` | variant: danger / ghost / ghost-soft / **primary** / secondary<br>size: icon / icon-lg / icon-sm / lg / **md** / sm / xs<br>shape: **default** / round | Variants, Sizes, Icon-only tiers, Round transport, Icon-only (compact), Touch target, Outline focus, Toggle (pressed), Disabled & loading |
+| `Button` | `my-you-eye` | variant: danger / ghost / ghost-soft / **primary** / secondary<br>size: compact / icon / icon-lg / icon-sm / lg / **md** / sm / xs<br>shape: **default** / round | Variants, Sizes, Icon-only tiers, Round transport, Icon-only (compact), Touch target, Outline focus, Toggle (pressed), Disabled & loading |
 | `Checkbox` | `my-you-eye` | size: **md** / sm | Sizes, States |
 | `ColorField` | `my-you-eye` | — | Accent color |
 | `Combobox` | `my-you-eye` | — | Basic, Uncontrolled, Disabled |
 | `FileDrop` | `my-you-eye` | state: **default** / dragging / error / success<br>size: lg / **md** / sm | Default, Sizes, States, Disabled, Single image only, Custom strings, Audio by extension, Busy, Controlled state, Stress |
-| `Input` | `my-you-eye` | variant: **default** / filled<br>size: **md** / sm<br>invalid: true | Variants, Sizes, Leading & trailing, States |
+| `Input` | `my-you-eye` | variant: **default** / filled<br>size: **md** / sm<br>invalid: true | Variants, Sizes, Leading & trailing, Trailing menu trigger, Stress, States |
 | `Label` | `my-you-eye` | — | Default |
 | `MultiSelect` | `my-you-eye` | — | Basic, Uncontrolled, Empty, Disabled |
 | `RadioGroup` | `my-you-eye` | — | Default |
 | `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Disabled, Stress |
-| `SegmentedControl` | `my-you-eye` | size: md / **sm** / xs | Sizes, Disabled segment, Icon only, Controlled, Scrollable |
+| `SegmentedControl` | `my-you-eye` | size: lg / md / **sm** / xs | Sizes, Disabled segment, Icon only, Stress, Controlled, Scrollable |
 | `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Empty value (Off), Icon + label, Sizes, States, No indicator |
 | `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target |
 | `SettingsSection` | `my-you-eye` | — | Appearance, Shared control width |
@@ -1781,7 +1792,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onClose">`.
 | `SidebarContainer` | `my-you-eye` | — | Width + collapse are the region's |
 | `SplitPane` | `my-you-eye` | — | Nested grid |
 | `StatCard` | `my-you-eye` | — | Default, Size, Numeric delta, Icon + sparkline |
-| `StatGrid` | `my-you-eye` | — | 4-column KPI row, 3-column with sparklines, Size, positiveIsGood, Compact, Container responsive, Stress |
+| `StatGrid` | `my-you-eye` | — | 4-column KPI row, 3-column with sparklines, Size, positiveIsGood, Compact, Container responsive, Alignment, Stress |
 | `Toolbar` | `my-you-eye` | — | All slots filled, With leading label, Result count + removable filter chips, Narrow / responsive collapse, Grow + end-aligned meta, Stress |
 
 ### patterns — props
@@ -1907,6 +1918,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
 | `icon?` | `ReactNode` | — |
 | `size?` | `"sm" \| "md" \| "lg"` | Padding density, forwarded to CardContent. |
 | `sparkline?` | `StatCardSparklineProps` | Inline trend chart under the value/delta, composing Sparkline. |
+| `align?` | `"start" \| "center" \| "end"` | Inline alignment of the content. `start` (default) = today's layout, icon at the end edge. `center` = icon stacked above a centred column. `end` = column aligned to the end edge, icon at the start edge. |
 
 #### `StatGrid`
 
@@ -1919,6 +1931,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
 | `size?` | `"sm" \| "md" \| "lg"` | Forwarded to every StatCard. |
 | `density?` | `"default" \| "compact"` | `default` = a bordered StatCard per item. `compact` = borderless inline figures (value `text-base font-semibold` over a muted `text-xs` label, tighter gap) for narrow settings rows; `size`, `delta`, `icon` and `sparkline` are not rendered in compact mode. |
 | `responsive?` | `"viewport" \| "container"` | What `columns` responds to. `viewport` (default) = today's `sm:`/`lg:` breakpoints. `container` = the same steps driven by the grid's own width via container queries (`@sm` and `@2xl` of an `@container` wrapper), so a 3-column grid in a 400px sidebar on a wide screen does not claim three wide cards. |
+| `align?` | `"start" \| "center" \| "end"` | Inline alignment of every tile's content (default, compact and StatCard). `start` (default), `center` or `end`; logical, so RTL-aware. |
 
 #### `Toolbar`
 

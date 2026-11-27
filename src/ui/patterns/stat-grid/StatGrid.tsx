@@ -44,7 +44,11 @@ export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {
    * `className` and rest props) contains the grid.
    */
   responsive?: "viewport" | "container";
+  /** Inline alignment of every tile's content (default, compact and StatCard). `start` (default), `center` or `end`; logical, so RTL-aware. */
+  align?: "start" | "center" | "end";
 }
+
+const COMPACT_ALIGN = { start: "items-start text-start", center: "items-center text-center", end: "items-end text-end" } as const;
 
 // Literal per-column class strings (never interpolated — the Tailwind
 // scanner can't see a templated class name), same pattern as
@@ -71,7 +75,7 @@ const STAT_GRID_CONTAINER_COLUMNS_CLASS: Record<NonNullable<StatGridProps["colum
 };
 
 const StatGrid = forwardRef<HTMLDivElement, StatGridProps>(
-  ({ className, items, columns = 4, size = "md", density = "default", responsive = "viewport", ...props }, ref) => {
+  ({ className, items, columns = 4, size = "md", density = "default", responsive = "viewport", align = "start", ...props }, ref) => {
     const compact = density === "compact";
     const columnsClass = (responsive === "container" ? STAT_GRID_CONTAINER_COLUMNS_CLASS : STAT_GRID_COLUMNS_CLASS)[columns];
     const grid = (
@@ -83,7 +87,7 @@ const StatGrid = forwardRef<HTMLDivElement, StatGridProps>(
         {items.map((item, i) =>
           compact ? (
             // Value: nowrap + truncate (+ title when plain text). Label: truncate.
-            <div key={i} className="flex min-w-0 flex-col" style={item.style}>
+            <div key={i} className={cn("flex min-w-0 flex-col", COMPACT_ALIGN[align])} style={item.style}>
               <p
                 className="min-w-0 truncate whitespace-nowrap text-base font-semibold"
                 title={typeof item.value === "string" ? item.value : undefined}
@@ -101,6 +105,7 @@ const StatGrid = forwardRef<HTMLDivElement, StatGridProps>(
               icon={item.icon}
               sparkline={item.sparkline}
               size={size}
+              align={align}
               style={item.style}
             />
           ),

@@ -11,6 +11,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Axes, gridlines & a custom plot",
       render: () => (
+<div className="flex justify-center">
         <ChartFrame
           title="Weekly signups"
           subtitle="Last 7 days"
@@ -40,7 +41,8 @@ const entry: ShowcaseEntry = {
             );
           }}
         </ChartFrame>
-      ),
+      </div>
+),
     },
     {
       name: "Loading",
