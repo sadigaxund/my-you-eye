@@ -20,10 +20,8 @@ export const codeBlockVariants = cva(
         default: "",
         elevated: "shadow-card",
       },
-      // Sets the `--code-block-font-size` token the code, gutter and ruler
-      // read (`--code-block-font-size`). "xs" is today's size; "inherit" tracks the
-      // surrounding text (the root's own text-sm is lifted so 1em means the
-      // parent's size).
+      // Sets --code-block-font-size (read by code, gutter and ruler). "inherit"
+      // lifts the root's text-sm so 1em is the surrounding text size.
       size: {
         xs: "",
         sm: "[--code-block-font-size:var(--text-sm)]",
