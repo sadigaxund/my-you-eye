@@ -1,0 +1,117 @@
+import { useState } from "react";
+import type { ShowcaseEntry } from "../../showcase/types";
+import { SortableList, SortableHandle } from ".";
+import { Badge } from "../badge";
+
+interface Playlist {
+  id: string;
+  name: string;
+  tracks: number;
+}
+
+const PLAYLISTS: Playlist[] = [
+  { id: "p1", name: "Morning focus", tracks: 42 },
+  { id: "p2", name: "Road trip 2026", tracks: 118 },
+  { id: "p3", name: "Late-night jazz", tracks: 63 },
+  { id: "p4", name: "Workout: tempo runs", tracks: 35 },
+  { id: "p5", name: "Sunday cooking", tracks: 77 },
+];
+
+function move<T>(list: T[], from: number, to: number): T[] {
+  const next = list.slice();
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
+
+function PlaylistsDemo({ disabled = false }: { disabled?: boolean }) {
+  const [items, setItems] = useState(PLAYLISTS);
+  return (
+    <SortableList
+      className="max-w-sm gap-1"
+      label="Playlists"
+      items={items}
+      disabled={disabled}
+      getKey={(p) => p.id}
+      getLabel={(p) => p.name}
+      onReorder={(from, to) => setItems((l) => move(l, from, to))}
+      renderItem={(p, s) => (
+        <div className={`flex items-center gap-2 rounded-ui border border-border bg-surface-opaque p-1 ${s.dragging || s.picked ? "shadow-elevated border-ring" : ""}`}>
+          <SortableHandle handleProps={s.handleProps} />
+          <span className="min-w-0 flex-1 truncate text-sm text-fg" title={p.name}>{p.name}</span>
+          <Badge variant="neutral">{p.tracks}</Badge>
+        </div>
+      )}
+    />
+  );
+}
+
+function EmptyDemo() {
+  return (
+    <SortableList
+      className="max-w-sm"
+      label="Playlists"
+      items={[] as Playlist[]}
+      getKey={(p) => p.id}
+      onReorder={() => undefined}
+      renderItem={(p) => <span>{p.name}</span>}
+      empty={<p className="text-sm text-muted">No playlists yet. Create one to start sorting.</p>}
+    />
+  );
+}
+
+function StressDemo() {
+  const long = "A very long playlist title that keeps going to prove the row truncates instead of pushing the handle out of the box";
+  const [items, setItems] = useState<Playlist[]>([
+    { id: "s1", name: long, tracks: 9999 },
+    { id: "s2", name: "x".repeat(220), tracks: 1 },
+    { id: "s3", name: "Short", tracks: 3 },
+  ]);
+  return (
+    <div className="flex flex-col gap-panel">
+      <div className="w-80">
+        <SortableList
+          label="Stress playlists"
+          className="gap-1"
+          items={items}
+          getKey={(p) => p.id}
+          getLabel={(p) => p.name}
+          onReorder={(from, to) => setItems((l) => move(l, from, to))}
+          renderItem={(p, s) => (
+            <div className="flex items-center gap-2 rounded-ui border border-border bg-surface-opaque p-1">
+              <SortableHandle handleProps={s.handleProps} />
+              <span className="min-w-0 flex-1 truncate text-sm text-fg" title={p.name}>{p.name}</span>
+              <Badge variant="neutral">{p.tracks}</Badge>
+            </div>
+          )}
+        />
+      </div>
+      <div className="w-80">
+        <SortableList
+          label="Empty (default state)"
+          items={[] as Playlist[]}
+          getKey={(p) => p.id}
+          onReorder={() => undefined}
+          renderItem={(p) => <span>{p.name}</span>}
+        />
+      </div>
+    </div>
+  );
+}
+
+const entry: ShowcaseEntry = {
+  title: "SortableList",
+  group: "data",
+  description: "A dependency-free reorderable list with pointer, touch and keyboard support and screen-reader announcements.",
+  demos: [
+    {
+      name: "Playlists",
+      description: "Drag a grip, or focus it and press Space, then the arrow keys. Alt+Arrow moves directly.",
+      render: () => <PlaylistsDemo />,
+    },
+    { name: "Disabled", render: () => <PlaylistsDemo disabled /> },
+    { name: "Empty", render: () => <EmptyDemo /> },
+    { name: "Stress", render: () => <StressDemo /> },
+  ],
+};
+export default entry;

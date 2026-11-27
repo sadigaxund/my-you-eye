@@ -61,6 +61,8 @@ export { RadioGroup, RadioGroupItem, radioGroupItemVariants } from "./ui/radio-g
 export type { RadioGroupProps, RadioGroupItemProps } from "./ui/radio-group";
 export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "./ui/select";
 export type { SelectProps, SelectTriggerProps, SelectItemProps } from "./ui/select";
+export { RangeSlider, rangeSliderVariants } from "./ui/range-slider";
+export type { RangeSliderProps, RangeSliderOverlay } from "./ui/range-slider";
 export { SegmentedControl, segmentedControlVariants } from "./ui/segmented-control";
 export type { SegmentedControlProps, SegmentedOption } from "./ui/segmented-control";
 export { SettingsRow, settingsRowVariants } from "./ui/settings-row";
@@ -79,6 +81,8 @@ export type { TextareaProps } from "./ui/textarea";
 // ---------------------------------------------------------------------------
 // Display — static presentation surfaces: content, code, media, chrome.
 // ---------------------------------------------------------------------------
+export { ActionBar, actionBarVariants } from "./ui/action-bar";
+export type { ActionBarProps } from "./ui/action-bar";
 export { Avatar, avatarVariants } from "./ui/avatar";
 export type { AvatarProps } from "./ui/avatar";
 export { Badge, badgeVariants } from "./ui/badge";
@@ -105,6 +109,8 @@ export type {
   CodeTokenKind,
   HighlightedLine,
 } from "./ui/code-block";
+export { Collapsible, collapsibleRegionVariants } from "./ui/collapsible";
+export type { CollapsibleProps } from "./ui/collapsible";
 export { DeviceFrame, deviceFrameVariants } from "./ui/device-frame";
 export type { DeviceFrameProps, DeviceFrameVariant } from "./ui/device-frame";
 export {
@@ -358,6 +364,8 @@ export { DataList } from "./ui/data-list";
 export type { DataListProps, DataListItem } from "./ui/data-list";
 export { DataTable, dataTableVariants } from "./ui/patterns/data-table";
 export type { DataTableProps, DataTableColumn } from "./ui/patterns/data-table";
+export { SortableList, SortableHandle } from "./ui/sortable-list";
+export type { SortableListProps, SortableItemState, SortableHandleProps, SortableHandleElementProps } from "./ui/sortable-list";
 export {
   Table,
   tableVariants,

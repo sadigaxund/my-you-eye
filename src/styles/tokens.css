@@ -137,6 +137,10 @@
      CSS, e.g. to clear a fixed bottom bar. */
   --toast-offset-top: 0px;
   --toast-offset-bottom: 0px;
+  /* Extra distance ActionBar keeps from the bottom of its scroll container, ADDED to
+     the safe-area inset. Apps set it from CSS (e.g. to clear a fixed mini player) or
+     per bar via ActionBar's `offset` prop. */
+  --action-bar-offset: 0px;
   --spacing-panel-sm: 0.75rem;
   --spacing-panel: 1rem;
   --spacing-panel-lg: 1.5rem;
@@ -317,6 +321,8 @@
   --z-base: 0;
   --z-canvas-grid: 0;
   --z-canvas-controls: 10;
+  /* Sticky chrome (ActionBar): above page content, below dropdowns/popovers/dialogs. */
+  --z-sticky: 20;
   --z-dropdown: 40;
   --z-overlay: 50;
   --z-toast: 60;
