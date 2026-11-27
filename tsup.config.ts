@@ -15,7 +15,12 @@ import ts from "typescript";
 //     It is folded into the declaration as a pure Object.assign instead — same
 //     runtime result, but the whole declaration is droppable when unused.
 const PURE_FACTORY =
-  /(?<![\w.$])((?:React\.)?(?:forwardRef|memo|createContext)|cva|Object\.assign)(?=\s*[<(])/g;
+  /(?<![\w.$])((?:React\.)?(?:forwardRef|memo|createContext)|cva)(?=\s*[<(])/g;
+// Object.assign mutates its first argument, so it is only marked pure where its
+// result IS the declaration: a top-level `const X = Object.assign(` (column 0).
+// A statement-position Object.assign(target, ...) elsewhere must never be marked
+// pure, or a consumer's minifier would delete the mutation.
+const PURE_ASSIGN_DECL = /^((?:export )?const \w+ = )Object\.assign\(/gm;
 
 function foldDisplayNames(src: string, file: string): string {
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
@@ -67,7 +72,9 @@ const markPure: Plugin = {
   setup(build) {
     build.onLoad({ filter: /[\\/]src[\\/].*\.tsx?$/ }, async (args) => {
       const src = await readFile(args.path, "utf8");
-      const out = foldDisplayNames(src, args.path).replace(PURE_FACTORY, (m, id: string, off: number, whole: string) =>
+      const out = foldDisplayNames(src, args.path)
+        .replace(PURE_ASSIGN_DECL, "$1/* @__PURE__ */ Object.assign(")
+        .replace(PURE_FACTORY, (m, id: string, off: number, whole: string) =>
         whole.slice(Math.max(0, off - 16), off).endsWith("@__PURE__ */ ") ? id : `/* @__PURE__ */ ${id}`,
       );
       return { contents: out, loader: args.path.endsWith("x") ? "tsx" : "ts" };
