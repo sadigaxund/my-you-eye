@@ -131,6 +131,8 @@ export { Kbd } from "./ui/kbd";
 export type { KbdProps } from "./ui/kbd";
 export { Markdown, renderInline } from "./ui/markdown";
 export type { MarkdownProps } from "./ui/markdown";
+export { Marquee } from "./ui/marquee";
+export type { MarqueeProps } from "./ui/marquee";
 export { MediaCard, mediaCardVariants } from "./ui/patterns/media-card";
 export type { MediaCardProps } from "./ui/patterns/media-card";
 export { MediaGrid, mediaGridVariants } from "./ui/patterns/media-grid";

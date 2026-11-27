@@ -306,6 +306,19 @@
     from { transform: translateY(var(--sheet-dy, 0px)); }
     to { transform: translateY(100%); }
   }
+  /* Marquee: back-and-forth scroll with a rest at both ends. Distance and duration
+     are per-instance (--marq-dist / --marq-dur, set inline from the measured overflow). */
+  --animate-marquee: marquee var(--marq-dur, 8s) ease-in-out infinite alternate;
+  @keyframes marquee {
+    0%, 12% { transform: translateX(0); }
+    88%, 100% { transform: translateX(calc(-1 * var(--marq-dist, 0px))); }
+  }
+  /* Cross-fade-in for AmbientBackdrop layers. */
+  --animate-ambient-in: ambient-in var(--duration-slow) var(--ease-out) both;
+  @keyframes ambient-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
   --duration-fast: 100ms;
   --duration-normal: 150ms;
   --duration-slow: 300ms;
