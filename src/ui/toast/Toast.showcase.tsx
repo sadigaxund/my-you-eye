@@ -10,44 +10,35 @@ function ToastDemo() {
 
   return (
     <div className="flex flex-wrap justify-center gap-3">
+      <Button variant="secondary" onClick={() => toast({ title: "Hello", description: "This is a default toast." })}>
+        Default toast
+      </Button>
       <Button onClick={() => toast({ title: "Saved", description: "Changes saved successfully.", variant: "success" })}>
         Success toast
       </Button>
       <Button variant="danger" onClick={() => toast({ title: "Error", description: "Something went wrong.", variant: "danger" })}>
         Error toast
       </Button>
-      <Button variant="secondary" onClick={() => toast({ title: "Hello", description: "This is a default toast." })}>
-        Default toast
-      </Button>
     </div>
   );
 }
 
-function ToastSoftToneDemo() {
+function ToastSolidToneDemo() {
   const { toast } = useToast();
 
   return (
     <div className="flex flex-wrap justify-center gap-3">
       <Button
         variant="secondary"
-        onClick={() => toast({ title: "Hello", description: "This is a default toast.", tone: "soft" })}
+        onClick={() => toast({ title: "Hello", description: "This is a default toast.", tone: "solid" })}
       >
-        Default (soft)
+        Default (solid)
       </Button>
-      <Button
-        onClick={() =>
-          toast({ title: "Share link created", description: "Anyone with the link can view this note.", variant: "success", tone: "soft" })
-        }
-      >
-        Success (soft)
+      <Button onClick={() => toast({ title: "Saved", description: "Changes saved successfully.", variant: "success", tone: "solid" })}>
+        Success (solid)
       </Button>
-      <Button
-        variant="danger"
-        onClick={() =>
-          toast({ title: "Could not publish note", description: "Check your connection and try again.", variant: "danger", tone: "soft" })
-        }
-      >
-        Danger (soft)
+      <Button variant="danger" onClick={() => toast({ title: "Error", description: "Something went wrong.", variant: "danger", tone: "solid" })}>
+        Error (solid)
       </Button>
     </div>
   );
@@ -128,7 +119,7 @@ function SharedToaster({ children }: { children: ReactNode }) {
 function PlacementButtons() {
   const show = (p: Placement) => {
     setHostOptions({ placement: p, mobilePlacement: "bottom-center" });
-    hostToast?.({ title: p, description: "Placed via the Toaster placement prop.", tone: "soft" });
+    hostToast?.({ title: p, description: "Placed via the Toaster placement prop." });
   };
 
   return (
@@ -161,13 +152,32 @@ function LimitButtons() {
 function OffsetButtons() {
   const show = () => {
     setHostOptions({ placement: "bottom-center", mobilePlacement: "bottom-center", offset: { bottom: "4rem" } });
-    hostToast?.({ title: "Above the bar", description: "Lifted 4rem by the offset prop.", tone: "soft" });
+    hostToast?.({ title: "Above the bar", description: "Lifted 4rem by the offset prop." });
   };
 
   return (
     <div className="flex flex-wrap justify-center gap-3">
       <Button variant="secondary" onClick={show}>
         Bottom toast (offset 4rem)
+      </Button>
+    </div>
+  );
+}
+
+function StressButtons() {
+  const longToken = "Unbroken".repeat(27) + "End1234";
+  const sentence = "This notification carries an unusually long explanation so the description slot has to wrap across several lines without pushing the close button out of the toast. ".repeat(1).slice(0, 200);
+  const show = () => {
+    setHostOptions({ placement: "bottom-right", mobilePlacement: "bottom-right" });
+    hostToast?.({ title: longToken, description: longToken, variant: "danger" });
+    hostToast?.({ title: "Your workspace backup could not be completed because of a conflict", description: sentence, variant: "success" });
+    hostToast?.({ title: "", description: "Title-less toast with only a description." });
+  };
+
+  return (
+    <div className="flex w-80 flex-wrap justify-center gap-3">
+      <Button variant="secondary" onClick={show}>
+        Fire stress toasts
       </Button>
     </div>
   );
@@ -194,8 +204,13 @@ const entry: ShowcaseEntry = {
       render: () => <OffsetButtons />,
     },
     {
+      name: "Stress",
+      description: "Long unbroken tokens and sentences in title and description; toasts are capped at max-w-sm.",
+      render: () => <StressButtons />,
+    },
+    {
       name: "Trigger toasts",
-      description: "Solid (default) tone, the soft tone with a status accent bar, and className/classNames overrides.",
+      description: "Default, success and danger toasts in the clean look, the opt-in solid tone, and className overrides.",
       // The Toaster's viewport is `position: fixed` — it belongs to the
       // viewport corner, not to this demo's card, so the card must not
       // become its containing block (see ShowcaseDemo.contain). Every
@@ -207,7 +222,7 @@ const entry: ShowcaseEntry = {
         <SharedToaster>
           <div className="flex flex-col gap-4">
             <ToastDemo />
-            <ToastSoftToneDemo />
+            <ToastSolidToneDemo />
             <ToastCustomClassNameDemo />
           </div>
         </SharedToaster>

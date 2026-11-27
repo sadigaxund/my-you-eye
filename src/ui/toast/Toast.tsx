@@ -12,62 +12,72 @@ import { cva } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-center justify-between gap-stack rounded-ui border p-panel shadow-elevated data-[swipe=end]:animate-out data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=cancel]:translate-x-0",
+  "group pointer-events-auto relative flex w-full justify-between gap-stack rounded-ui border p-panel shadow-elevated data-[swipe=end]:animate-out data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=cancel]:translate-x-0",
   {
     variants: {
       variant: {
-        default: "border-border bg-surface-elevated text-fg",
-        success: "border-success bg-success text-success-fg",
-        danger: "border-danger bg-danger text-danger-fg",
+        default: "",
+        success: "",
+        danger: "",
       },
-      // `soft` swaps the full-bleed status fill for an elevated surface with
-      // a thicker left accent bar (the Alert `note`/`tip` idiom) — status
-      // still reads instantly via the bar + title colour, without the panel
-      // becoming a solid colour block. `solid` reproduces today's classes
-      // exactly (issue #40).
+      // `soft` (default) is the clean look: elevated surface, 1px border,
+      // status conveyed by a small leading icon (see ToastIcon) — no accent
+      // bar, no coloured title. `solid` is the opt-in full-bleed status fill
+      // and reproduces the pre-redesign classes exactly (issue #40).
       tone: {
-        solid: "",
-        soft: "bg-surface-elevated text-fg border border-border border-l-4",
+        solid: "items-center",
+        soft: "items-start bg-surface-elevated text-fg border-border",
       },
     },
     compoundVariants: [
-      { tone: "soft", variant: "default", className: "border-l-border" },
-      { tone: "soft", variant: "success", className: "border-l-success" },
-      { tone: "soft", variant: "danger", className: "border-l-danger" },
+      { tone: "solid", variant: "default", className: "border-border bg-surface-elevated text-fg" },
+      { tone: "solid", variant: "success", className: "border-success bg-success text-success-fg" },
+      { tone: "solid", variant: "danger", className: "border-danger bg-danger text-danger-fg" },
     ],
     defaultVariants: {
       variant: "default",
-      tone: "solid",
+      tone: "soft",
     },
   },
 );
 
-// Title/description colour also shifts under `soft` (status colour moves
-// from the panel fill to the title text); kept as their own small CVAs
-// rather than folded into `toastVariants` since they target different
-// elements than the Root.
-const toastTitleVariants = cva("text-sm font-semibold", {
+const toastTitleVariants = cva("text-sm wrap-anywhere", {
   variants: {
-    tone: { solid: "", soft: "" },
-    variant: { default: "", success: "", danger: "" },
+    tone: { solid: "font-semibold", soft: "font-medium text-fg" },
   },
-  compoundVariants: [
-    { tone: "soft", variant: "default", className: "text-fg" },
-    { tone: "soft", variant: "success", className: "text-success" },
-    { tone: "soft", variant: "danger", className: "text-danger" },
-  ],
-  defaultVariants: { tone: "solid", variant: "default" },
+  defaultVariants: { tone: "soft" },
 });
 
-const toastDescriptionVariants = cva("text-sm", {
+const toastDescriptionVariants = cva("text-sm wrap-anywhere", {
   variants: {
     tone: {
       solid: "opacity-90",
       soft: "text-muted",
     },
   },
-  defaultVariants: { tone: "solid" },
+  defaultVariants: { tone: "soft" },
 });
+
+/** Status icon for the soft tone; the default variant has none. Decorative
+ * (the status is also carried by the title/description text). */
+function ToastIcon({ variant }: { variant: "default" | "success" | "danger" }) {
+  if (variant === "default") return null;
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      className={cn("mt-0.5 size-4 shrink-0", variant === "success" ? "text-success" : "text-danger")}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="8" cy="8" r="6.25" />
+      {variant === "success" ? <path d="M5.25 8.25l1.9 1.9 3.6-3.9" /> : <path d="M8 4.75v3.9M8 11.1v.1" />}
+    </svg>
+  );
+}
 
 /** Per-slot class overrides for one toast (#40). Each is merged last, after
  * the variant classes, via `cn()`. */
@@ -86,8 +96,8 @@ export interface ToastData {
   description?: string;
   /** Status colour. */
   variant?: "default" | "success" | "danger";
-  /** `solid` (default): full-bleed status fill. `soft`: elevated surface,
-   * 1px border and a status-coloured left accent bar + title. */
+  /** `soft` (default): clean elevated surface with 1px border; status shown
+   * by a small leading icon. `solid`: opt-in full-bleed status fill. */
   tone?: "solid" | "soft";
   /** Extra classes on the toast panel. */
   className?: string;
@@ -185,7 +195,7 @@ const ToastItem = forwardRef<React.ComponentRef<typeof Root>, ToastItemProps>(
       title,
       description,
       variant = "default",
-      tone = "solid",
+      tone = "soft",
       className,
       classNames,
       politeness,
@@ -204,9 +214,10 @@ const ToastItem = forwardRef<React.ComponentRef<typeof Root>, ToastItemProps>(
       )}
       {...props}
     >
-      <div className="flex flex-col gap-1">
+      {tone === "soft" && <ToastIcon variant={variant} />}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         {title && (
-          <Title className={cn(toastTitleVariants({ tone, variant }), classNames?.title)}>
+          <Title className={cn(toastTitleVariants({ tone }), classNames?.title)}>
             {title}
           </Title>
         )}
@@ -216,7 +227,11 @@ const ToastItem = forwardRef<React.ComponentRef<typeof Root>, ToastItemProps>(
           </Description>
         )}
       </div>
-      <Close className={cn("shrink-0 opacity-dim hover:opacity-100", classNames?.close)}>
+      <Close className={cn(
+          "shrink-0",
+          tone === "soft" ? "mt-0.5 text-muted hover:text-fg" : "opacity-dim hover:opacity-100",
+          classNames?.close,
+        )}>
         <svg viewBox="0 0 15 15" className="size-4 fill-current">
           <path d="M2 2l11 11M13 2L2 13" stroke="currentColor" strokeWidth="1.5" fill="none" />
         </svg>
