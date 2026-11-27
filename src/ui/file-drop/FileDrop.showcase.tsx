@@ -49,6 +49,67 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    {
+      name: "Custom strings",
+      description: "label, hint, dragLabel and icon replace every visible string.",
+      render: () => (
+        <div className="flex justify-center">
+          <FileDrop
+            className="w-full max-w-sm"
+            multiple={false}
+            accept="image/*"
+            label="Drop a cover image"
+            hint="PNG or JPG, up to 5MB"
+            dragLabel="Release to set the cover"
+            successLabel="Cover updated"
+            icon={<svg viewBox="0 0 24 24" className="size-8 fill-none stroke-current stroke-[1.5]" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4" /></svg>}
+            onDrop={(files) => console.log(files)}
+          />
+        </div>
+      ),
+    },
+    {
+      name: "Audio by extension",
+      description: "accept=\"audio/*,.flac,.opus\" also takes .flac files the OS reports without a MIME type; rejects are reported via onReject.",
+      render: () => (
+        <div className="flex justify-center">
+          <FileDrop className="w-full max-w-sm" accept="audio/*,.flac,.opus" onDrop={(files) => console.log(files)} onReject={(rejected) => console.log(rejected)} />
+        </div>
+      ),
+    },
+    {
+      name: "Busy",
+      description: "Disabled with a spinner, aria-busy, and ignores drops.",
+      render: () => (
+        <div className="flex justify-center">
+          <FileDrop busy busyLabel="Importing 3 files..." className="w-full max-w-sm" onDrop={(files) => console.log(files)} />
+        </div>
+      ),
+    },
+    {
+      name: "Controlled state",
+      description: "state overrides the visual state; Infinity successDuration keeps success on screen.",
+      render: () => (
+        <div className="flex justify-center">
+          <FileDrop state="success" successDuration={Infinity} className="w-full max-w-sm" />
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      render: () => (
+        <div className="flex flex-col items-center gap-4">
+          <FileDrop
+            size="sm"
+            className="w-80"
+            label="Drop the original, uncompressed, full-resolution master recording of the album here or click to browse your whole library"
+            hint="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          />
+          <FileDrop size="sm" busy className="w-80" busyLabel="Importing" />
+          <FileDrop size="sm" disabled className="w-80" />
+        </div>
+      ),
+    },
   ],
 };
 export default entry;
