@@ -49,20 +49,61 @@ export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   loading?: boolean;
+  /**
+   * Makes the button an independent on/off toggle. When defined (true OR
+   * false) the button always carries `aria-pressed`, sets `data-pressed` while
+   * on, and renders `pressedVariant` instead of `variant`. Leave undefined for
+   * an ordinary button.
+   */
+  pressed?: boolean;
+  /** Called after `onClick` (unless it called `preventDefault`) with the next pressed value. */
+  onPressedChange?: (pressed: boolean) => void;
+  /** Variant used while pressed. Default "secondary". */
+  pressedVariant?: ButtonProps["variant"];
 }
 
+// Pressed must differ from unpressed by more than hue: a brand-coloured label
+// plus an inset 1px primary edge (box-shadow, so no layout shift). Only on the
+// quiet variants — on primary/danger the fill is already the loud cue and
+// text-primary would vanish into it.
+const PRESSED_CUE =
+  "text-primary shadow-[inset_0_0_0_1px_var(--color-primary)]";
+
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, loading, disabled, children, ...props }, ref) => (
-    <button
-      ref={ref}
-      className={cn("backdrop-blur-ui", buttonVariants({ variant, size }), className)}
-      disabled={disabled || loading}
-      {...props}
-    >
-      {loading && <Spinner size="sm" />}
-      {children}
-    </button>
-  ),
+  (
+    { className, variant, size, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, ...props },
+    ref,
+  ) => {
+    const isToggle = pressed !== undefined;
+    const resolved = isToggle && pressed ? pressedVariant : variant;
+    const quiet = resolved === "secondary" || resolved === "ghost";
+    return (
+      <button
+        ref={ref}
+        aria-pressed={isToggle ? pressed : undefined}
+        data-pressed={isToggle && pressed ? "" : undefined}
+        className={cn(
+          "backdrop-blur-ui",
+          buttonVariants({ variant: resolved, size }),
+          isToggle && pressed && quiet && PRESSED_CUE,
+          className,
+        )}
+        disabled={disabled || loading}
+        onClick={
+          isToggle
+            ? (e) => {
+                onClick?.(e);
+                if (!e.defaultPrevented) onPressedChange?.(!pressed);
+              }
+            : onClick
+        }
+        {...props}
+      >
+        {loading && <Spinner size="sm" />}
+        {children}
+      </button>
+    );
+  },
 );
 Button.displayName = "Button";
 

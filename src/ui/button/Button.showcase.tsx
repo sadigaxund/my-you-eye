@@ -1,6 +1,22 @@
+import { useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
 import { Link } from "../link";
 import { Button } from ".";
+
+function ToggleDemo() {
+  const [fav, setFav] = useState(true);
+  const [sleep, setSleep] = useState(false);
+  const [onlyFav, setOnlyFav] = useState(false);
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <Button variant="ghost" pressed={fav} onPressedChange={setFav}>Favourite</Button>
+      <Button variant="ghost" pressed={sleep} onPressedChange={setSleep}>Sleep timer</Button>
+      <Button variant="ghost" size="sm" pressed={onlyFav} onPressedChange={setOnlyFav}>Favourites only</Button>
+      <Button variant="ghost" pressed loading>Syncing</Button>
+      <Button variant="ghost" pressed={false} disabled>Disabled</Button>
+    </div>
+  );
+}
 
 const entry: ShowcaseEntry = {
   title: "Button",
@@ -71,6 +87,11 @@ const entry: ShowcaseEntry = {
           <Link href="https://example.com" size="target">Read the guide</Link>
         </div>
       ),
+    },
+    {
+      name: "Toggle (pressed)",
+      description: "pressed makes a Button a toggle: aria-pressed is always set, and the pressed state adds a brand label and inset edge, not just a fill.",
+      render: () => <ToggleDemo />,
     },
     {
       name: "Disabled & loading",
