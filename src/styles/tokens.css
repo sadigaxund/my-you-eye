@@ -176,6 +176,12 @@
   --width-data-list-label-md: 9rem;
   --width-data-list-label-lg: 11rem;
 
+  /* FormGrid label-column widths (#86) — same grid-unit steps as DataList so a
+     form and a detail view side by side line up. */
+  --width-form-grid-label-sm: 8rem;
+  --width-form-grid-label-md: 9rem;
+  --width-form-grid-label-lg: 11rem;
+
   /* SettingsRow control-column widths (#34) — grid-unit multiples so a
      number field, a short enum, a text input and a textarea each get a
      width that matches their content instead of all stretching alike. */
@@ -262,6 +268,10 @@
   --font-comic: "Comic Sans MS", "Chalkboard SE", "Patrick Hand", "Marker Felt", cursive, sans-serif;
   --font-plus-jakarta: "Plus Jakarta Sans", "system-ui", sans-serif;
   --text-xs: 0.75rem;
+  /* CodeBlock text size (#54). A callers-overridable hook: set
+     `--code-block-font-size` on the block or any ancestor to resize the code
+     (and its line-number gutter) in lockstep; unset it defaults to text-xs. */
+  --code-block-font-size: var(--text-xs);
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;

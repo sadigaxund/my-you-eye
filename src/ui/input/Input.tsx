@@ -56,13 +56,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <span className="relative inline-flex w-full items-center">
         {leading && (
-          <span className="pointer-events-none absolute left-3 inline-flex items-center">
+          <span className="pointer-events-none absolute left-3 z-10 inline-flex items-center">
             {leading}
           </span>
         )}
         {control}
         {trailing && (
-          <span className="absolute right-2.5 inline-flex items-center">
+          <span className="absolute right-2.5 z-10 inline-flex items-center">
             {trailing}
           </span>
         )}
