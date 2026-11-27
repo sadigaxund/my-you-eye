@@ -30,6 +30,7 @@ const entry: ShowcaseEntry = {
           <Button variant="primary">Primary</Button>
           <Button variant="secondary">Secondary</Button>
           <Button variant="ghost">Ghost</Button>
+          <Button variant="ghost-soft">Ghost soft</Button>
           <Button variant="danger">Danger</Button>
         </div>
       ),
@@ -41,6 +42,43 @@ const entry: ShowcaseEntry = {
           <Button size="sm">Small</Button>
           <Button size="md">Medium</Button>
           <Button size="lg">Large</Button>
+        </div>
+      ),
+    },
+    {
+      name: "Icon-only tiers",
+      description: "Icon-only sizes: xs 20px, icon-sm 24px, icon 32px, icon-lg 48px. xs is icon-only too.",
+      render: () => (
+        <div className="flex items-center justify-center gap-3">
+          <Button variant="secondary" size="xs" aria-label="Add">
+            <svg viewBox="0 0 12 12" className="size-2.5 fill-none stroke-current"><path d="M6 2v8M2 6h8" /></svg>
+          </Button>
+          <Button variant="secondary" size="icon-sm" aria-label="Add">
+            <svg viewBox="0 0 12 12" className="size-3 fill-none stroke-current"><path d="M6 2v8M2 6h8" /></svg>
+          </Button>
+          <Button variant="secondary" size="icon" aria-label="Add">
+            <svg viewBox="0 0 12 12" className="size-4 fill-none stroke-current"><path d="M6 2v8M2 6h8" /></svg>
+          </Button>
+          <Button variant="secondary" size="icon-lg" aria-label="Add">
+            <svg viewBox="0 0 12 12" className="size-6 fill-none stroke-current"><path d="M6 2v8M2 6h8" /></svg>
+          </Button>
+        </div>
+      ),
+    },
+    {
+      name: "Round transport",
+      description: "shape=\"round\" with the soft-tinted ghost-soft variant for player controls.",
+      render: () => (
+        <div className="flex items-center justify-center gap-3">
+          <Button variant="ghost-soft" size="icon" shape="round" aria-label="Previous">
+            <svg viewBox="0 0 10 10" className="size-4 fill-current"><path d="M1 1h1.5v8H1zM9 1v8L3.5 5z" /></svg>
+          </Button>
+          <Button variant="primary" size="icon-lg" shape="round" aria-label="Play">
+            <svg viewBox="0 0 10 10" className="size-6 fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>
+          </Button>
+          <Button variant="ghost-soft" size="icon" shape="round" aria-label="Next">
+            <svg viewBox="0 0 10 10" className="size-4 fill-current"><path d="M8.5 1H9v8h-.5zM1 1l5.5 4L1 9z" /></svg>
+          </Button>
         </div>
       ),
     },

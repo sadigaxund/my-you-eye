@@ -10,6 +10,7 @@
   --color-primary-fg: oklch(1 0 0);
   --color-secondary: oklch(0.92 0.01 260);
   --color-secondary-fg: oklch(0.145 0 0);
+  --color-fg-soft: color-mix(in oklab, var(--color-fg) 10%, transparent);
   --color-danger: oklch(0.55 0.22 25);
   --color-danger-fg: oklch(1 0 0);
   --color-success: oklch(0.5 0.16 150);

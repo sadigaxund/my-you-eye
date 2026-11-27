@@ -11,15 +11,20 @@ const buttonVariants = cva(
   // ring never gets clipped by an ancestor's overflow-hidden, unlike an
   // outside ring). Transition timing is explicit token duration/ease rather
   // than Tailwind's un-tokenized `transition-colors` default.
-  "inline-flex items-center justify-center gap-inline rounded-ui font-medium transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-inline font-medium transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         primary: "bg-primary text-primary-fg hover:bg-primary/90",
         secondary: "bg-secondary text-secondary-fg hover:bg-secondary/80",
         ghost: "text-fg hover:bg-secondary",
+        // Ghost with a quieter hover/focus tint: fg at ~10% (--color-fg-soft).
+        "ghost-soft": "text-fg hover:bg-fg-soft focus-visible:bg-fg-soft",
         danger: "bg-danger text-danger-fg hover:bg-danger/90",
       },
+      // Icon-only tiers (square, no label): xs 20px, icon-sm 24px, icon 32px,
+      // icon-lg 48px. `xs` is icon-only despite its text-size-looking name —
+      // never put a label in it. sm/md/lg are the text tiers.
       size: {
         // sm/md get an invisible 44px hit area on coarse pointers (`touch-target`).
         // icon-sm and xs deliberately do NOT: they are dense-toolbar tiers where an
@@ -36,11 +41,20 @@ const buttonVariants = cva(
         // Collapse icons at 16–22px, below icon-sm. Composes with Tooltip
         // like any Button (consumers label these via the tooltip).
         xs: "size-5 p-0",
+        // Icon-only 32px square: matches sm controls (Input sm, SegmentedControl md).
+        icon: "size-8 p-0 touch-target",
+        // Icon-only 48px square (primary transport / play buttons).
+        "icon-lg": "size-12 p-0",
+      },
+      shape: {
+        default: "rounded-ui",
+        round: "rounded-full",
       },
     },
     defaultVariants: {
       variant: "primary",
       size: "md",
+      shape: "default",
     },
   },
 );
@@ -71,12 +85,12 @@ const PRESSED_CUE =
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { className, variant, size, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, ...props },
+    { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, ...props },
     ref,
   ) => {
     const isToggle = pressed !== undefined;
     const resolved = isToggle && pressed ? pressedVariant : variant;
-    const quiet = resolved === "secondary" || resolved === "ghost";
+    const quiet = resolved === "secondary" || resolved === "ghost" || resolved === "ghost-soft";
     return (
       <button
         ref={ref}
@@ -84,7 +98,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         data-pressed={isToggle && pressed ? "" : undefined}
         className={cn(
           "backdrop-blur-ui",
-          buttonVariants({ variant: resolved, size }),
+          buttonVariants({ variant: resolved, size, shape }),
           isToggle && pressed && quiet && PRESSED_CUE,
           className,
         )}
