@@ -77,6 +77,8 @@ export type { TextareaProps } from "./ui/textarea";
 // ---------------------------------------------------------------------------
 // Display — static presentation surfaces: content, code, media, chrome.
 // ---------------------------------------------------------------------------
+export { ActionBar, actionBarVariants } from "./ui/action-bar";
+export type { ActionBarProps } from "./ui/action-bar";
 export { Avatar, avatarVariants } from "./ui/avatar";
 export type { AvatarProps } from "./ui/avatar";
 export { Badge, badgeVariants } from "./ui/badge";
