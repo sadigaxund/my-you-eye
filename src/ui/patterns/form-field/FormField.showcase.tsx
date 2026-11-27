@@ -6,6 +6,7 @@ import { FormGrid } from "../form-grid";
 const entry: ShowcaseEntry = {
   title: "FormField",
   group: "patterns",
+  parent: "FormField",
   demos: [
     {
       name: "Default",
