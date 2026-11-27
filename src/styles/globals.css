@@ -55,6 +55,16 @@
   color-scheme: dark;
 }
 
+/* AmbientBackdrop in dark mode: dim the cover (light text on top) instead of
+   washing it toward a light --color-bg. In the theme layer so a theme's own
+   `.dark` block can still override it. */
+@layer theme {
+  .dark {
+    --ambient-dim: 0.45;
+    --ambient-overlay: 0.25;
+  }
+}
+
 /* Reduced-motion guard (#29): every CSS animation/transition in the ui tier
    (animate-in/out entrances, hover transitions) collapses to effectively
    instant. The motion tier (src/motion) is frame-driven via progress and
