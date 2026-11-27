@@ -125,7 +125,7 @@ const entry: ShowcaseEntry = {
       name: "Column alignment",
       description: "Several rows of the same numeric or date type stacked in a fixed-width column, where tabular-nums plus a structural number/unit (or date/time/zone) split line the constant-width parts up in pure CSS without measuring anything.",
       render: () => (
-        <div className="flex flex-wrap gap-8">
+        <div className="flex flex-wrap justify-center gap-8">
           <div className="flex flex-col gap-1 w-24">
             <div className="text-xs font-medium text-muted mb-1">Percentage</div>
             <CellType type="percentage" value={0.4} />

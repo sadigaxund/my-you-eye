@@ -21,7 +21,7 @@ function CustomControls() {
   const { current, index, steps, isFirst, isLast, next, prev, goToScene } = useSteps(demoVideo);
   if (!current) return null;
   return (
-    <div className="flex flex-col gap-stack">
+    <div className="mx-auto flex w-fit flex-col gap-stack">
       <div className="flex items-center gap-inline">
         <Badge variant="neutral">scene {current.sceneIndex + 1}</Badge>
         <Badge variant="neutral">step {current.stepIndex + 1}</Badge>

@@ -46,14 +46,18 @@ const entry: ShowcaseEntry = {
       name: "Request flow",
       description: "A synchronous call chain with a self-message (validate()), a note, and two activation bars.",
       render: () => (
-        <SequenceDiagram participants={participants} items={items} activations={activations} />
+        <div className="flex justify-center">
+          <SequenceDiagram participants={participants} items={items} activations={activations} />
+        </div>
       ),
     },
     {
       name: "Self-messages, spanning note, error path",
       description: "kind=\"error\" and kind=\"async\" styling, a note spanning two lanes, and a danger-accented activation bar.",
       render: () => (
-        <SequenceDiagram participants={participants} items={errorItems} activations={errorActivations} />
+        <div className="flex justify-center">
+          <SequenceDiagram participants={participants} items={errorItems} activations={errorActivations} />
+        </div>
       ),
     },
     {
@@ -61,8 +65,12 @@ const entry: ShowcaseEntry = {
       description: "progress (0→1) reveals items strictly in order: fully revealed messages stay drawn, and the in-flight one draws a true prefix of its own route, corner and all for the self-message loop.",
       render: () => (
         <div className="flex flex-col gap-6">
-          <SequenceDiagram participants={participants} items={items} activations={activations} progress={0.4} />
-          <SequenceDiagram participants={participants} items={items} activations={activations} progress={0.8} />
+          <div className="flex justify-center">
+            <SequenceDiagram participants={participants} items={items} activations={activations} progress={0.4} />
+          </div>
+          <div className="flex justify-center">
+            <SequenceDiagram participants={participants} items={items} activations={activations} progress={0.8} />
+          </div>
         </div>
       ),
     },

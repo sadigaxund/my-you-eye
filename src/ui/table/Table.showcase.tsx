@@ -120,7 +120,7 @@ const entry: ShowcaseEntry = {
       name: "Truncation & expand",
       description: "TableCell is a plain <td> and does not truncate on its own. Put a CellType inside it, as DataTable does internally, and long content gets the same truncate, chevron and click-to-expand popover every other CellType consumer gets, anchored to the cell's measured width.",
       render: () => (
-        <div className="max-w-sm">
+        <div className="mx-auto max-w-sm">
           <Table variant="striped">
             <TableHeader>
               <TableRow>

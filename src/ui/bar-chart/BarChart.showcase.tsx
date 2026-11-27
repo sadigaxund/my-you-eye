@@ -23,11 +23,11 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Grouped, multi-series",
-      render: () => <BarChart categories={categories} series={grouped} title="Sessions by device" />,
+      render: () => <div className="flex justify-center"><BarChart categories={categories} series={grouped} title="Sessions by device" /></div>,
     },
     {
       name: "Stacked",
-      render: () => <BarChart categories={categories} series={grouped} mode="stacked" title="Sessions by device (stacked)" />,
+      render: () => <div className="flex justify-center"><BarChart categories={categories} series={grouped} mode="stacked" title="Sessions by device (stacked)" /></div>,
     },
     {
       name: "Horizontal",
@@ -43,6 +43,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Horizontal, grouped",
       render: () => (
+<div className="flex justify-center">
         <BarChart
           categories={["North America", "Europe", "Asia Pacific"]}
           series={[
@@ -52,7 +53,8 @@ const entry: ShowcaseEntry = {
           orientation="horizontal"
           title="Revenue by region"
         />
-      ),
+      </div>
+),
     },
     {
       name: "Long category label",
@@ -71,7 +73,7 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Draw-on progress (50%)",
-      render: () => <BarChart categories={categories} series={grouped} progress={0.5} title="Sessions by device" />,
+      render: () => <div className="flex justify-center"><BarChart categories={categories} series={grouped} progress={0.5} title="Sessions by device" /></div>,
     },
     {
       name: "Focus a category",

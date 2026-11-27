@@ -28,7 +28,7 @@ function PlaylistsDemo({ disabled = false }: { disabled?: boolean }) {
   const [items, setItems] = useState(PLAYLISTS);
   return (
     <SortableList
-      className="max-w-sm gap-1"
+      className="mx-auto max-w-sm gap-1"
       label="Playlists"
       items={items}
       disabled={disabled}
@@ -49,7 +49,7 @@ function PlaylistsDemo({ disabled = false }: { disabled?: boolean }) {
 function EmptyDemo() {
   return (
     <SortableList
-      className="max-w-sm"
+      className="mx-auto max-w-sm"
       label="Playlists"
       items={[] as Playlist[]}
       getKey={(p) => p.id}
@@ -68,7 +68,7 @@ function StressDemo() {
     { id: "s3", name: "Short", tracks: 3 },
   ]);
   return (
-    <div className="flex flex-col gap-panel">
+    <div className="flex flex-col items-center gap-panel">
       <div className="w-80">
         <SortableList
           label="Stress playlists"

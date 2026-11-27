@@ -15,13 +15,15 @@ const entry: ShowcaseEntry = {
   demos: [
     {
       name: "Default (10 pages)",
-      render: () => <PaginationDemo />,
+      render: () => <div className="flex justify-center"><PaginationDemo /></div>,
     },
     {
       name: "Few pages",
       render: () => (
+<div className="flex justify-center">
         <Pagination currentPage={2} totalPages={3} onPageChange={() => {}} />
-      ),
+      </div>
+),
     },
   ],
 };

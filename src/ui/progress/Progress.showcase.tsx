@@ -63,7 +63,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Stress",
       render: () => (
-        <div className="flex flex-col gap-4 w-80">
+        <div className="mx-auto flex flex-col gap-4 w-80">
           <Progress value={64} label="A very long progress label that goes on and on for a realistic worst case" />
           <Progress value={64} label="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" />
           <Progress value={0} label="Empty" />

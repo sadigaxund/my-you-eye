@@ -27,7 +27,7 @@ const suggestNone = fakeSuggest([]);
 function BasicDemo() {
   const [value, setValue] = useState("");
   return (
-    <div className="w-80 space-y-2">
+    <div className="mx-auto w-80 space-y-2">
       <AutocompleteInput
         value={value}
         onValueChange={setValue}
@@ -44,7 +44,7 @@ function DenseDemo() {
   const [year, setYear] = useState("");
   const [title, setTitle] = useState("");
   return (
-    <div className="flex w-96 max-w-full items-center gap-2">
+    <div className="mx-auto flex w-96 max-w-full items-center gap-2">
       <Input size="sm" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" aria-label="Title" />
       <AutocompleteInput size="sm" value={year} onValueChange={setYear} suggest={suggestYears} placeholder="Year" aria-label="Year" inputMode="numeric" />
     </div>
@@ -55,7 +55,9 @@ function DialogDemo() {
   const [value, setValue] = useState("");
   return (
     <Dialog>
-      <DialogTrigger asChild><Button variant="secondary">Edit genre</Button></DialogTrigger>
+      <div className="flex justify-center">
+        <DialogTrigger asChild><Button variant="secondary">Edit genre</Button></DialogTrigger>
+      </div>
       <DialogContent size="sm">
         <DialogHeader>
           <DialogTitle>Edit genre</DialogTitle>
@@ -72,7 +74,7 @@ function StressDemo() {
   const [b, setB] = useState(LONG_TOKEN);
   const [c, setC] = useState("");
   return (
-    <div className="w-80 space-y-3">
+    <div className="mx-auto w-80 space-y-3">
       {/* Long suggestions truncate; the field keeps the 220-character token inside its box. */}
       <AutocompleteInput value={a} onValueChange={setA} suggest={suggestStress} placeholder="Longest realistic label" aria-label="Long suggestions" />
       <AutocompleteInput value={b} onValueChange={setB} suggest={suggestStress} aria-label="Unbroken token" invalid />

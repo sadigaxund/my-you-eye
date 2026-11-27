@@ -198,7 +198,7 @@ function StressDemo() {
   const [empty, setEmpty] = useState("none");
   const completed = new Set(["one"]);
   return (
-    <div className="flex flex-col gap-panel">
+    <div className="flex flex-col items-center gap-panel">
       <div className="w-80">
         <Stepper steps={stressSteps} current={current} onCurrentChange={setCurrent} completed={completed}>
           <StepperList variant="segmented" />

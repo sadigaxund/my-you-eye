@@ -131,7 +131,7 @@ const entry: ShowcaseEntry = {
       name: "ConnectionLayer (one svg, many edges)",
       description: "Renders N edges with their paths, arrowheads and labels inside one shared <svg>, on the same ConnectionPath math as ConnectionLine. Each edge gets its own y-range lane, so the routes never cross; see AGENTS.md TODO A4.",
       render: () => (
-        <div className="relative" style={{ width: 320, height: 160 }}>
+        <div className="relative mx-auto" style={{ width: 320, height: 160 }}>
           <ConnectionLayer
             edges={[
               { id: "a", from: { x: 10, y: 20 }, to: { x: 310, y: 20 }, variant: "straight", state: "connected", arrowhead: true, label: "sync" },

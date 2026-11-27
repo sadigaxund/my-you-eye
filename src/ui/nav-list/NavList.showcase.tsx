@@ -46,7 +46,7 @@ const StorageIcon = (
 function SettingsRail() {
   const [current, setCurrent] = useState("appearance");
   return (
-    <div className="w-56">
+    <div className="mx-auto w-56">
       <NavList aria-label="Settings" orientation="vertical">
         <NavListItem icon={AppearanceIcon} current={current === "appearance"} onSelect={() => setCurrent("appearance")}>
           Appearance
@@ -94,7 +94,7 @@ function HorizontalNav() {
 function GroupedNav() {
   const [current, setCurrent] = useState("projects");
   return (
-    <div className="w-56">
+    <div className="mx-auto w-56">
       <NavList aria-label="Workspace navigation">
         <NavListGroup label="Workspace">
           <NavListItem current={current === "projects"} onSelect={() => setCurrent("projects")}>
@@ -131,7 +131,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Horizontal",
       description: "orientation=\"horizontal\" lays items out as a row with a bottom accent bar.",
-      render: () => <HorizontalNav />,
+      render: () => <div className="flex justify-center"><HorizontalNav /></div>,
     },
     {
       name: "With groups",
@@ -142,7 +142,7 @@ const entry: ShowcaseEntry = {
       name: "Links",
       description: "href renders a Link — a real navigable destination, aria-current=\"page\".",
       render: () => (
-        <div className="w-56">
+        <div className="mx-auto w-56">
           <NavList aria-label="Documentation">
             <NavListItem href="#introduction" current currentType="page">
               Introduction
@@ -158,7 +158,7 @@ const entry: ShowcaseEntry = {
       name: "Disabled & states",
       description: "Disabled, current with icon, and a plain unstyled row side by side.",
       render: () => (
-        <div className="w-56">
+        <div className="mx-auto w-56">
           <NavList aria-label="Item states">
             <NavListItem icon={AppearanceIcon} current currentType="true">
               Current with icon

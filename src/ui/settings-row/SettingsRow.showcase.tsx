@@ -42,14 +42,14 @@ const entry: ShowcaseEntry = {
       description: "A narrow enclosing container forces the label above the control.",
       render: () => (
         <div className="flex flex-col gap-6">
-          <div className="max-w-xs">
+          <div className="mx-auto w-full max-w-xs">
             <SettingsSection title="Narrow (stackAt sm)">
               <SettingsRow label="Display name" description="Shown on your public profile." controlWidth="md">
                 <Input defaultValue="Ada Lovelace" aria-label="Display name" />
               </SettingsRow>
             </SettingsSection>
           </div>
-          <div className="max-w-sm">
+          <div className="mx-auto w-full max-w-sm">
             <SettingsSection title="Narrow (stackAt md)">
               <SettingsRow
                 label="Support email"

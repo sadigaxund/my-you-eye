@@ -34,7 +34,7 @@ const entry: ShowcaseEntry = {
       name: "Now playing card",
       description: "Text on top keeps contrast through the overlay token.",
       render: () => (
-        <AmbientBackdrop src={COVER_A} className="max-w-sm rounded-ui-lg p-6">
+        <AmbientBackdrop src={COVER_A} className="mx-auto max-w-sm rounded-ui-lg p-6">
           <p className="text-xs uppercase tracking-wide text-muted">Now playing</p>
           <p className="text-lg font-semibold text-fg">Midnight City</p>
           <p className="text-sm text-muted">M83 · Hurry Up, We're Dreaming</p>
@@ -79,7 +79,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Stress",
       render: () => (
-        <div className="flex w-80 flex-col gap-3">
+        <div className="mx-auto flex w-80 flex-col gap-3">
           <AmbientBackdrop src={COVER_A} className="rounded-ui-lg p-4">
             <p className="truncate text-sm font-medium text-fg" title={LONG}>{LONG}</p>
             <p className="wrap-anywhere text-sm text-muted">{"A very long description sentence that wraps inside the narrow card without ever escaping it. " + LONG}</p>

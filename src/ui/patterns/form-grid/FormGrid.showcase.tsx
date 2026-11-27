@@ -45,7 +45,7 @@ const entry: ShowcaseEntry = {
       name: "Stress",
       description: "A 220-character unbroken label wraps inside its column, inside a w-80 container, with an empty grid below.",
       render: () => (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col items-center gap-6">
           <div className="w-80">
             <FormGrid labelWidth="sm">
               <FormField layout="inline" label="Autoscaling group desired capacity for the primary production region" hint="Wraps inside the column">

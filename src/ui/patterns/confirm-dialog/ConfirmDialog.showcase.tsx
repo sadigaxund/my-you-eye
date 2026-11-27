@@ -33,7 +33,8 @@ const entry: ShowcaseEntry = {
       name: "Custom labels",
       description: "Description-only dialog with custom button labels and an equal-weight deny button.",
       render: () => (
-        <ConfirmDialog
+        <div className="flex justify-center">
+<ConfirmDialog
           description="Allow Notes to access your microphone?"
           confirmLabel="Allow"
           cancelLabel="Don't allow"
@@ -42,13 +43,15 @@ const entry: ShowcaseEntry = {
           onCancel={() => alert("Denied")}
           trigger={<Button variant="secondary">Request access</Button>}
         />
+</div>
       ),
     },
     {
       name: "Body slot",
       description: "Children render between the header and the actions.",
       render: () => (
-        <ConfirmDialog
+        <div className="flex justify-center">
+<ConfirmDialog
           title="Publish note"
           description="Anyone with the link will be able to read it."
           confirmLabel="Publish"
@@ -60,13 +63,14 @@ const entry: ShowcaseEntry = {
             Do you want to share it with everyone in the workspace?
           </Card>
         </ConfirmDialog>
+</div>
       ),
     },
     {
       name: "Stress",
       description: "Long title, unbroken token, in a narrow container.",
       render: () => (
-        <div className="w-80">
+        <div className="mx-auto w-80">
           <ConfirmDialog
             title="Permanently delete the quarterly planning workspace and every attached revision history"
             description="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"

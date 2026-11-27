@@ -8,6 +8,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Default",
       render: () => (
+<div className="flex justify-center">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
@@ -15,11 +16,13 @@ const entry: ShowcaseEntry = {
             { label: "Widgets" },
           ]}
         />
-      ),
+      </div>
+),
     },
     {
       name: "Custom separator",
       render: () => (
+<div className="flex justify-center">
         <Breadcrumbs
           separator="›"
           items={[
@@ -27,7 +30,8 @@ const entry: ShowcaseEntry = {
             { label: "Settings" },
           ]}
         />
-      ),
+      </div>
+),
     },
   ],
 };

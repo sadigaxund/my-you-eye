@@ -13,7 +13,7 @@ const entry: ShowcaseEntry = {
       description: "PopoverAnchor positions the panel against an element that is not the trigger; focus stays in the field.",
       render: () => (
         <Popover>
-          <div className="flex w-96 max-w-full items-center gap-2">
+          <div className="mx-auto flex w-96 max-w-full items-center gap-2">
             <PopoverAnchor asChild>
               <div className="min-w-0 flex-1">
                 <Input placeholder="Search artists" aria-label="Search artists" />
