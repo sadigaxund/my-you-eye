@@ -1,6 +1,8 @@
 import type { ShowcaseEntry } from "../../showcase/types";
 import { Input } from ".";
 import { Kbd } from "../kbd";
+import { Button } from "../button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../dropdown-menu";
 
 const entry: ShowcaseEntry = {
   title: "Input",
@@ -54,6 +56,91 @@ const entry: ShowcaseEntry = {
             aria-label="Filled search"
           />
           <Input size="sm" trailing={<span className="text-xs text-muted">px</span>} placeholder="Border width" aria-label="Border width in pixels" />
+        </div>
+      ),
+    },
+    {
+      name: "Trailing menu trigger",
+      description: "The padding follows the measured add-on, so a wide trigger never overlaps the typed name.",
+      render: () => (
+        <div className="flex flex-col gap-3 max-w-xs mx-auto">
+          <Input
+            size="sm"
+            defaultValue="Night Drive (extended mix) - final master v3"
+            aria-label="Output file name"
+            trailing={
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="compact" aria-label="Export format: FLAC">
+                    <span>.flac</span>
+                    <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3 shrink-0 fill-none stroke-current" strokeWidth="1.5"><path d="M3 4.5l3 3 3-3" /></svg>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem>Auto</DropdownMenuItem>
+                  <DropdownMenuItem>MP3</DropdownMenuItem>
+                  <DropdownMenuItem>FLAC</DropdownMenuItem>
+                  <DropdownMenuItem>WAV</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            }
+          />
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      description: "Long values truncate before the add-on; an empty field and a w-80 container.",
+      render: () => (
+        <div className="flex flex-col gap-3 w-80">
+          <Input
+            size="sm"
+            defaultValue="Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            aria-label="Output file name, long value"
+            trailing={
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="compact" aria-label="Export format: FLAC">
+                    <span>.flac</span>
+                    <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3 shrink-0 fill-none stroke-current" strokeWidth="1.5"><path d="M3 4.5l3 3 3-3" /></svg>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem>Auto</DropdownMenuItem>
+                  <DropdownMenuItem>MP3</DropdownMenuItem>
+                  <DropdownMenuItem>FLAC</DropdownMenuItem>
+                  <DropdownMenuItem>WAV</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            }
+          />
+          <Input
+            size="sm"
+            placeholder="Empty output file name"
+            aria-label="Output file name, empty"
+            trailing={
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="compact" aria-label="Export format: MP3">
+                    <span>.mp3</span>
+                    <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3 shrink-0 fill-none stroke-current" strokeWidth="1.5"><path d="M3 4.5l3 3 3-3" /></svg>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem>Auto</DropdownMenuItem>
+                  <DropdownMenuItem>MP3</DropdownMenuItem>
+                  <DropdownMenuItem>FLAC</DropdownMenuItem>
+                  <DropdownMenuItem>WAV</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            }
+          />
+          <Input
+            leading={<span className="text-xs text-muted">https://</span>}
+            trailing={<Kbd>⌘K</Kbd>}
+            defaultValue="example.com/a/very/long/path/that/keeps/going/and/going/forever"
+            aria-label="Address with long leading prefix"
+          />
         </div>
       ),
     },

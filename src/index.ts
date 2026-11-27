@@ -167,6 +167,8 @@ export { Alert, alertVariants } from "./ui/alert";
 export type { AlertProps } from "./ui/alert";
 export { Progress } from "./ui/progress";
 export type { ProgressProps, ProgressSegment } from "./ui/progress";
+export { ProgressRing, progressRingVariants } from "./ui/progress-ring";
+export type { ProgressRingProps } from "./ui/progress-ring";
 export { Skeleton, skeletonVariants } from "./ui/skeleton";
 export type { SkeletonProps } from "./ui/skeleton";
 export { Spinner, spinnerVariants } from "./ui/spinner";

@@ -22,13 +22,16 @@ const buttonVariants = cva(
         "ghost-soft": "text-fg hover:bg-fg-soft focus-visible:bg-fg-soft",
         danger: "bg-danger text-danger-fg hover:bg-danger/90",
       },
+      // Text tiers: compact 24px, sm 32px, md 40px, lg 48px.
       // Icon-only tiers (square, no label): xs 20px, icon-sm 24px, icon 32px,
       // icon-lg 48px. `xs` is icon-only despite its text-size-looking name —
-      // never put a label in it. sm/md/lg are the text tiers.
+      // never put a label in it. `compact` is the small text tier (#89): it
+      // fits inside an `sm` Input (h-8) with a 4px inset.
       size: {
         // sm/md get an invisible 44px hit area on coarse pointers (`touch-target`).
         // icon-sm and xs deliberately do NOT: they are dense-toolbar tiers where an
         // expanded hit area would overlap neighbouring controls.
+        compact: "h-6 px-2 text-xs touch-target",
         sm: "h-8 px-3 text-xs touch-target",
         md: "h-10 px-4 text-sm touch-target",
         lg: "h-12 px-6 text-base",

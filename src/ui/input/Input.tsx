@@ -1,5 +1,5 @@
-import { forwardRef } from "react";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { forwardRef, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties, InputHTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
@@ -37,16 +37,47 @@ export interface InputProps
   trailing?: ReactNode;
 }
 
+/** Measures an element's border-box width (ResizeObserver); null until measured / when absent. */
+function useSlotWidth(active: boolean) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [width, setWidth] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!active || !el) {
+      setWidth(null);
+      return;
+    }
+    const read = () => setWidth(el.getBoundingClientRect().width);
+    read();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [active]);
+  return [ref, width] as const;
+}
+
 const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, variant, size, invalid, leading, trailing, ...props }, ref) => {
+    // #88: the slots stay absolutely positioned, but the input's padding follows
+    // the measured slot width. Padding = max(today's fixed value, slot width +
+    // its inset + a gap), so Kbd/unit/copy usages are unchanged and a wide
+    // add-on (a dropdown trigger) never overlaps typed text. Until measured
+    // (SSR / first paint) the var is unset and the fixed value applies.
+    const [leadRef, leadW] = useSlotWidth(Boolean(leading));
+    const [trailRef, trailW] = useSlotWidth(Boolean(trailing));
+    const slotVars = {
+      ...(leadW !== null && { "--input-lead-w": `${leadW}px` }),
+      ...(trailW !== null && { "--input-trail-w": `${trailW}px` }),
+    } as CSSProperties;
     const control = (
       <input
         ref={ref}
         className={cn(
           "backdrop-blur-ui",
           inputVariants({ variant, size, invalid }),
-          leading && "pl-9",
-          trailing && "pr-11",
+          leading && "pl-[max(2.25rem,calc(var(--input-lead-w,0px)+1rem))]",
+          trailing && "pr-[max(2.75rem,calc(var(--input-trail-w,0px)+0.875rem))]",
           className,
         )}
         {...props}
@@ -54,15 +85,15 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     );
     if (!leading && !trailing) return control;
     return (
-      <span className="relative inline-flex w-full items-center">
+      <span className="relative inline-flex w-full items-center" style={slotVars}>
         {leading && (
-          <span className="pointer-events-none absolute left-3 z-10 inline-flex items-center">
+          <span ref={leadRef} className="pointer-events-none absolute left-3 z-10 inline-flex items-center">
             {leading}
           </span>
         )}
         {control}
         {trailing && (
-          <span className="absolute right-2.5 z-10 inline-flex items-center">
+          <span ref={trailRef} className="absolute right-2.5 z-10 inline-flex items-center">
             {trailing}
           </span>
         )}
