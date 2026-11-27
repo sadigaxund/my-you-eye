@@ -189,12 +189,16 @@ export {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuLabel,
   DropdownSubmenu,
   DropdownSubmenuTrigger,
   DropdownSubmenuContent,
 } from "./ui/dropdown-menu";
+export type { DropdownMenuItemProps, DropdownMenuCheckboxItemProps, DropdownMenuRadioItemProps } from "./ui/dropdown-menu";
 export { Popover, PopoverTrigger, PopoverContent, PopoverClose } from "./ui/popover";
 export { TooltipProvider, Tooltip, TooltipContent } from "./ui/tooltip";
 
