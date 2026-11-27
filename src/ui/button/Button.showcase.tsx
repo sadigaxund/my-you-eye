@@ -104,6 +104,35 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Icon sizing",
+      description: "Unsized child icons follow the button size: 12px in xs, 16px in sm/md/icon-sm/icon, 20px in lg/icon-lg. An icon's own size class wins.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button variant="secondary" size="xs" aria-label="Add">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" /></svg>
+          </Button>
+          <Button variant="secondary" size="icon-sm" aria-label="Add">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" /></svg>
+          </Button>
+          <Button variant="secondary" size="sm">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" /></svg>
+            Small
+          </Button>
+          <Button variant="secondary" size="md">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" /></svg>
+            Medium
+          </Button>
+          <Button variant="secondary" size="lg">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" /></svg>
+            Large
+          </Button>
+          <Button variant="secondary" size="icon" aria-label="Add (explicit size-6)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-6"><path d="M12 5v14M5 12h14" /></svg>
+          </Button>
+        </div>
+      ),
+    },
+    {
       name: "Touch target",
       description: "On coarse pointers, sm and md get an invisible 44px hit area; icon-sm and xs do not.",
       render: () => (
@@ -140,6 +169,12 @@ const entry: ShowcaseEntry = {
           <Button loading>Loading</Button>
           <Button variant="danger" loading>
             Deleting
+          </Button>
+          <Button variant="secondary" size="icon-sm" loading aria-label="Play (buffering)">
+            <svg viewBox="0 0 10 10" className="size-3 fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>
+          </Button>
+          <Button variant="primary" size="icon-lg" shape="round" loading aria-label="Play (buffering)">
+            <svg viewBox="0 0 10 10" className="size-6 fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>
           </Button>
         </div>
       ),

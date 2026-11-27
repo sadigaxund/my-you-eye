@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+- **Button icons** — child SVGs without their own size class are sized per button size through `--icon-size-xs/md/lg` tokens (12px in `xs`, 16px in `compact`/`sm`/`md`/`icon-sm`/`icon`, 20px in `lg`/`icon-lg`); an icon with its own `size-*` class still wins. Previously lucide icons rendered at their intrinsic 24px (#69).
+- **Button `loading`** — one spinner is centred over the (invisible) content instead of being added beside it, so the button keeps its size; it sets `aria-busy` and no longer adds a second "Loading" name (#70).
+
 ## [2026.11.1] - 2026-11-27
 
 ### Added

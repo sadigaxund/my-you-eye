@@ -210,6 +210,18 @@ html {
   }
 }
 
+/* `button-icons` (#69) — sizes unsized child <svg>s from `--button-icon`
+   (default --icon-size-md). Wrapped in :where() so it has ZERO specificity:
+   an icon carrying its own `size-*` / `w-*` class always wins, and CSS beats
+   the width/height presentational attributes lucide-style icons ship with. */
+@utility button-icons {
+  :where(&) :where(svg) {
+    width: var(--button-icon, var(--icon-size-md));
+    height: var(--button-icon, var(--icon-size-md));
+    flex-shrink: 0;
+  }
+}
+
 /* Invisible touch hit area (#48). Only under a coarse pointer, grows the
    element's tappable area to at least --spacing-touch-target on both axes via
    a centred ::after, without changing its visible size or layout. Fine
