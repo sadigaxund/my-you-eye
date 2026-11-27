@@ -175,7 +175,7 @@ function StressButtons() {
   };
 
   return (
-    <div className="flex w-80 flex-wrap justify-center gap-3">
+    <div className="flex flex-wrap justify-center gap-3">
       <Button variant="secondary" onClick={show}>
         Fire stress toasts
       </Button>

@@ -73,7 +73,7 @@ const entry: ShowcaseEntry = {
       name: "Stress",
       description: "Zero, over-100 and negative values clamp; a long label inside a w-80 container.",
       render: () => (
-        <div className="flex flex-col gap-3 w-80">
+        <div className="mx-auto flex flex-col gap-3 w-80">
           <div className="flex items-center gap-inline">
             <ProgressRing value={0} label="Zero" />
             <ProgressRing value={150} label="Over 100 clamps to full" />

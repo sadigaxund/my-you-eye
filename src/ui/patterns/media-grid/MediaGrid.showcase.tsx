@@ -33,7 +33,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Stress",
       render: () => (
-        <div className="w-80">
+        <div className="mx-auto w-80">
           <MediaGrid minCardWidth="30rem">
             <MediaCard title={LONG} subtitle={LONG} cover={COVER_A} onSelect={() => {}} />
           </MediaGrid>

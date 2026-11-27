@@ -34,7 +34,7 @@ const MoreIcon = (
 function TrackList() {
   const [current, setCurrent] = useState(1);
   return (
-    <div className="flex max-w-md flex-col gap-1">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-1">
       <MediaRow index={1} title="Midnight City" subtitle="M83" cover={COVER_A} meta="4:03" active={current === 1} onSelect={() => setCurrent(1)}
         actions={<Button size="icon-sm" variant="ghost" aria-label="Like">{HeartIcon}</Button>} />
       <MediaRow index={2} title="Intro" subtitle="The xx" cover={COVER_B} meta="2:07" active={current === 2} onSelect={() => setCurrent(2)}
@@ -55,7 +55,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Active & playing",
       render: () => (
-        <div className="flex max-w-md flex-col gap-1">
+        <div className="mx-auto flex w-full max-w-md flex-col gap-1">
           <MediaRow title="Midnight City" subtitle="M83" cover={COVER_A} meta="4:03" active playing onSelect={() => {}} />
           <MediaRow title="Intro" subtitle="The xx" cover={COVER_B} meta="2:07" onSelect={() => {}} />
           <MediaRow size="sm" title="Small size" subtitle="size=sm" cover={COVER_C} meta="3:11" playing onSelect={() => {}} />
@@ -66,7 +66,7 @@ const entry: ShowcaseEntry = {
       name: "Static rows",
       description: "Without onSelect the main area is a plain div.",
       render: () => (
-        <div className="flex max-w-md flex-col gap-1">
+        <div className="mx-auto flex w-full max-w-md flex-col gap-1">
           <MediaRow index={1} title="Release Radar" subtitle="Playlist" cover={COVER_A} meta="30 tracks" />
           <MediaRow index={2} title="Discover Weekly" subtitle="Playlist" cover={COVER_B} meta="30 tracks" actions={<Button size="icon-sm" variant="ghost" aria-label="Play">{PlayIcon}</Button>} />
         </div>
@@ -75,7 +75,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Circle covers",
       render: () => (
-        <div className="flex max-w-md flex-col gap-1">
+        <div className="mx-auto flex w-full max-w-md flex-col gap-1">
           <MediaRow coverShape="circle" title="Daft Punk" subtitle="Artist" cover={COVER_B} meta="12 albums" onSelect={() => {}} />
         </div>
       ),
@@ -83,7 +83,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Stress",
       render: () => (
-        <div className="flex w-80 flex-col gap-1">
+        <div className="mx-auto flex w-80 flex-col gap-1">
           <MediaRow index={10} title={LONG} subtitle={LONG} meta="1:23:45" onSelect={() => {}}
             actions={<><Button size="icon-sm" variant="ghost" aria-label="Play">{PlayIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="Like">{HeartIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button></>} />
           <MediaRow title={SENTENCE} subtitle={SENTENCE} cover="covers/missing-404.png" meta="4:03" active playing onSelect={() => {}}

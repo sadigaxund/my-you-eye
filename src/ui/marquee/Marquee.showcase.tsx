@@ -14,7 +14,7 @@ const entry: ShowcaseEntry = {
       name: "Fits",
       description: "No overflow, so no motion, no focus stop.",
       render: () => (
-        <div className="w-64 text-sm">
+        <div className="mx-auto w-64 text-sm">
           <Marquee>Midnight City</Marquee>
         </div>
       ),
@@ -23,7 +23,7 @@ const entry: ShowcaseEntry = {
       name: "Clipped",
       description: "Scrolls to the end, rests at both ends, and pauses on hover or focus.",
       render: () => (
-        <div className="w-56 text-sm">
+        <div className="mx-auto w-56 text-sm">
           <Marquee>{LONG_TITLE}</Marquee>
         </div>
       ),
@@ -31,7 +31,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Speed",
       render: () => (
-        <div className="flex w-56 flex-col gap-2 text-sm">
+        <div className="mx-auto flex w-56 flex-col gap-2 text-sm">
           <Marquee speed={60}>{LONG_TITLE}</Marquee>
           <Marquee speed={10} pauseOnHover={false}>{LONG_TITLE}</Marquee>
         </div>
@@ -41,7 +41,7 @@ const entry: ShowcaseEntry = {
       name: "Resizable container",
       description: "Drag the corner: the animation starts and stops live.",
       render: () => (
-        <div className="w-80 max-w-full resize-x overflow-auto rounded-ui border border-border p-2 text-sm">
+        <div className="mx-auto w-80 max-w-full resize-x overflow-auto rounded-ui border border-border p-2 text-sm">
           <Marquee>{"Resize me until this sentence no longer fits on a single line of the box"}</Marquee>
         </div>
       ),
@@ -49,7 +49,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Stress",
       render: () => (
-        <div className="flex w-80 flex-col gap-2 text-sm">
+        <div className="mx-auto flex w-80 flex-col gap-2 text-sm">
           <Marquee>{LONG}</Marquee>
           <Marquee>{LONG_TITLE}</Marquee>
           <Marquee>{""}</Marquee>

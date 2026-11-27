@@ -92,7 +92,7 @@ const entry: ShowcaseEntry = {
       name: "Stress",
       description: "Long values truncate before the add-on; an empty field and a w-80 container.",
       render: () => (
-        <div className="flex flex-col gap-3 w-80">
+        <div className="mx-auto flex flex-col gap-3 w-80">
           <Input
             size="sm"
             defaultValue="Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"

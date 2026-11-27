@@ -59,7 +59,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Stress",
       render: () => (
-        <div className="w-80">
+        <div className="mx-auto w-80">
           <MediaGrid>
             <MediaCard title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
               overlayAction={<Button size="icon" variant="primary" aria-label="Play">{PlayIcon}</Button>} />
