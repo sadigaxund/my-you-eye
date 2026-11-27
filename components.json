@@ -1,7 +1,7 @@
 {
   "package": "my-you-eye",
   "generated": "auto — do not edit by hand; run `npm run manifest`",
-  "count": 146,
+  "count": 147,
   "components": [
     {
       "name": "Beat",
@@ -3533,6 +3533,7 @@
         "Fallback",
         "Stress"
       ],
+      "parent": "Media",
       "variantDefaults": {
         "fit": "cover",
         "radius": "md",
@@ -3671,7 +3672,7 @@
         "Stress"
       ],
       "description": "Cover-first tile with a single click target and an optional action over the cover.",
-      "parent": "MediaGrid",
+      "parent": "Media",
       "variantDefaults": {
         "active": "false",
         "interactive": "false"
@@ -3705,13 +3706,12 @@
         }
       },
       "demos": [
-        "Default",
         "Min card width",
         "Empty",
         "Stress"
       ],
       "description": "Responsive auto-fill grid for cover tiles, with an empty state.",
-      "parent": "MediaGrid",
+      "parent": "Media",
       "extends": [
         "HTMLAttributes<HTMLDivElement>"
       ]
@@ -3802,6 +3802,7 @@
         "Stress"
       ],
       "description": "List row with cover, two-line text, meta and trailing actions that never trigger the row select.",
+      "parent": "Media",
       "variantDefaults": {
         "size": "md",
         "active": "false",
@@ -4187,6 +4188,56 @@
       ]
     },
     {
+      "name": "ProgressRing",
+      "group": "feedback",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/progress-ring",
+      "variants": {
+        "size": [
+          "md",
+          "sm",
+          "xs"
+        ],
+        "variant": [
+          "danger",
+          "default",
+          "muted",
+          "success",
+          "warning"
+        ]
+      },
+      "props": {
+        "value": {
+          "type": "number",
+          "optional": false,
+          "doc": "Fill percentage 0-100 (clamped). 0 draws only the track — the \"queued\" state."
+        },
+        "label": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name."
+        }
+      },
+      "demos": [
+        "Values",
+        "Sizes",
+        "Variants",
+        "In a list row",
+        "Stress"
+      ],
+      "description": "A compact determinate ring for inline status, sized to sit beside icon buttons in a list row.",
+      "variantDefaults": {
+        "size": "xs",
+        "variant": "default"
+      },
+      "extends": [
+        "Omit<SVGAttributes<SVGSVGElement>, \"children\">",
+        "VariantProps<typeof progressRingVariants>",
+        "VariantProps<typeof fillVariants>"
+      ]
+    },
+    {
       "name": "Skeleton",
       "group": "feedback",
       "tier": "ui",
@@ -4283,6 +4334,11 @@
           "optional": true,
           "doc": "Default auto-dismiss delay in ms (Radix default 5000)."
         },
+        "container": {
+          "type": "HTMLElement | null",
+          "optional": true,
+          "doc": "Element the toast region is portalled into."
+        },
         "label": {
           "type": "string",
           "optional": true,
@@ -4302,12 +4358,13 @@
         "Placement",
         "Limit and duration",
         "Offset",
+        "Stress",
         "Trigger toasts"
       ],
       "description": "A transient notification for success, danger, and default states, triggered imperatively via the useToast hook.",
       "variantDefaults": {
         "variant": "default",
-        "tone": "solid"
+        "tone": "soft"
       }
     },
     {
@@ -4373,6 +4430,7 @@
           "secondary"
         ],
         "size": [
+          "compact",
           "icon",
           "icon-lg",
           "icon-sm",
@@ -4692,6 +4750,8 @@
         "Variants",
         "Sizes",
         "Leading & trailing",
+        "Trailing menu trigger",
+        "Stress",
         "States"
       ],
       "description": "A single-line text field with default and filled variants, two sizes, an invalid state for validation errors, and leading/trailing slots.",
@@ -4883,6 +4943,7 @@
       "folder": "ui/segmented-control",
       "variants": {
         "size": [
+          "lg",
           "md",
           "sm",
           "xs"
@@ -4916,6 +4977,7 @@
         "Sizes",
         "Disabled segment",
         "Icon only",
+        "Stress",
         "Controlled",
         "Scrollable"
       ],
@@ -6306,6 +6368,11 @@
           "type": "StatCardSparklineProps",
           "optional": true,
           "doc": "Inline trend chart under the value/delta, composing Sparkline."
+        },
+        "align": {
+          "type": "\"start\" | \"center\" | \"end\"",
+          "optional": true,
+          "doc": "Inline alignment of the content. `start` (default) = today's layout, icon at the end edge. `center` = icon stacked above a centred column. `end` = column aligned to the end edge, icon at the start edge."
         }
       },
       "demos": [
@@ -6349,6 +6416,11 @@
           "type": "\"viewport\" | \"container\"",
           "optional": true,
           "doc": "What `columns` responds to. `viewport` (default) = today's `sm:`/`lg:` breakpoints. `container` = the same steps driven by the grid's own width via container queries (`@sm` and `@2xl` of an `@container` wrapper), so a 3-column grid in a 400px sidebar on a wide screen does not claim three wide cards."
+        },
+        "align": {
+          "type": "\"start\" | \"center\" | \"end\"",
+          "optional": true,
+          "doc": "Inline alignment of every tile's content (default, compact and StatCard). `start` (default), `center` or `end`; logical, so RTL-aware."
         }
       },
       "demos": [
@@ -6358,6 +6430,7 @@
         "positiveIsGood",
         "Compact",
         "Container responsive",
+        "Alignment",
         "Stress"
       ],
       "description": "A KPI row as one component: a data-driven StatGrid over StatCard, instead of a call-site grid of individually placed StatCards.",

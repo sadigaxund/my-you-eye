@@ -5,6 +5,9 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 ### Added
+- **`ProgressRing`** — 16/20/24px determinate ring for inline status (`default` / `muted` / `success` / `warning` / `danger`; `0` draws only the track), `--spacing-progress-ring-*` tokens (#90).
+- **Button `size="compact"`** — 24px text tier that fits inside an `sm` Input; `xs` stays the 20px icon-only tier (#89).
+- **SegmentedControl `size="lg"`** (40px, matches Button/Input `md`) and square icon-only segments with size-scaled icons. **StatGrid / StatCard `align`** (`start` | `center` | `end`). **Toaster `container`** prop.
 - **New components** — `TagInput` (chips with async suggestions, creation, separator/paste splitting, edit-on-click, live announcements) (#55); `AutocompleteInput` (free text with debounced async suggestions) (#56); `RangeSlider` (two thumbs, `minGap`, shaded overlays, position marker, `onSeek`) (#57); `SortableList` + `SortableHandle` (pointer, touch and keyboard reordering with announcements, no dependency) (#60); `Collapsible` (content stays mounted, `inert` while closed, animated without measuring) (#61); `ActionBar` (sticky bottom bar with `offset` and a `progress` slot) (#85); `Marquee` (scrolls one line only when clipped, reduced-motion safe) (#63); `FormGrid` (#86).
 - **Media patterns** — `MediaRow` (cover, two-line text, meta, sibling actions, `active` / `playing`) (#58); `MediaCard` + `MediaGrid` (stretched-button tile with overlay action, auto-fill grid with `empty`) (#59).
 - **`AmbientBackdrop` decorator** — blurred, dimmed copy of an image behind any content, cross-fading on change, driven by `--ambient-*` tokens. Not for use inside `Canvas` (#62).
@@ -22,6 +25,9 @@ All notable changes to this project are documented here.
 - **Bundle-size gate** — `scripts/check-bundle-size.mjs` in `npm run validate` (a Button + Input import must stay under 55 kB); method in `references/bundle-size.md` (#77).
 
 ### Changed
+- **Toast** — one clean default look for every variant: elevated surface, 1px border, shadow and a small status icon; no accent bar, no colour block. The previous full-bleed fill stays available as `tone="solid"`. The toast viewport is portalled to `document.body`, so toasts layer above isolated or transformed containers.
+- **Marquee** — travels at a steady speed with pauses at both ends on its own compositor layer; default speed 30px/s. Previously every instance ran on a fixed 8s duration, so long text moved too fast and stuttered.
+- **Showcase** — Image, MediaRow, MediaCard and MediaGrid share one "Media" page; demos that hugged the card's start edge are centred.
 - **`react` / `react-dom` are peer dependencies** (`^19.2.0`) instead of dependencies (#76).
 - **Tree-shaking** — the build marks component factories pure and folds `displayName` into declarations, so an app importing only `Button` + `Input` ships ~37 kB instead of ~460 kB. DOMPurify is lazy-loaded by the HTML cell, which shows escaped source until it loads (#77).
 - **DropdownMenuItem** has a `gap-inline` between children and truncates a plain-text label (#79).
@@ -29,6 +35,8 @@ All notable changes to this project are documented here.
 - **FileDrop** — the success state clears after 2 s (`successDuration`) and on the next drag-over (#73).
 
 ### Fixed
+- **Input** — leading/trailing slots pad the field by their measured width, so a wide add-on (a `.flac ▾` menu trigger) no longer overlaps typed text; existing hints and units keep today's padding (#88).
+- **MediaRow** — the `playing` indicator no longer draws on top of the fallback icon.
 - **Input** — `leading` / `trailing` icons no longer paint underneath the field in themes with `backdrop-filter` (#68).
 - **FileDrop `accept`** — parses comma lists and `.ext` tokens like the platform, matches extensions case-insensitively, accepts files with an empty MIME type by extension, validates per file (#72).
 
