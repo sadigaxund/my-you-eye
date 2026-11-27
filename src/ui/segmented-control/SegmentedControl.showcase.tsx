@@ -71,6 +71,7 @@ const entry: ShowcaseEntry = {
           <SegmentedControl options={modes} value="diff" size="xs" aria-label="Editor mode" />
           <SegmentedControl options={modes} value="diff" size="sm" aria-label="Editor mode" />
           <SegmentedControl options={modes} value="diff" size="md" aria-label="Editor mode" />
+          <SegmentedControl options={modes} value="diff" size="lg" aria-label="Editor mode" />
         </div>
       ),
     },
@@ -94,8 +95,24 @@ const entry: ShowcaseEntry = {
         "Labels move into tooltips; wrap in TooltipProvider as with any Tooltip usage.",
       render: () => (
         <TooltipProvider>
-          <div className="flex justify-center">
-            <SegmentedControl options={layouts} value="unified" iconOnly size="xs" aria-label="Diff layout" />
+          <div className="flex flex-wrap items-center justify-center gap-6">
+            <SegmentedControl options={layouts} value="unified" iconOnly size="xs" aria-label="Diff layout, xs" />
+            <SegmentedControl options={layouts} value="unified" iconOnly size="sm" aria-label="Diff layout, sm" />
+            <SegmentedControl options={layouts} value="unified" iconOnly size="md" aria-label="Diff layout, md" />
+            <SegmentedControl options={layouts} value="unified" iconOnly size="lg" aria-label="Diff layout, lg" />
+          </div>
+        </TooltipProvider>
+      ),
+    },
+    {
+      name: "Stress",
+      description: "Long labels, a 220-character token, an empty option list and a w-80 container; icon-only stays square at every size.",
+      render: () => (
+        <TooltipProvider>
+          <div className="mx-auto flex w-80 flex-col items-start gap-3">
+            <SegmentedControl scrollable size="lg" options={[{ value: "a", label: "A-very-long-realistic-segment-label-for-the-stress-demo" }, { value: "b", label: "A".repeat(220) }]} value="a" aria-label="Long labels" />
+            <SegmentedControl options={[]} value={undefined} aria-label="No options" />
+            <SegmentedControl iconOnly size="lg" options={layouts} value="split" aria-label="Icon only, lg" />
           </div>
         </TooltipProvider>
       ),
