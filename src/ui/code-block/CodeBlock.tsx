@@ -20,11 +20,8 @@ export const codeBlockVariants = cva(
         default: "",
         elevated: "shadow-card",
       },
-      size: { // sets --code-block-font-size; "inherit" = 1em of the surrounding text
-        xs: "",
-        sm: "[--code-block-font-size:var(--text-sm)]",
-        inherit: "text-[length:inherit] [--code-block-font-size:1em]",
-      },
+      // sets --code-block-font-size; "inherit" = 1em of the surrounding text
+      size: { xs: "", sm: "[--code-block-font-size:var(--text-sm)]", inherit: "text-[length:inherit] [--code-block-font-size:1em]" },
     },
     defaultVariants: {
       variant: "default",
