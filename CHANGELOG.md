@@ -35,6 +35,7 @@ All notable changes to this project are documented here.
 - **FileDrop** — the success state clears after 2 s (`successDuration`) and on the next drag-over (#73).
 
 ### Fixed
+- **Theme shadows** — Tailwind v4 copies a `--shadow-*` theme value into the `shadow-*` utility at build time, so every theme's and the default `.dark` block's shadow overrides (including #38's) never reached the components. `--shadow-*` now points at runtime `--elevation-subtle/card/elevated` variables, which themes override. Toasts use the tighter card shadow with a larger gap so stacked toasts don't smudge.
 - **Input** — leading/trailing slots pad the field by their measured width, so a wide add-on (a `.flac ▾` menu trigger) no longer overlaps typed text; existing hints and units keep today's padding (#88).
 - **MediaRow** — the `playing` indicator no longer draws on top of the fallback icon.
 - **Input** — `leading` / `trailing` icons no longer paint underneath the field in themes with `backdrop-filter` (#68).
