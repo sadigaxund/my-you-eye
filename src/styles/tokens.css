@@ -319,6 +319,11 @@
     from { opacity: 0; }
     to { opacity: 1; }
   }
+  /* AmbientBackdrop: blurred cover backdrop. Not colours, so themes may (but need not) override. */
+  --ambient-blur: 30px;
+  --ambient-dim: 0.45;
+  --ambient-saturate: 1.25;
+  --ambient-overlay: 0.25;
   --duration-fast: 100ms;
   --duration-normal: 150ms;
   --duration-slow: 300ms;

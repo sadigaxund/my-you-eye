@@ -431,6 +431,8 @@ export type {
   DockOverlayProps,
   DockEdge,
 } from "./ui/split-pane";
+export { AmbientBackdrop } from "./ui/decorators/ambient-backdrop";
+export type { AmbientBackdropProps } from "./ui/decorators/ambient-backdrop";
 export { TexturedSurface, texturedSurfaceVariants } from "./ui/decorators/textured-surface";
 export type { TexturedSurfaceProps, TextureName } from "./ui/decorators/textured-surface";
 export { Toolbar } from "./ui/patterns/toolbar";
