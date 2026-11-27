@@ -310,6 +310,26 @@
     from { transform: translateY(var(--sheet-dy, 0px)); }
     to { transform: translateY(100%); }
   }
+  /* Marquee: back-and-forth scroll with a rest at both ends. Distance and duration
+     are per-instance (--marq-dist / --marq-dur, set inline from the measured overflow). */
+  --animate-marquee: marquee var(--marq-dur, 8s) ease-in-out infinite alternate;
+  @keyframes marquee {
+    0%, 12% { transform: translateX(0); }
+    88%, 100% { transform: translateX(calc(-1 * var(--marq-dist, 0px))); }
+  }
+  /* Cross-fade-in for AmbientBackdrop layers. */
+  --animate-ambient-in: ambient-in var(--duration-slow) var(--ease-out) both;
+  @keyframes ambient-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  /* AmbientBackdrop: blurred cover backdrop. Not colours, so themes may (but need not) override.
+     Light defaults wash the cover toward --color-bg so dark text stays readable;
+     `.dark` (globals.css) dims it instead so light text does. */
+  --ambient-blur: 30px;
+  --ambient-dim: 0.95;
+  --ambient-saturate: 1.25;
+  --ambient-overlay: 0.6;
   --duration-fast: 100ms;
   --duration-normal: 150ms;
   --duration-slow: 300ms;
@@ -326,6 +346,12 @@
   --z-dropdown: 40;
   --z-overlay: 50;
   --z-toast: 60;
+
+  /* ---- MediaGrid ----
+     Minimum cover-tile width of the auto-fill grid; the -sm value applies below
+     the sm breakpoint. A caller can override per grid via `minCardWidth`. */
+  --media-grid-min: 7.375rem;
+  --media-grid-min-sm: 6rem;
 
   /* ---- Touch target ----
      Minimum hit-area edge for coarse pointers (44px, WCAG 2.5.5 / Apple HIG).

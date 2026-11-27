@@ -141,6 +141,14 @@ export { Kbd } from "./ui/kbd";
 export type { KbdProps } from "./ui/kbd";
 export { Markdown, renderInline } from "./ui/markdown";
 export type { MarkdownProps } from "./ui/markdown";
+export { Marquee } from "./ui/marquee";
+export type { MarqueeProps } from "./ui/marquee";
+export { MediaCard, mediaCardVariants } from "./ui/patterns/media-card";
+export type { MediaCardProps } from "./ui/patterns/media-card";
+export { MediaGrid, mediaGridVariants } from "./ui/patterns/media-grid";
+export type { MediaGridProps } from "./ui/patterns/media-grid";
+export { MediaRow, mediaRowVariants } from "./ui/patterns/media-row";
+export type { MediaRowProps } from "./ui/patterns/media-row";
 export { ScrollArea, scrollAreaVariants } from "./ui/scroll-area";
 export type { ScrollAreaProps } from "./ui/scroll-area";
 export { Separator, separatorVariants } from "./ui/separator";
@@ -435,6 +443,8 @@ export type {
   DockOverlayProps,
   DockEdge,
 } from "./ui/split-pane";
+export { AmbientBackdrop } from "./ui/decorators/ambient-backdrop";
+export type { AmbientBackdropProps } from "./ui/decorators/ambient-backdrop";
 export { TexturedSurface, texturedSurfaceVariants } from "./ui/decorators/textured-surface";
 export type { TexturedSurfaceProps, TextureName } from "./ui/decorators/textured-surface";
 export { Toolbar } from "./ui/patterns/toolbar";
