@@ -1100,7 +1100,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
 | `AutocompleteInput` | `my-you-eye` | — | Basic, Dense row, In a Dialog, Stress |
-| `Button` | `my-you-eye` | variant: danger / ghost / ghost-soft / **primary** / secondary<br>size: compact / icon / icon-lg / icon-sm / lg / **md** / sm / xs<br>shape: **default** / round | Variants, Sizes, Icon-only tiers, Round transport, Icon-only (compact), Touch target, Outline focus, Toggle (pressed), Disabled & loading |
+| `Button` | `my-you-eye` | variant: danger / ghost / ghost-soft / **primary** / secondary<br>size: compact / icon / icon-lg / icon-sm / lg / **md** / sm / xs<br>shape: **default** / round | Variants, Sizes, Icon-only tiers, Round transport, Icon-only (compact), Icon sizing, Touch target, Outline focus, Toggle (pressed), Disabled & loading |
 | `Checkbox` | `my-you-eye` | size: **md** / sm | Sizes, States |
 | `ColorField` | `my-you-eye` | — | Accent color |
 | `Combobox` | `my-you-eye` | — | Basic, Uncontrolled, Disabled |
