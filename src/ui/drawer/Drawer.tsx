@@ -1,25 +1,41 @@
-import { forwardRef } from "react";
+import { forwardRef, useCallback, useRef } from "react";
 import { Root, Trigger, Portal, Overlay, Content, Title, Description, Close } from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { ScrollArea } from "../scroll-area";
 import { cn } from "../../lib/cn";
+import { SheetContext, useSheet, useSheetDrag } from "./Drawer.sheet";
 
 const drawerOverlay = "fixed inset-0 z-[var(--z-overlay)] bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out";
 
 const drawerContentVariants = cva(
-  "fixed z-[var(--z-overlay)] flex flex-col bg-surface-elevated shadow-lg transition-transform duration-[var(--duration-slow)] ease-[var(--ease-standard)]",
+  "fixed z-[var(--z-overlay)] flex flex-col bg-surface-elevated shadow-lg",
   {
     variants: {
       side: {
-        left: "left-0 top-0 bottom-0 data-[state=open]:translate-x-0 data-[state=closed]:-translate-x-full",
-        right: "right-0 top-0 bottom-0 data-[state=open]:translate-x-0 data-[state=closed]:translate-x-full",
+        left: "left-0 top-0 bottom-0 transition-transform duration-[var(--duration-slow)] ease-[var(--ease-standard)] data-[state=open]:translate-x-0 data-[state=closed]:-translate-x-full",
+        right: "right-0 top-0 bottom-0 transition-transform duration-[var(--duration-slow)] ease-[var(--ease-standard)] data-[state=open]:translate-x-0 data-[state=closed]:translate-x-full",
+        // Bottom sheet: slides via the sheet-in/out keyframes (so Radix waits
+        // for the exit animation); --sheet-dy is the swipe offset, which the
+        // exit keyframe starts from. Safe-area bottom padding lives here so
+        // body/footer sit above the home indicator.
+        bottom:
+          "inset-x-0 bottom-0 mx-auto w-full max-w-2xl overflow-hidden rounded-t-ui-lg border border-b-0 border-border pb-safe-bottom [transform:translateY(var(--sheet-dy,0px))] data-[state=open]:animate-sheet-in data-[state=closed]:animate-sheet-out",
       },
       size: {
-        sm: "w-72",
-        md: "w-96",
-        lg: "w-120",
+        sm: "",
+        md: "",
+        lg: "",
+        auto: "",
+        full: "",
       },
     },
+    compoundVariants: [
+      { side: ["left", "right"], size: "sm", className: "w-72" },
+      { side: ["left", "right"], size: ["md", "auto", "full"], className: "w-96" },
+      { side: ["left", "right"], size: "lg", className: "w-120" },
+      { side: "bottom", size: ["sm", "md", "lg", "auto"], className: "max-h-[85dvh]" },
+      { side: "bottom", size: "full", className: "h-[calc(100dvh-var(--spacing-safe-top))]" },
+    ],
     defaultVariants: {
       side: "right",
       size: "md",
@@ -29,29 +45,86 @@ const drawerContentVariants = cva(
 
 export interface DrawerContentProps
   extends React.ComponentPropsWithoutRef<typeof Content>,
-    VariantProps<typeof drawerContentVariants> {}
+    VariantProps<typeof drawerContentVariants> {
+  /**
+   * Edge the drawer slides from. Default `"right"`.
+   * `size` for `left`/`right` is the width (`sm` 18rem, `md` 24rem, `lg` 30rem;
+   * `auto`/`full` fall back to `md`). For `bottom` it is the height:
+   * `auto` (also `sm`/`md`/`lg`) hugs content up to 85dvh, `full` fills the
+   * viewport below the top safe-area inset.
+   */
+  side?: "left" | "right" | "bottom";
+  /** Render the top-right close button. Default true; set false when a custom header owns it. */
+  showClose?: boolean;
+  /** Bottom only: show a grab handle. Default true. */
+  grabber?: boolean;
+  /** Bottom only: drag the handle/header down to dismiss (>96px, or a fast flick). Default true. */
+  swipeToDismiss?: boolean;
+}
 
 const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerContentProps>(
-  ({ className, side, size, children, ...props }, ref) => (
-    <Portal>
-      <Overlay className={drawerOverlay} />
-      <Content ref={ref} className={cn("backdrop-blur-ui", drawerContentVariants({ side, size }), className)} {...props}>
-        {children}
-        <Close className="absolute right-panel top-panel rounded-ui-sm opacity-70 hover:opacity-100">
-          <svg viewBox="0 0 15 15" className="size-4 fill-current">
-            <path d="M2 2l11 11M13 2L2 13" stroke="currentColor" strokeWidth="1.5" fill="none" />
-          </svg>
-        </Close>
-      </Content>
-    </Portal>
-  ),
+  (
+    { className, side = "right", size, children, showClose = true, grabber = true, swipeToDismiss = true, ...props },
+    ref,
+  ) => {
+    const isBottom = side === "bottom";
+    const innerRef = useRef<HTMLDivElement | null>(null);
+    const closeRef = useRef<HTMLButtonElement | null>(null);
+    const setRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        innerRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref],
+    );
+    const dragProps = useSheetDrag(innerRef, () => closeRef.current?.click());
+    const swipe = isBottom && swipeToDismiss;
+
+    return (
+      <Portal>
+        <Overlay className={drawerOverlay} />
+        <Content ref={setRef} className={cn("backdrop-blur-ui", drawerContentVariants({ side, size }), className)} {...props}>
+          <SheetContext.Provider value={{ side, dragProps: swipe ? dragProps : undefined }}>
+            {isBottom && grabber && (
+              <div
+                aria-hidden="true"
+                className={cn("flex shrink-0 justify-center py-inline", swipe && "cursor-grab touch-none")}
+                {...(swipe ? dragProps : {})}
+              >
+                <div className="h-1 w-10 rounded-full bg-muted" />
+              </div>
+            )}
+            {children}
+          </SheetContext.Provider>
+          {/* Programmatic close target for swipe-to-dismiss (works controlled or not). */}
+          {swipe && <Close ref={closeRef} hidden tabIndex={-1} aria-hidden="true" />}
+          {showClose && (
+            <Close className="absolute right-panel top-panel rounded-ui-sm opacity-70 hover:opacity-100">
+              <svg viewBox="0 0 15 15" className="size-4 fill-current">
+                <path d="M2 2l11 11M13 2L2 13" stroke="currentColor" strokeWidth="1.5" fill="none" />
+              </svg>
+            </Close>
+          )}
+        </Content>
+      </Portal>
+    );
+  },
 );
 DrawerContent.displayName = "DrawerContent";
 
 const DrawerHeader = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex flex-col gap-1.5 p-panel border-b border-border-subtle", className)} {...props} />
-  ),
+  ({ className, ...props }, ref) => {
+    const { dragProps } = useSheet();
+    return (
+      <div
+        ref={ref}
+        className={cn("flex flex-col gap-1.5 p-panel border-b border-border-subtle", dragProps && "touch-none", className)}
+        {...dragProps}
+        {...props}
+      />
+    );
+  },
 );
 DrawerHeader.displayName = "DrawerHeader";
 
@@ -70,11 +143,22 @@ const DrawerDescription = forwardRef<React.ComponentRef<typeof Description>, Rea
 DrawerDescription.displayName = "DrawerDescription";
 
 const DrawerBody = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, children, ...props }, ref) => (
-    <div ref={ref} className={cn("flex-1", className)} {...props}>
-      <ScrollArea className="h-full p-panel">{children}</ScrollArea>
-    </div>
-  ),
+  ({ className, children, ...props }, ref) => {
+    const { side } = useSheet();
+    // Bottom sheet: a plain scroller that never chains scroll to the page or drags the sheet.
+    if (side === "bottom") {
+      return (
+        <div ref={ref} className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain p-panel", className)} {...props}>
+          {children}
+        </div>
+      );
+    }
+    return (
+      <div ref={ref} className={cn("flex-1", className)} {...props}>
+        <ScrollArea className="h-full p-panel">{children}</ScrollArea>
+      </div>
+    );
+  },
 );
 DrawerBody.displayName = "DrawerBody";
 

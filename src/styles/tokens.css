@@ -283,6 +283,18 @@
   --tracking-wide: 0.02em;
 
   /* ---- Motion ---- */
+  /* Bottom-sheet slide (Drawer side="bottom"). The exit starts from the swipe
+     offset --sheet-dy. prefers-reduced-motion is handled globally (globals.css). */
+  --animate-sheet-in: sheet-in var(--duration-slow) var(--ease-out);
+  --animate-sheet-out: sheet-out var(--duration-slow) var(--ease-in) forwards;
+  @keyframes sheet-in {
+    from { transform: translateY(100%); }
+    to { transform: translateY(var(--sheet-dy, 0px)); }
+  }
+  @keyframes sheet-out {
+    from { transform: translateY(var(--sheet-dy, 0px)); }
+    to { transform: translateY(100%); }
+  }
   --duration-fast: 100ms;
   --duration-normal: 150ms;
   --duration-slow: 300ms;
