@@ -65,8 +65,8 @@ html[data-theme="brutal"].dark {
   --radius-ui-sm: 0px;
   --radius-ui-lg: 8px;
 
-  --shadow-card: 4px 4px 0 0 oklch(0.10 0 0);
-  --shadow-elevated: 8px 8px 0 0 oklch(0.10 0 0);
+  --elevation-card: 4px 4px 0 0 oklch(0.10 0 0);
+  --elevation-elevated: 8px 8px 0 0 oklch(0.10 0 0);
 
   --opacity-dim: 1;
   --opacity-muted: 1;
@@ -127,8 +127,8 @@ html[data-theme="brutal"].dark {
   --radius-ui-sm: 0px;
   --radius-ui-lg: 8px;
 
-  --shadow-card: 4px 4px 0 0 oklch(0.95 0 0);
-  --shadow-elevated: 8px 8px 0 0 oklch(0.95 0 0);
+  --elevation-card: 4px 4px 0 0 oklch(0.95 0 0);
+  --elevation-elevated: 8px 8px 0 0 oklch(0.95 0 0);
 
   --opacity-dim: 1;
   --opacity-muted: 1;
