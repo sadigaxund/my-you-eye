@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.11.1] - 2026-11-27
+
 ### Added
 - **`ProgressRing`** — 16/20/24px determinate ring for inline status (`default` / `muted` / `success` / `warning` / `danger`; `0` draws only the track), `--spacing-progress-ring-*` tokens (#90).
 - **Button `size="compact"`** — 24px text tier that fits inside an `sm` Input; `xs` stays the 20px icon-only tier (#89).
