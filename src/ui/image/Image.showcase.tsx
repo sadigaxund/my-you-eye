@@ -1,6 +1,15 @@
 import type { ShowcaseEntry } from "../../showcase/types";
 import { Image } from ".";
 
+const NOTE = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-1/3" aria-hidden="true">
+    <path d="M9 18V5l12-2v13" />
+    <circle cx="6" cy="18" r="3" />
+    <circle cx="18" cy="16" r="3" />
+  </svg>
+);
+const LONG = "x".repeat(220);
+
 const SRC = "https://picsum.photos/seed/uikit/400/300";
 
 const entry: ShowcaseEntry = {
@@ -75,6 +84,49 @@ const entry: ShowcaseEntry = {
         <div className="flex flex-wrap justify-center gap-4">
           <Image src="https://picsum.photos/seed/cap1/300/200" radius="md" caption="A scenic mountain view" className="w-48" />
           <Image src="https://picsum.photos/seed/cap2/300/200" radius="lg" bordered shadowed caption="City skyline at dusk" className="w-48" />
+        </div>
+      ),
+    },
+    {
+      name: "Fallback",
+      description: "Empty or broken src shows the fallback in the same box; a new src is retried.",
+      render: () => (
+        <div className="flex flex-wrap items-start justify-center gap-4">
+          <div className="flex flex-col items-center gap-1.5">
+            <Image src={SRC} aspect="square" className="size-20" fallback={NOTE} />
+            <span className="text-xs text-muted">Loads</span>
+          </div>
+          <div className="flex flex-col items-center gap-1.5">
+            <Image src="" aspect="square" className="size-20" fallback={NOTE} />
+            <span className="text-xs text-muted">Empty src</span>
+          </div>
+          <div className="flex flex-col items-center gap-1.5">
+            <Image src="covers/missing-404.png" aspect="square" className="size-20" fallback={NOTE} />
+            <span className="text-xs text-muted">Broken src</span>
+          </div>
+          <div className="flex flex-col items-center gap-1.5">
+            <Image src="covers/missing-404.png" aspect="square" radius="full" className="size-20" fallback={NOTE} />
+            <span className="text-xs text-muted">Circle</span>
+          </div>
+          <div className="flex flex-col items-center gap-1.5">
+            <Image src="covers/missing-404.png" alt="Album cover" aspect="square" className="size-20" fallback={NOTE} />
+            <span className="text-xs text-muted">With alt (role=img)</span>
+          </div>
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      render: () => (
+        <div className="flex w-80 flex-col gap-3">
+          <Image
+            src="covers/missing-404.png"
+            aspect="video"
+            className="w-full"
+            fallback={<span className="max-w-full truncate px-2 text-xs" title={LONG}>{LONG}</span>}
+          />
+          <Image src="" aspect="square" caption={"A very long caption without any break opportunity " + LONG} className="size-24" fallback={NOTE} />
+          <Image src="covers/missing-404.png" aspect="square" className="size-12" fallback={NOTE} />
         </div>
       ),
     },
