@@ -21,7 +21,7 @@ const PlayIcon = (
 const entry: ShowcaseEntry = {
   title: "MediaCard",
   group: "display",
-  parent: "MediaGrid",
+  parent: "Media",
   description: "Cover-first tile with a single click target and an optional action over the cover.",
   demos: [
     {
@@ -31,7 +31,6 @@ const entry: ShowcaseEntry = {
           <MediaCard title="Hurry Up, We're Dreaming" subtitle="M83 · 2011" cover={COVER_A} onSelect={() => {}} />
           <MediaCard title="xx" subtitle="The xx · 2009" cover={COVER_B} active onSelect={() => {}} />
           <MediaCard title="Drukqs" subtitle="Aphex Twin · 2001" cover={COVER_C} onSelect={() => {}} />
-          <MediaCard title="No artwork" subtitle="Unknown · 2020" onSelect={() => {}} />
           <MediaCard title="Static tile" subtitle="No onSelect" cover={COVER_B} />
         </MediaGrid>
       ),
@@ -42,7 +41,6 @@ const entry: ShowcaseEntry = {
         <MediaGrid>
           <MediaCard shape="circle" title="Daft Punk" subtitle="12 albums" cover={COVER_B} onSelect={() => {}} />
           <MediaCard shape="circle" title="Burial" subtitle="3 albums" cover={COVER_A} onSelect={() => {}} />
-          <MediaCard shape="circle" title="Unknown artist" subtitle="1 album" onSelect={() => {}} />
         </MediaGrid>
       ),
     },
@@ -61,13 +59,12 @@ const entry: ShowcaseEntry = {
     {
       name: "Stress",
       render: () => (
-        <div className="flex w-80 flex-col gap-4">
+        <div className="w-80">
           <MediaGrid>
             <MediaCard title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
               overlayAction={<Button size="icon" variant="primary" aria-label="Play">{PlayIcon}</Button>} />
             <MediaCard title="An exceptionally long album title that keeps going and going" subtitle="An equally long artist name for good measure" onSelect={() => {}} />
           </MediaGrid>
-          <MediaGrid empty={<p className="text-sm text-muted">Nothing here yet.</p>} />
         </div>
       ),
     },
