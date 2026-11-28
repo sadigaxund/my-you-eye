@@ -67,8 +67,29 @@ function StressDemo() {
     { id: "s2", name: "x".repeat(220), tracks: 1 },
     { id: "s3", name: "Short", tracks: 3 },
   ]);
+  const [pair, setPair] = useState<Playlist[]>([
+    { id: "t1", name: "Two-row list: first", tracks: 2 },
+    { id: "t2", name: "Two-row list: second", tracks: 4 },
+  ]);
   return (
     <div className="flex flex-col items-center gap-panel">
+      <div className="w-80">
+        <SortableList
+          label="Two playlists"
+          className="gap-1"
+          items={pair}
+          getKey={(p) => p.id}
+          getLabel={(p) => p.name}
+          onReorder={(from, to) => setPair((l) => move(l, from, to))}
+          renderItem={(p, s) => (
+            <div className="flex items-center gap-2 rounded-ui border border-border bg-surface-opaque p-1">
+              <SortableHandle handleProps={s.handleProps} />
+              <span className="min-w-0 flex-1 truncate text-sm text-fg" title={p.name}>{p.name}</span>
+              <Badge variant="neutral">{p.tracks}</Badge>
+            </div>
+          )}
+        />
+      </div>
       <div className="w-80">
         <SortableList
           label="Stress playlists"

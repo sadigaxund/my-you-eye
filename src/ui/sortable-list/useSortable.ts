@@ -32,8 +32,8 @@ function overIndex(d: Drag, dy: number): number {
   const center = d.mids[d.start] + dy;
   let over = d.start;
   d.mids.forEach((m, j) => {
-    if (j > d.start && center > m) over = Math.max(over, j);
-    if (j < d.start && center < m) over = Math.min(over, j);
+    if (j > d.start && center >= m) over = Math.max(over, j);
+    if (j < d.start && center <= m) over = Math.min(over, j);
   });
   return over;
 }
