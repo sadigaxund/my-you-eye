@@ -5,7 +5,7 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 ### Added
-- **RangeSlider** — `progress` / `buffered` track layers (outside the thumbs dimmed), `onValueCommit(value, thumb)` on release or 300 ms after keyboard changes, an opt-in `hoverValue` label (with an optional note function) and a draggable, keyboard-operable marker (`markerDraggable`, `onMarkerCommit`, `markerLabel`) (#92).
+- **RangeSlider** — `progress` / `buffered` track layers (outside the thumbs dimmed), `onValueCommit(value, thumb)` on release or 300 ms after keyboard changes, an opt-in `hoverValue` label (with an optional note function) and a draggable, keyboard-operable marker (`markerDraggable`, `onMarkerCommit`, `markerLabel`); without `onSeek`, a track click moves that marker instead of the nearer thumb (#92).
 - **Badge `size="sm"`** (~22px, `--density-chip-sm-*` tokens); `TagInput size="sm"` uses it so the field stays 32px with chips, matching `Input size="sm"` (#94).
 - **`closeLabel`** on `DrawerContent` and `Toaster` (per-toast override on `ToastData`), default "Close" (#93).
 

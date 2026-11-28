@@ -107,6 +107,7 @@ function SeekDemo() {
         aria-label="Preview seek bar"
         min={0}
         max={220}
+        step={0.1}
         value={v}
         onValueChange={setV}
         progress={head}
@@ -119,7 +120,7 @@ function SeekDemo() {
         formatValue={clock}
         thumbLabels={["Cut start", "Cut end"]}
       />
-      <p className="text-sm text-muted font-mono tabular-nums">last seek: {last} (hover, drag the playhead, or focus it and use the arrow keys)</p>
+      <p className="text-sm text-muted font-mono tabular-nums">last seek: {last} (hover, click the track, drag the playhead, or focus it and use the arrow keys)</p>
     </div>
   );
 }

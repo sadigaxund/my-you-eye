@@ -55,7 +55,9 @@ export interface RangeSliderProps
   overlays?: RangeSliderOverlay[];
   /** Position marker (e.g. playhead). null/undefined hides it. */
   marker?: number | null;
-  /** Called with the value under the pointer when the bare track is clicked. */
+  /** Called with the value under the pointer when the bare track is clicked. Without it, a track
+   *  click moves the draggable marker (`markerDraggable` + `onMarkerCommit`) if there is one,
+   *  otherwise the nearer thumb. */
   onSeek?: (value: number) => void;
   /** Called once a thumb is released (pointer up/cancel) or 300 ms after its last keyboard change. */
   onValueCommit?: (value: [number, number], thumb: 0 | 1) => void;
@@ -148,6 +150,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       if (disabled || e.button !== 0 || e.target !== e.currentTarget) return;
       const v = snapToStep(valueAt(e.clientX), min, max, step);
       if (onSeek) onSeek(v);
+      else if (markerDraggable && onMarkerCommit) onMarkerCommit(v);
       else {
         const i = v < (a + b) / 2 ? 0 : 1;
         if (commit(i, v) !== value) fireCommit(i);
