@@ -209,7 +209,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
             onClick={(e) => { if (e.target === e.currentTarget) inputRef.current?.focus(); }}
           >
             {value.map((v, i) => (
-              <Badge key={v} variant={tone} className="gap-1 pe-1">
+              <Badge key={v} variant={tone} size={size === "sm" ? "sm" : "md"} className="gap-1 pe-1">
                 <button
                   type="button"
                   data-chip-text

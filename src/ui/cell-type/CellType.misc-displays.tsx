@@ -149,9 +149,9 @@ export function SecretDisplay({ value }: { value: unknown }) {
         aria-label={revealed ? "Hide" : "Reveal"}
       >
         {revealed ? (
-          <svg viewBox="0 0 12 12" className="size-icon-sm fill-none stroke-current" strokeWidth="1.3"><path d="M1 6s2-3.5 5-3.5S11 6 11 6s-2 3.5-5 3.5S1 6 1 6z" /><circle cx="6" cy="6" r="1.3" /></svg>
+          <svg aria-hidden="true" viewBox="0 0 12 12" className="size-icon-sm fill-none stroke-current" strokeWidth="1.3"><path d="M1 6s2-3.5 5-3.5S11 6 11 6s-2 3.5-5 3.5S1 6 1 6z" /><circle cx="6" cy="6" r="1.3" /></svg>
         ) : (
-          <svg viewBox="0 0 12 12" className="size-icon-sm fill-none stroke-current" strokeWidth="1.3"><path d="M1.5 1.5l9 9M1 6s2-3.5 5-3.5c.9 0 1.7.2 2.4.6M11 6s-.6 1.1-1.8 2M4.2 4.2A2 2 0 006 8c.5 0 1-.2 1.3-.5" /></svg>
+          <svg aria-hidden="true" viewBox="0 0 12 12" className="size-icon-sm fill-none stroke-current" strokeWidth="1.3"><path d="M1.5 1.5l9 9M1 6s2-3.5 5-3.5c.9 0 1.7.2 2.4.6M11 6s-.6 1.1-1.8 2M4.2 4.2A2 2 0 006 8c.5 0 1-.2 1.3-.5" /></svg>
         )}
       </Button>
     </span>

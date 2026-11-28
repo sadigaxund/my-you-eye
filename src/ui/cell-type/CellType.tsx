@@ -191,8 +191,8 @@ function AudioDisplay({ value }: { value: unknown }) {
     <span className="inline-flex items-center gap-inline text-xs min-w-audio-min" onClick={(e) => e.stopPropagation()}>
       <audio ref={r} src={src} onLoadedMetadata={() => setD(r.current?.duration ?? 0)} onEnded={() => setP(false)} />
       <Button type="button" variant="ghost" size="icon-sm" onClick={toggle} aria-label={p ? "Pause" : "Play"}>
-        {p ? <svg viewBox="0 0 10 10" className="size-3 fill-current"><rect x="1" y="1" width="3" height="8" rx="0.5" /><rect x="6" y="1" width="3" height="8" rx="0.5" /></svg>
-          : <svg viewBox="0 0 10 10" className="size-3 fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>}
+        {p ? <svg aria-hidden="true" viewBox="0 0 10 10" className="size-3 fill-current"><rect x="1" y="1" width="3" height="8" rx="0.5" /><rect x="6" y="1" width="3" height="8" rx="0.5" /></svg>
+          : <svg aria-hidden="true" viewBox="0 0 10 10" className="size-3 fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>}
       </Button>
       <Slider aria-label="Seek" size="sm" min={0} max={d || 1} step={0.1} value={t} onChange={seek} className="flex-1" />
       <span className="font-mono tabular-nums text-muted shrink-0 w-audio-time text-right whitespace-nowrap">{d ? `${fmt(t)} / ${fmt(d)}` : "--:-- / --:--"}</span>
