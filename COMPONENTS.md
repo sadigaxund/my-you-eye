@@ -757,7 +757,7 @@ Also accepts everything from `VariantProps<typeof texturedSurfaceVariants>`, `Om
 |---|---|---|---|
 | `ActionBar` | `my-you-eye` | variant: **elevated** / flat | In a scrolling container, With progress, With offset, Flat, Stress |
 | `Avatar` | `my-you-eye` | size: lg / **md** / sm | Sizes, Fallback variants, With image, With ring, With status dot |
-| `Badge` | `my-you-eye` | variant: danger / **neutral** / primary / success / warning<br>tone: soft / **solid** | Variants (solid), Variants (soft), Long label |
+| `Badge` | `my-you-eye` | variant: danger / **neutral** / primary / success / warning<br>tone: soft / **solid**<br>size: **md** / sm | Variants (solid), Variants (soft), Sizes, Long label |
 | `Card` | `my-you-eye` | variant: **default** / elevated / outlined | Variants, Content only, With footer actions, Size |
 | `CodeBlock` | `my-you-eye` | variant: **default** / elevated<br>size: inherit / sm / **xs** | Bare (no header, no language), Language-only (badge overlay, no header bar), With header + language, Elevated, Line numbers, No wrap (horizontal scroll), Syntax highlighting (TS), Line highlights, Line highlights (implicit gutter), Multi-color highlights, Substring highlights, Substring highlights on a long line (wrap forced off), Merged highlights, Focus range (dims everything outside it), Bare (embedded in another surface), Syntax highlighting (CSS / HTML / SQL / YAML / Python), Sizes, Stress, Pre-tokenised lines, Extending the built-in tokenizer |
 | `Collapsible` | `my-you-eye` | — | Advanced options, Controlled, Default open, Disabled, Stress |
@@ -1092,6 +1092,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `duration?` | `number` | Default auto-dismiss delay in ms (Radix default 5000). |
 | `container?` | `HTMLElement \| null` | Element the toast region is portalled into. |
 | `label?` | `string` | Accessible label of the toast region (Radix default "Notifications (F8)"). |
+| `closeLabel?` | `string` | Accessible name of every toast's close button. |
 | `offset?` | `{ top?: string; bottom?: string }` | Extra distance from the top/bottom edge, any CSS length (e.g. "4rem" to clear a fixed bottom bar). |
 | `children?` | `ReactNode` | — |
 
@@ -1109,7 +1110,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `Label` | `my-you-eye` | — | Default |
 | `MultiSelect` | `my-you-eye` | — | Basic, Uncontrolled, Empty, Disabled |
 | `RadioGroup` | `my-you-eye` | — | Default |
-| `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Disabled, Stress |
+| `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Progress layers, Commit event, Seek bar, Disabled, Stress |
 | `SegmentedControl` | `my-you-eye` | size: lg / md / **sm** / xs | Sizes, Disabled segment, Icon only, Stress, Controlled, Scrollable |
 | `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Empty value (Off), Icon + label, Sizes, States, No indicator |
 | `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target |
@@ -1242,6 +1243,13 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \|
 | `overlays?` | `RangeSliderOverlay[]` | Shaded spans drawn behind the thumbs (e.g. silent regions). |
 | `marker?` | `number \| null` | Position marker (e.g. playhead). null/undefined hides it. |
 | `onSeek?` | `(value: number) => void` | Called with the value under the pointer when the bare track is clicked. |
+| `onValueCommit?` | `(value: [number, number], thumb: 0 \| 1) => void` | Called once a thumb is released (pointer up/cancel) or 300 ms after its last keyboard change. |
+| `progress?` | `number \| null` | Progress mode: solid "played" layer, in slider units. null = none. |
+| `buffered?` | `number \| null` | Progress mode: tinted "loaded/rendered" layer, in slider units. null = none. |
+| `hoverValue?` | `boolean \| ((value: number) => string \| null)` | Mouse/pen hover label above a guide line. |
+| `markerDraggable?` | `boolean` | The `marker` becomes a draggable, keyboard-operable handle; release/Enter/idle calls `onMarkerCommit`. |
+| `onMarkerCommit?` | `(value: number) => void` | — |
+| `markerLabel?` | `string` | Accessible name of the draggable marker. |
 | `formatValue?` | `(value: number) => string` | Used for aria-valuetext. |
 | `thumbLabels?` | `[string, string]` | Accessible names of the two thumbs. |
 
@@ -1730,7 +1738,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLElement>, "title">`.
 | `CommandPalette` | `my-you-eye` | — | Basic, With groups |
 | `ContextMenu` | `my-you-eye` | — | Row menu |
 | `Dialog` | `my-you-eye` | size: lg / **md** / sm | Sizes, Form example |
-| `Drawer` | `my-you-eye` | side: bottom / left / **right**<br>size: auto / full / lg / **md** / sm | Left & Right, Sizes, Bottom sheet, Full-height sheet, Stress |
+| `Drawer` | `my-you-eye` | side: bottom / left / **right**<br>size: auto / full / lg / **md** / sm | Left & Right, Sizes, Bottom sheet, Full-height sheet, Close label, Stress |
 | `DropdownMenu` | `my-you-eye` | — | Default, With submenu, Checkbox items, Radio items, Trailing slot, Stress |
 | `FindWidget` | `my-you-eye` | — | Live demo over sample text |
 | `Popover` | `my-you-eye` | — | Anchored to a field, Default, Positioning, With close button |

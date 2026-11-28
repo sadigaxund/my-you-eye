@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- **RangeSlider** — `progress` / `buffered` track layers (outside the thumbs dimmed), `onValueCommit(value, thumb)` on release or 300 ms after keyboard changes, an opt-in `hoverValue` label (with an optional note function) and a draggable, keyboard-operable marker (`markerDraggable`, `onMarkerCommit`, `markerLabel`) (#92).
+- **Badge `size="sm"`** (~22px, `--density-chip-sm-*` tokens); `TagInput size="sm"` uses it so the field stays 32px with chips, matching `Input size="sm"` (#94).
+- **`closeLabel`** on `DrawerContent` and `Toaster` (per-toast override on `ToastData`), default "Close" (#93).
+
+### Fixed
+- **SortableList** — a pointer drag past the first or last row now lands on position 1 or N (#91).
+- **Drawer and Toast close buttons** had no accessible name; decorative icons in Toolbar and CellType buttons are `aria-hidden` (#93).
+
 ### Changed
 - **Button icons** — child SVGs without their own size class are sized per button size through `--icon-size-xs/md/lg` tokens (12px in `xs`, 16px in `compact`/`sm`/`md`/`icon-sm`/`icon`, 20px in `lg`/`icon-lg`); an icon with its own `size-*` class still wins. Previously lucide icons rendered at their intrinsic 24px (#69).
 - **Button `loading`** — one spinner is centred over the (invisible) content instead of being added beside it, so the button keeps its size; it sets `aria-busy` and no longer adds a second "Loading" name (#70).

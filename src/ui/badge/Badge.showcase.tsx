@@ -30,6 +30,21 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Sizes",
+      description: "md is the default chip; sm (22px) fits inside 32px controls such as TagInput size=\"sm\".",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Badge size="md" variant="primary" tone="soft">Medium</Badge>
+          <Badge size="sm" variant="primary" tone="soft">Small</Badge>
+          <Badge size="md" variant="success">Medium</Badge>
+          <Badge size="sm" variant="success">Small</Badge>
+          <Badge size="sm" variant="neutral">
+            Supercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocious
+          </Badge>
+        </div>
+      ),
+    },
+    {
       name: "Long label",
       render: () => (
         <div className="mx-auto flex max-w-sm flex-wrap items-center justify-center gap-2">

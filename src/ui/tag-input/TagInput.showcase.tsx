@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
 import { TagInput } from ".";
+import { Input } from "../input";
 
 const ARTISTS = ["Aphex Twin", "Boards of Canada", "Brian Eno", "Burial", "Four Tet", "Jon Hopkins", "Floating Points", "Autechre"];
 const GENRES = ["Ambient", "Drum and Bass", "Dream Pop", "Dub Techno", "Electro Swing", "Post-Rock", "Shoegaze"];
@@ -60,6 +61,8 @@ function SizesDemo() {
   const [d, setD] = useState<string[]>(["Dub Techno"]);
   return (
     <div className="mx-auto w-96 max-w-full space-y-3">
+      <Input size="sm" placeholder="Input, small (32px)" aria-label="Small input" />
+      <TagInput size="sm" value={[]} onChange={() => {}} placeholder="Small, empty (32px)" aria-label="Small empty" />
       <TagInput size="sm" value={a} onChange={setA} placeholder="Small" aria-label="Small" />
       <TagInput size="md" value={b} onChange={setB} tone="primary" placeholder="Medium, primary" aria-label="Primary" />
       <TagInput size="md" value={c} onChange={setC} tone="success" aria-label="Success" />

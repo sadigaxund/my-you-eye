@@ -56,6 +56,8 @@ export interface DrawerContentProps
   side?: "left" | "right" | "bottom";
   /** Render the top-right close button. Default true; set false when a custom header owns it. */
   showClose?: boolean;
+  /** Accessible name of the built-in close button. Default "Close". */
+  closeLabel?: string;
   /** Bottom only: show a grab handle. Default true. */
   grabber?: boolean;
   /** Bottom only: drag the handle/header down to dismiss (>96px, or a fast flick). Default true. */
@@ -64,7 +66,7 @@ export interface DrawerContentProps
 
 const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerContentProps>(
   (
-    { className, side = "right", size, children, showClose = true, grabber = true, swipeToDismiss = true, ...props },
+    { className, side = "right", size, children, showClose = true, closeLabel = "Close", grabber = true, swipeToDismiss = true, ...props },
     ref,
   ) => {
     const isBottom = side === "bottom";
@@ -100,8 +102,8 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
           {/* Programmatic close target for swipe-to-dismiss (works controlled or not). */}
           {swipe && <Close ref={closeRef} hidden tabIndex={-1} aria-hidden="true" />}
           {showClose && (
-            <Close className="absolute right-panel top-panel rounded-ui-sm opacity-70 hover:opacity-100">
-              <svg viewBox="0 0 15 15" className="size-4 fill-current">
+            <Close aria-label={closeLabel} className="absolute right-panel top-panel rounded-ui-sm opacity-70 hover:opacity-100">
+              <svg aria-hidden="true" viewBox="0 0 15 15" className="size-4 fill-current">
                 <path d="M2 2l11 11M13 2L2 13" stroke="currentColor" strokeWidth="1.5" fill="none" />
               </svg>
             </Close>

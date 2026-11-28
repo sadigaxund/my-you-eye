@@ -43,7 +43,7 @@ function FilterChip({ label, onRemove }: Omit<ToolbarFilterChip, "key">) {
           aria-label={`Remove ${label} filter`}
           className="h-4 w-4 min-h-0 p-0"
         >
-          <svg viewBox="0 0 8 8" className="size-2 shrink-0 fill-none stroke-current">
+          <svg aria-hidden="true" viewBox="0 0 8 8" className="size-2 shrink-0 fill-none stroke-current">
             <path d="M1 1l6 6M7 1L1 7" strokeWidth="1.3" strokeLinecap="round" />
           </svg>
         </Button>

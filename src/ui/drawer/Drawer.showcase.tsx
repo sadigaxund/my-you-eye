@@ -180,6 +180,25 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Close label",
+      description: "The built-in close button is named \"Close\"; closeLabel renames it for screen readers.",
+      render: () => (
+        <div className="flex justify-center">
+          <Drawer>
+            <DrawerTrigger asChild>
+              <Button variant="secondary">Open queue</Button>
+            </DrawerTrigger>
+            <DrawerContent side="right" closeLabel="Close queue">
+              <DrawerHeader>
+                <DrawerTitle>Up next</DrawerTitle>
+                <DrawerDescription>The close button announces as "Close queue".</DrawerDescription>
+              </DrawerHeader>
+            </DrawerContent>
+          </Drawer>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "Long title, unbroken token and empty body in a bottom sheet, triggered from a w-80 container.",
       render: () => (

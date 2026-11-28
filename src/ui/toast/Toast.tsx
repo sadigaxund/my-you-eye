@@ -11,6 +11,9 @@ import {
 } from "@radix-ui/react-toast";
 import { cva } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { MOBILE_PLACEMENT, DESKTOP_PLACEMENT, SWIPE_DIRECTION } from "./Toast.placement";
+import type { ToasterPlacement } from "./Toast.placement";
+export type { ToasterPlacement };
 
 const toastVariants = cva(
   "group pointer-events-auto relative flex w-full justify-between gap-stack rounded-ui border p-panel shadow-card data-[swipe=end]:animate-out data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=cancel]:translate-x-0",
@@ -112,15 +115,10 @@ export interface ToastData {
    * Radix's own: assertive.
    */
   politeness?: "polite" | "assertive";
+  /** Accessible name of this toast's close button; overrides `Toaster`'s `closeLabel`. */
+  closeLabel?: string;
 }
 
-export type ToasterPlacement =
-  | "top-left"
-  | "top-center"
-  | "top-right"
-  | "bottom-left"
-  | "bottom-center"
-  | "bottom-right";
 
 // Declared as `ToastProps` because scripts/gen-manifest.mjs documents the
 // props of the "Toast" showcase page from `<Title>Props`; the public name is
@@ -138,6 +136,8 @@ interface ToastProps {
   container?: HTMLElement | null;
   /** Accessible label of the toast region (Radix default "Notifications (F8)"). */
   label?: string;
+  /** Accessible name of every toast's close button. Default "Close". A toast's own `closeLabel` wins. */
+  closeLabel?: string;
   /**
    * Extra distance from the top/bottom edge, any CSS length (e.g. "4rem" to
    * clear a fixed bottom bar). Sets `--toast-offset-top` / `--toast-offset-bottom`
@@ -150,33 +150,6 @@ interface ToastProps {
 
 export type ToasterProps = ToastProps;
 
-// Static lookup maps: Tailwind must see every class literally. Each entry
-// resets the opposing edge so the unprefixed (mobile) and `sm:` sets can
-// override one another.
-const MOBILE_PLACEMENT: Record<ToasterPlacement, string> = {
-  "top-left": "top-[calc(var(--spacing-panel)+var(--toast-offset-top)+var(--spacing-safe-top))] bottom-auto left-panel right-auto translate-x-0",
-  "top-center": "top-[calc(var(--spacing-panel)+var(--toast-offset-top)+var(--spacing-safe-top))] bottom-auto left-1/2 right-auto -translate-x-1/2",
-  "top-right": "top-[calc(var(--spacing-panel)+var(--toast-offset-top)+var(--spacing-safe-top))] bottom-auto right-panel left-auto translate-x-0",
-  "bottom-left": "bottom-[calc(var(--spacing-panel)+var(--toast-offset-bottom)+var(--spacing-safe-bottom))] top-auto left-panel right-auto translate-x-0",
-  "bottom-center": "bottom-[calc(var(--spacing-panel)+var(--toast-offset-bottom)+var(--spacing-safe-bottom))] top-auto left-1/2 right-auto -translate-x-1/2",
-  "bottom-right": "bottom-[calc(var(--spacing-panel)+var(--toast-offset-bottom)+var(--spacing-safe-bottom))] top-auto right-panel left-auto translate-x-0",
-};
-const DESKTOP_PLACEMENT: Record<ToasterPlacement, string> = {
-  "top-left": "sm:top-[calc(var(--spacing-panel)+var(--toast-offset-top)+var(--spacing-safe-top))] sm:bottom-auto sm:left-panel sm:right-auto sm:translate-x-0",
-  "top-center": "sm:top-[calc(var(--spacing-panel)+var(--toast-offset-top)+var(--spacing-safe-top))] sm:bottom-auto sm:left-1/2 sm:right-auto sm:-translate-x-1/2",
-  "top-right": "sm:top-[calc(var(--spacing-panel)+var(--toast-offset-top)+var(--spacing-safe-top))] sm:bottom-auto sm:right-panel sm:left-auto sm:translate-x-0",
-  "bottom-left": "sm:bottom-[calc(var(--spacing-panel)+var(--toast-offset-bottom)+var(--spacing-safe-bottom))] sm:top-auto sm:left-panel sm:right-auto sm:translate-x-0",
-  "bottom-center": "sm:bottom-[calc(var(--spacing-panel)+var(--toast-offset-bottom)+var(--spacing-safe-bottom))] sm:top-auto sm:left-1/2 sm:right-auto sm:-translate-x-1/2",
-  "bottom-right": "sm:bottom-[calc(var(--spacing-panel)+var(--toast-offset-bottom)+var(--spacing-safe-bottom))] sm:top-auto sm:right-panel sm:left-auto sm:translate-x-0",
-};
-const SWIPE_DIRECTION: Record<ToasterPlacement, "left" | "right" | "up" | "down"> = {
-  "top-left": "left",
-  "top-center": "up",
-  "top-right": "right",
-  "bottom-left": "left",
-  "bottom-center": "down",
-  "bottom-right": "right",
-};
 
 interface ToastContextValue {
   toast: (data: Omit<ToastData, "id">) => void;
@@ -202,6 +175,7 @@ const ToastItem = forwardRef<React.ComponentRef<typeof Root>, ToastItemProps>(
       className,
       classNames,
       politeness,
+      closeLabel = "Close",
       ...props
     },
     ref,
@@ -230,12 +204,12 @@ const ToastItem = forwardRef<React.ComponentRef<typeof Root>, ToastItemProps>(
           </Description>
         )}
       </div>
-      <Close className={cn(
+      <Close aria-label={closeLabel} className={cn(
           "shrink-0",
           tone === "soft" ? "mt-0.5 text-muted hover:text-fg" : "opacity-dim hover:opacity-100",
           classNames?.close,
         )}>
-        <svg viewBox="0 0 15 15" className="size-4 fill-current">
+        <svg aria-hidden="true" viewBox="0 0 15 15" className="size-4 fill-current">
           <path d="M2 2l11 11M13 2L2 13" stroke="currentColor" strokeWidth="1.5" fill="none" />
         </svg>
       </Close>
@@ -251,6 +225,7 @@ export function Toaster({
   limit,
   duration,
   label,
+  closeLabel,
   offset,
   container,
 }: ToasterProps) {
@@ -281,7 +256,7 @@ export function Toaster({
       {children}
       <Provider duration={duration} label={label} swipeDirection={SWIPE_DIRECTION[placement]}>
         {toasts.map((t) => (
-          <ToastItem key={t.id} {...t} onOpenChange={(open) => !open && remove(t.id)} />
+          <ToastItem key={t.id} {...t} closeLabel={t.closeLabel ?? closeLabel} onOpenChange={(open) => !open && remove(t.id)} />
         ))}
         {(() => { const viewport = (
             <Viewport

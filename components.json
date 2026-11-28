@@ -3051,17 +3051,23 @@
         "tone": [
           "soft",
           "solid"
+        ],
+        "size": [
+          "md",
+          "sm"
         ]
       },
       "props": {},
       "demos": [
         "Variants (solid)",
         "Variants (soft)",
+        "Sizes",
         "Long label"
       ],
       "variantDefaults": {
         "variant": "neutral",
-        "tone": "solid"
+        "tone": "solid",
+        "size": "md"
       },
       "extends": [
         "HTMLAttributes<HTMLSpanElement>",
@@ -4344,6 +4350,11 @@
           "optional": true,
           "doc": "Accessible label of the toast region (Radix default \"Notifications (F8)\")."
         },
+        "closeLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name of every toast's close button."
+        },
         "offset": {
           "type": "{ top?: string; bottom?: string }",
           "optional": true,
@@ -4908,6 +4919,40 @@
           "optional": true,
           "doc": "Called with the value under the pointer when the bare track is clicked."
         },
+        "onValueCommit": {
+          "type": "(value: [number, number], thumb: 0 | 1) => void",
+          "optional": true,
+          "doc": "Called once a thumb is released (pointer up/cancel) or 300 ms after its last keyboard change."
+        },
+        "progress": {
+          "type": "number | null",
+          "optional": true,
+          "doc": "Progress mode: solid \"played\" layer, in slider units. null = none."
+        },
+        "buffered": {
+          "type": "number | null",
+          "optional": true,
+          "doc": "Progress mode: tinted \"loaded/rendered\" layer, in slider units. null = none."
+        },
+        "hoverValue": {
+          "type": "boolean | ((value: number) => string | null)",
+          "optional": true,
+          "doc": "Mouse/pen hover label above a guide line."
+        },
+        "markerDraggable": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "The `marker` becomes a draggable, keyboard-operable handle; release/Enter/idle calls `onMarkerCommit`."
+        },
+        "onMarkerCommit": {
+          "type": "(value: number) => void",
+          "optional": true
+        },
+        "markerLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name of the draggable marker."
+        },
         "formatValue": {
           "type": "(value: number) => string",
           "optional": true,
@@ -4923,10 +4968,13 @@
         "Basic",
         "Min gap",
         "Overlays & marker",
+        "Progress layers",
+        "Commit event",
+        "Seek bar",
         "Disabled",
         "Stress"
       ],
-      "description": "A two-thumb range slider with a minimum gap, shaded spans and a position marker.",
+      "description": "A two-thumb range slider with a minimum gap, shaded spans, progress layers and a seekable marker.",
       "variantDefaults": {
         "size": "md",
         "disabled": "false"
@@ -5808,6 +5856,7 @@
         "Sizes",
         "Bottom sheet",
         "Full-height sheet",
+        "Close label",
         "Stress"
       ],
       "variantDefaults": {
