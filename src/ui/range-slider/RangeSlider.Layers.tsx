@@ -1,3 +1,4 @@
+import { cn } from "../../lib/cn";
 import { toPercent } from "./RangeSlider.utils";
 
 // Overlay tones come from existing color tokens, with alpha via `/opacity`.
@@ -24,10 +25,15 @@ interface TrackLayersProps {
   progress?: number | null;
   buffered?: number | null;
   progressMode: boolean;
+  /** Animate position changes (off while a thumb is pointer-dragged, so it tracks the cursor 1:1). */
+  glide?: boolean;
 }
 
 /** Everything painted inside the track: range fill (or progress layers), then overlays. */
-export function TrackLayers({ min, max, a, b, overlays, progress, buffered, progressMode }: TrackLayersProps) {
+// Non-drag moves (keys, track clicks, the settle after a drag) glide between snapped positions.
+const GLIDE = "transition-[left,width] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none";
+
+export function TrackLayers({ min, max, a, b, overlays, progress, buffered, progressMode, glide = false }: TrackLayersProps) {
   const pa = toPercent(a, min, max);
   const pb = toPercent(b, min, max);
   return (
@@ -40,11 +46,11 @@ export function TrackLayers({ min, max, a, b, overlays, progress, buffered, prog
           {progress != null && progress > min && (
             <div data-layer="progress" className="absolute inset-y-0 start-0 bg-primary" style={{ width: `${toPercent(progress, min, max)}%` }} />
           )}
-          <div data-layer="dim" className="absolute inset-y-0 start-0 bg-bg/55" style={{ width: `${pa}%` }} />
-          <div data-layer="dim" className="absolute inset-y-0 end-0 bg-bg/55" style={{ width: `${100 - pb}%` }} />
+          <div data-layer="dim" className={cn("absolute inset-y-0 start-0 bg-bg/55", glide && GLIDE)} style={{ width: `${pa}%` }} />
+          <div data-layer="dim" className={cn("absolute inset-y-0 end-0 bg-bg/55", glide && GLIDE)} style={{ width: `${100 - pb}%` }} />
         </>
       ) : (
-        <div className="absolute inset-y-0 rounded-full bg-primary" style={{ left: `${pa}%`, width: `${pb - pa}%` }} />
+        <div className={cn("absolute inset-y-0 rounded-full bg-primary", glide && GLIDE)} style={{ left: `${pa}%`, width: `${pb - pa}%` }} />
       )}
       {overlays?.map((o, k) => {
         const from = toPercent(Math.min(o.from, o.to), min, max);

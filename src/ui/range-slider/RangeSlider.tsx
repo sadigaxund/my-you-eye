@@ -28,6 +28,9 @@ const trackVariants = cva("absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-f
 
 // Thumb look = Slider's native thumb (primary fill, bg-colored ring, card shadow).
 // `before:-inset-1.5` grows the hit area to >= 24px without changing the visual size.
+// Keys, track clicks and the post-drag settle glide; the dragged thumb tracks the pointer 1:1.
+const GLIDE_THUMB = "transition-[left] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none";
+
 const thumbVariants = cva(
   "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary border-2 border-bg shadow-card touch-none before:absolute before:-inset-1.5 before:content-[''] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
   {
@@ -191,7 +194,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
           aria-valuenow={cur}
           aria-valuetext={fmt(cur)}
           data-thumb={i === 0 ? "start" : "end"}
-          className={cn(thumbVariants({ size, disabled }), top === i ? "z-[2]" : "z-[1]")}
+          className={cn(thumbVariants({ size, disabled }), top === i ? "z-[2]" : "z-[1]", live?.i !== i && GLIDE_THUMB)}
           style={{ left: `${toPercent(live?.i === i ? live.v : cur, min, max)}%` }}
           onPointerDown={onThumbDown(i)}
           onPointerMove={onThumbMove}
@@ -208,7 +211,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
         {/* Positioning box = the usable track; its own pointerdown is the "bare track" click. */}
         <div ref={trackRef} className="relative h-full w-full" onPointerDown={onTrackDown} {...scrub.trackHandlers}>
           <div className={cn(trackVariants({ size }), "pointer-events-none", progressMode && "overflow-hidden")}>
-            <TrackLayers min={min} max={max} a={live?.i === 0 ? live.v : a} b={live?.i === 1 ? live.v : b} overlays={overlays} progress={progress} buffered={buffered} progressMode={progressMode} />
+            <TrackLayers min={min} max={max} a={live?.i === 0 ? live.v : a} b={live?.i === 1 ? live.v : b} overlays={overlays} progress={progress} buffered={buffered} progressMode={progressMode} glide={live === null} />
           </div>
           {marker != null && !scrub.handleOn && (
             <div
