@@ -2,7 +2,7 @@ import { forwardRef, useRef, useState } from "react";
 import type { HTMLAttributes, KeyboardEvent, PointerEvent } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
-import { moveThumb, snapToStep, toPercent } from "./RangeSlider.utils";
+import { clamp, moveThumb, snapToStep, toPercent } from "./RangeSlider.utils";
 import type { RangeValue } from "./RangeSlider.utils";
 import { TrackLayers } from "./RangeSlider.Layers";
 import type { RangeSliderOverlay } from "./RangeSlider.Layers";
@@ -96,6 +96,9 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     // Pointer drag bookkeeping lives in a ref: nothing here needs to re-render.
     const drag = useRef<{ i: 0 | 1; offset: number } | null>(null);
     const [top, setTop] = useState<0 | 1>(1); // last-moved thumb renders above the other
+    // While a thumb is pointer-dragged it follows the cursor unsnapped (smooth); the reported
+    // value still snaps to `step`, and the thumb settles onto it on release.
+    const [live, setLive] = useState<{ i: 0 | 1; v: number } | null>(null);
     const gap = Math.min(Math.max(minGap, 0), Math.max(max - min, 0));
     const opts = { min, max, step, gap };
     const [a, b] = value;
@@ -138,11 +141,14 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     const onThumbMove = (e: PointerEvent<HTMLDivElement>) => {
       const d = drag.current;
       if (!d || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
-      commit(d.i, valueAt(e.clientX - d.offset));
+      const raw = valueAt(e.clientX - d.offset);
+      setLive({ i: d.i, v: d.i === 0 ? clamp(raw, min, Math.max(b - gap, min)) : clamp(raw, Math.min(a + gap, max), max) });
+      commit(d.i, raw);
     };
     const endDrag = (done: boolean) => () => {
       const d = drag.current;
       drag.current = null;
+      setLive(null);
       if (done && d) fireCommit(d.i);
     };
 
@@ -186,7 +192,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
           aria-valuetext={fmt(cur)}
           data-thumb={i === 0 ? "start" : "end"}
           className={cn(thumbVariants({ size, disabled }), top === i ? "z-[2]" : "z-[1]")}
-          style={{ left: `${toPercent(cur, min, max)}%` }}
+          style={{ left: `${toPercent(live?.i === i ? live.v : cur, min, max)}%` }}
           onPointerDown={onThumbDown(i)}
           onPointerMove={onThumbMove}
           onPointerUp={endDrag(true)}
@@ -202,7 +208,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
         {/* Positioning box = the usable track; its own pointerdown is the "bare track" click. */}
         <div ref={trackRef} className="relative h-full w-full" onPointerDown={onTrackDown} {...scrub.trackHandlers}>
           <div className={cn(trackVariants({ size }), "pointer-events-none", progressMode && "overflow-hidden")}>
-            <TrackLayers min={min} max={max} a={a} b={b} overlays={overlays} progress={progress} buffered={buffered} progressMode={progressMode} />
+            <TrackLayers min={min} max={max} a={live?.i === 0 ? live.v : a} b={live?.i === 1 ? live.v : b} overlays={overlays} progress={progress} buffered={buffered} progressMode={progressMode} />
           </div>
           {marker != null && !scrub.handleOn && (
             <div

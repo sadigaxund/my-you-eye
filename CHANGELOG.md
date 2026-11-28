@@ -12,6 +12,7 @@ All notable changes to this project are documented here.
 - **`closeLabel`** on `DrawerContent` and `Toaster` (per-toast override on `ToastData`), default "Close" (#93).
 
 ### Fixed
+- **RangeSlider drag** — a dragged thumb follows the pointer continuously instead of jumping step by step; the reported value still snaps to `step` and the thumb settles onto it on release.
 - **SortableList** — a pointer drag past the first or last row now lands on position 1 or N (#91).
 - **Drawer and Toast close buttons** had no accessible name; decorative icons in Toolbar and CellType buttons are `aria-hidden` (#93).
 
