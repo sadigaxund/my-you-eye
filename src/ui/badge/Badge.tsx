@@ -25,7 +25,7 @@ const badgeVariants = cva(
   // `text-overflow` doesn't render on an inline-flex box, and
   // `whitespace-nowrap` would change today's wrapping behaviour for
   // multi-word labels.
-  "inline-flex items-center w-max max-w-full overflow-hidden wrap-anywhere rounded-ui-sm px-2.5 py-[var(--density-chip-py)] min-h-[var(--density-chip-min-h)] text-xs font-medium",
+  "inline-flex items-center w-max max-w-full overflow-hidden wrap-anywhere rounded-ui-sm text-xs font-medium",
   {
     variants: {
       variant: {
@@ -38,6 +38,13 @@ const badgeVariants = cva(
       tone: {
         solid: "",
         soft: "",
+      },
+      // `md` is the original chip. `sm` (~22px) is for chips inside 32px
+      // controls (TagInput size="sm"); its tighter padding comes from
+      // --density-chip-sm-* so a 20px icon button still fits inside.
+      size: {
+        md: "px-2.5 py-[var(--density-chip-py)] min-h-[var(--density-chip-min-h)]",
+        sm: "px-2 py-[var(--density-chip-sm-py)] min-h-[var(--density-chip-sm-min-h)]",
       },
     },
     compoundVariants: [
@@ -70,6 +77,7 @@ const badgeVariants = cva(
     defaultVariants: {
       variant: "neutral",
       tone: "solid",
+      size: "md",
     },
   },
 );
@@ -79,8 +87,8 @@ export interface BadgeProps
     VariantProps<typeof badgeVariants> {}
 
 const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ className, variant, tone, ...props }, ref) => (
-    <span ref={ref} className={cn(badgeVariants({ variant, tone }), className)} {...props} />
+  ({ className, variant, tone, size, ...props }, ref) => (
+    <span ref={ref} className={cn(badgeVariants({ variant, tone, size }), className)} {...props} />
   ),
 );
 Badge.displayName = "Badge";

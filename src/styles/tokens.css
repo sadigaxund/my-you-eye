@@ -384,6 +384,8 @@
   /* ---- Density (min-height + vertical padding for compact chips) ---- */
   --density-chip-min-h: 1.375rem;
   --density-chip-py: 0.1875rem;
+  --density-chip-sm-min-h: 1.375rem;
+  --density-chip-sm-py: 0.0625rem;
 
   /* ---- Border / Backdrop ---- */
   --border-width: 1px;
