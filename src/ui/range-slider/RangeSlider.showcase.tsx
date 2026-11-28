@@ -56,11 +56,81 @@ function TrimDemo() {
   );
 }
 
+function ProgressDemo() {
+  const [v, setV] = useState<[number, number]>([20, 190]);
+  return (
+    <div className="mx-auto flex flex-col gap-panel max-w-xl">
+      <RangeSlider
+        aria-label="Render progress"
+        min={0}
+        max={220}
+        value={v}
+        onValueChange={setV}
+        progress={65}
+        buffered={150}
+        formatValue={clock}
+        thumbLabels={["Cut start", "Cut end"]}
+      />
+      <p className="text-sm text-muted font-mono tabular-nums">
+        played 1:05 · rendered 2:30 · cut {clock(v[0])} – {clock(v[1])}
+      </p>
+    </div>
+  );
+}
+
+function CommitDemo() {
+  const [v, setV] = useState<[number, number]>([25, 75]);
+  const [last, setLast] = useState("nothing yet");
+  return (
+    <div className="mx-auto flex flex-col gap-panel max-w-md">
+      <RangeSlider
+        aria-label="Filter range"
+        min={0}
+        max={100}
+        value={v}
+        onValueChange={setV}
+        onValueCommit={(next, thumb) => setLast(`${next[0]} – ${next[1]} (${thumb === 0 ? "start" : "end"} thumb)`)}
+      />
+      <p className="text-sm text-muted font-mono tabular-nums">live {v[0]} – {v[1]}</p>
+      <p className="text-sm text-muted font-mono tabular-nums">committed: {last}</p>
+    </div>
+  );
+}
+
+function SeekDemo() {
+  const [v, setV] = useState<[number, number]>([20, 190]);
+  const [head, setHead] = useState(65);
+  const [last, setLast] = useState("nothing yet");
+  return (
+    <div className="mx-auto flex flex-col gap-panel max-w-xl pt-8">
+      <RangeSlider
+        aria-label="Preview seek bar"
+        min={0}
+        max={220}
+        value={v}
+        onValueChange={setV}
+        progress={head}
+        buffered={150}
+        marker={head}
+        markerDraggable
+        markerLabel="Playhead"
+        onMarkerCommit={(t) => { setHead(t); setLast(clock(t)); }}
+        hoverValue={(t) => (t > 150 ? "not rendered" : null)}
+        formatValue={clock}
+        thumbLabels={["Cut start", "Cut end"]}
+      />
+      <p className="text-sm text-muted font-mono tabular-nums">last seek: {last} (hover, drag the playhead, or focus it and use the arrow keys)</p>
+    </div>
+  );
+}
+
 function StressDemo() {
   const [a, setA] = useState<[number, number]>([10, 90]);
   const [b, setB] = useState<[number, number]>([0, 0]);
   const longName = "Segment boundary for the extended director's cut of the final act including bonus commentary";
   const unbroken = "x".repeat(220);
+  const [c, setC] = useState<[number, number]>([0, 100]);
+  const [d, setD] = useState<[number, number]>([0, 0]);
   return (
     <div className="flex flex-col items-center gap-panel">
       <div className="w-80 flex flex-col gap-2">
@@ -82,6 +152,23 @@ function StressDemo() {
         <RangeSlider aria-label="Empty range" min={5} max={5} value={b} onValueChange={setB} marker={5} />
         <p className="text-sm text-muted">Thumbs stacked at the same value stay grabbable (last-moved on top).</p>
         <RangeSlider aria-label="Stacked thumbs" min={0} max={100} value={[50, 50]} onValueChange={() => undefined} />
+        <p className="text-sm text-muted">Progress mode at the extremes: nothing played, everything buffered, thumbs at both ends.</p>
+        <RangeSlider aria-label="Full buffer" min={0} max={100} value={c} onValueChange={setC} progress={0} buffered={100} />
+        <RangeSlider aria-label="Empty progress" min={0} max={100} value={d} onValueChange={setD} progress={null} buffered={null} />
+        <p className="text-sm text-muted">Hover label clamps at both ends, even with a very long value.</p>
+        <div className="pt-8">
+          <RangeSlider
+            aria-label="Long hover label"
+            min={0}
+            max={100}
+            value={[10, 90]}
+            onValueChange={() => undefined}
+            hoverValue={() => unbroken}
+            markerDraggable
+            marker={50}
+            markerLabel={longName}
+          />
+        </div>
       </div>
     </div>
   );
@@ -90,11 +177,22 @@ function StressDemo() {
 const entry: ShowcaseEntry = {
   title: "RangeSlider",
   group: "inputs",
-  description: "A two-thumb range slider with a minimum gap, shaded spans and a position marker.",
+  description: "A two-thumb range slider with a minimum gap, shaded spans, progress layers and a seekable marker.",
   demos: [
     { name: "Basic", render: () => <BasicDemo /> },
     { name: "Min gap", render: () => <MinGapDemo /> },
     { name: "Overlays & marker", description: "A trim editor with silent regions and a playhead.", render: () => <TrimDemo /> },
+    {
+      name: "Progress layers",
+      description: "Solid = played, tint = rendered, grey = pending. The spans outside the thumbs are dimmed.",
+      render: () => <ProgressDemo />,
+    },
+    { name: "Commit event", description: "onValueCommit fires on release, or 300 ms after the last key.", render: () => <CommitDemo /> },
+    {
+      name: "Seek bar",
+      description: "A hover label with a note past the rendered part; the playhead drags and takes arrow keys.",
+      render: () => <SeekDemo />,
+    },
     {
       name: "Disabled",
       render: () => (
