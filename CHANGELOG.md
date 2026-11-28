@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.11.3] - 2026-11-28
+
 ## [2026.11.2] - 2026-11-28
 
 ### Added
