@@ -112,6 +112,8 @@ export interface ToastData {
    * Radix's own: assertive.
    */
   politeness?: "polite" | "assertive";
+  /** Accessible name of this toast's close button; overrides `Toaster`'s `closeLabel`. */
+  closeLabel?: string;
 }
 
 export type ToasterPlacement =
@@ -138,6 +140,8 @@ interface ToastProps {
   container?: HTMLElement | null;
   /** Accessible label of the toast region (Radix default "Notifications (F8)"). */
   label?: string;
+  /** Accessible name of every toast's close button. Default "Close". A toast's own `closeLabel` wins. */
+  closeLabel?: string;
   /**
    * Extra distance from the top/bottom edge, any CSS length (e.g. "4rem" to
    * clear a fixed bottom bar). Sets `--toast-offset-top` / `--toast-offset-bottom`
@@ -202,6 +206,7 @@ const ToastItem = forwardRef<React.ComponentRef<typeof Root>, ToastItemProps>(
       className,
       classNames,
       politeness,
+      closeLabel = "Close",
       ...props
     },
     ref,
@@ -230,12 +235,12 @@ const ToastItem = forwardRef<React.ComponentRef<typeof Root>, ToastItemProps>(
           </Description>
         )}
       </div>
-      <Close className={cn(
+      <Close aria-label={closeLabel} className={cn(
           "shrink-0",
           tone === "soft" ? "mt-0.5 text-muted hover:text-fg" : "opacity-dim hover:opacity-100",
           classNames?.close,
         )}>
-        <svg viewBox="0 0 15 15" className="size-4 fill-current">
+        <svg aria-hidden="true" viewBox="0 0 15 15" className="size-4 fill-current">
           <path d="M2 2l11 11M13 2L2 13" stroke="currentColor" strokeWidth="1.5" fill="none" />
         </svg>
       </Close>
@@ -251,6 +256,7 @@ export function Toaster({
   limit,
   duration,
   label,
+  closeLabel,
   offset,
   container,
 }: ToasterProps) {
@@ -281,7 +287,7 @@ export function Toaster({
       {children}
       <Provider duration={duration} label={label} swipeDirection={SWIPE_DIRECTION[placement]}>
         {toasts.map((t) => (
-          <ToastItem key={t.id} {...t} onOpenChange={(open) => !open && remove(t.id)} />
+          <ToastItem key={t.id} {...t} closeLabel={t.closeLabel ?? closeLabel} onOpenChange={(open) => !open && remove(t.id)} />
         ))}
         {(() => { const viewport = (
             <Viewport

@@ -152,7 +152,7 @@ function LimitButtons() {
 function OffsetButtons() {
   const show = () => {
     setHostOptions({ placement: "bottom-center", mobilePlacement: "bottom-center", offset: { bottom: "4rem" } });
-    hostToast?.({ title: "Above the bar", description: "Lifted 4rem by the offset prop." });
+    hostToast?.({ title: "Above the bar", description: "Lifted 4rem by the offset prop.", closeLabel: "Dismiss" });
   };
 
   return (
