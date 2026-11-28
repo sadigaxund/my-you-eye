@@ -3,6 +3,14 @@ import type { HTMLAttributes, KeyboardEvent, PointerEvent } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { moveThumb, snapToStep, toPercent } from "./RangeSlider.utils";
+import type { RangeValue } from "./RangeSlider.utils";
+import { TrackLayers } from "./RangeSlider.Layers";
+import type { RangeSliderOverlay } from "./RangeSlider.Layers";
+import { ScrubLayer } from "./RangeSlider.ScrubLayer";
+import { useScrub } from "./RangeSlider.useScrub";
+import { useSettle } from "./RangeSlider.useSettle";
+
+export type { RangeSliderOverlay };
 
 const rangeSliderVariants = cva("relative flex w-full select-none items-center", {
   variants: {
@@ -31,20 +39,6 @@ const thumbVariants = cva(
   },
 );
 
-// Overlay tones come from existing color tokens, with alpha via `/opacity`.
-const overlayTone = {
-  muted: "bg-muted/30",
-  warning: "bg-warning/45",
-  danger: "bg-danger/40",
-  primary: "bg-primary/30",
-} as const;
-
-export interface RangeSliderOverlay {
-  from: number;
-  to: number;
-  tone: keyof typeof overlayTone;
-}
-
 export interface RangeSliderProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue" | "children">,
     Omit<VariantProps<typeof rangeSliderVariants>, "disabled"> {
@@ -63,6 +57,19 @@ export interface RangeSliderProps
   marker?: number | null;
   /** Called with the value under the pointer when the bare track is clicked. */
   onSeek?: (value: number) => void;
+  /** Called once a thumb is released (pointer up/cancel) or 300 ms after its last keyboard change. */
+  onValueCommit?: (value: [number, number], thumb: 0 | 1) => void;
+  /** Progress mode: solid "played" layer, in slider units. null = none. Either layer enables the mode. */
+  progress?: number | null;
+  /** Progress mode: tinted "loaded/rendered" layer, in slider units. null = none. */
+  buffered?: number | null;
+  /** Mouse/pen hover label above a guide line. A function adds a note (e.g. "not rendered"); null = no note. */
+  hoverValue?: boolean | ((value: number) => string | null);
+  /** The `marker` becomes a draggable, keyboard-operable handle; release/Enter/idle calls `onMarkerCommit`. */
+  markerDraggable?: boolean;
+  onMarkerCommit?: (value: number) => void;
+  /** Accessible name of the draggable marker. Default "Position". */
+  markerLabel?: string;
   /** Used for aria-valuetext. */
   formatValue?: (value: number) => string;
   /** Accessible names of the two thumbs. Default ["Start", "End"]. */
@@ -78,7 +85,8 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
   (
     {
       className, size, min, max, step = 1, value, onValueChange, minGap = 0, disabled = false,
-      overlays, marker, onSeek, formatValue, thumbLabels = ["Start", "End"], ...props
+      overlays, marker, onSeek, formatValue, thumbLabels = ["Start", "End"],
+      onValueCommit, progress, buffered, hoverValue, markerDraggable = false, onMarkerCommit, markerLabel = "Position", ...props
     },
     ref,
   ) => {
@@ -96,10 +104,25 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       if (!r || r.width === 0) return min;
       return min + ((clientX - r.left) / r.width) * (max - min);
     };
-    const commit = (i: 0 | 1, raw: number) => {
+    const progressMode = progress !== undefined || buffered !== undefined;
+    // Commit bookkeeping: the latest value is read through refs so a settled keyboard
+    // timer or a pointerup never reports a stale closure.
+    const latest = useRef<RangeValue>(value);
+    latest.current = value;
+    const commitCb = useRef(onValueCommit);
+    commitCb.current = onValueCommit;
+    const settle = useSettle(300);
+    const fireCommit = (i: 0 | 1) => commitCb.current?.(latest.current, i);
+    const scrub = useScrub({ min, max, step, disabled, marker, hoverValue, markerDraggable, onMarkerCommit, valueAt, trackRef });
+
+    const commit = (i: 0 | 1, raw: number): RangeValue => {
       setTop(i);
       const next = moveThumb(value, i, raw, opts);
-      if (next !== value) onValueChange(next);
+      if (next !== value) {
+        latest.current = next;
+        onValueChange(next);
+      }
+      return next;
     };
 
     const onThumbDown = (i: 0 | 1) => (e: PointerEvent<HTMLDivElement>) => {
@@ -115,13 +138,20 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       if (!d || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
       commit(d.i, valueAt(e.clientX - d.offset));
     };
-    const endDrag = () => { drag.current = null; };
+    const endDrag = (done: boolean) => () => {
+      const d = drag.current;
+      drag.current = null;
+      if (done && d) fireCommit(d.i);
+    };
 
     const onTrackDown = (e: PointerEvent<HTMLDivElement>) => {
       if (disabled || e.button !== 0 || e.target !== e.currentTarget) return;
       const v = snapToStep(valueAt(e.clientX), min, max, step);
       if (onSeek) onSeek(v);
-      else commit(v < (a + b) / 2 ? 0 : 1, v);
+      else {
+        const i = v < (a + b) / 2 ? 0 : 1;
+        if (commit(i, v) !== value) fireCommit(i);
+      }
     };
 
     const onKey = (i: 0 | 1) => (e: KeyboardEvent<HTMLDivElement>) => {
@@ -134,7 +164,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       };
       if (!(e.key in targets)) return;
       e.preventDefault();
-      commit(i, targets[e.key]);
+      if (commit(i, targets[e.key]) !== value) settle.schedule(String(i), () => fireCommit(i));
     };
 
     const thumb = (i: 0 | 1) => {
@@ -156,36 +186,22 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
           style={{ left: `${toPercent(cur, min, max)}%` }}
           onPointerDown={onThumbDown(i)}
           onPointerMove={onThumbMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          onLostPointerCapture={endDrag}
+          onPointerUp={endDrag(true)}
+          onPointerCancel={endDrag(true)}
+          onLostPointerCapture={endDrag(false)}
           onKeyDown={onKey(i)}
         />
       );
     };
 
-    const pa = toPercent(a, min, max);
-    const pb = toPercent(b, min, max);
     return (
       <div ref={ref} dir="ltr" role="group" className={cn(rangeSliderVariants({ size, disabled }), className)} {...props}>
         {/* Positioning box = the usable track; its own pointerdown is the "bare track" click. */}
-        <div ref={trackRef} className="relative h-full w-full" onPointerDown={onTrackDown}>
-          <div className={cn(trackVariants({ size }), "pointer-events-none")}>
-            <div className="absolute inset-y-0 rounded-full bg-primary" style={{ left: `${pa}%`, width: `${pb - pa}%` }} />
-            {overlays?.map((o, k) => {
-              const from = toPercent(Math.min(o.from, o.to), min, max);
-              const to = toPercent(Math.max(o.from, o.to), min, max);
-              return (
-                <div
-                  key={k}
-                  data-overlay={o.tone}
-                  className={cn("pointer-events-none absolute inset-y-0", overlayTone[o.tone])}
-                  style={{ left: `${from}%`, width: `${to - from}%` }}
-                />
-              );
-            })}
+        <div ref={trackRef} className="relative h-full w-full" onPointerDown={onTrackDown} {...scrub.trackHandlers}>
+          <div className={cn(trackVariants({ size }), "pointer-events-none", progressMode && "overflow-hidden")}>
+            <TrackLayers min={min} max={max} a={a} b={b} overlays={overlays} progress={progress} buffered={buffered} progressMode={progressMode} />
           </div>
-          {marker != null && (
+          {marker != null && !scrub.handleOn && (
             <div
               data-marker
               aria-hidden="true"
@@ -193,6 +209,11 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
               style={{ left: `${toPercent(marker, min, max)}%` }}
             />
           )}
+          <ScrubLayer
+            min={min} max={max} label={scrub.label} format={fmt} dragging={scrub.dragging} marker={marker}
+            handle={scrub.handleOn} handleValue={scrub.markerValue} handleLabel={markerLabel}
+            disabled={disabled} handleProps={scrub.markerHandlers}
+          />
           {thumb(0)}
           {thumb(1)}
         </div>
