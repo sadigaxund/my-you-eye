@@ -157,6 +157,9 @@
   --spacing-bar: 0.25rem;
   /* Height of one StepperList variant="segmented" segment bar. */
   --spacing-stepper-segment: 0.25rem;
+  /* Widest a horizontal StepperList step may grow: past this the list stays
+     centred with shorter connectors instead of stretching labels to the edges. */
+  --spacing-stepper-step: 10rem;
   /* Glyph sizes for icons placed inside controls (Button): xs tier, the
      default (sm/md/icon-sm/icon) and lg tiers. Apps may retune. */
   --icon-size-xs: 0.75rem;
