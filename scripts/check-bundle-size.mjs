@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const BUDGET_BYTES = 55_000; // measured 50.1 kB minified (esbuild); ~10% headroom
+const BUDGET_BYTES = 58_000; // measured 55.8 kB minified (esbuild) with the Input inset label (#96); see references/bundle-size.md
 const FORBIDDEN = ["TRUSTED_TYPES_POLICY"];
 
 if (!existsSync(path.join(root, "dist/index.js"))) {

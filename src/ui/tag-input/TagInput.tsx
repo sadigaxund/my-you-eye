@@ -1,9 +1,10 @@
 import { forwardRef, useId, useMemo, useRef, useState } from "react";
 import type { ClipboardEvent, KeyboardEvent, MouseEvent } from "react";
-import { Badge } from "../badge";
 import type { BadgeProps } from "../badge";
-import { Button } from "../button";
 import { inputVariants } from "../input";
+import { InsetField, isInset } from "../input/Input.Inset";
+import type { LabelPlacement } from "../input/Input.Inset";
+import { TagChip } from "./TagInput.Chip";
 import { SuggestList } from "../autocomplete-input/SuggestList";
 import { suggestOptionId, useSuggest } from "../autocomplete-input/useSuggest";
 import { cn } from "../../lib/cn";
@@ -33,6 +34,13 @@ export interface TagInputProps {
   onCreate?: (value: string) => void;
   className?: string;
   id?: string;
+  /** Inset label (#96): the box becomes two lines, this small muted label above
+   * the chips + text input. A real `<label for>` on the text input (the field's
+   * accessible name). Same fixed height per `size` as Input/AutocompleteInput
+   * for one row of chips; further rows grow the box (min-height, not height). */
+  label?: string;
+  /** Only "inset" exists; `label` alone implies it. */
+  labelPlacement?: LabelPlacement;
   "aria-label"?: string;
   "aria-labelledby"?: string;
   "aria-describedby"?: string;
@@ -55,7 +63,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
   (
     {
       value, onChange, suggest, separators = [","], normalize, creatable = true, commitOnBlur = true,
-      tone, size = "md", placeholder, disabled, debounceMs, maxSuggestions, max, onCreate, className, id,
+      tone, size = "md", placeholder, disabled, debounceMs, maxSuggestions, max, onCreate, className, id, label, labelPlacement,
       "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid,
     },
     ref,
@@ -186,6 +194,52 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     const keepFocus = (e: MouseEvent) => e.preventDefault();
 
     const atMax = max !== undefined && value.length >= max;
+    const inset = isInset(label, labelPlacement);
+    const autoId = useId();
+    const controlId = id ?? autoId;
+    const fieldRow = (
+      <>
+        {value.map((v, i) => (
+          <TagChip
+            key={v}
+            value={v}
+            tone={tone}
+            size={size === "sm" ? "sm" : "md"}
+            disabled={disabled}
+            keepFocus={keepFocus}
+            onEdit={() => editAt(i)}
+            onRemove={() => remove(i)}
+            onKeyDown={(e) => onChipKeyDown(e, i)}
+          />
+        ))}
+        <input
+          ref={setInputRef}
+          id={inset ? controlId : id}
+          type="text"
+          value={draft}
+          disabled={disabled}
+          readOnly={atMax}
+          placeholder={value.length === 0 ? placeholder : undefined}
+          autoComplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={sg.open}
+          aria-controls={sg.open ? listId : undefined}
+          aria-activedescendant={sg.open && sg.activeIndex >= 0 ? suggestOptionId(listId, sg.activeIndex) : undefined}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          aria-describedby={ariaDescribedBy}
+          aria-invalid={ariaInvalid}
+          // Inset: a narrower minimum so one chip + the input still fit one row in a narrow grid column.
+          className={cn("flex-1 bg-transparent p-0 outline-none placeholder:text-muted disabled:cursor-not-allowed", inset ? "min-w-12" : "min-w-24")}
+          onChange={(e) => onType(e.target.value)}
+          onKeyDown={onKeyDown}
+          onPaste={onPaste}
+          onFocus={sg.focus}
+          onBlur={onBlur}
+        />
+      </>
+    );
 
     return (
       // `relative`: anchors the sr-only live region (AGENTS.md §3a rule 5).
@@ -199,74 +253,31 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
           onActive={sg.setActiveIndex}
           onDismiss={sg.dismiss}
         >
-          <div
-            className={cn(
-              inputVariants({ size, invalid: ariaInvalid ? true : undefined }),
-              "h-auto cursor-text flex-wrap items-center gap-1 py-1 focus-ring-within focus-within:ring-[length:var(--focus-ring-width)] focus-within:ring-ring",
-              size === "sm" ? "min-h-8" : "min-h-10",
-              disabled && "cursor-not-allowed opacity-50",
-            )}
-            onClick={(e) => { if (e.target === e.currentTarget) inputRef.current?.focus(); }}
-          >
-            {value.map((v, i) => (
-              <Badge key={v} variant={tone} size={size === "sm" ? "sm" : "md"} className="gap-1 pe-1">
-                <button
-                  type="button"
-                  data-chip-text
-                  aria-label={`Edit ${v}`}
-                  // truncate: a long chip is cut inside the Badge, full text in the title.
-                  title={v}
-                  disabled={disabled}
-                  className="min-w-0 cursor-pointer truncate rounded-ui-sm text-start focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:cursor-not-allowed"
-                  onMouseDown={keepFocus}
-                  onClick={() => editAt(i)}
-                  onKeyDown={(e) => onChipKeyDown(e, i)}
-                >
-                  {v}
-                </button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  tabIndex={-1}
-                  disabled={disabled}
-                  aria-label={`Remove ${v}`}
-                  className="shrink-0"
-                  onMouseDown={keepFocus}
-                  onClick={() => remove(i)}
-                >
-                  <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round">
-                    <path d="M1 1l6 6M7 1l-6 6" />
-                  </svg>
-                </Button>
-              </Badge>
-            ))}
-            <input
-              ref={setInputRef}
-              id={id}
-              type="text"
-              value={draft}
+          {inset ? (
+            // Value line: one chip row tall; more chips wrap and grow the box.
+            <InsetField
+              label={label}
+              controlId={controlId}
+              size={size}
+              grow
+              invalid={Boolean(ariaInvalid)}
               disabled={disabled}
-              readOnly={atMax}
-              placeholder={value.length === 0 ? placeholder : undefined}
-              autoComplete="off"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-expanded={sg.open}
-              aria-controls={sg.open ? listId : undefined}
-              aria-activedescendant={sg.open && sg.activeIndex >= 0 ? suggestOptionId(listId, sg.activeIndex) : undefined}
-              aria-label={ariaLabel}
-              aria-labelledby={ariaLabelledBy}
-              aria-describedby={ariaDescribedBy}
-              aria-invalid={ariaInvalid}
-              className="min-w-24 flex-1 bg-transparent p-0 outline-none placeholder:text-muted disabled:cursor-not-allowed"
-              onChange={(e) => onType(e.target.value)}
-              onKeyDown={onKeyDown}
-              onPaste={onPaste}
-              onFocus={sg.focus}
-              onBlur={onBlur}
-            />
-          </div>
+            >
+              <div className="flex min-h-field-inset-line min-w-0 flex-wrap items-center gap-1">{fieldRow}</div>
+            </InsetField>
+          ) : (
+            <div
+              className={cn(
+                inputVariants({ size, invalid: ariaInvalid ? true : undefined }),
+                "h-auto cursor-text flex-wrap items-center gap-1 py-1 focus-ring-within focus-within:ring-[length:var(--focus-ring-width)] focus-within:ring-ring",
+                size === "sm" ? "min-h-8" : "min-h-10",
+                disabled && "cursor-not-allowed opacity-50",
+              )}
+              onClick={(e) => { if (e.target === e.currentTarget) inputRef.current?.focus(); }}
+            >
+              {fieldRow}
+            </div>
+          )}
         </SuggestList>
         <span role="status" aria-live="polite" className="sr-only">{status}</span>
       </div>

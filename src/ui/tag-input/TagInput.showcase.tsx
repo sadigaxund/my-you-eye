@@ -80,6 +80,33 @@ function StressDemo() {
       <TagInput value={a} onChange={setA} suggest={suggestGenres} aria-label="Long values" />
       <TagInput value={b} onChange={setB} size="sm" aria-label="Many chips" />
       <TagInput value={c} onChange={setC} placeholder="Empty" aria-label="Empty" />
+      {/* Inset label (#96): 220-char unbroken label truncates with a title; long chips truncate. */}
+      <TagInput label="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" value={a} onChange={setA} />
+      <TagInput label="Genres" value={[]} onChange={setC} />
+    </div>
+  );
+}
+
+function InsetDemo() {
+  const [a, setA] = useState<string[]>(["Ambient", "IDM"]);
+  const [b, setB] = useState<string[]>([]);
+  const [c, setC] = useState<string[]>(["Ambient", "Drum and Bass", "Dream Pop", "Dub Techno", "Electro Swing", "Post-Rock"]);
+  return (
+    <div className="mx-auto w-96 max-w-full space-y-3">
+      <TagInput label="Genres" value={a} onChange={setA} suggest={suggestGenres} />
+      <TagInput label="Genres, empty" value={b} onChange={setB} placeholder="Add a genre" suggest={suggestGenres} />
+      <TagInput label="Genres, small" size="sm" value={a} onChange={setA} />
+      <TagInput label="Many chips wrap and grow the box" value={c} onChange={setC} />
+    </div>
+  );
+}
+
+function InsetStatesDemo() {
+  const [a, setA] = useState<string[]>([]);
+  return (
+    <div className="mx-auto w-96 max-w-full space-y-3">
+      <TagInput label="Genres" value={a} onChange={setA} placeholder="Required" aria-invalid />
+      <TagInput label="Genres" value={["Ambient", "Shoegaze"]} onChange={() => {}} disabled />
     </div>
   );
 }
@@ -101,6 +128,8 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    { name: "Inset label", description: "label puts a small muted line above the chips; one chip row keeps the same height as Input.", render: () => <InsetDemo /> },
+    { name: "Inset label states", render: () => <InsetStatesDemo /> },
     { name: "Stress", render: () => <StressDemo /> },
   ],
 };

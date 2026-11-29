@@ -141,6 +141,10 @@ const entry: ShowcaseEntry = {
             defaultValue="example.com/a/very/long/path/that/keeps/going/and/going/forever"
             aria-label="Address with long leading prefix"
           />
+          {/* Inset label (#96): 220-char unbroken label truncates, 220-char value scrolls. */}
+          <Input label="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" defaultValue="Short value" />
+          <Input label="Value" defaultValue="yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy" />
+          <Input label="Empty" placeholder="" />
         </div>
       ),
     },
@@ -150,6 +154,33 @@ const entry: ShowcaseEntry = {
         <div className="flex flex-col gap-3 max-w-xs mx-auto">
           <Input disabled value="Disabled" />
           <Input invalid placeholder="Invalid state" />
+        </div>
+      ),
+    },
+    {
+      name: "Inset label",
+      description: "label puts a small muted line inside the box, above the value; it is the field's accessible name.",
+      render: () => (
+        <div className="mx-auto flex max-w-xs flex-col gap-3">
+          <Input label="Title" defaultValue="Selected Ambient Works" />
+          <Input label="Artist" placeholder="Artist name" />
+          <Input size="sm" label="Album" defaultValue="Drukqs" />
+          <Input variant="filled" label="Year" defaultValue="2001" />
+          <Input
+            label="Search"
+            placeholder="Find a track"
+            leading={<svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 fill-none stroke-current text-muted" strokeWidth="1.5"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></svg>}
+            trailing={<Kbd>⌘K</Kbd>}
+          />
+        </div>
+      ),
+    },
+    {
+      name: "Inset label states",
+      render: () => (
+        <div className="mx-auto flex max-w-xs flex-col gap-3">
+          <Input label="Title" invalid defaultValue="" placeholder="Required" />
+          <Input label="Title" disabled defaultValue="Read-only for this release" />
         </div>
       ),
     },
