@@ -34,6 +34,30 @@ function PlayerDemo() {
   );
 }
 
+function MediaKeysDemo() {
+  const [pos, setPos] = useState(60);
+  const [commits, setCommits] = useState(0);
+  return (
+    <div className="mx-auto flex max-w-xl flex-col gap-panel pt-8">
+      <SeekBar
+        aria-label="Seek track"
+        min={0}
+        max={240}
+        step={1}
+        keyStep={5}
+        pageStep={30}
+        value={pos}
+        buffered={180}
+        formatValue={clock}
+        onValueChange={setPos}
+        onValueCommit={(t) => { setPos(t); setCommits((c) => c + 1); }}
+      />
+      <p className="text-sm text-muted font-mono tabular-nums">{clock(pos)} / 4:00 · commits {commits}</p>
+      <p className="text-sm text-muted">Scrubbing lands on whole seconds. With the playhead focused, arrows move 5 s, Page Up and Page Down 30 s, Home and End jump to the ends.</p>
+    </div>
+  );
+}
+
 function SizesDemo() {
   const [a, setA] = useState(70);
   const [b, setB] = useState(30);
@@ -73,6 +97,7 @@ const entry: ShowcaseEntry = {
   description: "A single-position seek bar with played and buffered fills, a hover time label and commit-on-release.",
   demos: [
     { name: "Player", description: "A ticking position; a seek calls onValueCommit once.", render: () => <PlayerDemo /> },
+    { name: "Media keys", description: "step 1 s for scrubbing, keyStep 5 s for arrows, pageStep 30 s for Page keys.", render: () => <MediaKeysDemo /> },
     { name: "Sizes", render: () => <SizesDemo /> },
     {
       name: "Disabled",

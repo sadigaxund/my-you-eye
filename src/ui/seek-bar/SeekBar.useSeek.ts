@@ -1,11 +1,13 @@
 import { useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, RefObject } from "react";
-import { clamp, snapToStep } from "../range-slider/RangeSlider.utils";
+import { addClamped, clamp, snapToStep } from "../range-slider/RangeSlider.utils";
 
 interface UseSeekOptions {
   min: number;
   max: number;
   step: number;
+  keyStep?: number;
+  pageStep?: number;
   value: number;
   /** false when the bar cannot be operated (disabled, or an empty range). */
   enabled: boolean;
@@ -17,7 +19,7 @@ interface UseSeekOptions {
 /**
  * Seek-bar interaction: a pointer press anywhere on the track starts a scrub. While
  * scrubbing the mark follows the pointer unsnapped (`live`); `onValueChange` hears the
- * snapped value; release commits exactly once. Keys step and commit once per press.
+ * snapped value; release commits exactly once. Keys (Arrows by `keyStep`, Page keys by `pageStep`) commit once per press.
  */
 export function useSeek(o: UseSeekOptions) {
   const { min, max, step, value, enabled, trackRef } = o;
@@ -72,15 +74,23 @@ export function useSeek(o: UseSeekOptions) {
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!enabled) return;
-    const page = Math.max(step, snapToStep((max - min) / 10, 0, max - min, step));
+    const { keyStep, pageStep } = cb.current;
+    const c = cur.current;
+    // Without keyStep/pageStep the keys snap onto the `step` grid as before. With either, the
+    // result is the current value plus that exact delta, clamped (never re-snapped to `step`).
+    const arrow = keyStep && keyStep > 0 ? keyStep : step;
+    const big = pageStep && pageStep > 0 ? pageStep : Math.max(step, snapToStep((max - min) / 10, 0, max - min, step));
+    const exact = !!(keyStep && keyStep > 0);
+    const exactPage = !!(pageStep && pageStep > 0);
+    const move = (d: number, ex: boolean) => (ex ? addClamped(c, d, min, max) : snapToStep(c + d, min, max, step));
     const target: Record<string, number> = {
-      ArrowLeft: cur.current - step, ArrowDown: cur.current - step,
-      ArrowRight: cur.current + step, ArrowUp: cur.current + step,
-      PageDown: cur.current - page, PageUp: cur.current + page, Home: min, End: max,
+      ArrowLeft: move(-arrow, exact), ArrowDown: move(-arrow, exact),
+      ArrowRight: move(arrow, exact), ArrowUp: move(arrow, exact),
+      PageDown: move(-big, exactPage), PageUp: move(big, exactPage), Home: min, End: max,
     };
     if (!(e.key in target)) return;
     e.preventDefault();
-    const next = snapToStep(target[e.key], min, max, step);
+    const next = target[e.key];
     if (next === cur.current) return;
     cur.current = next;
     cb.current.onValueChange?.(next);
