@@ -54,10 +54,13 @@ const entry: ShowcaseEntry = {
     { name: "Track list", description: "Click selects; action buttons are siblings and do not.", render: () => <TrackList /> },
     {
       name: "Active & playing",
+      description: "playing animates the centred bars; playing=\"paused\" freezes them.",
       render: () => (
         <div className="mx-auto flex w-full max-w-md flex-col gap-1">
           <MediaRow title="Midnight City" subtitle="M83" cover={COVER_A} meta="4:03" active playing onSelect={() => {}} />
-          <MediaRow title="Intro" subtitle="The xx" cover={COVER_B} meta="2:07" onSelect={() => {}} />
+          <MediaRow title="Intro" subtitle="The xx" cover={COVER_B} meta="2:07" active playing="paused" onSelect={() => {}} />
+          <MediaRow title="Windowlicker" subtitle="Aphex Twin" cover={COVER_C} meta="6:07" onSelect={() => {}} />
+          <MediaRow coverShape="circle" title="Circle cover" subtitle="playing" meta="3:40" playing onSelect={() => {}} />
           <MediaRow size="sm" title="Small size" subtitle="size=sm" cover={COVER_C} meta="3:11" playing onSelect={() => {}} />
         </div>
       ),

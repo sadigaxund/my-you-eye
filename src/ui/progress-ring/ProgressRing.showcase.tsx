@@ -1,6 +1,7 @@
 import type { ShowcaseEntry } from "../../showcase/types";
 import { ProgressRing } from ".";
 import { Button } from "../button";
+import { Avatar } from "../avatar";
 
 const entry: ShowcaseEntry = {
   title: "ProgressRing",
@@ -38,6 +39,42 @@ const entry: ShowcaseEntry = {
           <ProgressRing size="md" value={65} variant="success" label="Success" />
           <ProgressRing size="md" value={65} variant="warning" label="Warning" />
           <ProgressRing size="md" value={65} variant="danger" label="Danger" />
+        </div>
+      ),
+    },
+    {
+      name: "Halo around a control",
+      description: "Wraps its child with a ring outside it; the child's size and position do not change.",
+      render: () => (
+        <div className="flex items-center justify-center gap-6">
+          <ProgressRing value={65} thickness="thin" label="Sleep timer, 65% left">
+            <Button variant="ghost" size="icon" shape="round" aria-label="Sleep timer">
+              <svg viewBox="0 0 16 16" className="size-4 fill-current" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 016.5 3a5.5 5.5 0 106.5 6.5z" /></svg>
+            </Button>
+          </ProgressRing>
+          <ProgressRing value={40} thickness="thin">
+            <Avatar alt="Mira Okafor" fallback="MO" />
+          </ProgressRing>
+          <ProgressRing value={80} thickness="thin" variant="success">
+            <Button variant="secondary" size="icon" shape="round" aria-label="Record">
+              <svg viewBox="0 0 12 12" className="size-3 fill-current" aria-hidden="true"><circle cx="6" cy="6" r="4" /></svg>
+            </Button>
+          </ProgressRing>
+        </div>
+      ),
+    },
+    {
+      name: "Thin vs regular",
+      render: () => (
+        <div className="flex items-center justify-center gap-6">
+          <ProgressRing value={60} size="md" thickness="thin" label="Thin" />
+          <ProgressRing value={60} size="md" label="Regular" />
+          <ProgressRing value={60} thickness="regular">
+            <Avatar alt="Mira Okafor" fallback="MO" />
+          </ProgressRing>
+          <ProgressRing value={60} thickness="thin">
+            <Avatar alt="Mira Okafor" fallback="MO" />
+          </ProgressRing>
         </div>
       ),
     },
@@ -88,6 +125,16 @@ const entry: ShowcaseEntry = {
               Rendering Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
             </span>
             <ProgressRing value={55} variant="warning" label="Rendering a very long mix name" />
+          </div>
+          <div className="flex items-center justify-center gap-4">
+            <ProgressRing value={150} thickness="thin">
+              <Button variant="ghost" size="icon-sm" aria-label="Sleep timer, over 100 clamps to full">
+                <svg viewBox="0 0 12 12" className="size-3 fill-current" aria-hidden="true"><circle cx="6" cy="6" r="4" /></svg>
+              </Button>
+            </ProgressRing>
+            <ProgressRing value={0} thickness="thin" aria-label="Empty halo">
+              <Avatar alt="Mira Okafor" fallback="MO" size="sm" />
+            </ProgressRing>
           </div>
         </div>
       ),

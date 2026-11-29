@@ -25,14 +25,22 @@ const NoteIcon = (
   </svg>
 );
 
-/** Static equaliser bars (decorative). No animation, so nothing to gate on reduced motion. */
-const PlayingGlyph = (
-  <svg viewBox="0 0 16 16" fill="currentColor" className="size-1/2" aria-hidden="true">
-    <rect x="2" y="7" width="3" height="7" rx="1" />
-    <rect x="6.5" y="2" width="3" height="12" rx="1" />
-    <rect x="11" y="5" width="3" height="9" rx="1" />
-  </svg>
-);
+/**
+ * Equaliser bars (decorative): equal-width bars centred on one centre line, so the glyph is
+ * optically centred on the cover. `animated` scales them (slow, staggered; none under reduced
+ * motion); otherwise they rest at fixed, different heights ("paused").
+ */
+function PlayingGlyph({ animated }: { animated: boolean }) {
+  const bar = (rest: string, reduced: string, delay: string) =>
+    cn("origin-center [transform-box:fill-box]", animated ? `animate-eq-bar motion-reduce:animate-none ${reduced} ${delay}` : rest);
+  return (
+    <svg viewBox="0 0 16 16" fill="currentColor" className="size-1/2" aria-hidden="true">
+      <rect x="2" y="2" width="3" height="12" rx="1" className={bar("scale-y-50", "motion-reduce:scale-y-50", "[animation-delay:calc(var(--duration-eq)*-0.1)]")} />
+      <rect x="6.5" y="2" width="3" height="12" rx="1" className={bar("scale-y-100", "motion-reduce:scale-y-100", "[animation-delay:calc(var(--duration-eq)*-0.45)]")} />
+      <rect x="11" y="2" width="3" height="12" rx="1" className={bar("scale-y-75", "motion-reduce:scale-y-75", "[animation-delay:calc(var(--duration-eq)*-0.75)]")} />
+    </svg>
+  );
+}
 
 export interface MediaRowProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "onSelect">,
@@ -51,8 +59,11 @@ export interface MediaRowProps
   actions?: ReactNode;
   /** Current item: `aria-current`, primary border and tinted background. */
   active?: boolean;
-  /** Decorative activity glyph over the cover. */
-  playing?: boolean;
+  /**
+   * Decorative activity glyph over the cover: `true` animates the bars, `"paused"` freezes them
+   * (a loaded but paused track is still marked); static under reduced motion.
+   */
+  playing?: boolean | "paused";
   /** Without it the row is static (the main area is a div). */
   onSelect?: () => void;
   /** `title` attribute of the main area. */
@@ -88,7 +99,7 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
                 coverShape === "circle" ? "rounded-full" : "rounded-ui-sm",
               )}
             >
-              {PlayingGlyph}
+              <PlayingGlyph animated={playing === true} />
             </span>
           )}
         </span>

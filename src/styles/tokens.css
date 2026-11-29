@@ -216,6 +216,13 @@
   --spacing-progress-ring-xs: 1rem;
   --spacing-progress-ring-sm: 1.25rem;
   --spacing-progress-ring-md: 1.5rem;
+  /* ProgressRing halo: how far the ring sits outside the control it wraps, and the hairline
+     stroke width of thickness="thin" (a px token: the stroke is non-scaling). */
+  /* MediaCard coverBadge on a circle cover: (1 - 1/sqrt(2)) / 2 of the cover size in from the
+     corner, i.e. the 45-degree point of the circle edge (the badge's outer corner is anchored on it). */
+  --spacing-cover-badge-circle: 14.6%;
+  --spacing-progress-halo-outset: 0.1875rem;
+  --progress-ring-thin-stroke: 1.5px;
   /* CellType thumbnail size for `compact` contexts — sized to fit inside a
      TreeView "normal" density row (--spacing-tree-row, 1.5rem) with a little
      margin to spare, instead of overflowing it the way the full --spacing-thumb
@@ -327,6 +334,21 @@
   @keyframes marquee {
     0%, 10% { transform: translate3d(0, 0, 0); }
     90%, 100% { transform: translate3d(calc(-1 * var(--marq-dist, 0px)), 0, 0); }
+  }
+  /* Marquee mode="loop": the track holds two identical units, so -50% is exactly one period.
+     Linear and gapless; duration (period / speed) is per-instance via --marq-dur. */
+  --animate-marquee-loop: marquee-loop var(--marq-dur, 8s) linear infinite;
+  @keyframes marquee-loop {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  /* MediaRow "now playing" equaliser: bars scale on a shared centre line, slowly, staggered via
+     negative delays (fractions of --duration-eq). Reduced motion: animate-none at the call site. */
+  --duration-eq: 1.6s;
+  --animate-eq-bar: eq-bar var(--duration-eq) ease-in-out infinite;
+  @keyframes eq-bar {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(1); }
   }
   /* Cross-fade-in for AmbientBackdrop layers. */
   --animate-ambient-in: ambient-in var(--duration-slow) var(--ease-out) both;

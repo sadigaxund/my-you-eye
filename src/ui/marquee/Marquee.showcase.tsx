@@ -8,7 +8,7 @@ const LONG = "x".repeat(220);
 const entry: ShowcaseEntry = {
   title: "Marquee",
   group: "display",
-  description: "One-line text that scrolls back and forth only when clipped; still it shows an ellipsis.",
+  description: "One-line text that scrolls (back and forth, or looping) only when clipped; still it shows an ellipsis.",
   demos: [
     {
       name: "Fits",
@@ -38,6 +38,18 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: 'mode="loop"',
+      description: "One direction, no rests, no jump at the seam; pauses on hover or focus.",
+      render: () => (
+        <div className="mx-auto flex w-56 flex-col gap-3 text-sm">
+          <Marquee mode="loop">{LONG_TITLE}</Marquee>
+          <Marquee mode="loop" separator="•" fadeEdges>{LONG_TITLE}</Marquee>
+          <Marquee mode="loop" gap="sm" separator="/" speed={60}>{LONG_TITLE}</Marquee>
+          <Marquee mode="loop">Midnight City</Marquee>
+        </div>
+      ),
+    },
+    {
       name: "Resizable container",
       description: "Drag the corner: the animation starts and stops live.",
       render: () => (
@@ -52,7 +64,10 @@ const entry: ShowcaseEntry = {
         <div className="mx-auto flex w-80 flex-col gap-2 text-sm">
           <Marquee>{LONG}</Marquee>
           <Marquee>{LONG_TITLE}</Marquee>
+          <Marquee mode="loop" separator="•" fadeEdges>{LONG}</Marquee>
+          <Marquee mode="loop" separator="•" gap="lg">{LONG_TITLE}</Marquee>
           <Marquee>{""}</Marquee>
+          <Marquee mode="loop">{""}</Marquee>
         </div>
       ),
     },
