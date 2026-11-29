@@ -174,6 +174,7 @@ html {
 [data-focus-style="outline"] {
   --focus-outline-color: var(--color-ring);
   --focus-ring-width: 0px;
+  --focus-ring-width-thin: 0px;
 }
 
 /* `focus-ring` — the outline half of every focusable component's focus style.
@@ -195,6 +196,22 @@ html {
   }
 }
 
+/* `text-trim` — optically centres a text slot on its CAP HEIGHT instead of the
+   font's line box (whose ascent/descent split differs per font, so text sags or
+   floats by up to ~1px). Trims the half-leading above the cap and below the
+   baseline, then pads symmetrically by --text-trim-pad and lifts by --text-trim-lift so `truncate`/overflow
+   clipping never shaves descenders. Progressive enhancement: browsers without
+   `text-box` (Firefox) keep the plain line box, padding included in the guard so
+   their layout is unchanged. Put it on a block-level text slot inside an
+   `items-center` flex row. */
+@utility text-trim {
+  @supports (text-box: trim-both cap alphabetic) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--text-trim-pad);
+    translate: 0 calc(var(--text-trim-lift) * -1);
+  }
+}
+
 @utility focus-ring {
   outline-color: var(--focus-outline-color);
   &:focus-visible {
@@ -205,6 +222,17 @@ html {
 @utility focus-ring-within {
   outline-color: var(--focus-outline-color);
   &:focus-within {
+    outline: var(--focus-outline-width) solid var(--focus-outline-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+/* `focus-ring-visible-within` — like `focus-ring-within` but only for KEYBOARD focus on a
+   descendant (:has(:focus-visible)), so a mouse click on a wrapper around a hidden native
+   input never rings. */
+@utility focus-ring-visible-within {
+  outline-color: var(--focus-outline-color);
+  &:has(:focus-visible) {
     outline: var(--focus-outline-width) solid var(--focus-outline-color);
     outline-offset: var(--focus-ring-offset);
   }

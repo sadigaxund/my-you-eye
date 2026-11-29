@@ -1,7 +1,8 @@
 import type { KeyboardEvent, MouseEvent } from "react";
-import { Badge } from "../badge";
+import { badgeVariants } from "../badge";
 import type { BadgeProps } from "../badge";
-import { Button } from "../button";
+import { cn } from "../../lib/cn";
+import { REMOVABLE_ROOT, RemoveButton } from "../badge/Badge.RemoveButton";
 
 export interface TagChipProps {
   value: string;
@@ -15,10 +16,11 @@ export interface TagChipProps {
   keepFocus: (e: MouseEvent) => void;
 }
 
-/** One chip of a TagInput: an edit button (the text) and a remove button. Internal. */
+/** One chip of a TagInput: a Badge-styled chip (`badgeVariants`) whose label is an edit button, plus Badge's own
+ *  remove button (shared `RemoveButton`, skipped by Tab). Internal. */
 export function TagChip({ value, tone, size, disabled, onEdit, onRemove, onKeyDown, keepFocus }: TagChipProps) {
   return (
-    <Badge variant={tone} size={size} className="gap-1 pe-1">
+    <span className={cn(badgeVariants({ variant: tone, size }), REMOVABLE_ROOT)}>
       <button
         type="button"
         data-chip-text
@@ -26,28 +28,14 @@ export function TagChip({ value, tone, size, disabled, onEdit, onRemove, onKeyDo
         // truncate: a long chip is cut inside the Badge, full text in the title.
         title={value}
         disabled={disabled}
-        className="min-w-0 cursor-pointer truncate rounded-ui-sm text-start focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:cursor-not-allowed"
+        className="block max-w-full min-w-0 cursor-pointer truncate rounded-ui-sm text-start text-trim focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:cursor-not-allowed"
         onMouseDown={keepFocus}
         onClick={onEdit}
         onKeyDown={onKeyDown}
       >
         {value}
       </button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="xs"
-        tabIndex={-1}
-        disabled={disabled}
-        aria-label={`Remove ${value}`}
-        className="shrink-0"
-        onMouseDown={keepFocus}
-        onClick={onRemove}
-      >
-        <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round">
-          <path d="M1 1l6 6M7 1l-6 6" />
-        </svg>
-      </Button>
-    </Badge>
+      <RemoveButton label={`Remove ${value}`} tabIndex={-1} disabled={disabled} onMouseDown={keepFocus} onClick={onRemove} />
+    </span>
   );
 }
