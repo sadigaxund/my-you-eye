@@ -177,8 +177,10 @@ const DropdownSubmenuTrigger = forwardRef<React.ComponentRef<typeof SubTrigger>,
       {...props}
     >
       {children}
-      <svg viewBox="0 0 8 8" aria-hidden="true" className="ml-auto size-3 shrink-0 fill-current pl-2">
-        <path d="M2.5 0.5l3.5 3.5-3.5 3.5" stroke="currentColor" strokeWidth="1.25" fill="none" />
+      {/* Sized by the menu icon token, like a leading item icon (#111). The gap to the label is the
+          row's own gap-inline plus ms-auto, never padding: padding on an svg shrinks the glyph. */}
+      <svg viewBox="0 0 8 8" aria-hidden="true" className="ms-auto size-[var(--icon-size-md)] shrink-0 fill-none">
+        <path d="M3 1.5l2.5 2.5-2.5 2.5" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>
     </SubTrigger>
   ),
