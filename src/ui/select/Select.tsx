@@ -70,7 +70,16 @@ export interface SelectTriggerProps
 const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTriggerProps>(
   ({ className, size, invalid, children, ...props }, ref) => (
     <Trigger ref={ref} className={cn("backdrop-blur-ui", triggerVariants({ size, invalid }), className)} {...props}>
-      {children}
+      {/* Value slot: shrinks inside the trigger so a long value truncates (ellipsis, full text on
+          hover) and the chevron stays visible. */}
+      <span
+        className="flex min-w-0 flex-1 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full"
+        onMouseEnter={(e) => {
+          e.currentTarget.title = e.currentTarget.textContent ?? "";
+        }}
+      >
+        {children}
+      </span>
       <Icon className="ml-2 shrink-0 opacity-50">
         <svg viewBox="0 0 8 8" className="size-3 fill-current">
           <path d="M0 2l4 4 4-4" />
@@ -89,7 +98,7 @@ const SelectContent = forwardRef<React.ComponentRef<typeof Content>, React.Compo
         position={position}
         data-slot="select-content"
         className={cn(
-          "backdrop-blur-ui relative z-[var(--z-overlay)] max-h-96 min-w-[8rem] overflow-hidden rounded-ui border border-border bg-bg text-fg shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out",
+          "backdrop-blur-ui relative z-[var(--z-overlay)] max-h-96 min-w-[8rem] max-w-[var(--radix-select-content-available-width)] overflow-hidden rounded-ui border border-border bg-bg text-fg shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out",
           className,
         )}
         {...props}
@@ -111,7 +120,7 @@ const SelectItem = forwardRef<React.ComponentRef<typeof Item>, SelectItemProps>(
       ref={ref}
       value={toInternal(value) as string}
       className={cn(
-        "relative flex w-full cursor-default select-none items-center rounded-ui-sm py-1.5 pr-2 text-sm outline-none focus:bg-secondary focus:text-secondary-fg data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex w-full cursor-default select-none [&>span:last-child]:min-w-0 items-center rounded-ui-sm py-1.5 pr-2 text-sm outline-none focus:bg-secondary focus:text-secondary-fg data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         showIndicator ? "pl-8" : "pl-2",
         className,
       )}
@@ -130,7 +139,10 @@ const SelectItem = forwardRef<React.ComponentRef<typeof Item>, SelectItemProps>(
           never wraps, so consumers compose an icon directly as a child
           without hand-rolling the same wrapper span (#24). */}
       <ItemText>
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">{children}</span>
+        {/* Plain-text labels truncate (ellipsis) so a long option never widens the list. */}
+        <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap">
+          {typeof children === "string" ? <span className="min-w-0 truncate">{children}</span> : children}
+        </span>
       </ItemText>
     </Item>
   ),
