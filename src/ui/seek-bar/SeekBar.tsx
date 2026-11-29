@@ -78,10 +78,10 @@ const SeekBar = forwardRef<HTMLDivElement, SeekBarProps>(
           onPointerLeave={onPointerLeave}
         >
           <div className={cn(trackVariants({ size }), "pointer-events-none overflow-hidden")}>
-            <TrackLayers min={empty ? 0 : min} max={empty ? 1 : max} a={empty ? 0 : min} b={empty ? 1 : max} progress={value} buffered={buffered} progressMode glideFill={!dragging} />
+            <TrackLayers min={empty ? 0 : min} max={empty ? 1 : max} a={empty ? 0 : min} b={empty ? 1 : max} progress={seek.live ?? value} buffered={buffered} progressMode glideFill={!dragging} />
           </div>
           <ScrubLayer
-            min={min} max={max} label={label} format={fmt} dragging={dragging} marker={value}
+            min={min} max={max} label={label} format={fmt} dragging={false} marker={null}
             handle handleValue={seek.live ?? value} handleLabel={ariaLabel}
             disabled={!enabled} handleProps={{ onKeyDown: seek.onKeyDown }} glideHandle={!dragging}
           />
