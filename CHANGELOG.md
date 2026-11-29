@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- **Slider `readout="inline"`** — the value and reset button sit beside the track in one row, for label | control form grids. `readoutWidth` (default token `--spacing-slider-readout`) fixes the value column so a stack of sliders keeps equal tracks; long values truncate with the full text on hover (#112).
+- **SeekBar `keyStep` / `pageStep`** — arrow and Page keys move by their own exact deltas (defaults: `step` and 10% of the range), independent of the scrub `step` (#113).
+
+### Changed
+- **RangeSlider / SeekBar marker** — the marker, its handle and the drag ghost move with a compositor-only `transform` instead of `left`, so a live playhead triggers no layout; sub-pixel moves and updates arriving faster than the glide jump instead of animating. The track layers and thumbs are memoised, so a marker-only update re-renders just the marker (#114).
+
+### Fixed
+- **DropdownSubmenuTrigger** — the chevron is drawn at the menu icon size (`--icon-size-md`) instead of a 4px speck squeezed by padding inside its svg (#111).
+
 ## [2026.11.4] - 2026-11-29
 
 ### Added

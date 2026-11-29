@@ -1124,13 +1124,13 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `Label` | `my-you-eye` | — | Default |
 | `MultiSelect` | `my-you-eye` | — | Basic, Uncontrolled, Empty, Disabled |
 | `RadioGroup` | `my-you-eye` | — | Default |
-| `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Progress layers, Categorical overlays, Commit event, Seek bar, Disabled, Stress |
-| `SeekBar` | `my-you-eye` | — | Player, Sizes, Disabled, Stress |
+| `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Progress layers, Categorical overlays, Commit event, Seek bar, Live marker, Disabled, Stress |
+| `SeekBar` | `my-you-eye` | — | Player, Media keys, Sizes, Disabled, Stress |
 | `SegmentedControl` | `my-you-eye` | size: lg / md / **sm** / xs | Sizes, Disabled segment, Icon only, Full width, Stress, Controlled, Scrollable |
 | `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Empty value (Off), Icon + label, Sizes, States, No indicator, Stress |
 | `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target |
 | `SettingsSection` | `my-you-eye` | — | Appearance, Shared control width |
-| `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes, Snap on release, Formatted value, Reset, Stress |
+| `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes, Snap on release, Formatted value, Reset, Form rows, Stress |
 | `Switch` | `my-you-eye` | size: **md** / sm | Sizes, States, On a surface |
 | `TagInput` | `my-you-eye` | — | Basic, Separators & paste, Not creatable, Sizes & tones, Disabled, Inset label, Inset label states, Stress |
 | `Textarea` | `my-you-eye` | variant: **default** / filled<br>invalid: true | Variants, States |
@@ -1281,9 +1281,11 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \|
 | `min?` | `number` | Default 0. |
 | `max?` | `number` | Default 100. |
 | `step?` | `number` | Default 1. |
+| `keyStep?` | `number` | Arrow-key delta. |
+| `pageStep?` | `number` | PageUp/PageDown delta. |
 | `buffered?` | `number \| null` | Tinted "loaded" layer, in the same units. null = none. |
 | `formatValue?` | `(value: number) => string` | Formats the hover label and aria-valuetext (e.g. m:ss). |
-| `onValueChange?` | `(value: number) => void` | Called while scrubbing and per key step, with the snapped value. |
+| `onValueChange?` | `(value: number) => void` | Called while scrubbing (snapped to `step`) and per key press, with the new value. |
 | `onValueCommit?` | `(value: number) => void` | Called exactly once when a scrub is released (or a track is clicked), and once per key step. |
 | `disabled?` | `boolean` | — |
 | `aria-label?` | `string` | Accessible name of the playhead slider. |
@@ -1349,6 +1351,8 @@ Also accepts everything from `Omit<InputHTMLAttributes<HTMLInputElement>, "type"
 | `resetValue?` | `number` | The value the reset button restores. |
 | `onReset?` | `() => void` | — |
 | `reserveResetSpace?` | `boolean` | Keep the reset button's column even when `resetValue` is not set, so the value readouts and labels of a stack of sliders line up when only some of them are resettable. |
+| `readout?` | `"stacked" \| "inline"` | `"stacked"` (default): label and value sit in a header row above the track. `"inline"`: one row, `track \| value \| reset`, as a control cell of a label \| control form grid. |
+| `readoutWidth?` | `string` | Inline mode only: CSS length of the value column (default `--spacing-slider-readout`, 4.5rem). |
 
 #### `Switch`
 
