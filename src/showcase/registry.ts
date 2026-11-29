@@ -149,6 +149,12 @@ export const pages: RegistryPage[] = (() => {
         result.push(page);
       }
       page.entries.push(entry);
+      // The entry titled like the parent leads its page; the rest stay alphabetical.
+      page.entries.sort((a, b) =>
+        a.title === entry.parent === (b.title === entry.parent)
+          ? a.title.localeCompare(b.title)
+          : a.title === entry.parent ? -1 : 1,
+      );
     } else {
       result.push({ slug: entry.slug, title: entry.title, group: entry.group, entries: [entry] });
     }
