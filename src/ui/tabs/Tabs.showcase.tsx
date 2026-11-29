@@ -1,4 +1,7 @@
 import type { ShowcaseEntry } from "../../showcase/types";
+import { Badge } from "../badge";
+import { Button } from "../button";
+import { Switch } from "../switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from ".";
 
 const entry: ShowcaseEntry = {
@@ -52,6 +55,92 @@ const entry: ShowcaseEntry = {
           <TabsContent value="tab2"><p className="text-sm text-muted">Billing settings — active tab merges seamlessly into this panel.</p></TabsContent>
           <TabsContent value="tab3"><p className="text-sm text-muted">Notification preferences here.</p></TabsContent>
         </Tabs>
+      ),
+    },
+    {
+      name: "Trailing slot",
+      description: "A sibling after the label: a count, an unsaved mark, a toggle or a close button, never nested in the trigger.",
+      render: () => (
+        <div className="flex flex-col items-center gap-6">
+          <Tabs defaultValue="eq">
+            <TabsList variant="underline">
+              <TabsTrigger value="eq" trailing={<Switch size="sm" defaultChecked aria-label="Equalizer on" />}>Equalizer</TabsTrigger>
+              <TabsTrigger value="comp" trailing={<Switch size="sm" aria-label="Compressor on" />}>Compressor</TabsTrigger>
+              <TabsTrigger value="reverb">Reverb</TabsTrigger>
+            </TabsList>
+            <TabsContent value="eq"><p className="pt-2 text-sm text-muted">Equalizer settings.</p></TabsContent>
+            <TabsContent value="comp"><p className="pt-2 text-sm text-muted">Compressor settings.</p></TabsContent>
+            <TabsContent value="reverb"><p className="pt-2 text-sm text-muted">Reverb settings.</p></TabsContent>
+          </Tabs>
+          <Tabs defaultValue="a">
+            <TabsList variant="pills">
+              <TabsTrigger value="a" trailing={<Badge size="sm" variant="primary" tone="soft">3</Badge>}>Inbox</TabsTrigger>
+              <TabsTrigger value="b" trailing={<Button variant="ghost" size="xs" aria-label="Close Drafts"><svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg></Button>}>Drafts</TabsTrigger>
+              <TabsTrigger value="c">Sent</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Tabs defaultValue="a" variant="filing">
+            <TabsList>
+              <TabsTrigger value="a" trailing={<Badge size="sm" variant="warning" tone="soft">Unsaved</Badge>}>mix.json</TabsTrigger>
+              <TabsTrigger value="b" trailing={<Button variant="ghost" size="xs" aria-label="Close notes.md"><svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg></Button>}>notes.md</TabsTrigger>
+            </TabsList>
+            <TabsContent value="a"><p className="text-sm text-muted">File contents.</p></TabsContent>
+            <TabsContent value="b"><p className="text-sm text-muted">Notes.</p></TabsContent>
+          </Tabs>
+        </div>
+      ),
+    },
+    {
+      name: "Scrollable",
+      description: "More tabs than fit: the list scrolls sideways only; the active underline stays fully visible.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-6">
+          <Tabs defaultValue="t3">
+            <TabsList variant="underline" scrollable>
+              <TabsTrigger value="t1">Overview</TabsTrigger>
+              <TabsTrigger value="t2">Equalizer</TabsTrigger>
+              <TabsTrigger value="t3">Compressor</TabsTrigger>
+              <TabsTrigger value="t4">Reverb</TabsTrigger>
+              <TabsTrigger value="t5">Delay</TabsTrigger>
+              <TabsTrigger value="t6">Master</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Tabs defaultValue="t2">
+            <TabsList variant="pills" scrollable>
+              <TabsTrigger value="t1">Overview</TabsTrigger>
+              <TabsTrigger value="t2">Equalizer</TabsTrigger>
+              <TabsTrigger value="t3">Compressor</TabsTrigger>
+              <TabsTrigger value="t4">Reverb</TabsTrigger>
+              <TabsTrigger value="t5">Delay</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Tabs defaultValue="t4" variant="filing">
+            <TabsList scrollable>
+              <TabsTrigger value="t1">Overview</TabsTrigger>
+              <TabsTrigger value="t2">Equalizer</TabsTrigger>
+              <TabsTrigger value="t3">Compressor</TabsTrigger>
+              <TabsTrigger value="t4">Reverb</TabsTrigger>
+              <TabsTrigger value="t5">Delay</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      description: "A 220-character label, a long label with a trailing toggle and an empty list inside a w-80 box.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-6">
+          <Tabs defaultValue="a">
+            <TabsList scrollable>
+              <TabsTrigger value="a" trailing={<Switch size="sm" aria-label="Enabled" />}>A very long realistic tab label for the stress demo</TabsTrigger>
+              <TabsTrigger value="b">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Tabs>
+            <TabsList scrollable aria-label="No tabs" />
+          </Tabs>
+        </div>
       ),
     },
   ],

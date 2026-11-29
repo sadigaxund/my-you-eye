@@ -1,4 +1,5 @@
-import { createContext, useContext, forwardRef } from "react";
+import { createContext, useContext, forwardRef, useCallback, useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import { Root, List, Trigger, Content } from "@radix-ui/react-tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
@@ -6,6 +7,10 @@ import { cn } from "../../lib/cn";
 type TabsVariant = "underline" | "pills" | "filing";
 
 const TabsVariantContext = createContext<TabsVariant>("underline");
+
+// TabsList `scrollable` is shared with its triggers so a keyboard-focused tab
+// can scroll itself into view inside the list (horizontal only).
+const TabsScrollableContext = createContext(false);
 
 const tabsListVariants = cva("inline-flex items-center", {
   variants: {
@@ -64,10 +69,21 @@ export type TabsProps = React.ComponentPropsWithoutRef<typeof Root> &
   VariantProps<typeof tabsListVariants>;
 export interface TabsListProps
   extends React.ComponentPropsWithoutRef<typeof List>,
-    VariantProps<typeof tabsListVariants> {}
+    VariantProps<typeof tabsListVariants> {
+  /** Horizontal scroll for more tabs than fit; never scrolls vertically and keeps the
+   *  active underline fully visible. Scrollbar is hidden. The active tab is kept in view
+   *  on keyboard focus. Default false. */
+  scrollable?: boolean;
+}
 export interface TabsTriggerProps
   extends React.ComponentPropsWithoutRef<typeof Trigger>,
-    VariantProps<typeof tabsTriggerVariants> {}
+    VariantProps<typeof tabsTriggerVariants> {
+  /** Content after the label, inside the tab (an unsaved mark, a count, a toggle). Rendered as a
+   *  SIBLING of the trigger button in a positioned wrapper, so it may hold its own button or
+   *  Switch without nesting interactive elements; it is reachable by Tab, arrow keys still
+   *  rove between triggers. The trigger reserves room for it. */
+  trailing?: ReactNode;
+}
 export type TabsContentProps = React.ComponentPropsWithoutRef<typeof Content> &
   VariantProps<typeof tabsContentVariants>;
 
@@ -81,30 +97,71 @@ const Tabs = forwardRef<React.ComponentRef<typeof Root>, TabsProps>(
 Tabs.displayName = "Tabs";
 
 const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
-  ({ className, variant: explicitVariant, ...props }, ref) => {
+  ({ className, variant: explicitVariant, scrollable = false, ...props }, ref) => {
     const ctxVariant = useContext(TabsVariantContext);
     const variant = explicitVariant ?? ctxVariant;
     return (
-      <List
-        ref={ref}
-        className={cn(tabsListVariants({ variant }), className)}
-        {...props}
-      />
+      <TabsScrollableContext.Provider value={scrollable}>
+        <List
+          ref={ref}
+          className={cn(
+            tabsListVariants({ variant }),
+            // Scrollable underline: the 1px bottom rule is an inset shadow (not a border) so the
+            // trigger's -mb-px underline stays inside the scroll box and is not clipped, and
+            // `pb-px` keeps the total height identical. overflow-y-hidden = never a vertical bar.
+            scrollable && "max-w-full overflow-x-auto overflow-y-hidden scrollbar-none",
+            scrollable && variant === "underline" && "border-b-0 pb-px shadow-[inset_0_-1px_0_0_var(--color-border)]",
+            className,
+          )}
+          {...props}
+        />
+      </TabsScrollableContext.Provider>
     );
   },
 );
 TabsList.displayName = "TabsList";
 
+// Keyboard focus keeps the tab visible by moving the list's own scrollLeft (never an ancestor).
+function revealInList(el: HTMLElement) {
+  const list = el.closest<HTMLElement>('[role="tablist"]');
+  if (!list) return;
+  const l = list.getBoundingClientRect();
+  const t = (el.parentElement?.dataset.tabWrapper != null ? el.parentElement : el).getBoundingClientRect();
+  if (t.left < l.left) list.scrollLeft -= l.left - t.left;
+  else if (t.right > l.right) list.scrollLeft += t.right - l.right;
+}
+
 const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerProps>(
-  ({ className, variant: explicitVariant, onFocus, ...props }, ref) => {
+  ({ className, variant: explicitVariant, onFocus, trailing, ...props }, ref) => {
     const ctxVariant = useContext(TabsVariantContext);
+    const scrollable = useContext(TabsScrollableContext);
     const variant = explicitVariant ?? ctxVariant;
-    return (
+    const wrapRef = useRef<HTMLSpanElement>(null);
+    const trailRef = useRef<HTMLSpanElement>(null);
+    const hasTrailing = trailing != null && trailing !== false;
+    const measure = useCallback(() => {
+      const w = trailRef.current?.offsetWidth ?? 0;
+      wrapRef.current?.style.setProperty("--tab-trailing-w", `${w}px`);
+    }, []);
+    useLayoutEffect(() => {
+      const el = trailRef.current;
+      if (!hasTrailing || !el) return;
+      measure();
+      const ro = new ResizeObserver(measure);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }, [hasTrailing, measure]);
+    const trigger = (
       <Trigger
         ref={ref}
-        className={cn(tabsTriggerVariants({ variant }), className)}
+        className={cn(
+          tabsTriggerVariants({ variant }),
+          hasTrailing && "pe-[calc(var(--tab-trailing-w,0px)+var(--spacing)*3.5)]",
+          className,
+        )}
         onFocus={(e) => {
-          if (variant === "filing") {
+          if (scrollable) revealInList(e.currentTarget);
+          else if (variant === "filing") {
             e.currentTarget.scrollIntoView({
               block: "nearest",
               inline: "nearest",
@@ -114,6 +171,17 @@ const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerPr
         }}
         {...props}
       />
+    );
+    if (!hasTrailing) return trigger;
+    return (
+      // relative wrapper = containing block for the trailing slot; no z-index of its own so the
+      // filing trigger's stacking order is unchanged. Trailing sits above the trigger (z-30).
+      <span ref={wrapRef} data-tab-wrapper="" className={cn("relative inline-flex", variant === "filing" && "shrink-0")}>
+        {trigger}
+        <span ref={trailRef} className="absolute inset-y-0 end-2 z-30 flex items-center">
+          {trailing}
+        </span>
+      </span>
     );
   },
 );
