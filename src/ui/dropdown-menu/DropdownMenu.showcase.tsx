@@ -150,6 +150,35 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Submenu with icons",
+      description: "An item and a submenu trigger with the same icon space it from the label identically.",
+      render: () => (
+        <div className="flex justify-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="secondary">Track actions</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>
+                <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 shrink-0 fill-none stroke-current" strokeWidth="1.5"><path d="M8 3v10M3 8h10" /></svg>
+                Add to queue
+              </DropdownMenuItem>
+              <DropdownSubmenu>
+                <DropdownSubmenuTrigger>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 shrink-0 fill-none stroke-current" strokeWidth="1.5"><path d="M8 3v10M3 8h10" /></svg>
+                  Add to playlist
+                </DropdownSubmenuTrigger>
+                <DropdownSubmenuContent>
+                  <DropdownMenuItem>Road trip</DropdownMenuItem>
+                  <DropdownMenuItem>Late night jazz</DropdownMenuItem>
+                </DropdownSubmenuContent>
+              </DropdownSubmenu>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      ),
+    },
+    {
       name: "Checkbox items",
       description: "Toggle several keys independently; the indicator column keeps its width when unchecked.",
       render: () => <PinKeysDemo />,
