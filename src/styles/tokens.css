@@ -339,6 +339,14 @@
     from { transform: translate3d(0, 0, 0); }
     to { transform: translate3d(-50%, 0, 0); }
   }
+  /* MediaRow "now playing" equaliser: bars scale on a shared centre line, slowly, staggered via
+     negative delays (fractions of --duration-eq). Reduced motion: animate-none at the call site. */
+  --duration-eq: 1.6s;
+  --animate-eq-bar: eq-bar var(--duration-eq) ease-in-out infinite;
+  @keyframes eq-bar {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(1); }
+  }
   /* Cross-fade-in for AmbientBackdrop layers. */
   --animate-ambient-in: ambient-in var(--duration-slow) var(--ease-out) both;
   @keyframes ambient-in {
