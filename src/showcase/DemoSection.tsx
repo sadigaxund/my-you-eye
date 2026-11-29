@@ -79,7 +79,10 @@ export function DemoSection({ demo, texture, anchor }: DemoSectionProps) {
         )}
       </div>
 
-      <div className={cn("p-panel", demo.layout === "center" && "flex items-center justify-center", overflowClass(ov))}>
+      {/* `[&>*]:mx-auto` centres any top-level block that has its own width (a `w-80`
+          Stress box, a `max-w-sm` column) without touching full-width ones — demos used
+          to opt into centring one by one and new ones kept landing on the left. */}
+      <div className={cn("p-panel [&>*]:mx-auto", demo.layout === "center" && "flex items-center justify-center", overflowClass(ov))}>
         {demo.render()}
       </div>
 
