@@ -58,9 +58,9 @@ export interface RangeSliderProps
   overlays?: RangeSliderOverlay[];
   /** Position marker (e.g. playhead). null/undefined hides it. */
   marker?: number | null;
-  /** Called with the value under the pointer when the bare track is clicked. Without it, a track
-   *  click moves the draggable marker (`markerDraggable` + `onMarkerCommit`) if there is one,
-   *  otherwise the nearer thumb. */
+  /** Called with the value under the pointer when the bare track is clicked. With a draggable
+   *  marker the press starts a marker drag instead and `onSeek` is called once on release, with
+   *  the same value as `onMarkerCommit`. Without `onSeek` (or a marker) a click moves the nearer thumb. */
   onSeek?: (value: number) => void;
   /** Called once a thumb is released (pointer up/cancel) or 300 ms after its last keyboard change. */
   onValueCommit?: (value: [number, number], thumb: 0 | 1) => void;
@@ -70,8 +70,11 @@ export interface RangeSliderProps
   buffered?: number | null;
   /** Mouse/pen hover label above a guide line. A function adds a note (e.g. "not rendered"); null = no note. */
   hoverValue?: boolean | ((value: number) => string | null);
-  /** The `marker` becomes a draggable, keyboard-operable handle; release/Enter/idle calls `onMarkerCommit`. */
+  /** The `marker` becomes a draggable, keyboard-operable handle (press-and-drag works from anywhere on
+   *  the track); release/Enter/idle calls `onMarkerCommit`, once per gesture. */
   markerDraggable?: boolean;
+  /** Step of the draggable marker (snapping, keys, its label). Default `step`. */
+  markerStep?: number;
   onMarkerCommit?: (value: number) => void;
   /** Accessible name of the draggable marker. Default "Position". */
   markerLabel?: string;
@@ -91,7 +94,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     {
       className, size, min, max, step = 1, value, onValueChange, minGap = 0, disabled = false,
       overlays, marker, onSeek, formatValue, thumbLabels = ["Start", "End"],
-      onValueCommit, progress, buffered, hoverValue, markerDraggable = false, onMarkerCommit, markerLabel = "Position", ...props
+      onValueCommit, progress, buffered, hoverValue, markerDraggable = false, markerStep, onMarkerCommit, markerLabel = "Position", ...props
     },
     ref,
   ) => {
@@ -121,7 +124,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     commitCb.current = onValueCommit;
     const settle = useSettle(300);
     const fireCommit = (i: 0 | 1) => commitCb.current?.(latest.current, i);
-    const scrub = useScrub({ min, max, step, disabled, marker, hoverValue, markerDraggable, onMarkerCommit, valueAt, trackRef });
+    const scrub = useScrub({ min, max, step, disabled, marker, hoverValue, markerDraggable, markerStep, onMarkerCommit, onSeek, valueAt, trackRef });
 
     const commit = (i: 0 | 1, raw: number): RangeValue => {
       setTop(i);
@@ -157,6 +160,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
 
     const onTrackDown = (e: PointerEvent<HTMLDivElement>) => {
       if (disabled || e.button !== 0 || e.target !== e.currentTarget) return;
+      if (scrub.pressTrack(e)) return;
       const v = snapToStep(valueAt(e.clientX), min, max, step);
       if (onSeek) onSeek(v);
       else if (markerDraggable && onMarkerCommit) onMarkerCommit(v);
@@ -209,7 +213,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     return (
       <div ref={ref} dir="ltr" role="group" className={cn(rangeSliderVariants({ size, disabled }), className)} {...props}>
         {/* Positioning box = the usable track; its own pointerdown is the "bare track" click. */}
-        <div ref={trackRef} className="relative h-full w-full" onPointerDown={onTrackDown} {...scrub.trackHandlers}>
+        <div ref={trackRef} className={cn("relative h-full w-full", scrub.handleOn && "touch-none")} onPointerDown={onTrackDown} {...scrub.trackHandlers}>
           <div className={cn(trackVariants({ size }), "pointer-events-none", progressMode && "overflow-hidden")}>
             <TrackLayers min={min} max={max} a={live?.i === 0 ? live.v : a} b={live?.i === 1 ? live.v : b} overlays={overlays} progress={progress} buffered={buffered} progressMode={progressMode} glide={live === null} />
           </div>
@@ -224,7 +228,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
           <ScrubLayer
             min={min} max={max} label={scrub.label} format={fmt} dragging={scrub.dragging} marker={marker}
             handle={scrub.handleOn} handleValue={scrub.markerValue} handleLabel={markerLabel}
-            disabled={disabled} handleProps={scrub.markerHandlers}
+            disabled={disabled} handleProps={scrub.markerHandlers} glideHandle={!scrub.dragging}
           />
           {thumb(0)}
           {thumb(1)}

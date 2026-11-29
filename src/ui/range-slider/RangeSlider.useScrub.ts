@@ -11,7 +11,11 @@ export interface UseScrubOptions {
   marker?: number | null;
   hoverValue?: boolean | ((value: number) => string | null);
   markerDraggable?: boolean;
+  /** Step of the draggable marker (keys, snapping, its label). Default `step`. */
+  markerStep?: number;
   onMarkerCommit?: (value: number) => void;
+  /** Called once on release (same value as `onMarkerCommit`) when a press began on the bare track. */
+  onSeek?: (value: number) => void;
   valueAt: (clientX: number) => number;
   trackRef: RefObject<HTMLDivElement | null>;
 }
@@ -31,19 +35,30 @@ const DRAG_THRESHOLD = 3; // px of travel before a press on the marker counts as
  */
 export function useScrub(o: UseScrubOptions) {
   const { min, max, step, disabled, marker, hoverValue, markerDraggable, valueAt } = o;
+  const mStep = o.markerStep ?? step;
   const [hover, setHover] = useState<{ value: number } | null>(null);
   const [dragV, setDragV] = useState<number | null>(null);
   const [kbV, setKbV] = useState<number | null>(null);
   const [touch, setTouch] = useState(false);
-  const press = useRef<{ x0: number; moved: boolean; touch: boolean } | null>(null);
+  const press = useRef<{ x0: number; moved: boolean; touch: boolean; offset: number; track: boolean } | null>(null);
   const dragRef = useRef<number | null>(null);
   const kbRef = useRef<number | null>(null);
   const commitRef = useRef(o.onMarkerCommit);
   commitRef.current = o.onMarkerCommit;
+  const seekRef = useRef(o.onSeek);
+  seekRef.current = o.onSeek;
   const settle = useSettle(300);
 
-  const snap = (clientX: number) => snapToStep(valueAt(clientX), min, max, step);
+  const handleOn = !!markerDraggable && marker != null;
+  // The label previews where a click would put the marker, so it snaps like the marker does.
+  const snap = (clientX: number) => snapToStep(valueAt(clientX), min, max, handleOn ? mStep : step);
   const setDrag = (v: number | null) => { dragRef.current = v; setDragV(v); };
+  // Marker drag: the handle follows the pointer unsnapped (like the thumbs), the reported value snaps.
+  const [rawV, setRawV] = useState<number | null>(null);
+  const dragTo = (clientX: number, offset: number) => {
+    setRawV(clamp(valueAt(clientX - offset), min, max));
+    setDrag(snapToStep(valueAt(clientX - offset), min, max, mStep));
+  };
   const setKb = (v: number | null) => { kbRef.current = v; setKbV(v); };
   const note = (v: number) => (typeof hoverValue === "function" ? hoverValue(v) : null);
 
@@ -70,17 +85,20 @@ export function useScrub(o: UseScrubOptions) {
   const cancelPress = (e?: PointerEvent<HTMLDivElement>) => {
     press.current = null;
     setDrag(null);
+    setRawV(null);
     try { e?.currentTarget.releasePointerCapture(e.pointerId); } catch { /* capture already gone */ }
   };
 
-  const cur = dragV ?? kbV ?? marker ?? min;
+  const cur = rawV ?? kbV ?? marker ?? min;
   const markerHandlers = {
     onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
       if (disabled || e.button !== 0) return;
       e.stopPropagation(); // never a track seek
       e.currentTarget.setPointerCapture(e.pointerId);
       e.currentTarget.focus();
-      press.current = { x0: e.clientX, moved: false, touch: e.pointerType === "touch" };
+      const r = e.currentTarget.getBoundingClientRect();
+      // Keep the grab offset so an off-centre grab never jumps.
+      press.current = { x0: e.clientX, moved: false, touch: e.pointerType === "touch", offset: e.clientX - (r.left + r.width / 2), track: false };
     },
     onPointerMove: (e: PointerEvent<HTMLDivElement>) => {
       const p = press.current;
@@ -88,14 +106,21 @@ export function useScrub(o: UseScrubOptions) {
       if (!p.moved && Math.abs(e.clientX - p.x0) < DRAG_THRESHOLD) return;
       p.moved = true;
       setTouch(p.touch);
-      setDrag(snap(e.clientX));
+      dragTo(e.clientX, p.offset);
     },
-    onPointerUp: () => {
+    onPointerUp: (e: PointerEvent<HTMLDivElement>) => {
       const p = press.current;
+      if (p?.moved) dragTo(e.clientX, p.offset);
       const v = dragRef.current;
       press.current = null;
       setDrag(null);
-      if (p?.moved && v !== null) commitRef.current?.(v);
+      setRawV(null);
+      if (p?.moved && v !== null) {
+        // The label keeps describing the marker until the pointer moves again.
+        if (hoverOn && !p.touch) setHover({ value: v });
+        commitRef.current?.(v);
+        if (p.track) seekRef.current?.(v);
+      }
     },
     onPointerCancel: cancelPress,
     onLostPointerCapture: () => cancelPress(),
@@ -114,17 +139,31 @@ export function useScrub(o: UseScrubOptions) {
         if (v != null) commitRef.current?.(v);
         return;
       }
-      const big = Math.max(step, snapToStep((max - min) / 10, 0, max - min, step));
+      const big = Math.max(mStep, snapToStep((max - min) / 10, 0, max - min, mStep));
       const delta: Record<string, number> = {
-        ArrowLeft: -step * 5, ArrowDown: -step * 5, ArrowRight: step * 5, ArrowUp: step * 5,
+        ArrowLeft: -mStep * 5, ArrowDown: -mStep * 5, ArrowRight: mStep * 5, ArrowUp: mStep * 5,
         PageDown: -big, PageUp: big,
       };
       if (!(e.key in delta)) return;
       e.preventDefault();
-      const next = snapToStep(clamp((kbRef.current ?? marker ?? min) + delta[e.key], min, max), min, max, step);
+      const next = snapToStep(clamp((kbRef.current ?? marker ?? min) + delta[e.key], min, max), min, max, mStep);
       setKb(next);
       settle.schedule("marker", settleKb);
     },
+  };
+
+  // A press on the bare track: the marker jumps to the pointer and the same gesture goes on as a
+  // marker drag (capture moves to the handle). Returns false when there is no draggable marker.
+  const pressTrack = (e: PointerEvent<HTMLDivElement>): boolean => {
+    const h = e.currentTarget.querySelector<HTMLElement>("[data-marker-handle]");
+    if (!handleOn || !h) return false;
+    h.setPointerCapture(e.pointerId);
+    h.focus({ preventScroll: true });
+    const touch = e.pointerType === "touch";
+    press.current = { x0: e.clientX, moved: true, touch, offset: 0, track: true };
+    setTouch(touch);
+    dragTo(e.clientX, 0);
+    return true;
   };
 
   const label: ScrubLabel | null =
@@ -137,6 +176,7 @@ export function useScrub(o: UseScrubOptions) {
     label,
     dragging: dragV !== null,
     markerValue: cur,
-    handleOn: !!markerDraggable && marker != null,
+    handleOn,
+    pressTrack,
   };
 }

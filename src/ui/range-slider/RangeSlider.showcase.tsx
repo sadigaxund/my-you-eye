@@ -139,13 +139,15 @@ function SeekDemo() {
   const [v, setV] = useState<[number, number]>([20, 190]);
   const [head, setHead] = useState(65);
   const [last, setLast] = useState("nothing yet");
+  const [commits, setCommits] = useState(0);
   return (
     <div className="mx-auto flex flex-col gap-panel max-w-xl pt-8">
       <RangeSlider
         aria-label="Preview seek bar"
         min={0}
         max={220}
-        step={0.1}
+        step={1}
+        markerStep={0.1}
         value={v}
         onValueChange={setV}
         progress={head}
@@ -153,12 +155,12 @@ function SeekDemo() {
         marker={head}
         markerDraggable
         markerLabel="Playhead"
-        onMarkerCommit={(t) => { setHead(t); setLast(clock(t)); }}
+        onMarkerCommit={(t) => { setHead(t); setLast(clock(t)); setCommits((c) => c + 1); }}
         hoverValue={(t) => (t > 150 ? "not rendered" : null)}
         formatValue={clock}
         thumbLabels={["Cut start", "Cut end"]}
       />
-      <p className="text-sm text-muted font-mono tabular-nums">last seek: {last} (hover, click the track, drag the playhead, or focus it and use the arrow keys)</p>
+      <p className="text-sm text-muted font-mono tabular-nums">commits {commits} · last seek: {last} (hover, press the track and drag from there, grab the playhead anywhere, or focus it and use the arrow keys)</p>
     </div>
   );
 }
