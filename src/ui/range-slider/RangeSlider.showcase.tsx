@@ -78,6 +78,44 @@ function ProgressDemo() {
   );
 }
 
+function CategoryDemo() {
+  const [v, setV] = useState<[number, number]>([0, 600]);
+  return (
+    <div className="mx-auto flex flex-col gap-panel max-w-xl">
+      <RangeSlider
+        aria-label="Listening history"
+        min={0}
+        max={600}
+        value={v}
+        onValueChange={setV}
+        formatValue={clock}
+        overlays={[
+          { from: 0, to: 90, tone: "chart-1" },
+          { from: 90, to: 200, tone: "chart-2" },
+          { from: 200, to: 310, tone: "chart-3" },
+          { from: 310, to: 420, tone: "chart-4" },
+          { from: 420, to: 510, tone: "chart-5" },
+          { from: 510, to: 600, tone: "chart-6" },
+        ]}
+      />
+      <p className="text-sm text-muted">chart-1 to chart-8 give categories (versions, chapters, speakers) their own colour.</p>
+      <RangeSlider
+        aria-label="Speakers"
+        size="sm"
+        min={0}
+        max={600}
+        value={[0, 600]}
+        onValueChange={() => undefined}
+        overlays={[
+          { from: 0, to: 150, tone: "chart-7" },
+          { from: 150, to: 300, tone: "chart-8" },
+          { from: 300, to: 450, tone: "warning" },
+        ]}
+      />
+    </div>
+  );
+}
+
 function CommitDemo() {
   const [v, setV] = useState<[number, number]>([25, 75]);
   const [last, setLast] = useState("nothing yet");
@@ -188,6 +226,7 @@ const entry: ShowcaseEntry = {
       description: "Solid = played, tint = rendered, grey = pending. The spans outside the thumbs are dimmed.",
       render: () => <ProgressDemo />,
     },
+    { name: "Categorical overlays", description: "Overlay tones chart-1 to chart-8 reuse the chart palette.", render: () => <CategoryDemo /> },
     { name: "Commit event", description: "onValueCommit fires on release, or 300 ms after the last key.", render: () => <CommitDemo /> },
     {
       name: "Seek bar",

@@ -17,7 +17,11 @@ interface ScrubLayerProps {
   handleLabel: string;
   disabled: boolean;
   handleProps: HTMLAttributes<HTMLDivElement>;
+  /** Glide the handle between positions (off while it is pointer-dragged). */
+  glideHandle?: boolean;
 }
+
+const GLIDE_LEFT = "transition-[left] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none";
 
 /**
  * Decorative hover label + guide line, and the draggable marker handle. Rendered
@@ -25,7 +29,7 @@ interface ScrubLayerProps {
  * announced through the sliders' own aria-valuetext.
  */
 export function ScrubLayer({
-  min, max, label, format, dragging, marker, handle, handleValue, handleLabel, disabled, handleProps,
+  min, max, label, format, dragging, marker, handle, handleValue, handleLabel, disabled, handleProps, glideHandle = false,
 }: ScrubLayerProps) {
   const pct = label ? toPercent(label.value, min, max) : 0;
   const hp = toPercent(handleValue, min, max);
@@ -80,6 +84,7 @@ export function ScrubLayer({
           className={cn(
             "absolute top-1/2 z-0 h-5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg touch-none before:absolute before:-inset-x-3 before:-inset-y-1 before:content-[''] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
             disabled ? "pointer-events-none" : "cursor-grab active:cursor-grabbing",
+            glideHandle && GLIDE_LEFT,
           )}
           style={{ left: `${hp}%` }}
         />
