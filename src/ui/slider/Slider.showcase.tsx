@@ -87,6 +87,27 @@ function ResetDemo() {
   );
 }
 
+function FormRowsDemo() {
+  const [gate, setGate] = useState(0);
+  const [mix, setMix] = useState(100);
+  const [rate, setRate] = useState(1.25);
+  const [tilt, setTilt] = useState(-3);
+  return (
+    <div className="max-w-md mx-auto grid grid-cols-[6rem_1fr] items-center gap-x-stack gap-y-inline">
+      <span className="text-sm text-fg">Noise gate</span>
+      <Slider readout="inline" label="Noise gate" showValue min={0} max={10} step={1} value={gate} onValueChange={setGate} formatValue={(v) => (v === 0 ? "off" : `${v} dB`)} resetValue={0} />
+      <span className="text-sm text-fg">Dry/wet mix</span>
+      <Slider readout="inline" label="Dry/wet mix" showValue min={0} max={200} step={1} value={mix} onValueChange={setMix} formatValue={(v) => `${v} %`} resetValue={100} />
+      <span className="text-sm text-fg">Rate</span>
+      <Slider readout="inline" label="Rate" showValue min={0.5} max={2} step={0.05} value={rate} onValueChange={setRate} formatValue={speed} resetValue={1} />
+      <span className="text-sm text-fg">Tilt</span>
+      <Slider readout="inline" label="Tilt" showValue min={-12} max={12} step={1} value={tilt} onValueChange={setTilt} formatValue={db} resetValue={0} />
+      <span className="text-sm text-fg">Pan</span>
+      <Slider readout="inline" label="Pan" showValue min={-50} max={50} step={1} defaultValue={10} reserveResetSpace />
+    </div>
+  );
+}
+
 function StressDemo() {
   return (
     <div className="w-80 space-y-4">
@@ -103,6 +124,7 @@ function StressDemo() {
         reserveResetSpace
       />
       <Slider aria-label="No label, no readout" min={0} max={0} defaultValue={0} />
+      <Slider readout="inline" label="Inline stress" showValue min={0} max={10} step={1} defaultValue={4} formatValue={(v) => `${LONG_TOKEN}-${v}`} resetValue={0} />
     </div>
   );
 }
@@ -146,6 +168,11 @@ const entry: ShowcaseEntry = {
       name: "Reset",
       description: "resetValue adds a ghost reset button, disabled at the default; reserveResetSpace keeps rows aligned.",
       render: () => <ResetDemo />,
+    },
+    {
+      name: "Form rows",
+      description: "readout=\"inline\": track, fixed-width value and reset in one row, so a label | control grid lines up.",
+      render: () => <FormRowsDemo />,
     },
     {
       name: "Stress",
