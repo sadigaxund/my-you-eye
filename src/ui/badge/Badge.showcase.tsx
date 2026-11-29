@@ -76,7 +76,7 @@ const entry: ShowcaseEntry = {
       name: "Removable",
       description: "onRemove adds an x button (24px hit area, Tab reachable); the accessible name is \"Remove <label>\".",
       render: () => (
-        <div className="flex flex-col items-center gap-4">
+        <div className="flex flex-col items-center gap-3">
           <FilterPillsDemo />
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Badge variant="neutral" onRemove={() => {}}>Neutral</Badge>
@@ -91,6 +91,8 @@ const entry: ShowcaseEntry = {
             <Badge variant="success" tone="soft" onRemove={() => {}}>Success</Badge>
             <Badge variant="warning" tone="soft" onRemove={() => {}}>Warning</Badge>
             <Badge variant="danger" tone="soft" onRemove={() => {}}>Danger</Badge>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <Badge size="sm" variant="primary" tone="soft" onRemove={() => {}}>Small</Badge>
             <Badge variant="primary" tone="soft" onRemove={() => {}} removeLabel="Remove Bass boost">
               <em>Bass</em> +3 dB
@@ -101,20 +103,24 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Stress",
-      description: "A 220-character token and a long label inside a w-80 box, removable, plus a removable badge in a narrow cell.",
+      description: "A 220-character token, a long label, a zero state and a narrow table cell, all inside a w-80 box.",
       render: () => (
-        <div className="mx-auto flex w-80 flex-col items-start gap-2">
-          <Badge variant="primary" tone="soft" onRemove={() => {}}>
-            Supercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocious
-          </Badge>
-          <Badge variant="neutral" onRemove={() => {}}>A very long realistic filter label that has to wrap inside its container</Badge>
-          <Badge variant="danger" onRemove={() => {}}>Viewer</Badge>
+        <div className="mx-auto flex w-80 flex-col items-start gap-3">
+          <div className="flex w-full flex-col items-start gap-2">
+            <Badge variant="primary" tone="soft" onRemove={() => {}}>
+              Supercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocious
+            </Badge>
+            <Badge variant="neutral" onRemove={() => {}}>A very long realistic filter label that has to wrap inside its container</Badge>
+            <Badge variant="neutral" size="sm">Supercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocious</Badge>
+            <Badge variant="danger" onRemove={() => {}}>Viewer</Badge>
+          </div>
+          <p className="text-xs text-muted">Zero state: with no badges, show a plain note instead (see Removable).</p>
           <DataTable
             columns={[{ key: "name", header: "Name" }]}
             rows={[{ name: "Ada Lovelace" }, { name: "Grace Hopper" }]}
             rowKey={(row) => String(row.name)}
             actionsHeader="Filter"
-            actionsWidth="30%"
+            actionsWidth="45%"
             renderActions={(row) => (
               <Badge variant="primary" tone="soft" onRemove={() => {}} removeLabel={`Remove filter for ${row.name}`}>
                 Viewer
