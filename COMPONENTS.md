@@ -1262,7 +1262,8 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \|
 | `progress?` | `number \| null` | Progress mode: solid "played" layer, in slider units. null = none. |
 | `buffered?` | `number \| null` | Progress mode: tinted "loaded/rendered" layer, in slider units. null = none. |
 | `hoverValue?` | `boolean \| ((value: number) => string \| null)` | Mouse/pen hover label above a guide line. |
-| `markerDraggable?` | `boolean` | The `marker` becomes a draggable, keyboard-operable handle; release/Enter/idle calls `onMarkerCommit`. |
+| `markerDraggable?` | `boolean` | The `marker` becomes a draggable, keyboard-operable handle (press-and-drag works from anywhere on the track); release/Enter/idle calls `onMarkerCommit`, once per gesture. |
+| `markerStep?` | `number` | Step of the draggable marker (snapping, keys, its label). |
 | `onMarkerCommit?` | `(value: number) => void` | — |
 | `markerLabel?` | `string` | Accessible name of the draggable marker. |
 | `formatValue?` | `(value: number) => string` | Used for aria-valuetext. |

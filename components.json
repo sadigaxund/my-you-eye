@@ -5014,7 +5014,12 @@
         "markerDraggable": {
           "type": "boolean",
           "optional": true,
-          "doc": "The `marker` becomes a draggable, keyboard-operable handle; release/Enter/idle calls `onMarkerCommit`."
+          "doc": "The `marker` becomes a draggable, keyboard-operable handle (press-and-drag works from anywhere on the track); release/Enter/idle calls `onMarkerCommit`, once per gesture."
+        },
+        "markerStep": {
+          "type": "number",
+          "optional": true,
+          "doc": "Step of the draggable marker (snapping, keys, its label)."
         },
         "onMarkerCommit": {
           "type": "(value: number) => void",

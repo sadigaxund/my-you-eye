@@ -15,6 +15,7 @@ All notable changes to this project are documented here.
 - **MediaRow `playing="paused"`** — the playing glyph frozen, for a loaded but paused track (#108).
 - **Badge `onRemove` / `removeLabel`** — removable chip with a 24px remove target, Tab-reachable (#102).
 - **Tabs** — `TabsTrigger` `trailing` slot (a sibling of the trigger, so it can hold a button or Switch) and `TabsList` `scrollable` (horizontal-only scroll that keeps the active underline visible) (#103).
+- **RangeSlider `markerStep`** — the draggable marker can snap and step finer than the range ends (defaults to `step`) (#110).
 - **SegmentedControl `fullWidth`** — equal-width segments that fill the container (#107).
 
 ### Changed
@@ -23,6 +24,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 - **Slider in Firefox** — thumb and track are styled (`::-moz-range-*`) to match Chromium (#105); `step="any"` is no longer turned into `NaN`; an uncontrolled `showValue` slider shows its real value instead of 0.
+- **RangeSlider draggable marker** — pressing the bare track moves the marker to the pointer and continues as a drag (`onMarkerCommit`, and `onSeek` if passed, fire once on release instead of on press); grabbing it off-centre no longer jumps; the label shows the marker's own value during and right after a drag; the marker follows the pointer smoothly and glides between positions like the thumbs (#110).
 - **DropdownSubmenuTrigger** spaces its icon from its label like `DropdownMenuItem` (#98).
 
 ## [2026.11.3] - 2026-11-28
