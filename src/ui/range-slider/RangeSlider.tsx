@@ -21,7 +21,7 @@ const rangeSliderVariants = cva("relative flex w-full select-none items-center",
   defaultVariants: { size: "md", disabled: false },
 });
 
-const trackVariants = cva("absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-full bg-secondary", {
+export const trackVariants = cva("absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-full bg-secondary", {
   variants: { size: { sm: "h-1", md: "h-2" } },
   defaultVariants: { size: "md" },
 });

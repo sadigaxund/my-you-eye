@@ -7,6 +7,15 @@ const overlayTone = {
   warning: "bg-warning/45",
   danger: "bg-danger/40",
   primary: "bg-primary/30",
+  // Categorical palette (same hues as the charts). Literal classes so Tailwind emits them.
+  "chart-1": "bg-chart-1/80",
+  "chart-2": "bg-chart-2/80",
+  "chart-3": "bg-chart-3/80",
+  "chart-4": "bg-chart-4/80",
+  "chart-5": "bg-chart-5/80",
+  "chart-6": "bg-chart-6/80",
+  "chart-7": "bg-chart-7/80",
+  "chart-8": "bg-chart-8/80",
 } as const;
 
 export interface RangeSliderOverlay {
@@ -27,13 +36,16 @@ interface TrackLayersProps {
   progressMode: boolean;
   /** Animate position changes (off while a thumb is pointer-dragged, so it tracks the cursor 1:1). */
   glide?: boolean;
+  /** Also glide the played/buffered fills when their value changes (single-value seek bars). */
+  glideFill?: boolean;
 }
 
 /** Everything painted inside the track: range fill (or progress layers), then overlays. */
 // Non-drag moves (keys, track clicks, the settle after a drag) glide between snapped positions.
+const GLIDE_WIDTH = "transition-[width] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none";
 const GLIDE = "transition-[left,width] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none";
 
-export function TrackLayers({ min, max, a, b, overlays, progress, buffered, progressMode, glide = false }: TrackLayersProps) {
+export function TrackLayers({ min, max, a, b, overlays, progress, buffered, progressMode, glide = false, glideFill = false }: TrackLayersProps) {
   const pa = toPercent(a, min, max);
   const pb = toPercent(b, min, max);
   return (
@@ -41,10 +53,10 @@ export function TrackLayers({ min, max, a, b, overlays, progress, buffered, prog
       {progressMode ? (
         <>
           {buffered != null && buffered > min && (
-            <div data-layer="buffered" className="absolute inset-y-0 start-0 bg-primary/35" style={{ width: `${toPercent(buffered, min, max)}%` }} />
+            <div data-layer="buffered" className={cn("absolute inset-y-0 start-0 bg-primary/35", glideFill && GLIDE_WIDTH)} style={{ width: `${toPercent(buffered, min, max)}%` }} />
           )}
           {progress != null && progress > min && (
-            <div data-layer="progress" className="absolute inset-y-0 start-0 bg-primary" style={{ width: `${toPercent(progress, min, max)}%` }} />
+            <div data-layer="progress" className={cn("absolute inset-y-0 start-0 bg-primary", glideFill && GLIDE_WIDTH)} style={{ width: `${toPercent(progress, min, max)}%` }} />
           )}
           <div data-layer="dim" className={cn("absolute inset-y-0 start-0 bg-bg/55", glide && GLIDE)} style={{ width: `${pa}%` }} />
           <div data-layer="dim" className={cn("absolute inset-y-0 end-0 bg-bg/55", glide && GLIDE)} style={{ width: `${100 - pb}%` }} />
