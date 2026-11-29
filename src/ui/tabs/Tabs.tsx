@@ -12,6 +12,9 @@ const TabsVariantContext = createContext<TabsVariant>("underline");
 // can scroll itself into view inside the list (horizontal only).
 const TabsScrollableContext = createContext(false);
 
+// TabsList `triggerMaxWidth`: the default label cap for every trigger in the list.
+const TabsMaxWidthContext = createContext<string | undefined>(undefined);
+
 const tabsListVariants = cva("inline-flex items-center", {
   variants: {
     variant: {
@@ -74,6 +77,11 @@ export interface TabsListProps
    *  active underline fully visible. Scrollbar is hidden. The active tab is kept in view
    *  on keyboard focus. Default false. */
   scrollable?: boolean;
+  /** Optional cap on every trigger's label width (any CSS length, e.g. "8rem"). A longer label
+   *  truncates with an ellipsis and shows the full text on hover (`title`); the accessible name
+   *  stays the full label and a `trailing` slot stays visible. A trigger's own `labelMaxWidth`
+   *  wins. Default: no cap. */
+  triggerMaxWidth?: string;
 }
 export interface TabsTriggerProps
   extends React.ComponentPropsWithoutRef<typeof Trigger>,
@@ -83,6 +91,10 @@ export interface TabsTriggerProps
    *  Switch without nesting interactive elements; it is reachable by Tab, arrow keys still
    *  rove between triggers. The trigger reserves room for it. */
   trailing?: ReactNode;
+  /** Cap this trigger's label width (any CSS length). Truncates with an ellipsis; the full text
+   *  goes in `title` when the label is a plain string. Overrides the list's `triggerMaxWidth`.
+   *  Default: no cap. */
+  labelMaxWidth?: string;
 }
 export type TabsContentProps = React.ComponentPropsWithoutRef<typeof Content> &
   VariantProps<typeof tabsContentVariants>;
@@ -97,11 +109,12 @@ const Tabs = forwardRef<React.ComponentRef<typeof Root>, TabsProps>(
 Tabs.displayName = "Tabs";
 
 const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
-  ({ className, variant: explicitVariant, scrollable = false, ...props }, ref) => {
+  ({ className, variant: explicitVariant, scrollable = false, triggerMaxWidth, ...props }, ref) => {
     const ctxVariant = useContext(TabsVariantContext);
     const variant = explicitVariant ?? ctxVariant;
     return (
       <TabsScrollableContext.Provider value={scrollable}>
+       <TabsMaxWidthContext.Provider value={triggerMaxWidth}>
         <List
           ref={ref}
           className={cn(
@@ -115,6 +128,7 @@ const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
           )}
           {...props}
         />
+       </TabsMaxWidthContext.Provider>
       </TabsScrollableContext.Provider>
     );
   },
@@ -132,8 +146,10 @@ function revealInList(el: HTMLElement) {
 }
 
 const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerProps>(
-  ({ className, variant: explicitVariant, onFocus, trailing, ...props }, ref) => {
+  ({ className, variant: explicitVariant, onFocus, trailing, labelMaxWidth, children, ...props }, ref) => {
     const ctxVariant = useContext(TabsVariantContext);
+    const listMax = useContext(TabsMaxWidthContext);
+    const maxWidth = labelMaxWidth ?? listMax;
     const scrollable = useContext(TabsScrollableContext);
     const variant = explicitVariant ?? ctxVariant;
     const wrapRef = useRef<HTMLSpanElement>(null);
@@ -156,6 +172,7 @@ const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerPr
         ref={ref}
         className={cn(
           tabsTriggerVariants({ variant }),
+          maxWidth && scrollable && "shrink-0",
           hasTrailing && "pe-[calc(var(--tab-trailing-w,0px)+var(--spacing)*3.5)]",
           className,
         )}
@@ -170,13 +187,22 @@ const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerPr
           onFocus?.(e);
         }}
         {...props}
-      />
+      >
+        {maxWidth ? (
+          // Capped label: truncate inside the caller's max width; full text in title.
+          <span className="min-w-0 truncate" style={{ maxWidth }} title={typeof children === "string" ? children : undefined}>
+            {children}
+          </span>
+        ) : (
+          children
+        )}
+      </Trigger>
     );
     if (!hasTrailing) return trigger;
     return (
       // relative wrapper = containing block for the trailing slot; no z-index of its own so the
       // filing trigger's stacking order is unchanged. Trailing sits above the trigger (z-30).
-      <span ref={wrapRef} data-tab-wrapper="" className={cn("relative inline-flex", variant === "filing" && "shrink-0")}>
+      <span ref={wrapRef} data-tab-wrapper="" className={cn("relative inline-flex", (variant === "filing" || (maxWidth && scrollable)) && "shrink-0")}>
         {trigger}
         <span ref={trailRef} className="absolute inset-y-0 end-2 z-30 flex items-center">
           {trailing}
