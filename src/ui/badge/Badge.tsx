@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import type { HTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { Button } from "../button";
 
 const badgeVariants = cva(
   // Density tokens (AGENTS.md §7 / Phase 3): min-height + vertical padding
@@ -84,12 +85,50 @@ const badgeVariants = cva(
 
 export interface BadgeProps
   extends HTMLAttributes<HTMLSpanElement>,
-    VariantProps<typeof badgeVariants> {}
+    VariantProps<typeof badgeVariants> {
+  /** Makes the badge a removable chip: the label plus a small x button with a 24px hit area
+   *  (the badge's visual size is unchanged). The button is keyboard reachable (Tab). Without
+   *  it, Badge renders exactly as before. */
+  onRemove?: () => void;
+  /** Accessible name of the x button. Defaults to "Remove <label>" when `children` is a string
+   *  or number; pass it explicitly whenever `children` is any other node (it falls back to a
+   *  bare "Remove" and warns in development). Only used with `onRemove`. */
+  removeLabel?: string;
+}
+
+// Hit area: the visible button stays 20px; a 24px ::after square (centred) is the target.
+// Root drops overflow-hidden when removable (it would clip the hit area / focus ring), so the
+// label span carries the same containment instead. Negative y margins keep the height at the
+// chip's min-h; text-inherit + a currentColor hover tint work on every variant and tone.
+const REMOVE_BUTTON =
+  "relative -my-1 -me-1.5 shrink-0 text-inherit hover:bg-current/15 after:absolute after:start-1/2 after:top-1/2 after:size-6 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']";
 
 const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ className, variant, tone, size, ...props }, ref) => (
-    <span ref={ref} className={cn(badgeVariants({ variant, tone, size }), className)} {...props} />
-  ),
+  ({ className, variant, tone, size, onRemove, removeLabel, children, ...props }, ref) => {
+    if (!onRemove) {
+      return (
+        <span ref={ref} className={cn(badgeVariants({ variant, tone, size }), className)} {...props}>
+          {children}
+        </span>
+      );
+    }
+    const text = typeof children === "string" || typeof children === "number" ? String(children) : undefined;
+    const name = removeLabel ?? (text !== undefined ? `Remove ${text}` : "Remove");
+    if (import.meta.env?.DEV && removeLabel === undefined && text === undefined) {
+      console.warn("Badge: pass removeLabel when children is not a string and onRemove is set.");
+    }
+    return (
+      <span ref={ref} className={cn(badgeVariants({ variant, tone, size }), "gap-1 overflow-visible", className)} {...props}>
+        {/* Text slot strategy: wrap-anywhere inside the capped label; min-w-0 lets it shrink. */}
+        <span className="min-w-0 overflow-hidden wrap-anywhere">{children}</span>
+        <Button type="button" variant="ghost" size="xs" aria-label={name} className={REMOVE_BUTTON} onClick={onRemove}>
+          <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round">
+            <path d="M1 1l6 6M7 1l-6 6" />
+          </svg>
+        </Button>
+      </span>
+    );
+  },
 );
 Badge.displayName = "Badge";
 
