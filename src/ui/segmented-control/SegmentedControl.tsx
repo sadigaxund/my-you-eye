@@ -43,8 +43,8 @@ const ICON_ONLY_ICON = {
 const segmentedSegmentVariants = cva(
   // Native <input type="radio"> inside the label carries the semantics and
   // the radiogroup's arrow-key model; the visible segment is this label,
-  // which rings via focus-within when the hidden radio takes focus.
-  "inline-flex h-full cursor-pointer select-none items-center justify-center rounded-[calc(var(--radius-ui)-3px)] px-2 text-sm text-muted transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-ring-within hover:text-fg focus-within:ring-[length:var(--focus-ring-width)] focus-within:ring-ring focus-within:ring-inset",
+  // which rings (thin, inset) only on keyboard focus (:focus-visible) of the hidden radio.
+  "inline-flex h-full cursor-pointer select-none items-center justify-center rounded-[calc(var(--radius-ui)-3px)] px-2 text-sm text-muted transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-ring-visible-within hover:text-fg has-[:focus-visible]:ring-[length:var(--focus-ring-width-thin)] has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-inset",
   {
     variants: {
       size: {
@@ -157,14 +157,14 @@ function SegmentedControlInner<T extends string>(
             {!iconOnly &&
               (segmentMaxWidth ? (
                 // Capped label: truncate inside the caller's max width; full text in title.
-                <span className="min-w-0 truncate whitespace-nowrap" style={{ maxWidth: segmentMaxWidth }} title={option.label}>
+                <span className="min-w-0 truncate whitespace-nowrap text-trim" style={{ maxWidth: segmentMaxWidth }} title={option.label}>
                   {option.label}
                 </span>
               ) : fullWidth ? (
                 // Full-width: the label truncates inside its equal share of the row.
-                <span className="min-w-0 truncate whitespace-nowrap" title={option.label}>{option.label}</span>
+                <span className="min-w-0 truncate whitespace-nowrap text-trim" title={option.label}>{option.label}</span>
               ) : (
-                <span className="whitespace-nowrap">{option.label}</span>
+                <span className="whitespace-nowrap text-trim">{option.label}</span>
               ))}
           </label>
         );
