@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.11.4] - 2026-11-29
+
 ### Added
 - **SeekBar** — single-value seek bar with RangeSlider's media look: played and buffered fills, playhead, hover time label. While scrubbing, the playhead and fill follow the pointer smoothly; `onValueCommit` fires once on release and once per keyboard step (#100).
 - **Inset label** — `label` + `labelPlacement="inset"` on `Input`, `TagInput` and `AutocompleteInput`: a two-line field with a small muted label above the value. It is a real `<label for>`, the same height in all three fields, and focus, invalid and disabled styles cover the whole box. `FormField layout="inset"` passes it through. New tokens `--height-field-inset-sm/md/line` (#96).
