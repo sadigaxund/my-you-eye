@@ -41,7 +41,7 @@ function PublishFlow({ variant = "markers" }: { variant?: "markers" | "segmented
   };
 
   return (
-    <Stepper steps={publishSteps} current={current} onCurrentChange={setCurrent} completed={completed}>
+    <Stepper steps={publishSteps} current={current} onCurrentChange={setCurrent} completed={completed} stablePanels>
       <StepperList variant={variant} />
       <StepperPanel step="mode">
         <StepperPanelTitle>Mode</StepperPanelTitle>

@@ -25,7 +25,7 @@ function HorizontalDemo() {
   };
 
   return (
-    <Stepper steps={horizontalSteps} current={current} onCurrentChange={setCurrent} completed={completed}>
+    <Stepper steps={horizontalSteps} current={current} onCurrentChange={setCurrent} completed={completed} stablePanels>
       <StepperList />
       <StepperPanel step="destination">
         <StepperPanelTitle>Destination</StepperPanelTitle>
@@ -53,7 +53,7 @@ function HorizontalDemo() {
 
 const verticalSteps: readonly StepperStep[] = [
   { id: "intro", label: "Welcome", description: "What this sets up" },
-  { id: "vault", label: "Vault location" },
+  { id: "vault", label: "Vault location", description: "Synced to your other devices" },
   { id: "done", label: "Done", terminal: true },
 ];
 
@@ -75,6 +75,7 @@ function VerticalDemo() {
       onCurrentChange={setCurrent}
       completed={completed}
       orientation="vertical"
+      stablePanels
     >
       <StepperList />
       <StepperPanel step="intro">
@@ -103,7 +104,7 @@ const errorSteps: readonly StepperStep[] = [
 function ErrorOptionalDemo() {
   const [current, setCurrent] = useState("destination");
   return (
-    <Stepper steps={errorSteps} current={current} onCurrentChange={setCurrent}>
+    <Stepper steps={errorSteps} current={current} onCurrentChange={setCurrent} stablePanels>
       <StepperList />
       <StepperPanel step="destination">
         <StepperPanelTitle>Destination</StepperPanelTitle>
@@ -163,7 +164,7 @@ function SegmentedDemo() {
   const [current, setCurrent] = useState("audience");
   const completed = new Set(["mode"]);
   return (
-    <Stepper steps={segmentedSteps} current={current} onCurrentChange={setCurrent} completed={completed}>
+    <Stepper steps={segmentedSteps} current={current} onCurrentChange={setCurrent} completed={completed} stablePanels>
       <StepperList variant="segmented" />
       <StepperPanel step="mode">
         <StepperPanelTitle>Mode</StepperPanelTitle>
@@ -193,6 +194,12 @@ const stressSteps: readonly StepperStep[] = [
   { id: "three", label: "Review" },
 ];
 
+const longDescriptionSteps: readonly StepperStep[] = [
+  { id: "one", label: "Destination", description: "Pick the bucket, region and credentials this export writes to, then confirm the retention policy that applies to nightly runs" },
+  { id: "two", label: "Review", description: "Short hint" },
+  { id: "three", label: longToken, description: longToken },
+];
+
 function StressDemo() {
   const [current, setCurrent] = useState("one");
   const [empty, setEmpty] = useState("none");
@@ -212,6 +219,11 @@ function StressDemo() {
       <div className="w-80">
         <Stepper steps={stressSteps} orientation="vertical" current={current} onCurrentChange={setCurrent} completed={completed}>
           <StepperList stepMaxWidth="10rem" />
+        </Stepper>
+      </div>
+      <div className="w-80">
+        <Stepper steps={longDescriptionSteps} orientation="vertical" current={current} onCurrentChange={setCurrent} completed={completed}>
+          <StepperList />
         </Stepper>
       </div>
       <div className="w-80">

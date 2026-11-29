@@ -37,8 +37,10 @@ const StepperActions = forwardRef<HTMLDivElement, StepperActionsProps>(
       if (previous) go(previous.id);
     });
 
+    const label = nextLabel ?? (isLast || isTerminal ? doneLabel : "Continue");
+
     return (
-      <div ref={ref} className={cn("flex items-center justify-end gap-inline", orientation === "vertical" && "basis-full", className)} {...rest}>
+      <div ref={ref} className={cn("flex items-center justify-end gap-inline", orientation === "vertical" && "col-span-full basis-full", className)} {...rest}>
         {showBack && (
           <Button variant="ghost" onClick={handleBack} disabled={busy}>
             {backLabel}
@@ -51,7 +53,13 @@ const StepperActions = forwardRef<HTMLDivElement, StepperActionsProps>(
             loading={busy}
             disabled={nextDisabled || Boolean(currentStep.error)}
           >
-            {nextLabel ?? (isLast || isTerminal ? doneLabel : "Continue")}
+            {/* Reserve the width of the widest label so the button never
+                resizes (and the right-aligned row never shifts) between steps. */}
+            <span className="grid">
+              <span className="col-start-1 row-start-1">{label}</span>
+              <span aria-hidden="true" className="invisible col-start-1 row-start-1">{nextLabel ?? "Continue"}</span>
+              <span aria-hidden="true" className="invisible col-start-1 row-start-1">{doneLabel}</span>
+            </span>
           </Button>
         )}
       </div>

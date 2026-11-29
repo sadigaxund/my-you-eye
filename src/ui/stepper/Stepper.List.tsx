@@ -62,7 +62,7 @@ const StepperList = forwardRef<HTMLOListElement, StepperListProps>(
         ref={ref}
         aria-label={ariaLabel}
         className={cn(
-          orientation === "vertical" ? "flex shrink-0 flex-col" : "flex w-full items-start",
+          orientation === "vertical" ? "flex max-w-stepper-rail shrink-0 flex-col" : "flex w-full items-start justify-center",
           className,
         )}
         {...rest}
@@ -121,14 +121,14 @@ const StepperList = forwardRef<HTMLOListElement, StepperListProps>(
             // (hidden at the two outer ends); the half between step i-1 and i
             // is painted "done" when step i-1 is completed.
             return (
-              <li key={step.id} className="min-w-0 flex-1">
+              <li key={step.id} className="min-w-0 max-w-stepper-step flex-1">
                 <button
                   type="button"
                   onClick={() => go(step.id)}
                   disabled={locked}
                   aria-disabled={locked || undefined}
                   aria-current={isCurrent ? "step" : undefined}
-                  className={cn("flex w-full flex-col items-center gap-tight", buttonClass)}
+                  className={cn("flex w-full flex-col items-center gap-tight px-tight", buttonClass)}
                 >
                   <span className="flex w-full items-center">
                     <span aria-hidden="true" className={cn("h-px flex-1", previousCompleted ? "bg-primary" : "bg-border", isFirstItem && "invisible")} />
@@ -141,24 +141,26 @@ const StepperList = forwardRef<HTMLOListElement, StepperListProps>(
             );
           }
 
-          // Vertical: marker left, label right, a fixed connector stub under
-          // the marker (ml-3 = half the size-6 marker) — a column flex item
-          // has no free height for a flex-1 connector to grow into.
+          // Vertical: marker left, label right. The connector is absolutely
+          // positioned from the marker's bottom edge (top-6 = size-6) to the
+          // li's bottom, and the button carries the inter-step padding, so the
+          // line spans the whole step (description / error rows included) and
+          // meets the next marker whatever the text height.
           return (
-            <li key={step.id} className="flex flex-col">
+            <li key={step.id} className="relative">
               <button
                 type="button"
                 onClick={() => go(step.id)}
                 disabled={locked}
                 aria-disabled={locked || undefined}
                 aria-current={isCurrent ? "step" : undefined}
-                className={cn("flex items-start gap-inline text-left", buttonClass)}
+                className={cn("flex w-full items-start gap-inline text-start", !isLastItem && "pb-panel-lg", buttonClass)}
               >
                 {marker}
                 {text}
               </button>
               {!isLastItem && (
-                <span aria-hidden="true" className={cn("my-1 ml-3 h-4 w-px", isCompleted ? "bg-primary" : "bg-border")} />
+                <span aria-hidden="true" className={cn("absolute bottom-0 start-3 top-6 w-px", isCompleted ? "bg-primary" : "bg-border")} />
               )}
             </li>
           );
