@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.11.5] - 2026-11-29
+
 ### Added
 - **Slider `readout="inline"`** — the value and reset button sit beside the track in one row, for label | control form grids. `readoutWidth` (default token `--spacing-slider-readout`) fixes the value column so a stack of sliders keeps equal tracks; long values truncate with the full text on hover (#112).
 - **SeekBar `keyStep` / `pageStep`** — arrow and Page keys move by their own exact deltas (defaults: `step` and 10% of the range), independent of the scrub `step` (#113).
