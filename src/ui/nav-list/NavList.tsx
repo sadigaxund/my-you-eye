@@ -7,6 +7,7 @@ export type NavListOrientation = "vertical" | "horizontal";
 
 interface NavListContextValue {
   orientation: NavListOrientation;
+  itemMaxWidth?: string;
 }
 
 const NavListContext = createContext<NavListContextValue>({ orientation: "vertical" });
@@ -19,6 +20,10 @@ export interface NavListProps extends HTMLAttributes<HTMLElement> {
   /** Vertical (default) or horizontal row of items. Drives layout, the
    * roving-tabindex arrow-key axis, and the accent-bar edge on items. */
   orientation?: NavListOrientation;
+  /** Optional cap on every item's label width (any CSS length, e.g. "10rem"). A longer label
+   *  truncates with an ellipsis and shows the full text on hover (`title`) instead of wrapping.
+   *  An item's own `labelMaxWidth` wins. Default: no cap. */
+  itemMaxWidth?: string;
   /** Encouraged: identifies the landmark, e.g. "Settings" or "Table of
    * contents", since a bare `<nav>` is otherwise indistinguishable to
    * assistive tech from any other nav region on the page. */
@@ -42,7 +47,7 @@ export interface NavListProps extends HTMLAttributes<HTMLElement> {
  * already current, so the list always has exactly one tab stop.
  */
 const NavList = forwardRef<HTMLElement, NavListProps>(
-  ({ orientation = "vertical", children, onKeyDown, ...props }, ref) => {
+  ({ orientation = "vertical", itemMaxWidth, children, onKeyDown, ...props }, ref) => {
     const listRef = useRef<HTMLUListElement>(null);
     const handleKeyDown = createRovingKeyDownHandler(orientation);
 
@@ -52,7 +57,7 @@ const NavList = forwardRef<HTMLElement, NavListProps>(
 
     return (
       <nav ref={ref} data-orientation={orientation} {...props}>
-        <NavListContext.Provider value={{ orientation }}>
+        <NavListContext.Provider value={{ orientation, itemMaxWidth }}>
           <ul
             ref={listRef}
             role="list"

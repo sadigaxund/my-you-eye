@@ -169,6 +169,27 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    {
+      name: "Stress",
+      description: "Long labels wrap by default; itemMaxWidth truncates them to one line (full text on hover). Empty list; inside w-80.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-6">
+          <NavList aria-label="Wrapping">
+            <NavListItem current>A very long realistic section name for the stress demo that keeps going</NavListItem>
+            <NavListItem>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</NavListItem>
+          </NavList>
+          <NavList aria-label="Capped" itemMaxWidth="12rem">
+            <NavListItem current>A very long realistic section name for the stress demo that keeps going</NavListItem>
+            <NavListItem labelMaxWidth="6rem">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</NavListItem>
+          </NavList>
+          <NavList aria-label="Capped row" orientation="horizontal" itemMaxWidth="6rem">
+            <NavListItem current>A very long realistic section name</NavListItem>
+            <NavListItem>Files</NavListItem>
+          </NavList>
+          <NavList aria-label="Empty" />
+        </div>
+      ),
+    },
   ],
 };
 export default entry;
