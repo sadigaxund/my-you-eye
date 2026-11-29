@@ -227,6 +227,21 @@
   /* MediaCard coverBadge on a circle cover: (1 - 1/sqrt(2)) / 2 of the cover size in from the
      corner, i.e. the 45-degree point of the circle edge (the badge's outer corner is anchored on it). */
   --spacing-cover-badge-circle: 14.6%;
+  /* MediaCard coverBadgePlacement: ring cut-out width around an edge/tab chip, how far a square
+     cover's edge chip overhangs the corner, and the extra room the card reserves beside the cover
+     for a chip that hangs past its edge (half the chip height + ring). */
+  --spacing-cover-badge-ring: 0.15625rem;
+  --spacing-cover-badge-overhang: 0.375rem;
+  --spacing-cover-badge-reserve: 0.5rem;
+  /* Circle edge chip: its outer end sits this far past the 45-degree point (about half a chip
+     height), so the chip is centred on the point at normal widths and a wide one grows inward
+     instead of leaving the card's box. */
+  --spacing-cover-badge-edge-reach: 0.6875rem;
+  /* MediaCard coverBadgePlacement="scrim": label colour on the always-dark scrim (--shadow-scrim).
+     Fixed and theme-invariant like the scrim itself: the label is painted over artwork, never
+     over a themed surface. Not "color-" prefixed, so themes need not redefine it. */
+  --cover-scrim-fg: oklch(0.985 0 0);
+  --cover-scrim-strength: 85%;
   --spacing-progress-halo-outset: 0.1875rem;
   --progress-ring-thin-stroke: 1.5px;
   /* CellType thumbnail size for `compact` contexts — sized to fit inside a

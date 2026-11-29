@@ -1,7 +1,6 @@
 import type { ShowcaseEntry } from "../../../showcase/types";
 import { Badge } from "../../badge";
 import { Button } from "../../button";
-import { MediaGrid } from "../media-grid";
 import { MediaCard } from ".";
 
 const cover = (a: string, b: string): string =>
@@ -28,88 +27,147 @@ const entry: ShowcaseEntry = {
     {
       name: "Albums grid",
       render: () => (
-        <MediaGrid>
+        <div className="mx-auto grid w-fit grid-cols-4 gap-x-2 [&>*]:w-36">
           <MediaCard title="Hurry Up, We're Dreaming" subtitle="M83 · 2011" cover={COVER_A} onSelect={() => {}} />
           <MediaCard title="xx" subtitle="The xx · 2009" cover={COVER_B} active onSelect={() => {}} />
           <MediaCard title="Drukqs" subtitle="Aphex Twin · 2001" cover={COVER_C} onSelect={() => {}} />
           <MediaCard title="Static tile" subtitle="No onSelect" cover={COVER_B} />
-        </MediaGrid>
+        </div>
       ),
     },
     {
       name: "Artists",
       render: () => (
-        <MediaGrid>
+        <div className="mx-auto grid w-fit grid-cols-2 gap-x-2 [&>*]:w-36">
           <MediaCard shape="circle" title="Daft Punk" subtitle="12 albums" cover={COVER_B} onSelect={() => {}} />
           <MediaCard shape="circle" title="Burial" subtitle="3 albums" cover={COVER_A} onSelect={() => {}} />
-        </MediaGrid>
+        </div>
       ),
     },
     {
       name: "With play overlay",
       description: "The overlay action shows on hover and keyboard focus, always on touch; it never selects the card.",
       render: () => (
-        <MediaGrid>
+        <div className="mx-auto grid w-fit grid-cols-2 gap-x-2 [&>*]:w-36">
           <MediaCard title="Midnight City" subtitle="M83" cover={COVER_A} onSelect={() => {}}
             overlayAction={<Button size="icon" variant="primary" aria-label="Play Midnight City">{PlayIcon}</Button>} />
           <MediaCard title="Intro" subtitle="The xx" cover={COVER_B} onSelect={() => {}}
             overlayAction={<Button size="icon" variant="primary" aria-label="Play Intro">{PlayIcon}</Button>} />
-        </MediaGrid>
+        </div>
       ),
     },
     {
-      name: "Cover badge",
-      description: "Always visible, bottom-end of the cover; on a circle it sits on the circle edge.",
+      name: "Cover badge: tab",
+      description: "Default. Centred on the bottom edge, half over the cover, cut out by a ring; same rule on both shapes.",
       render: () => (
-        <MediaGrid>
-          <MediaCard title="Hurry Up, We're Dreaming" subtitle="Album" cover={COVER_A} onSelect={() => {}}
-            coverBadge={<Badge variant="primary" tone="solid">12</Badge>} />
-          <MediaCard title="Drukqs" subtitle="Album" cover={COVER_C} onSelect={() => {}}
-            coverBadge={<Badge variant="success" tone="solid">New</Badge>} />
-          <MediaCard shape="circle" title="Daft Punk" subtitle="Artist" cover={COVER_B} onSelect={() => {}}
-            coverBadge={<Badge variant="primary" tone="solid">8</Badge>} />
-          <MediaCard shape="circle" title="Burial" subtitle="Artist" cover={COVER_A} onSelect={() => {}}
-            coverBadge={<Badge variant="success" tone="solid">New</Badge>} />
-        </MediaGrid>
+        <div className="mx-auto grid w-fit grid-cols-4 gap-x-2 gap-y-4 [&>*]:w-32">
+          <MediaCard title="Kind of Blue" subtitle="Album" cover={COVER_A} onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">12</Badge>} />
+          <MediaCard title="Late Night Mix" subtitle="Playlist" cover={COVER_C} onSelect={() => {}} coverBadge={<Badge variant="success" tone="solid">New</Badge>} />
+          <MediaCard title="Live in Tokyo" subtitle="Video" cover={COVER_B} onSelect={() => {}} coverBadge={<Badge variant="neutral" tone="solid">4:03</Badge>} />
+          <MediaCard title="Daily Mix 1" subtitle="Playlist" cover={COVER_A} onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">999+</Badge>} />
+          <MediaCard shape="circle" title="Kind of Blue" subtitle="Album" cover={COVER_A} onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">12</Badge>} />
+          <MediaCard shape="circle" title="Late Night Mix" subtitle="Playlist" cover={COVER_C} onSelect={() => {}} coverBadge={<Badge variant="success" tone="solid">New</Badge>} />
+          <MediaCard shape="circle" title="Live in Tokyo" subtitle="Video" cover={COVER_B} onSelect={() => {}} coverBadge={<Badge variant="neutral" tone="solid">4:03</Badge>} />
+          <MediaCard shape="circle" title="Daily Mix 1" subtitle="Playlist" cover={COVER_A} onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">999+</Badge>} />
+        </div>
+      ),
+    },
+    {
+      name: "Cover badge: edge",
+      description: "Straddles the bottom-end edge (square: the corner; circle: the 45-degree point), cut out by a ring.",
+      render: () => (
+        <div className="mx-auto grid w-fit grid-cols-4 gap-x-2 gap-y-4 [&>*]:w-32">
+          <MediaCard title="Kind of Blue" subtitle="Album" cover={COVER_A} coverBadgePlacement="edge" onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">12</Badge>} />
+          <MediaCard title="Late Night Mix" subtitle="Playlist" cover={COVER_C} coverBadgePlacement="edge" onSelect={() => {}} coverBadge={<Badge variant="success" tone="solid">New</Badge>} />
+          <MediaCard title="Live in Tokyo" subtitle="Video" cover={COVER_B} coverBadgePlacement="edge" onSelect={() => {}} coverBadge={<Badge variant="neutral" tone="solid">4:03</Badge>} />
+          <MediaCard title="Daily Mix 1" subtitle="Playlist" cover={COVER_A} coverBadgePlacement="edge" onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">999+</Badge>} />
+          <MediaCard shape="circle" title="Kind of Blue" subtitle="Album" cover={COVER_A} coverBadgePlacement="edge" onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">12</Badge>} />
+          <MediaCard shape="circle" title="Late Night Mix" subtitle="Playlist" cover={COVER_C} coverBadgePlacement="edge" onSelect={() => {}} coverBadge={<Badge variant="success" tone="solid">New</Badge>} />
+          <MediaCard shape="circle" title="Live in Tokyo" subtitle="Video" cover={COVER_B} coverBadgePlacement="edge" onSelect={() => {}} coverBadge={<Badge variant="neutral" tone="solid">4:03</Badge>} />
+          <MediaCard shape="circle" title="Daily Mix 1" subtitle="Playlist" cover={COVER_A} coverBadgePlacement="edge" onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">999+</Badge>} />
+        </div>
+      ),
+    },
+    {
+      name: "Cover badge: scrim",
+      description: "No chip: a gradient rises inside the artwork and the text sits on it, bottom-centre.",
+      render: () => (
+        <div className="mx-auto grid w-fit grid-cols-4 gap-x-2 gap-y-4 [&>*]:w-32">
+          <MediaCard title="Kind of Blue" subtitle="Album" cover={COVER_A} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge="12 tracks" />
+          <MediaCard title="Late Night Mix" subtitle="Playlist" cover={COVER_C} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge="New" />
+          <MediaCard title="Live in Tokyo" subtitle="Video" cover={COVER_B} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge="4:03" />
+          <MediaCard title="Daily Mix 1" subtitle="Playlist" cover={COVER_A} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge="999+ songs" />
+          <MediaCard shape="circle" title="Kind of Blue" subtitle="Album" cover={COVER_A} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge="12 tracks" />
+          <MediaCard shape="circle" title="Late Night Mix" subtitle="Playlist" cover={COVER_C} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge="New" />
+          <MediaCard shape="circle" title="Live in Tokyo" subtitle="Video" cover={COVER_B} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge="4:03" />
+          <MediaCard shape="circle" title="Daily Mix 1" subtitle="Playlist" cover={COVER_A} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge="999+ songs" />
+        </div>
+      ),
+    },
+    {
+      name: "Cover badge: inset",
+      description: "The previous chip inside the bottom-end corner; natural on squares.",
+      render: () => (
+        <div className="mx-auto grid w-fit grid-cols-4 gap-x-2 gap-y-4 [&>*]:w-32">
+          <MediaCard title="Kind of Blue" subtitle="Album" cover={COVER_A} coverBadgePlacement="inset" onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">12</Badge>} />
+          <MediaCard title="Late Night Mix" subtitle="Playlist" cover={COVER_C} coverBadgePlacement="inset" onSelect={() => {}} coverBadge={<Badge variant="success" tone="solid">New</Badge>} />
+          <MediaCard title="Live in Tokyo" subtitle="Video" cover={COVER_B} coverBadgePlacement="inset" onSelect={() => {}} coverBadge={<Badge variant="neutral" tone="solid">4:03</Badge>} />
+          <MediaCard title="Daily Mix 1" subtitle="Playlist" cover={COVER_A} coverBadgePlacement="inset" onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">999+</Badge>} />
+          <MediaCard shape="circle" title="Kind of Blue" subtitle="Album" cover={COVER_A} coverBadgePlacement="inset" onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">12</Badge>} />
+          <MediaCard shape="circle" title="Late Night Mix" subtitle="Playlist" cover={COVER_C} coverBadgePlacement="inset" onSelect={() => {}} coverBadge={<Badge variant="success" tone="solid">New</Badge>} />
+          <MediaCard shape="circle" title="Live in Tokyo" subtitle="Video" cover={COVER_B} coverBadgePlacement="inset" onSelect={() => {}} coverBadge={<Badge variant="neutral" tone="solid">4:03</Badge>} />
+          <MediaCard shape="circle" title="Daily Mix 1" subtitle="Playlist" cover={COVER_A} coverBadgePlacement="inset" onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">999+</Badge>} />
+        </div>
       ),
     },
     {
       name: "Duration on a video card",
       render: () => (
-        <MediaGrid>
+        <div className="mx-auto grid w-fit grid-cols-2 gap-x-2 [&>*]:w-40">
           <MediaCard title="Live at the Konzerthaus" subtitle="Concert film" cover={COVER_B} onSelect={() => {}}
             coverBadge={<Badge variant="neutral" tone="solid">1:23:45</Badge>} />
           <MediaCard title="Making of the album" subtitle="Documentary" cover={COVER_C} onSelect={() => {}}
             coverBadge={<Badge variant="neutral" tone="solid">12:04</Badge>} />
-        </MediaGrid>
+        </div>
       ),
     },
     {
       name: "Badge with overlay action",
-      description: "With an overlay action the badge moves to the top-end corner so they never collide.",
+      description: "With an overlay action every placement flips to the top edge so nothing meets the action.",
       render: () => (
-        <MediaGrid>
-          <MediaCard title="Midnight City" subtitle="M83" cover={COVER_A} onSelect={() => {}}
+        <div className="mx-auto grid w-fit grid-cols-4 gap-x-2 gap-y-4 [&>*]:w-32">
+          <MediaCard title="Midnight City" subtitle="tab" cover={COVER_A} onSelect={() => {}}
             coverBadge={<Badge variant="primary" tone="solid">12</Badge>}
             overlayAction={<Button size="icon" variant="primary" aria-label="Play Midnight City">{PlayIcon}</Button>} />
-          <MediaCard shape="circle" title="Daft Punk" subtitle="Artist" cover={COVER_B} onSelect={() => {}}
+          <MediaCard title="Intro" subtitle="edge" cover={COVER_B} coverBadgePlacement="edge" onSelect={() => {}}
+            coverBadge={<Badge variant="primary" tone="solid">12</Badge>}
+            overlayAction={<Button size="icon" variant="primary" aria-label="Play Intro">{PlayIcon}</Button>} />
+          <MediaCard title="Teardrop" subtitle="scrim" cover={COVER_C} coverBadgePlacement="scrim" onSelect={() => {}}
+            coverBadge="4:03"
+            overlayAction={<Button size="icon" variant="primary" aria-label="Play Teardrop">{PlayIcon}</Button>} />
+          <MediaCard shape="circle" title="Daft Punk" subtitle="inset" cover={COVER_B} coverBadgePlacement="inset" onSelect={() => {}}
             coverBadge={<Badge variant="primary" tone="solid">12</Badge>}
             overlayAction={<Button size="icon" variant="primary" aria-label="Play Daft Punk">{PlayIcon}</Button>} />
-        </MediaGrid>
+        </div>
       ),
     },
     {
       name: "Stress",
+      description: "220-character badges truncate within the cover in every placement.",
       render: () => (
-        <div className="mx-auto w-80">
-          <MediaGrid>
-            <MediaCard title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
-              overlayAction={<Button size="icon" variant="primary" aria-label="Play">{PlayIcon}</Button>} />
-            <MediaCard title="An exceptionally long album title that keeps going and going" subtitle="An equally long artist name for good measure" onSelect={() => {}}
-              coverBadge={<Badge variant="primary" tone="solid">{LONG}</Badge>} />
-            <MediaCard shape="circle" title="Round" subtitle="Badge on a circle" cover={COVER_B} onSelect={() => {}}
-              coverBadge={<Badge variant="success" tone="solid">999+</Badge>} />
-          </MediaGrid>
+        <div className="mx-auto grid w-80 grid-cols-2 gap-x-2 gap-y-4">
+          <MediaCard title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
+            coverBadge={<Badge variant="primary" tone="solid">{LONG}</Badge>} />
+          <MediaCard shape="circle" title="An exceptionally long album title that keeps going" subtitle="An equally long artist name" cover={COVER_B} coverBadgePlacement="edge" onSelect={() => {}}
+            coverBadge={<Badge variant="success" tone="solid">{LONG}</Badge>} />
+          <MediaCard title="Scrim label" subtitle="Square" cover={COVER_A} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge={LONG} />
+          <MediaCard shape="circle" title="Inset chip" subtitle="Circle" cover={COVER_C} coverBadgePlacement="inset" onSelect={() => {}}
+            coverBadge={<Badge variant="neutral" tone="solid">{LONG}</Badge>} />
+          <MediaCard title="Edge chip" subtitle="Square" cover={COVER_C} coverBadgePlacement="edge" onSelect={() => {}}
+            coverBadge={<Badge variant="danger" tone="solid">{LONG}</Badge>} />
+          <MediaCard shape="circle" title="Scrim label" subtitle="Circle" cover={COVER_A} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge={LONG} />
+          <MediaCard title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
+            overlayAction={<Button size="icon" variant="primary" aria-label="Play">{PlayIcon}</Button>} />
         </div>
       ),
     },
