@@ -82,10 +82,17 @@ export interface SegmentedControlProps<T extends string>
   /** Overflow handling for many options: the group gets `max-w-full overflow-x-auto` with a hidden scrollbar,
    *  segments never shrink or wrap, and the checked segment is kept in view (only the group scrolls, never an ancestor). Default false. */
   scrollable?: boolean;
+  /** Fill the container (`flex w-full`) with equal-width, centred segments instead of hugging the
+   *  content. A label wider than its share truncates (full text in the tooltip title).
+   *  With `scrollable`, segments share the width equally until they no longer fit, then keep
+   *  their content width and the group scrolls. With `segmentMaxWidth`, the label cap still
+   *  applies inside each equal segment. With `iconOnly`, segments fill the width instead of
+   *  staying square. Default false. */
+  fullWidth?: boolean;
 }
 
 function SegmentedControlInner<T extends string>(
-  { options, value, onValueChange, size, className, iconOnly = false, scrollable = false, segmentMaxWidth, "aria-label": ariaLabel, ...props }: SegmentedControlProps<T>,
+  { options, value, onValueChange, size, className, iconOnly = false, scrollable = false, fullWidth = false, segmentMaxWidth, "aria-label": ariaLabel, ...props }: SegmentedControlProps<T>,
   ref: React.ForwardedRef<HTMLDivElement>,
 ) {
   const name = useId();
@@ -115,7 +122,7 @@ function SegmentedControlInner<T extends string>(
       ref={setRefs}
       role="radiogroup"
       aria-label={ariaLabel}
-      className={cn(segmentedControlVariants({ size }), scrollable && "max-w-full overflow-x-auto scrollbar-none", className)}
+      className={cn(segmentedControlVariants({ size }), fullWidth && "flex w-full", scrollable && "max-w-full overflow-x-auto scrollbar-none", className)}
       {...props}
     >
       {options.map((option) => {
@@ -125,7 +132,9 @@ function SegmentedControlInner<T extends string>(
             key={option.value}
             className={cn(
               segmentedSegmentVariants({ size }),
-              iconOnly && ICON_ONLY_SEGMENT,
+              iconOnly && !fullWidth && ICON_ONLY_SEGMENT,
+              fullWidth && "min-w-0 flex-1",
+              fullWidth && scrollable && "min-w-fit",
               scrollable && "shrink-0 whitespace-nowrap",
               active ? "bg-primary/15 font-medium text-primary" : "",
               option.disabled && "cursor-not-allowed opacity-40 hover:text-muted",
@@ -151,6 +160,9 @@ function SegmentedControlInner<T extends string>(
                 <span className="min-w-0 truncate whitespace-nowrap" style={{ maxWidth: segmentMaxWidth }} title={option.label}>
                   {option.label}
                 </span>
+              ) : fullWidth ? (
+                // Full-width: the label truncates inside its equal share of the row.
+                <span className="min-w-0 truncate whitespace-nowrap" title={option.label}>{option.label}</span>
               ) : (
                 <span className="whitespace-nowrap">{option.label}</span>
               ))}
