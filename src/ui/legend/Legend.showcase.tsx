@@ -34,7 +34,7 @@ const entry: ShowcaseEntry = {
       description: "itemMaxWidth truncates long entries (full text on hover); empty list renders nothing; inside w-80.",
       render: () => (
         <div className="mx-auto flex w-80 flex-col gap-6">
-          <Legend
+          <Legend className="justify-center"
             itemMaxWidth="8rem"
             items={[
               { label: "A very long realistic series name for the stress demo", token: "chart-1" },
