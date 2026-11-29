@@ -169,7 +169,8 @@ const DropdownSubmenuTrigger = forwardRef<React.ComponentRef<typeof SubTrigger>,
     <SubTrigger
       ref={ref}
       className={cn(
-        "relative flex cursor-default select-none items-center rounded-ui-sm px-2 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        // gap-inline matches itemClass so a leading icon and the label space identically to DropdownMenuItem (#98).
+        "relative flex cursor-default select-none items-center gap-inline rounded-ui-sm px-2 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "focus:bg-secondary focus:text-secondary-fg data-[state=open]:bg-secondary data-[state=open]:text-secondary-fg",
         className,
       )}

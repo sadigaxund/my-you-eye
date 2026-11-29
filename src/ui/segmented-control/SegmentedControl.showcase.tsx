@@ -105,6 +105,19 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Full width",
+      description: "fullWidth spans the container with equal, centred segments, like the inputs in a form column.",
+      render: () => (
+        <TooltipProvider>
+          <div className="mx-auto flex w-96 flex-col gap-3">
+            <SegmentedControl fullWidth options={[{ value: "off", label: "Off" }, { value: "quiet", label: "Quiet" }, { value: "normal", label: "Normal" }, { value: "loud", label: "Loud" }]} value="normal" aria-label="Volume preset" />
+            <SegmentedControl fullWidth size="lg" options={[{ value: "room", label: "Room" }, { value: "plate", label: "Plate" }, { value: "hall", label: "Hall" }]} value="plate" aria-label="Reverb type" />
+            <SegmentedControl fullWidth iconOnly size="md" options={layouts} value="split" aria-label="Diff layout, full width" />
+          </div>
+        </TooltipProvider>
+      ),
+    },
+    {
       name: "Stress",
       description: "Long labels scroll (scrollable) or truncate (segmentMaxWidth); empty list; icon-only stays square.",
       render: () => (
@@ -113,6 +126,8 @@ const entry: ShowcaseEntry = {
             <SegmentedControl scrollable size="lg" options={[{ value: "a", label: "A-very-long-realistic-segment-label-for-the-stress-demo" }, { value: "b", label: "A".repeat(220) }]} value="a" aria-label="Long labels" />
             <SegmentedControl segmentMaxWidth="5.5rem" options={[{ value: "a", label: "A-very-long-realistic-segment-label-for-the-stress-demo" }, { value: "b", label: "Short" }, { value: "c", label: "A".repeat(220) }]} value="a" aria-label="Capped labels" />
             <SegmentedControl options={[]} value={undefined} aria-label="No options" />
+            <SegmentedControl fullWidth options={[{ value: "a", label: "A-very-long-realistic-segment-label-for-the-stress-demo" }, { value: "b", label: "A".repeat(220) }, { value: "c", label: "Short" }]} value="a" aria-label="Full width long labels" />
+            <SegmentedControl fullWidth scrollable options={[{ value: "a", label: "A-very-long-realistic-segment-label" }, { value: "b", label: "Another long one" }, { value: "c", label: "Short" }]} value="a" aria-label="Full width scrollable" />
             <SegmentedControl iconOnly size="lg" options={layouts} value="split" aria-label="Icon only, lg" />
           </div>
         </TooltipProvider>
