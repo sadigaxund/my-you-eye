@@ -1,7 +1,7 @@
 {
   "package": "my-you-eye",
   "generated": "auto — do not edit by hand; run `npm run manifest`",
-  "count": 147,
+  "count": 148,
   "components": [
     {
       "name": "Beat",
@@ -3057,12 +3057,25 @@
           "sm"
         ]
       },
-      "props": {},
+      "props": {
+        "onRemove": {
+          "type": "() => void",
+          "optional": true,
+          "doc": "Makes the badge a removable chip: the label plus a small x button with a 24px hit area (the badge's visual size is unchanged)."
+        },
+        "removeLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name of the x button."
+        }
+      },
       "demos": [
         "Variants (solid)",
         "Variants (soft)",
         "Sizes",
-        "Long label"
+        "Long label",
+        "Removable",
+        "Stress"
       ],
       "variantDefaults": {
         "variant": "neutral",
@@ -3604,6 +3617,26 @@
           "optional": true,
           "doc": "Scroll speed in px/s."
         },
+        "mode": {
+          "type": "\"alternate\" | \"loop\"",
+          "optional": true,
+          "doc": "`alternate` (default): scroll to the end and back, resting at both ends. `loop`: one direction forever, text + seam + text, no rest and no jump at the seam."
+        },
+        "separator": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Loop only: node drawn at the seam between the two copies (e.g. a small dot)."
+        },
+        "gap": {
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "optional": true,
+          "doc": "Loop only: space around the seam, from the spacing tokens."
+        },
+        "fadeEdges": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Loop only: fade both clipped edges with a token-sized mask."
+        },
         "pauseOnHover": {
           "type": "boolean",
           "optional": true,
@@ -3614,10 +3647,11 @@
         "Fits",
         "Clipped",
         "Speed",
+        "mode=\"loop\"",
         "Resizable container",
         "Stress"
       ],
-      "description": "One-line text that scrolls back and forth only when clipped; still it shows an ellipsis.",
+      "description": "One-line text that scrolls (back and forth, or looping) only when clipped; still it shows an ellipsis.",
       "extends": [
         "Omit<HTMLAttributes<HTMLDivElement>, \"children\">"
       ]
@@ -3665,6 +3699,11 @@
           "optional": true,
           "doc": "Action over the cover (e.g."
         },
+        "coverBadge": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Always-visible marker on the cover (a count, \"New\", a duration)."
+        },
         "onSelect": {
           "type": "() => void",
           "optional": true,
@@ -3675,6 +3714,9 @@
         "Albums grid",
         "Artists",
         "With play overlay",
+        "Cover badge",
+        "Duration on a video card",
+        "Badge with overlay action",
         "Stress"
       ],
       "description": "Cover-first tile with a single click target and an optional action over the cover.",
@@ -3785,9 +3827,9 @@
           "doc": "Current item: `aria-current`, primary border and tinted background."
         },
         "playing": {
-          "type": "boolean",
+          "type": "boolean | \"paused\"",
           "optional": true,
-          "doc": "Decorative activity glyph over the cover."
+          "doc": "Decorative activity glyph over the cover: `true` animates the bars, `\"paused\"` freezes them (a loaded but paused track is still marked); static under reduced motion."
         },
         "onSelect": {
           "type": "() => void",
@@ -4200,6 +4242,10 @@
       "entry": "my-you-eye",
       "folder": "ui/progress-ring",
       "variants": {
+        "thickness": [
+          "regular",
+          "thin"
+        ],
         "size": [
           "md",
           "sm",
@@ -4223,18 +4269,31 @@
           "type": "string",
           "optional": true,
           "doc": "Accessible name."
+        },
+        "thickness": {
+          "type": "\"regular\" | \"thin\"",
+          "optional": true,
+          "doc": "`thin` is a hairline stroke (token width, does not scale with the ring)."
+        },
+        "children": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "A control to draw the ring around (a halo): a sleep timer around an icon button, upload progress around an avatar."
         }
       },
       "demos": [
         "Values",
         "Sizes",
         "Variants",
+        "Halo around a control",
+        "Thin vs regular",
         "In a list row",
         "Stress"
       ],
       "description": "A compact determinate ring for inline status, sized to sit beside icon buttons in a list row.",
       "variantDefaults": {
         "size": "xs",
+        "thickness": "regular",
         "variant": "default"
       },
       "extends": [
@@ -4418,6 +4477,7 @@
       "demos": [
         "Basic",
         "Dense row",
+        "Inset label",
         "In a Dialog",
         "Stress"
       ],
@@ -4756,6 +4816,16 @@
           "type": "ReactNode",
           "optional": true,
           "doc": "Slot rendered inside the field's right edge — shortcut hints via Kbd, unit suffixes."
+        },
+        "label": {
+          "type": "string",
+          "optional": true,
+          "doc": "Inset label (#96): the field becomes a two-line box with this text as a small muted line above the value."
+        },
+        "labelPlacement": {
+          "type": "LabelPlacement",
+          "optional": true,
+          "doc": "Only \"inset\" exists; `label` alone implies it."
         }
       },
       "demos": [
@@ -4764,7 +4834,9 @@
         "Leading & trailing",
         "Trailing menu trigger",
         "Stress",
-        "States"
+        "States",
+        "Inset label",
+        "Inset label states"
       ],
       "description": "A single-line text field with default and filled variants, two sizes, an invalid state for validation errors, and leading/trailing slots.",
       "variantDefaults": {
@@ -4969,6 +5041,7 @@
         "Min gap",
         "Overlays & marker",
         "Progress layers",
+        "Categorical overlays",
         "Commit event",
         "Seek bar",
         "Disabled",
@@ -4979,6 +5052,76 @@
         "size": "md",
         "disabled": "false"
       },
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"onChange\" | \"defaultValue\" | \"children\">",
+        "Omit<VariantProps<typeof rangeSliderVariants>, \"disabled\">"
+      ]
+    },
+    {
+      "name": "SeekBar",
+      "group": "inputs",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/seek-bar",
+      "variants": {},
+      "props": {
+        "value": {
+          "type": "number",
+          "optional": false,
+          "doc": "Current position (the played fill and the playhead)."
+        },
+        "min": {
+          "type": "number",
+          "optional": true,
+          "doc": "Default 0."
+        },
+        "max": {
+          "type": "number",
+          "optional": true,
+          "doc": "Default 100."
+        },
+        "step": {
+          "type": "number",
+          "optional": true,
+          "doc": "Default 1."
+        },
+        "buffered": {
+          "type": "number | null",
+          "optional": true,
+          "doc": "Tinted \"loaded\" layer, in the same units. null = none."
+        },
+        "formatValue": {
+          "type": "(value: number) => string",
+          "optional": true,
+          "doc": "Formats the hover label and aria-valuetext (e.g. m:ss)."
+        },
+        "onValueChange": {
+          "type": "(value: number) => void",
+          "optional": true,
+          "doc": "Called while scrubbing and per key step, with the snapped value."
+        },
+        "onValueCommit": {
+          "type": "(value: number) => void",
+          "optional": true,
+          "doc": "Called exactly once when a scrub is released (or a track is clicked), and once per key step."
+        },
+        "disabled": {
+          "type": "boolean",
+          "optional": true
+        },
+        "aria-label": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name of the playhead slider."
+        }
+      },
+      "demos": [
+        "Player",
+        "Sizes",
+        "Disabled",
+        "Stress"
+      ],
+      "description": "A single-position seek bar with played and buffered fills, a hover time label and commit-on-release.",
       "extends": [
         "Omit<HTMLAttributes<HTMLDivElement>, \"onChange\" | \"defaultValue\" | \"children\">",
         "Omit<VariantProps<typeof rangeSliderVariants>, \"disabled\">"
@@ -5025,12 +5168,18 @@
           "type": "boolean",
           "optional": true,
           "doc": "Overflow handling for many options: the group gets `max-w-full overflow-x-auto` with a hidden scrollbar, segments never shrink or wrap, and the checked segment is kept in view (only the group scrolls, never an ancestor)."
+        },
+        "fullWidth": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Fill the container (`flex w-full`) with equal-width, centred segments instead of hugging the content."
         }
       },
       "demos": [
         "Sizes",
         "Disabled segment",
         "Icon only",
+        "Full width",
         "Stress",
         "Controlled",
         "Scrollable"
@@ -5197,11 +5346,49 @@
         "showValue": {
           "type": "boolean",
           "optional": true
+        },
+        "snap": {
+          "type": "SliderSnap",
+          "optional": true,
+          "doc": "`\"step\"` (default): the knob jumps between steps while dragging, as a native range does. `\"release\"`: the knob follows the pointer freely and settles on the nearest step when released; `onValueChange` still reports snapped values."
+        },
+        "onValueChange": {
+          "type": "(value: number) => void",
+          "optional": true,
+          "doc": "Called with the (snapped) value on every user change."
+        },
+        "onValueCommit": {
+          "type": "(value: number) => void",
+          "optional": true,
+          "doc": "Called once per drag release and once per keyboard step."
+        },
+        "formatValue": {
+          "type": "(value: number) => string",
+          "optional": true,
+          "doc": "Formats the number for the shown value (`showValue`) and for `aria-valuetext`, e.g. `(v) => `${v > 0 ? \"+\" : \"\"}${v} dB``."
+        },
+        "resetValue": {
+          "type": "number",
+          "optional": true,
+          "doc": "The value the reset button restores."
+        },
+        "onReset": {
+          "type": "() => void",
+          "optional": true
+        },
+        "reserveResetSpace": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Keep the reset button's column even when `resetValue` is not set, so the value readouts and labels of a stack of sliders line up when only some of them are resettable."
         }
       },
       "demos": [
         "Basic slider",
-        "Sizes"
+        "Sizes",
+        "Snap on release",
+        "Formatted value",
+        "Reset",
+        "Stress"
       ],
       "variantDefaults": {
         "size": "md"
@@ -5320,6 +5507,16 @@
           "type": "string",
           "optional": true
         },
+        "label": {
+          "type": "string",
+          "optional": true,
+          "doc": "Inset label (#96): the box becomes two lines, this small muted label above the chips + text input."
+        },
+        "labelPlacement": {
+          "type": "LabelPlacement",
+          "optional": true,
+          "doc": "Only \"inset\" exists; `label` alone implies it."
+        },
         "aria-label": {
           "type": "string",
           "optional": true
@@ -5343,6 +5540,8 @@
         "Not creatable",
         "Sizes & tones",
         "Disabled",
+        "Inset label",
+        "Inset label states",
         "Stress"
       ],
       "description": "Chip input with async suggestions, creation, paste splitting and edit-on-click."
@@ -5702,7 +5901,10 @@
       "demos": [
         "Underline",
         "Pills",
-        "Filing"
+        "Filing",
+        "Trailing slot",
+        "Scrollable",
+        "Stress"
       ],
       "variantDefaults": {
         "variant": "underline"
@@ -5875,6 +6077,7 @@
       "demos": [
         "Default",
         "With submenu",
+        "Submenu with icons",
         "Checkbox items",
         "Radio items",
         "Trailing slot",
@@ -6185,7 +6388,7 @@
           "optional": true
         },
         "layout": {
-          "type": "\"stacked\" | \"inline\"",
+          "type": "\"stacked\" | \"inline\" | \"inset\"",
           "optional": true,
           "doc": "\"stacked\" (default): label above control. \"inline\": from the `sm` breakpoint the field becomes a two-column subgrid row (label | control, hint/error under the control) and must sit inside a `FormGrid` (or any grid defining two columns)."
         },
@@ -6203,6 +6406,7 @@
         "With hint",
         "Required with error",
         "Inline layout",
+        "Inset layout",
         "Stress"
       ],
       "parent": "FormField"

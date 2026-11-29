@@ -4,6 +4,27 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- **SeekBar** — single-value seek bar with RangeSlider's media look: played and buffered fills, playhead, hover time label. While scrubbing, the playhead and fill follow the pointer smoothly; `onValueCommit` fires once on release and once per keyboard step (#100).
+- **Inset label** — `label` + `labelPlacement="inset"` on `Input`, `TagInput` and `AutocompleteInput`: a two-line field with a small muted label above the value. It is a real `<label for>`, the same height in all three fields, and focus, invalid and disabled styles cover the whole box. `FormField layout="inset"` passes it through. New tokens `--height-field-inset-sm/md/line` (#96).
+- **Slider** — `snap="release"` (free drag, settles on the step on release), `onValueChange` and `onValueCommit` (once per drag release and per key step, identical in Chromium and Firefox) (#106); `formatValue` for the shown value and `aria-valuetext`, plus an optional reset button (`resetValue`, `onReset`, `reserveResetSpace`) (#101).
+- **RangeSlider** — `overlays[].tone` accepts `chart-1` … `chart-8` for categorical spans (#97).
+- **Marquee `mode="loop"`** — seamless one-direction loop with `separator`, `gap` and `fadeEdges`; defaults to 40 px/s and only scrolls when clipped (#99).
+- **ProgressRing** — `children` draws the ring as a halo around a control without taking layout space (aria-hidden unless labelled); `thickness="thin"` gives a hairline stroke (#104).
+- **MediaCard `coverBadge`** — always-visible badge at the cover's bottom-end corner (top-end when `overlayAction` is present); on circle covers its corner sits on the circle edge so wide badges stay inside (#109).
+- **MediaRow `playing="paused"`** — the playing glyph frozen, for a loaded but paused track (#108).
+- **Badge `onRemove` / `removeLabel`** — removable chip with a 24px remove target, Tab-reachable (#102).
+- **Tabs** — `TabsTrigger` `trailing` slot (a sibling of the trigger, so it can hold a button or Switch) and `TabsList` `scrollable` (horizontal-only scroll that keeps the active underline visible) (#103).
+- **SegmentedControl `fullWidth`** — equal-width segments that fill the container (#107).
+
+### Changed
+- **MediaRow playing glyph** — centred equal-width bars with a slow staggered animation; static when `playing="paused"` or under reduced motion (#108).
+- **Bundle-size budget** for `Button`+`Input` raised from 55 kB to 58 kB to fit the inset label inside `Input` (#96).
+
+### Fixed
+- **Slider in Firefox** — thumb and track are styled (`::-moz-range-*`) to match Chromium (#105); `step="any"` is no longer turned into `NaN`; an uncontrolled `showValue` slider shows its real value instead of 0.
+- **DropdownSubmenuTrigger** spaces its icon from its label like `DropdownMenuItem` (#98).
+
 ## [2026.11.3] - 2026-11-28
 
 ### Fixed
