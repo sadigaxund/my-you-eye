@@ -8,7 +8,7 @@ const statusBarItemVariants = cva(
   // A status strip is chrome: compact, mono, quiet. Interactive segments
   // hover on the sidebar family; non-interactive ones omit onClick and
   // render as plain text.
-  "inline-flex h-full min-w-0 items-center gap-1.5 whitespace-nowrap rounded-ui-sm px-2 font-mono",
+  "inline-flex h-full min-h-4 min-w-0 items-center gap-1.5 whitespace-nowrap rounded-ui-sm px-2 font-mono",
   {
     variants: {
       tone: {
@@ -44,7 +44,10 @@ export const StatusBarItem = ({ icon, label: rawLabel, tooltip, tone, onClick, l
   const maxWidth = labelMaxWidth ?? barMax;
   // Capped label: truncate inside the caller's max width; full text in title.
   const label = maxWidth ? (
-    <span className="min-w-0 truncate" style={{ maxWidth }} title={typeof rawLabel === "string" ? rawLabel : undefined}>{rawLabel}</span>
+    <span className="min-w-0 truncate text-trim" style={{ maxWidth }} title={typeof rawLabel === "string" ? rawLabel : undefined}>{rawLabel}</span>
+  ) : typeof rawLabel === "string" || typeof rawLabel === "number" ? (
+    // text-trim: plain text is cap-centred in the bar (see globals.css); rich labels stay untouched.
+    <span className="whitespace-nowrap text-trim">{rawLabel}</span>
   ) : rawLabel;
   const segment = onClick ? (
     <button
