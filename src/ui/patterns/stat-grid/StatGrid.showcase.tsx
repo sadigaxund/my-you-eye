@@ -75,7 +75,7 @@ const entry: ShowcaseEntry = {
       name: "Compact",
       description: "Borderless inline figures for narrow rows; values never wrap.",
       render: () => (
-        <div className="w-80 mx-auto">
+        <div className="w-56 mx-auto">
           <StatGrid density="compact" columns={3} items={cache} />
         </div>
       ),

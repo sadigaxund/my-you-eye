@@ -19,7 +19,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Min card width",
       render: () => (
-        <MediaGrid minCardWidth="12rem">
+        <MediaGrid minCardWidth="12rem" className="mx-auto max-w-3xl">
           <MediaCard title="Hurry Up, We're Dreaming" subtitle="M83" cover={COVER_A} onSelect={() => {}} />
           <MediaCard title="xx" subtitle="The xx" cover={COVER_B} onSelect={() => {}} />
           <MediaCard title="Drukqs" subtitle="Aphex Twin" cover={COVER_A} onSelect={() => {}} />

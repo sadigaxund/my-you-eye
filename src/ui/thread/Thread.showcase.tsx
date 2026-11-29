@@ -29,7 +29,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Tones",
       render: () => (
-        <div className="grid gap-panel sm:grid-cols-2">
+        <div className="mx-auto grid w-fit gap-x-24 gap-y-panel sm:grid-cols-2">
           <Thread tone="default">
             <ThreadStop label="Draft" meta="Mon" />
             <ThreadStop label="Review" meta="Tue" current />

@@ -126,7 +126,7 @@ const entry: ShowcaseEntry = {
     {
       name: "Vertical — single lane",
       render: () => (
-        <div className="max-w-sm mx-auto">
+        <div className="mx-auto w-fit max-w-sm">
           <Timeline orientation="vertical" events={gitHistory} />
         </div>
       ),

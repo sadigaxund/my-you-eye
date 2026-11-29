@@ -36,7 +36,7 @@ const vault: TreeListNode[] = [
 function VaultDemo() {
   const [selectedId, setSelectedId] = useState<string | undefined>("arch");
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="mx-auto max-w-4xl">
       <TreeList
         nodes={vault}
         selectedId={selectedId}
