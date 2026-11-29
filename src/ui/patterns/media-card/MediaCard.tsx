@@ -3,6 +3,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../lib/cn";
 import { Image } from "../../image";
+import { CoverBadge } from "./MediaCard.CoverBadge";
 
 const mediaCardVariants = cva(
   "group relative flex min-w-0 flex-col gap-2 rounded-ui border border-transparent p-2 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)]",
@@ -36,13 +37,30 @@ export interface MediaCardProps
   /** Action over the cover (e.g. Play). Shown on hover/focus, always on touch; never triggers `onSelect`. */
   overlayAction?: ReactNode;
   /**
-   * Always-visible marker on the cover (a count, "New", a duration). Bottom-end corner; on a
-   * circle cover its outer corner is anchored on the circle's edge at 45 degrees and the badge extends inward, so every corner stays inside the circle at any badge width.
-   * With `overlayAction` also present (which owns the bottom-end corner on hover) the badge moves
-   * to the top-end corner so the two never collide. Decorative to pointer input: clicks fall
-   * through to the card.
+   * Always-visible marker on the cover (a count, "New", a duration). Caller-supplied: a `Badge`
+   * (or any single element); for `coverBadgePlacement="scrim"` plain text. It is truncated with
+   * an ellipsis to the cover width (full text in `title` when it is plain text). Decorative to
+   * pointer input: clicks fall through to the card.
    */
   coverBadge?: ReactNode;
+  /**
+   * Where `coverBadge` sits. Same rule on both shapes except `inset`.
+   * - `tab` (default): centred on the bottom edge, half over the cover, cut out by a ring.
+   * - `edge`: straddles the bottom-end edge (square: the corner; circle: the 45-degree point of
+   *   the circle), ring cut-out. Wide badges grow inward on squares.
+   * - `scrim`: no chip; a gradient rises inside the artwork (clipped by the cover's own radius)
+   *   with the badge text bottom-centre. Colours: `--shadow-scrim` / `--cover-scrim-fg`.
+   * - `inset`: the previous chip inside the bottom-end corner (14.6% in on circles). Natural on squares.
+   *
+   * Ring colour (`tab`/`edge`) is `var(--media-card-ring, var(--color-bg))`, i.e. the page
+   * background. On a card sitting on another surface set the custom property, e.g.
+   * `className="[--media-card-ring:var(--color-surface)]"`. `tab`/`edge` reserve
+   * `--spacing-cover-badge-reserve` between cover and title only when a badge is present.
+   *
+   * With `overlayAction` (which owns the bottom-end corner) every placement flips to the top
+   * edge (`tab` top-centre, `edge` top-end corner, `scrim` rising from the top, `inset` top-end).
+   */
+  coverBadgePlacement?: "inset" | "edge" | "tab" | "scrim";
   /** Without it the card is static (no button). */
   onSelect?: () => void;
 }
@@ -52,7 +70,7 @@ export interface MediaCardProps
  * covers the card, so no interactive element is nested. `overlayAction` sits above it (`z-10`).
  */
 const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
-  ({ title, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, active, onSelect, className, ...props }, ref) => {
+  ({ title, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", active, onSelect, className, ...props }, ref) => {
     const subId = useId();
     const titleCls = "block w-full truncate text-start text-sm font-medium text-fg";
     return (
@@ -63,7 +81,14 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
         className={cn(mediaCardVariants({ active: !!active, interactive: !!onSelect }), className)}
         {...props}
       >
-        <div className="relative">
+        <div
+          className={cn(
+            "relative",
+            // Reserve room for a chip that hangs past the cover edge so it never meets the title.
+            coverBadge && !overlayAction && (coverBadgePlacement === "tab" || (coverBadgePlacement === "edge" && shape === "square")) && "mb-cover-badge-reserve",
+            coverBadge && overlayAction && (coverBadgePlacement === "tab" || (coverBadgePlacement === "edge" && shape === "square")) && "mt-cover-badge-reserve",
+          )}
+        >
           <Image
             src={cover ?? ""}
             alt=""
@@ -72,26 +97,7 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
             className="w-full"
             fallback={fallbackIcon ?? NoteIcon}
           />
-          {coverBadge && (
-            <div
-              className={cn(
-                "pointer-events-none absolute z-10 flex",
-                // Square: the same 0.5rem inset as overlayAction. Circle: the badge's corner sits on the circle edge, the rest extends inward.
-                shape === "circle"
-                  ? "end-cover-badge-circle"
-                  : "end-2",
-                overlayAction
-                  ? shape === "circle"
-                    ? "top-cover-badge-circle"
-                    : "top-2"
-                  : shape === "circle"
-                    ? "bottom-cover-badge-circle"
-                    : "bottom-2",
-              )}
-            >
-              {coverBadge}
-            </div>
-          )}
+          {coverBadge && <CoverBadge placement={coverBadgePlacement} shape={shape} top={!!overlayAction}>{coverBadge}</CoverBadge>}
           {overlayAction && (
             <div className="absolute bottom-2 end-2 z-10 opacity-0 transition-opacity duration-[var(--duration-fast)] group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
               {overlayAction}
