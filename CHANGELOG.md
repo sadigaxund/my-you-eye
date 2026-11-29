@@ -18,6 +18,7 @@ All notable changes to this project are documented here.
 - **Badge `onRemove` / `removeLabel`** — removable chip with a 24px remove target, Tab-reachable (#102).
 - **Tabs** — `TabsTrigger` `trailing` slot (a sibling of the trigger, so it can hold a button or Switch) and `TabsList` `scrollable` (horizontal-only scroll that keeps the active underline visible) (#103).
 - **RangeSlider `markerStep`** — the draggable marker can snap and step finer than the range ends (defaults to `step`) (#110).
+- **Stepper `stablePanels`** — every panel shares one grid cell (hidden ones `invisible`, `inert`, `aria-hidden`), so the panel area keeps the tallest panel's height and the Back/Next buttons never move between steps. New tokens `--spacing-stepper-step` and `--spacing-stepper-rail`.
 - **SegmentedControl `fullWidth`** — equal-width segments that fill the container (#107).
 
 ### Changed
@@ -32,6 +33,9 @@ All notable changes to this project are documented here.
 - **Select** — a long value truncates inside the trigger (chevron stays visible, full text on hover); long options truncate and the list is capped to the viewport.
 - **Stepper** — an unbroken label, description or error no longer overflows.
 - **Showcase** — fixed-width demo content is centred by default; Slider, RangeSlider and SeekBar share one page; old links to a child entry (`#rangeslider`, `#mediarow`, `#image` …) open the right page and scroll to it.
+- **Stepper layout** — the horizontal step row is centred with a per-step width cap instead of stretching to the container edges; the vertical connector runs the full height of each step (description and error rows included) and meets the next marker; the primary action keeps the width of its widest label (Continue / Done), so it no longer shifts on the last step.
+- **StatusBar** item labels are optically centred (`text-trim`), item height unchanged.
+- **ProgressRing** — the arc rotation moved from a CSS transform into the svg, so a halo stays centred on its child at fractional pixel offsets.
 - **DropdownSubmenuTrigger** spaces its icon from its label like `DropdownMenuItem` (#98).
 
 ## [2026.11.3] - 2026-11-28

@@ -1761,6 +1761,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 | `onCurrentChange` | `(id: string) => void` | Called with the target step's `id` when the user activates a reachable step in `StepperList` or presses Back. |
 | `completed?` | `ReadonlySet<string>` | `id`s of completed steps. |
 | `orientation?` | `"horizontal" \| "vertical"` | Horizontal (default): markers in a row with labels underneath, panel below. |
+| `stablePanels?` | `boolean` | Keep every `StepperPanel` mounted in one shared grid cell so the panel region is as tall as the tallest panel and the controls below (`StepperActions`) never move between steps. |
 | `children` | `ReactNode` | `StepperList`, `StepperPanel`s and `StepperActions`, in any layout. |
 
 #### `Tabs`

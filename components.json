@@ -5906,6 +5906,11 @@
           "optional": true,
           "doc": "Horizontal (default): markers in a row with labels underneath, panel below."
         },
+        "stablePanels": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Keep every `StepperPanel` mounted in one shared grid cell so the panel region is as tall as the tallest panel and the controls below (`StepperActions`) never move between steps."
+        },
         "children": {
           "type": "ReactNode",
           "optional": false,
