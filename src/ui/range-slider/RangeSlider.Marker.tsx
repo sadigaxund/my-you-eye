@@ -14,9 +14,12 @@ interface MarkerSlotProps {
 const GLIDE = "transition-transform duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none will-change-transform";
 
 /**
- * Positions a marker mark along the track with a compositor-only `transform`: a full-width
- * wrapper (so `translateX(%)` is a percentage of the track) whose child sits on its left edge.
- * Moving it never triggers layout, unlike animating `left`. The wrapper ignores the pointer;
+ * Positions a marker mark along the track with a compositor-only `transform`: a zero-width
+ * wrapper on the track's left edge, translated by `pct` of the track width. The width comes
+ * from a ResizeObserver written straight into `--marker-track` (no React render), because a
+ * full-width wrapper translated by `%` of itself would stick out a whole track-width past the
+ * slider at the end and give any scrollable ancestor a horizontal scrollbar. Moving it never
+ * triggers layout, unlike animating `left`. The wrapper ignores the pointer;
  * a handle inside opts back in. A move shorter than 1px, or one arriving before the previous
  * glide has finished (a live clock), jumps instead of animating. The root is forced LTR, so
  * there is no RTL case to mirror.
@@ -30,12 +33,15 @@ export function MarkerSlot({ value, min, max, glide = false, children }: MarkerS
 
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    width.current = el.offsetWidth;
+    const track = el?.parentElement;
+    if (!el || !track) return;
+    const setWidth = (w: number) => { width.current = w; el.style.setProperty("--marker-track", `${w}px`); };
+    setWidth(track.offsetWidth);
     // Style (not layout) read, once: the glide length comes from the token, 0 under reduced motion.
     ms.current = (parseFloat(getComputedStyle(el).transitionDuration) || 0) * 1000;
-    const ro = new ResizeObserver(([e]) => { width.current = e.contentRect.width; });
-    ro.observe(el);
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width));
+    ro.observe(track);
     return () => ro.disconnect();
   }, []);
 
@@ -54,8 +60,8 @@ export function MarkerSlot({ value, min, max, glide = false, children }: MarkerS
   return (
     <div
       ref={ref}
-      className={`pointer-events-none absolute inset-y-0 left-0 w-full ${glide ? GLIDE : ""}`}
-      style={{ transform: `translateX(${pct}%)` }}
+      className={`pointer-events-none absolute inset-y-0 left-0 w-0 ${glide ? GLIDE : ""}`}
+      style={{ transform: `translateX(calc(var(--marker-track, 0px) * ${pct / 100}))` }}
     >
       {children}
     </div>
