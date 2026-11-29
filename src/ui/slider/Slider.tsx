@@ -68,6 +68,19 @@ export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
    * of them are resettable.
    */
   reserveResetSpace?: boolean;
+  /**
+   * `"stacked"` (default): label and value sit in a header row above the
+   * track. `"inline"`: one row, `track | value | reset`, as a control cell of
+   * a label | control form grid. The visible `label` is not rendered inline
+   * (the grid supplies it); it becomes the input's accessible name instead.
+   */
+  readout?: "stacked" | "inline";
+  /**
+   * Inline mode only: CSS length of the value column (default
+   * `--spacing-slider-readout`, 4.5rem). Fixed, so a stack of sliders keeps
+   * equal track lengths; longer values truncate (full text in `title`).
+   */
+  readoutWidth?: string;
 }
 
 // A `step` of 1 over the default 0–100 range means the thumb can only land
@@ -103,7 +116,7 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
   (
     { className, label, showValue, size, value, defaultValue, min = 0, max = 100, step, snap = "step",
       onChange, onKeyDown, onPointerDown, onValueChange, onValueCommit, formatValue, resetValue, onReset,
-      reserveResetSpace, ...props },
+      reserveResetSpace, readout = "stacked", readoutWidth, ...props },
     ref,
   ) => {
     const lo = Number(min);
@@ -121,6 +134,48 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
     const resetName = hasReset
       ? `Reset ${label ? `${label} ` : ""}to ${formatValue ? formatValue(resetValue) : resetValue.toFixed(decimals)}`
       : "";
+    if (readout === "inline") {
+      // Row height is the reset slot (size-5) whether or not a reset renders,
+      // so every row in a grid has the same height.
+      return (
+        <div className={cn("flex items-center gap-inline h-5 min-w-0", className)}>
+          <input
+            ref={ref}
+            type="range"
+            {...valueProps}
+            min={min}
+            max={max}
+            step={v.release || step === "any" ? "any" : numericStep!}
+            className={cn(sliderTrackVariants({ size }), "flex-1 min-w-0 w-auto")}
+            aria-label={label}
+            aria-valuetext={formatValue ? shown : undefined}
+            {...props}
+            {...v.handlers}
+          />
+          {showValue && (
+            // Fixed-width column, start-aligned so values begin at one x;
+            // truncate + title keeps a long value from pushing the track.
+            <span
+              className={cn("text-sm text-muted font-mono tabular-nums shrink-0 truncate text-start", !readoutWidth && "w-slider-readout")}
+              style={readoutWidth ? { width: readoutWidth } : undefined}
+              title={shown}
+            >
+              {shown}
+            </span>
+          )}
+          {hasReset ? (
+            <SliderReset
+              label={resetName}
+              atDefault={v.current === resetValue}
+              onReset={() => { v.setValue(resetValue); onReset?.(); }}
+              className="ms-0"
+            />
+          ) : reserveResetSpace ? (
+            <span aria-hidden="true" className="size-5 shrink-0" />
+          ) : null}
+        </div>
+      );
+    }
     return (
       <div className={cn("flex flex-col gap-1", className)}>
         {(label || showValue || hasReset || reserveResetSpace) && (

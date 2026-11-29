@@ -1,4 +1,5 @@
 import { Button } from "../button";
+import { cn } from "../../lib/cn";
 
 export interface SliderResetProps {
   /** Accessible name, e.g. "Reset Bass to 0 dB". */
@@ -6,10 +7,11 @@ export interface SliderResetProps {
   /** True when the slider already sits at its default. */
   atDefault: boolean;
   onReset: () => void;
+  className?: string;
 }
 
 /** The slider's reset-to-default affordance: a ghost icon Button (an undo arrow). */
-export function SliderReset({ label, atDefault, onReset }: SliderResetProps) {
+export function SliderReset({ label, atDefault, onReset, className }: SliderResetProps) {
   return (
     <Button
       type="button"
@@ -19,7 +21,7 @@ export function SliderReset({ label, atDefault, onReset }: SliderResetProps) {
       title={label}
       disabled={atDefault}
       onClick={onReset}
-      className="ms-auto shrink-0"
+      className={cn("ms-auto shrink-0", className)}
     >
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M3 6.5h6a3.5 3.5 0 0 1 0 7H6" />
