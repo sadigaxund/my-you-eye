@@ -5,7 +5,7 @@ export function clamp(v: number, lo: number, hi: number): number {
 }
 
 /** Decimals needed to represent `step` exactly (1 -> 0, 0.25 -> 2). */
-function decimalsOf(step: number): number {
+export function decimalsOf(step: number): number {
   const s = String(step);
   const dot = s.indexOf(".");
   return dot === -1 ? 0 : s.length - dot - 1;
@@ -44,4 +44,10 @@ export function moveThumb(
   }
   const next = clamp(v, Math.min(max, a + gap), max);
   return next === b ? value : [a, next];
+}
+
+/** `cur + delta` clamped to the range, with float noise removed (decimals of both operands). */
+export function addClamped(cur: number, delta: number, min: number, max: number): number {
+  const d = Math.min(Math.max(decimalsOf(cur), decimalsOf(delta)), 10);
+  return clamp(Number((cur + delta).toFixed(d)), min, max);
 }

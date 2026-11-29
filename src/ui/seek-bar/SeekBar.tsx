@@ -22,11 +22,15 @@ export interface SeekBarProps
   max?: number;
   /** Default 1. */
   step?: number;
+  /** Arrow-key delta. Default `step`. Key results are the current value plus the delta, clamped to the range; they are not re-snapped to `step`. */
+  keyStep?: number;
+  /** PageUp/PageDown delta. Default 10% of the range (snapped to `step`). Home/End go to min/max. */
+  pageStep?: number;
   /** Tinted "loaded" layer, in the same units. null = none. */
   buffered?: number | null;
   /** Formats the hover label and aria-valuetext (e.g. m:ss). */
   formatValue?: (value: number) => string;
-  /** Called while scrubbing and per key step, with the snapped value. */
+  /** Called while scrubbing (snapped to `step`) and per key press, with the new value. */
   onValueChange?: (value: number) => void;
   /** Called exactly once when a scrub is released (or a track is clicked), and once per key step. */
   onValueCommit?: (value: number) => void;
@@ -43,7 +47,7 @@ export interface SeekBarProps
 const SeekBar = forwardRef<HTMLDivElement, SeekBarProps>(
   (
     {
-      className, size, value, min = 0, max = 100, step = 1, buffered, formatValue,
+      className, size, value, min = 0, max = 100, step = 1, keyStep, pageStep, buffered, formatValue,
       onValueChange, onValueCommit, disabled = false, "aria-label": ariaLabel = "Position", ...props
     },
     ref,
@@ -52,7 +56,7 @@ const SeekBar = forwardRef<HTMLDivElement, SeekBarProps>(
     const empty = !(max > min);
     const enabled = !disabled && !empty;
     const fmt = (v: number) => (formatValue ? formatValue(v) : String(v));
-    const seek = useSeek({ min, max, step, value, enabled, trackRef, onValueChange, onValueCommit });
+    const seek = useSeek({ min, max, step, keyStep, pageStep, value, enabled, trackRef, onValueChange, onValueCommit });
     const scrub = useScrub({
       min, max, step, disabled: !enabled, hoverValue: true, valueAt: (x) => {
         const r = trackRef.current?.getBoundingClientRect();

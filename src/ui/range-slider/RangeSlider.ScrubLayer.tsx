@@ -1,6 +1,7 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 import type { ScrubLabel } from "./RangeSlider.useScrub";
+import { MarkerSlot } from "./RangeSlider.Marker";
 import { toPercent } from "./RangeSlider.utils";
 
 interface ScrubLayerProps {
@@ -21,8 +22,6 @@ interface ScrubLayerProps {
   glideHandle?: boolean;
 }
 
-const GLIDE_LEFT = "transition-[left] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none";
-
 /**
  * Decorative hover label + guide line, and the draggable marker handle. Rendered
  * inside the track's positioning box. The label is `aria-hidden`: the same value is
@@ -32,7 +31,6 @@ export function ScrubLayer({
   min, max, label, format, dragging, marker, handle, handleValue, handleLabel, disabled, handleProps, glideHandle = false,
 }: ScrubLayerProps) {
   const pct = label ? toPercent(label.value, min, max) : 0;
-  const hp = toPercent(handleValue, min, max);
   return (
     <>
       {label && (
@@ -60,34 +58,35 @@ export function ScrubLayer({
         </>
       )}
       {dragging && marker != null && (
-        <div
-          data-marker-ghost
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 h-5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg/30"
-          style={{ left: `${toPercent(marker, min, max)}%` }}
-        />
+        <MarkerSlot value={marker} min={min} max={max}>
+          <div
+            data-marker-ghost
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-1/2 h-5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg/30"
+          />
+        </MarkerSlot>
       )}
       {handle && (
-        <div
-          {...handleProps}
-          data-marker
-          data-marker-handle
-          role="slider"
-          tabIndex={disabled ? -1 : 0}
-          aria-label={handleLabel}
-          aria-orientation="horizontal"
-          aria-disabled={disabled || undefined}
-          aria-valuemin={min}
-          aria-valuemax={max}
-          aria-valuenow={handleValue}
-          aria-valuetext={format(handleValue)}
-          className={cn(
-            "absolute top-1/2 z-0 h-5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg touch-none before:absolute before:-inset-x-3 before:-inset-y-1 before:content-[''] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
-            disabled ? "pointer-events-none" : "cursor-grab active:cursor-grabbing",
-            glideHandle && GLIDE_LEFT,
-          )}
-          style={{ left: `${hp}%` }}
-        />
+        <MarkerSlot value={handleValue} min={min} max={max} glide={glideHandle}>
+          <div
+            {...handleProps}
+            data-marker
+            data-marker-handle
+            role="slider"
+            tabIndex={disabled ? -1 : 0}
+            aria-label={handleLabel}
+            aria-orientation="horizontal"
+            aria-disabled={disabled || undefined}
+            aria-valuemin={min}
+            aria-valuemax={max}
+            aria-valuenow={handleValue}
+            aria-valuetext={format(handleValue)}
+            className={cn(
+              "absolute left-0 top-1/2 z-0 h-5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg touch-none before:absolute before:-inset-x-3 before:-inset-y-1 before:content-[''] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
+              disabled ? "pointer-events-none" : "pointer-events-auto cursor-grab active:cursor-grabbing",
+            )}
+          />
+        </MarkerSlot>
       )}
     </>
   );
