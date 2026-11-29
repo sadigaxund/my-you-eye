@@ -37,6 +37,76 @@ function SnapDemo() {
   );
 }
 
+const db = (v: number) => `${v > 0 ? "+" : ""}${v} dB`;
+const speed = (v: number) => `${v.toFixed(2)}x`;
+const LONG_TOKEN = "Supercalifragilisticexpialidocious".repeat(6) + "0123456789".repeat(1);
+const LONG_SENTENCE = "Master output gain applied after the limiter and before the dither stage, shown here with an intentionally long caption to exercise truncation in the label slot of the row";
+
+function FormatDemo() {
+  return (
+    <div className="max-w-xs mx-auto space-y-4">
+      <Slider label="Bass" showValue min={-12} max={12} step={1} defaultValue={3} formatValue={db} />
+      <Slider label="Speed" showValue min={0.5} max={2} step={0.05} defaultValue={0.85} formatValue={speed} />
+      <Slider label="Width" showValue min={0} max={200} step={1} defaultValue={120} formatValue={(v) => `${v} %`} />
+    </div>
+  );
+}
+
+function ResetDemo() {
+  const [bass, setBass] = useState(3);
+  const [speedV, setSpeedV] = useState(1);
+  const [resets, setResets] = useState(0);
+  return (
+    <div className="max-w-xs mx-auto space-y-4">
+      <Slider
+        label="Bass"
+        showValue
+        min={-12}
+        max={12}
+        step={1}
+        value={bass}
+        onValueChange={setBass}
+        formatValue={db}
+        resetValue={0}
+        onReset={() => setResets((n) => n + 1)}
+      />
+      <Slider
+        label="Speed (at default, button disabled)"
+        showValue
+        min={0.5}
+        max={2}
+        step={0.05}
+        value={speedV}
+        onValueChange={setSpeedV}
+        formatValue={speed}
+        resetValue={1}
+      />
+      <Slider label="Pan (no reset, space reserved)" showValue min={-50} max={50} step={1} defaultValue={10} reserveResetSpace />
+      <p className="text-sm text-muted font-mono tabular-nums">resets {resets}</p>
+    </div>
+  );
+}
+
+function StressDemo() {
+  return (
+    <div className="w-80 space-y-4">
+      <Slider label={LONG_SENTENCE} showValue min={-12} max={12} step={1} defaultValue={3} formatValue={db} resetValue={0} />
+      <Slider label={LONG_TOKEN} showValue min={0} max={1} step="any" defaultValue={0.5} snap="release" resetValue={0.5} />
+      <Slider
+        label="Tone"
+        showValue
+        min={0}
+        max={10}
+        step={1}
+        defaultValue={4}
+        formatValue={(v) => `${LONG_TOKEN}-${v}`}
+        reserveResetSpace
+      />
+      <Slider aria-label="No label, no readout" min={0} max={0} defaultValue={0} />
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "Slider",
   group: "inputs",
@@ -65,6 +135,21 @@ const entry: ShowcaseEntry = {
       name: "Snap on release",
       description: "snap=\"release\": the knob follows the pointer freely and settles on the nearest step; onValueCommit fires once per release or key step.",
       render: () => <SnapDemo />,
+    },
+    {
+      name: "Formatted value",
+      description: "formatValue drives both the shown value and aria-valuetext.",
+      render: () => <FormatDemo />,
+    },
+    {
+      name: "Reset",
+      description: "resetValue adds a ghost reset button, disabled at the default; reserveResetSpace keeps rows aligned.",
+      render: () => <ResetDemo />,
+    },
+    {
+      name: "Stress",
+      description: "Long label, 220-character token, zero-width range, inside a w-80 container.",
+      render: () => <StressDemo />,
     },
   ],
 };

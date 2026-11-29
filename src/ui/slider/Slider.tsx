@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import type { InputHTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { SliderReset } from "./Slider.Reset";
 import { resolveStep, stepPrecision, useSliderValue } from "./Slider.useValue";
 import type { SliderSnap } from "./Slider.useValue";
 
@@ -47,6 +48,26 @@ export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
   onValueChange?: (value: number) => void;
   /** Called once per drag release and once per keyboard step. */
   onValueCommit?: (value: number) => void;
+  /**
+   * Formats the number for the shown value (`showValue`) and for
+   * `aria-valuetext`, e.g. `(v) => `${v > 0 ? "+" : ""}${v} dB``.
+   */
+  formatValue?: (value: number) => string;
+  /**
+   * The value the reset button restores. Providing it renders a small ghost
+   * icon button at the end of the value row, disabled while the slider sits
+   * at this value. (Named `resetValue`, not `defaultValue`, which is the
+   * native uncontrolled-initial-value prop.) Reset reports through
+   * `onValueChange` and `onValueCommit` once each, then calls `onReset`.
+   */
+  resetValue?: number;
+  onReset?: () => void;
+  /**
+   * Keep the reset button's column even when `resetValue` is not set, so the
+   * value readouts and labels of a stack of sliders line up when only some
+   * of them are resettable.
+   */
+  reserveResetSpace?: boolean;
 }
 
 // A `step` of 1 over the default 0–100 range means the thumb can only land
@@ -81,7 +102,8 @@ function decimalsForStep(step: number): number {
 const Slider = forwardRef<HTMLInputElement, SliderProps>(
   (
     { className, label, showValue, size, value, defaultValue, min = 0, max = 100, step, snap = "step",
-      onChange, onKeyDown, onPointerDown, onValueChange, onValueCommit, ...props },
+      onChange, onKeyDown, onPointerDown, onValueChange, onValueCommit, formatValue, resetValue, onReset,
+      reserveResetSpace, ...props },
     ref,
   ) => {
     const lo = Number(min);
@@ -94,19 +116,35 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
     // "any" has no step to derive decimals from: use the derived fine step.
     const decimals = decimalsForStep(numericStep ?? resolveStep(undefined, lo, hi)!);
     const valueProps = v.release || value !== undefined ? { value: v.inputValue } : { defaultValue };
+    const shown = formatValue ? formatValue(v.current) : v.current.toFixed(decimals);
+    const hasReset = resetValue != null;
+    const resetName = hasReset
+      ? `Reset ${label ? `${label} ` : ""}to ${formatValue ? formatValue(resetValue) : resetValue.toFixed(decimals)}`
+      : "";
     return (
       <div className={cn("flex flex-col gap-1", className)}>
-        {(label || showValue) && (
-          <div className="flex items-center justify-between">
-            {label && <span className="text-sm text-fg truncate">{label}</span>}
+        {(label || showValue || hasReset || reserveResetSpace) && (
+          <div className="flex items-center gap-inline">
+            {/* Text slots: label truncates (title carries it in full); the
+                readout is capped at half the row and truncates too. */}
+            {label && <span className="flex-1 min-w-0 text-sm text-fg truncate" title={label}>{label}</span>}
             {showValue && (
               // `tabular-nums` + `shrink-0` so the readout keeps a constant
               // width while dragging — otherwise the label reflows on every
               // digit change.
-              <span className="text-sm text-muted font-mono tabular-nums shrink-0">
-                {v.current.toFixed(decimals)}
+              <span className="text-sm text-muted font-mono tabular-nums shrink-0 max-w-1/2 truncate" title={shown}>
+                {shown}
               </span>
             )}
+            {hasReset ? (
+              <SliderReset
+                label={resetName}
+                atDefault={v.current === resetValue}
+                onReset={() => { v.setValue(resetValue); onReset?.(); }}
+              />
+            ) : reserveResetSpace ? (
+              <span aria-hidden="true" className="ms-auto size-5 shrink-0" />
+            ) : null}
           </div>
         )}
         <input
@@ -117,6 +155,7 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
           max={max}
           step={v.release || step === "any" ? "any" : numericStep!}
           className={sliderTrackVariants({ size })}
+          aria-valuetext={formatValue ? shown : undefined}
           {...props}
           {...v.handlers}
         />
