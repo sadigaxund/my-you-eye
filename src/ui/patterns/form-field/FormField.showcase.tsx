@@ -2,6 +2,7 @@ import type { ShowcaseEntry } from "../../../showcase/types";
 import { FormField } from ".";
 import { Input } from "../../input";
 import { FormGrid } from "../form-grid";
+import { InsetGridDemo } from "./FormField.InsetDemo";
 
 const entry: ShowcaseEntry = {
   title: "FormField",
@@ -65,6 +66,11 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Inset layout",
+      description: "layout=\"inset\" folds the label into the field; Input, TagInput and AutocompleteInput share one height.",
+      render: () => <InsetGridDemo />,
+    },
+    {
       name: "Stress",
       description: "Long labels and messages inside a w-80 container, stacked and inline.",
       render: () => (
@@ -74,6 +80,11 @@ const entry: ShowcaseEntry = {
               label="LabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabelLabel"
               hint="A hint that goes on and on about what the field expects from the person filling it in"
             >
+              <Input placeholder="Value" />
+            </FormField>
+          </div>
+          <div className="w-80">
+            <FormField layout="inset" label="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" hint="Hint under an inset field">
               <Input placeholder="Value" />
             </FormField>
           </div>

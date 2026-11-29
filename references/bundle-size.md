@@ -42,4 +42,7 @@ build, minify on, react/react-dom external. Sum of all emitted JS.
 tailwind-merge (`cn()`), cva and clsx.
 
 The validate gate uses esbuild (less aggressive than Rolldown): `Button`+`Input` = 50.1 kB minified,
-budget 55 kB. Raise the budget only with a reason recorded here.
+budget 58 kB. Raise the budget only with a reason recorded here.
+
+Budget history: 55 kB -> 58 kB for the Input inset label (#96). The branch is inside `Input` (same bundle as
+`Button`+`Input`), adds ~1.9 kB (53.9 -> 55.8 kB) and uses plain class lookups: no cva, no Radix Label.

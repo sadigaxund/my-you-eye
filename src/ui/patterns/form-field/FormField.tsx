@@ -11,8 +11,11 @@ export interface FormFieldProps {
   /** "stacked" (default): label above control. "inline": from the `sm`
    * breakpoint the field becomes a two-column subgrid row (label | control,
    * hint/error under the control) and must sit inside a `FormGrid` (or any
-   * grid defining two columns). Below `sm` it stacks. */
-  layout?: "stacked" | "inline";
+   * grid defining two columns). Below `sm` it stacks.
+   * "inset": no label row; the label (plus " *" when `required`) is passed to
+   * the child as `label` + `labelPlacement="inset"`, so the child must be an
+   * Input, TagInput or AutocompleteInput. Hint/error still render below. */
+  layout?: "stacked" | "inline" | "inset";
   className?: string;
   children: ReactNode;
 }
@@ -33,6 +36,7 @@ const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
     const control = isValidElement(children)
       ? cloneElement(children as ReactElement<Record<string, unknown>>, {
           id,
+          ...(layout === "inset" && { label: required ? `${label} *` : label, labelPlacement: "inset" }),
           "aria-describedby": describedBy,
           "aria-invalid": error ? true : undefined,
           "data-invalid": error ? true : undefined,
@@ -67,10 +71,12 @@ const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
       >
         {/* Label text strategy: wrap-anywhere (long unbroken labels wrap in
             the label column instead of pushing the control). */}
-        <Label htmlFor={id} className="min-w-0 wrap-anywhere">
-          {label}
-          {required && <span className="ml-1 text-danger">*</span>}
-        </Label>
+        {layout !== "inset" && (
+          <Label htmlFor={id} className="min-w-0 wrap-anywhere">
+            {label}
+            {required && <span className="ml-1 text-danger">*</span>}
+          </Label>
+        )}
         {control}
         {/* Inline: hint + error share ONE element in column 2, row 2 so the
             row stays two columns. */}

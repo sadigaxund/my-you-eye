@@ -1,7 +1,9 @@
-import { forwardRef, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, InputHTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { InsetField, isInset } from "./Input.Inset";
+import type { LabelPlacement } from "./Input.Inset";
 
 const inputVariants = cva(
   "flex w-full rounded-ui border bg-bg px-3 py-2 text-sm ring-offset-bg placeholder:text-muted focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[invalid]:border-danger",
@@ -35,6 +37,14 @@ export interface InputProps
    * unit suffixes. Decorative slot content should be aria-hidden by the
    * caller when it repeats the input's accessible label (#29 rule). */
   trailing?: ReactNode;
+  /** Inset label (#96): the field becomes a two-line box with this text as a
+   * small muted line above the value. It is a real `<label for>` (the field's
+   * accessible name) and truncates with a title. Height is fixed per `size`
+   * (`--height-field-inset-*`), identical to TagInput and AutocompleteInput.
+   * `leading`/`trailing` stay at the box edges, centred on the whole box. */
+  label?: string;
+  /** Only "inset" exists; `label` alone implies it. */
+  labelPlacement?: LabelPlacement;
 }
 
 /** Measures an element's border-box width (ResizeObserver); null until measured / when absent. */
@@ -58,7 +68,8 @@ function useSlotWidth(active: boolean) {
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, variant, size, invalid, leading, trailing, ...props }, ref) => {
+  ({ className, variant, size, invalid, leading, trailing, label, labelPlacement, ...props }, ref) => {
+    const autoId = useId();
     // #88: the slots stay absolutely positioned, but the input's padding follows
     // the measured slot width. Padding = max(today's fixed value, slot width +
     // its inset + a gap), so Kbd/unit/copy usages are unchanged and a wide
@@ -70,6 +81,32 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       ...(leadW !== null && { "--input-lead-w": `${leadW}px` }),
       ...(trailW !== null && { "--input-trail-w": `${trailW}px` }),
     } as CSSProperties;
+    if (isInset(label, labelPlacement)) {
+      const { disabled, id = autoId, ...rest } = props;
+      const bad = invalid || rest["aria-invalid"] === true || rest["aria-invalid"] === "true" || (rest as Record<string, unknown>)["data-invalid"] != null;
+      return (
+        <InsetField
+          label={label}
+          controlId={id}
+          variant={variant}
+          size={size}
+          invalid={Boolean(bad)}
+          disabled={disabled}
+          leading={leading}
+          trailing={trailing}
+          // With a label, className styles the box (layout), not the bare input.
+          className={className}
+        >
+          <input
+            ref={ref}
+            id={id}
+            disabled={disabled}
+            className="h-field-inset-line w-full min-w-0 bg-transparent p-0 outline-none placeholder:text-muted disabled:cursor-not-allowed"
+            {...rest}
+          />
+        </InsetField>
+      );
+    }
     const control = (
       <input
         ref={ref}

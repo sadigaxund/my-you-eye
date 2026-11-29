@@ -80,6 +80,23 @@ function StressDemo() {
       <AutocompleteInput value={b} onValueChange={setB} suggest={suggestStress} aria-label="Unbroken token" invalid />
       {/* Zero state: no suggestions means no popover at all. */}
       <AutocompleteInput value={c} onValueChange={setC} suggest={suggestNone} placeholder="No suggestions" aria-label="Empty source" />
+      {/* Inset label (#96): the 220-char label truncates, the 220-char value scrolls inside the box. */}
+      <AutocompleteInput label="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" value={b} onValueChange={setB} suggest={suggestStress} />
+    </div>
+  );
+}
+
+function InsetDemo() {
+  const [a, setA] = useState("Ambient");
+  const [b, setB] = useState("");
+  const [c, setC] = useState("2001");
+  return (
+    <div className="mx-auto w-80 max-w-full space-y-3">
+      <AutocompleteInput label="Genre" value={a} onValueChange={setA} suggest={suggestGenres} />
+      <AutocompleteInput label="Genre, empty" value={b} onValueChange={setB} suggest={suggestGenres} placeholder="Start typing" />
+      <AutocompleteInput label="Year" size="sm" value={c} onValueChange={setC} suggest={suggestYears} />
+      <AutocompleteInput label="Genre, invalid" invalid value="" onValueChange={setB} suggest={suggestGenres} placeholder="Required" />
+      <AutocompleteInput label="Genre, disabled" disabled value="Dub Techno" onValueChange={setB} />
     </div>
   );
 }
@@ -91,6 +108,7 @@ const entry: ShowcaseEntry = {
   demos: [
     { name: "Basic", description: "Focus lists everything, typing filters, Enter picks the highlighted option.", render: () => <BasicDemo /> },
     { name: "Dense row", description: "size sm sits flush next to an Input size sm.", render: () => <DenseDemo /> },
+    { name: "Inset label", description: "label sits inside the box above the value; suggestions open under the whole box.", render: () => <InsetDemo /> },
     { name: "In a Dialog", render: () => <DialogDemo /> },
     { name: "Stress", render: () => <StressDemo /> },
   ],
