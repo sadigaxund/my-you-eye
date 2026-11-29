@@ -126,6 +126,30 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    {
+      name: "Stress",
+      description: "A 220-character value truncates inside the trigger (chevron stays); long options truncate in the list; no options; inside w-80.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-4">
+          <Select defaultValue="long">
+            <SelectTrigger aria-label="Long value">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="long">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</SelectItem>
+              <SelectItem value="sentence">A very long realistic option label for the stress demo that goes on and on and on and on</SelectItem>
+              <SelectItem value="short">Short</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select>
+            <SelectTrigger aria-label="No options">
+              <SelectValue placeholder="No options available" />
+            </SelectTrigger>
+            <SelectContent />
+          </Select>
+        </div>
+      ),
+    },
   ],
 };
 export default entry;

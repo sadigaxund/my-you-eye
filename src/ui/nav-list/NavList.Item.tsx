@@ -40,6 +40,9 @@ export interface NavListItemProps extends Omit<HTMLAttributes<HTMLElement>, "onS
   onSelect?: () => void;
   /** Dims the row, removes it from the roving tab order and ignores activation. */
   disabled?: boolean;
+  /** Cap this item's label width (any CSS length). Truncates with an ellipsis; the full text goes
+   *  in `title` when the label is a plain string. Overrides the list's `itemMaxWidth`. Default: no cap. */
+  labelMaxWidth?: string;
   children?: ReactNode;
 }
 
@@ -60,13 +63,19 @@ const NavListItem = forwardRef<HTMLElement, NavListItemProps>(
       href,
       onSelect,
       disabled,
-      children,
+      labelMaxWidth,
+      children: rawChildren,
       onClick,
       ...props
     },
     ref,
   ) => {
-    const { orientation } = useNavListContext();
+    const { orientation, itemMaxWidth } = useNavListContext();
+    const maxWidth = labelMaxWidth ?? itemMaxWidth;
+    // Capped label: truncate inside the caller's max width; full text in title.
+    const children = maxWidth ? (
+      <span className="min-w-0 truncate" style={{ maxWidth }} title={typeof rawChildren === "string" ? rawChildren : undefined}>{rawChildren}</span>
+    ) : rawChildren;
 
     const accentBar = current && (
       <span
@@ -86,7 +95,7 @@ const NavListItem = forwardRef<HTMLElement, NavListItemProps>(
       </span>
     );
 
-    const itemClassName = cn(navListItemVariants({ orientation }), className);
+    const itemClassName = cn(navListItemVariants({ orientation }), maxWidth && "min-w-0", className);
 
     if (href !== undefined) {
       return (

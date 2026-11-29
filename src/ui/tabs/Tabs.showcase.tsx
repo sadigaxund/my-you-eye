@@ -127,14 +127,47 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Abbreviated labels",
+      description: "triggerMaxWidth (or labelMaxWidth per tab) truncates long labels; full text on hover, trailing slot stays visible.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-6">
+          <Tabs defaultValue="a">
+            <TabsList variant="underline" scrollable triggerMaxWidth="7rem">
+              <TabsTrigger value="a">Quarterly revenue forecast by region</TabsTrigger>
+              <TabsTrigger value="b">Overview</TabsTrigger>
+              <TabsTrigger value="c" labelMaxWidth="10rem">Customer retention cohorts</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Tabs defaultValue="a">
+            <TabsList variant="pills" scrollable triggerMaxWidth="6rem">
+              <TabsTrigger value="a" trailing={<Badge size="sm" variant="primary" tone="soft">12</Badge>}>Unresolved review comments</TabsTrigger>
+              <TabsTrigger value="b">Sent</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Tabs defaultValue="a" variant="filing">
+            <TabsList scrollable triggerMaxWidth="8rem">
+              <TabsTrigger value="a" trailing={<Badge size="sm" variant="warning" tone="soft">Unsaved</Badge>}>quarterly-revenue-forecast-final-v2.json</TabsTrigger>
+              <TabsTrigger value="b">notes.md</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
-      description: "A 220-character label, a long label with a trailing toggle and an empty list inside a w-80 box.",
+      description: "A 220-character label, a long label with a trailing toggle and an empty list inside a w-80 box, scrolling and abbreviated.",
       render: () => (
         <div className="mx-auto flex w-80 flex-col gap-6">
           <Tabs defaultValue="a">
             <TabsList scrollable>
               <TabsTrigger value="a" trailing={<Switch size="sm" aria-label="Enabled" />}>A very long realistic tab label for the stress demo</TabsTrigger>
-              <TabsTrigger value="b">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</TabsTrigger>
+              <TabsTrigger value="b">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Tabs defaultValue="a">
+            <TabsList triggerMaxWidth="5.5rem">
+              <TabsTrigger value="a" trailing={<Switch size="sm" aria-label="Enabled" />}>A very long realistic tab label for the stress demo</TabsTrigger>
+              <TabsTrigger value="b">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</TabsTrigger>
             </TabsList>
           </Tabs>
           <Tabs>

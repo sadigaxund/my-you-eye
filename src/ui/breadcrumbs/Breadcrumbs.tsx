@@ -10,23 +10,30 @@ export interface BreadcrumbItem {
 export interface BreadcrumbsProps extends HTMLAttributes<HTMLElement> {
   items: BreadcrumbItem[];
   separator?: ReactNode;
+  /** Optional cap on each crumb's label width (any CSS length, e.g. "10rem"). A longer label
+   *  truncates with an ellipsis and shows the full text on hover (`title`). The row then never
+   *  wraps; crumbs shrink-fit and the separators stay visible. Default: no cap. */
+  itemMaxWidth?: string;
 }
 
 const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
-  ({ items, separator = "/", className, ...props }, ref) => (
+  ({ items, separator = "/", itemMaxWidth, className, ...props }, ref) => (
     <nav ref={ref} aria-label="Breadcrumb" className={cn("flex items-center gap-tight text-sm", className)} {...props}>
-      <ol className="flex items-center gap-tight">
+      <ol className={cn("flex items-center gap-tight", itemMaxWidth && "min-w-0")}>
         {items.map((item, i) => {
           const isLast = i === items.length - 1;
+          // Capped crumb: truncate inside the caller's max width; full text in title.
+          const cap = itemMaxWidth ? "min-w-0 truncate whitespace-nowrap" : undefined;
+          const capStyle = itemMaxWidth ? { maxWidth: itemMaxWidth } : undefined;
           return (
-            <li key={i} className="flex items-center gap-tight">
-              {i > 0 && <span className="text-muted">{separator}</span>}
+            <li key={i} className={cn("flex items-center gap-tight", itemMaxWidth && "min-w-0")}>
+              {i > 0 && <span className={cn("text-muted", itemMaxWidth && "shrink-0")}>{separator}</span>}
               {item.href && !isLast ? (
-                <a href={item.href} className="text-muted hover:text-fg transition-colors">
+                <a href={item.href} className={cn("text-muted hover:text-fg transition-colors", cap)} style={capStyle} title={itemMaxWidth ? item.label : undefined}>
                   {item.label}
                 </a>
               ) : (
-                <span className={isLast ? "text-fg font-medium" : "text-muted"}>{item.label}</span>
+                <span className={cn(isLast ? "text-fg font-medium" : "text-muted", cap)} style={capStyle} title={itemMaxWidth ? item.label : undefined}>{item.label}</span>
               )}
             </li>
           );
