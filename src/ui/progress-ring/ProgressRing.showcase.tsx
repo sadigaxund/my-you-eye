@@ -52,11 +52,13 @@ const entry: ShowcaseEntry = {
               <svg viewBox="0 0 16 16" className="size-4 fill-current" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 016.5 3a5.5 5.5 0 106.5 6.5z" /></svg>
             </Button>
           </ProgressRing>
-          <ProgressRing value={40} thickness="thin">
-            <Avatar alt="Mira Okafor" fallback="MO" />
+          <ProgressRing value={40} thickness="thin" label="Download, 40% done">
+            <Button variant="ghost" size="icon" shape="round" aria-label="Download">
+              <svg viewBox="0 0 16 16" className="size-4 fill-current" aria-hidden="true"><path d="M7 2h2v6h3l-4 4-4-4h3z M3 13h10v1.5H3z" /></svg>
+            </Button>
           </ProgressRing>
-          <ProgressRing value={80} thickness="thin" variant="success">
-            <Button variant="secondary" size="icon" shape="round" aria-label="Record">
+          <ProgressRing value={80} thickness="thin" label="Recording, 80% of the limit">
+            <Button variant="ghost" size="icon" shape="round" aria-label="Record">
               <svg viewBox="0 0 12 12" className="size-3 fill-current" aria-hidden="true"><circle cx="6" cy="6" r="4" /></svg>
             </Button>
           </ProgressRing>
@@ -68,13 +70,7 @@ const entry: ShowcaseEntry = {
       render: () => (
         <div className="flex items-center justify-center gap-6">
           <ProgressRing value={60} size="md" thickness="thin" label="Thin" />
-          <ProgressRing value={60} size="md" label="Regular" />
-          <ProgressRing value={60} thickness="regular">
-            <Avatar alt="Mira Okafor" fallback="MO" />
-          </ProgressRing>
-          <ProgressRing value={60} thickness="thin">
-            <Avatar alt="Mira Okafor" fallback="MO" />
-          </ProgressRing>
+          <ProgressRing value={60} size="md" thickness="regular" label="Regular" />
         </div>
       ),
     },
