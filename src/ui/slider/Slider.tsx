@@ -3,16 +3,24 @@ import type { InputHTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
+// Thumb/track rules are written twice, once per engine (`-webkit-` and `-moz-`),
+// from the same tokens, so Chromium and Firefox render the same control.
+// Gecko needs `box-border` (it otherwise adds the border to the thumb size)
+// and a transparent `::-moz-range-track` (the input itself paints the track,
+// as in Chromium). No `::-moz-range-progress`: Chromium shows no played fill.
+const THUMB_WEBKIT = "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-bg [&::-webkit-slider-thumb]:shadow-card";
+const THUMB_MOZ = "[&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-bg [&::-moz-range-thumb]:shadow-card [&::-moz-range-track]:bg-transparent";
+
 const sliderTrackVariants = cva(
-  "w-full rounded-full bg-secondary appearance-none cursor-pointer accent-primary [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-bg [&::-webkit-slider-thumb]:shadow-card",
+  `w-full rounded-full bg-secondary appearance-none cursor-pointer accent-primary ${THUMB_WEBKIT} ${THUMB_MOZ}`,
   {
     variants: {
       // "sm" is the compact/unlabelled track used when a Slider is composed
       // inline (e.g. CellType's AudioDisplay seek bar) rather than shown as
       // its own labelled control.
       size: {
-        sm: "h-1 [&::-webkit-slider-thumb]:size-3",
-        md: "h-2 [&::-webkit-slider-thumb]:size-4",
+        sm: "h-1 [&::-webkit-slider-thumb]:size-3 [&::-moz-range-thumb]:size-3 [&::-moz-range-track]:h-1",
+        md: "h-2 [&::-webkit-slider-thumb]:size-4 [&::-moz-range-thumb]:size-4 [&::-moz-range-track]:h-2",
       },
     },
     defaultVariants: {
