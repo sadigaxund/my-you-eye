@@ -8,6 +8,8 @@ interface StepperPanelContextValue {
   /** Whether the title mounting right now should steal focus — mirrors the
    * root's changeCount (see StepperPanelTitle's docblock). */
   shouldFocus: boolean;
+  /** Whether this panel is the current step's (always true unless `stablePanels` keeps it mounted hidden). */
+  active: boolean;
   registerTitle: () => void;
 }
 
@@ -15,28 +17,39 @@ const StepperPanelContext = createContext<StepperPanelContextValue | null>(null)
 
 export interface StepperPanelProps extends HTMLAttributes<HTMLDivElement> {
   /** The step id this panel belongs to. Renders nothing unless it matches
-   * the Stepper's current step. */
+   * the Stepper's current step — or, with `Stepper stablePanels`, renders
+   * hidden (`invisible inert aria-hidden`) in a shared grid cell. */
   step: string;
 }
 
 const StepperPanel = forwardRef<HTMLDivElement, StepperPanelProps>(
   ({ step, className, children, ...rest }, ref) => {
-    const { current, currentStep, changeCount, orientation } = useStepperContext();
+    const { current, steps, changeCount, orientation, stablePanels } = useStepperContext();
     const titleId = useId();
     const [hasTitle, setHasTitle] = useState(false);
     const registerTitle = () => setHasTitle(true);
 
-    if (step !== current) return null;
+    const active = step === current;
+    if (!active && !stablePanels) return null;
 
     return (
-      <StepperPanelContext.Provider value={{ titleId, shouldFocus: changeCount > 0, registerTitle }}>
+      <StepperPanelContext.Provider value={{ titleId, shouldFocus: changeCount > 0, active, registerTitle }}>
         <div
           ref={ref}
           role="region"
           aria-labelledby={hasTitle ? titleId : undefined}
-          aria-label={hasTitle ? undefined : currentStep.label}
+          aria-label={hasTitle ? undefined : steps.find((s) => s.id === step)?.label}
           data-step={step}
-          className={cn("flex flex-col gap-stack", orientation === "vertical" && "min-w-0 flex-1", className)}
+          aria-hidden={active ? undefined : true}
+          inert={active ? undefined : true}
+          className={cn(
+            "flex flex-col gap-stack",
+            orientation === "vertical" && "min-w-0 flex-1",
+            // One shared grid cell: the region is as tall as the tallest panel.
+            stablePanels && (orientation === "vertical" ? "col-start-2 row-start-1" : "col-start-1 row-start-2"),
+            !active && "invisible",
+            className,
+          )}
           {...rest}
         >
           {children}
@@ -76,15 +89,21 @@ const StepperPanelTitle = forwardRef<HTMLHeadingElement, StepperPanelTitleProps>
     const shouldFocusRef = useRef(panelCtx?.shouldFocus ?? false);
     shouldFocusRef.current = panelCtx?.shouldFocus ?? false;
 
+    const active = panelCtx?.active ?? true;
     useEffect(() => {
       panelCtx?.registerTitle();
-      if (shouldFocusRef.current) headingRef.current?.focus();
-      // Intentionally empty deps: a fresh StepperPanelTitle instance mounts
-      // once per step change (its parent StepperPanel mounts/unmounts with
-      // it), so this must run exactly once per mount. registerTitle and
-      // shouldFocus are read via panelCtx/shouldFocusRef precisely so they
-      // don't need to be (and aren't) effect dependencies here.
     }, []);
+
+    // Focus the heading each time its panel becomes the current one after
+    // mount — never on first mount (shouldFocus is false until `current`
+    // has changed once).
+    useEffect(() => {
+      if (active && shouldFocusRef.current) headingRef.current?.focus();
+      // Deps are [active] only: without `stablePanels` the instance mounts
+      // active once per step change (so this runs once per mount); with it,
+      // the instance stays mounted and this runs when its panel becomes
+      // current. shouldFocus is read via a ref so it never refires the effect.
+    }, [active]);
 
     const setRefs = (node: HTMLHeadingElement | null) => {
       headingRef.current = node;

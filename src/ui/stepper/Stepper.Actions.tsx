@@ -38,7 +38,7 @@ const StepperActions = forwardRef<HTMLDivElement, StepperActionsProps>(
     });
 
     return (
-      <div ref={ref} className={cn("flex items-center justify-end gap-inline", orientation === "vertical" && "basis-full", className)} {...rest}>
+      <div ref={ref} className={cn("flex items-center justify-end gap-inline", orientation === "vertical" && "col-span-full basis-full", className)} {...rest}>
         {showBack && (
           <Button variant="ghost" onClick={handleBack} disabled={busy}>
             {backLabel}

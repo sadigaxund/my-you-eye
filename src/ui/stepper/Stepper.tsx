@@ -28,6 +28,12 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLDivElement>, "chil
   completed?: ReadonlySet<string>;
   /** Horizontal (default): markers in a row with labels underneath, panel below. Vertical: list on the left, panel beside it. */
   orientation?: "horizontal" | "vertical";
+  /** Keep every `StepperPanel` mounted in one shared grid cell so the panel region is as tall as the
+   *  tallest panel and the controls below (`StepperActions`) never move between steps. Inactive panels
+   *  are `invisible`, `inert` and `aria-hidden` (not focusable, not announced) but keep their state.
+   *  Lay out as `StepperList`, panels, `StepperActions` (direct children, or actions inside any wrapper). Default `false`:
+   *  only the current panel is mounted and the region resizes per step. */
+  stablePanels?: boolean;
   /** `StepperList`, `StepperPanel`s and `StepperActions`, in any layout. */
   children: ReactNode;
 }
@@ -38,6 +44,7 @@ interface StepperContextValue {
   currentIndex: number;
   completed: ReadonlySet<string>;
   orientation: "horizontal" | "vertical";
+  stablePanels: boolean;
   isReachable: (id: string) => boolean;
   isLocked: (id: string) => boolean;
   go: (id: string) => void;
@@ -89,6 +96,7 @@ const Stepper = forwardRef<HTMLDivElement, StepperProps>(
       onCurrentChange,
       completed = EMPTY_COMPLETED,
       orientation = "horizontal",
+      stablePanels = false,
       className,
       children,
       ...rest
@@ -125,6 +133,7 @@ const Stepper = forwardRef<HTMLDivElement, StepperProps>(
       currentIndex,
       completed,
       orientation,
+      stablePanels,
       isReachable,
       isLocked,
       go,
@@ -143,9 +152,14 @@ const Stepper = forwardRef<HTMLDivElement, StepperProps>(
             // Vertical: list column on the left, panel (min-w-0 flex-1)
             // beside it, and StepperActions wraps onto its own full-width
             // row below (basis-full) — no wrapper element needed.
+            // stablePanels swaps flex for a grid so every panel can share one cell.
             orientation === "vertical"
-              ? "flex flex-row flex-wrap items-start gap-panel"
-              : "flex flex-col gap-stack",
+              ? stablePanels
+                ? "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-panel"
+                : "flex flex-row flex-wrap items-start gap-panel"
+              : stablePanels
+                ? "grid grid-cols-[minmax(0,1fr)] gap-stack"
+                : "flex flex-col gap-stack",
             className,
           )}
           {...rest}
