@@ -57,7 +57,7 @@ export function CoverBadge({ placement, shape, top, children }: CoverBadgeProps)
   const pos =
     placement === "edge"
       ? circle
-        ? cn(top ? "top-cover-badge-circle -translate-y-1/2" : "bottom-cover-badge-circle translate-y-1/2", "end-cover-badge-circle translate-x-1/2 rtl:-translate-x-1/2 max-w-1/2")
+        ? cn(top ? "top-cover-badge-circle -translate-y-1/2" : "bottom-cover-badge-circle translate-y-1/2", "end-[calc(var(--spacing-cover-badge-circle)-var(--spacing-cover-badge-edge-reach))] max-w-[70%]")
         : cn(top ? "-top-cover-badge-overhang" : "-bottom-cover-badge-overhang", "-end-cover-badge-overhang max-w-full")
       : cn(circle ? cn(top ? "top-cover-badge-circle" : "bottom-cover-badge-circle", "end-cover-badge-circle max-w-[70%]") : cn(top ? "top-2" : "bottom-2", "end-2 max-w-full"));
   return (
