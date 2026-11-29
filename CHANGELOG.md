@@ -11,7 +11,9 @@ All notable changes to this project are documented here.
 - **RangeSlider** — `overlays[].tone` accepts `chart-1` … `chart-8` for categorical spans (#97).
 - **Marquee `mode="loop"`** — seamless one-direction loop with `separator`, `gap` and `fadeEdges`; defaults to 40 px/s and only scrolls when clipped (#99).
 - **ProgressRing** — `children` draws the ring as a halo around a control without taking layout space (aria-hidden unless labelled); `thickness="thin"` gives a hairline stroke (#104).
-- **MediaCard `coverBadge`** — always-visible badge at the cover's bottom-end corner (top-end when `overlayAction` is present); on circle covers its corner sits on the circle edge so wide badges stay inside (#109).
+- **MediaCard `coverBadge`** — an always-visible badge on the cover (#109).
+- **MediaCard `coverBadgePlacement`** — `tab` (default: centred on the bottom edge, same rule on square and round covers), `edge` (on the cover edge with a ring cut-out; `--media-card-ring` sets the ring colour), `scrim` (a gradient label inside the artwork) or `inset` (the corner chip). With `overlayAction` the badge moves to the top edge. Long badges truncate within the cover.
+- **Label abbreviation** — opt-in max widths that truncate long labels with an ellipsis and the full text on hover: `TabsList triggerMaxWidth` / `TabsTrigger labelMaxWidth`, `itemMaxWidth` on Breadcrumbs, Legend, StatusBar and NavList (`labelMaxWidth` per StatusBarItem / NavListItem), and `StepperList stepMaxWidth`.
 - **MediaRow `playing="paused"`** — the playing glyph frozen, for a loaded but paused track (#108).
 - **Badge `onRemove` / `removeLabel`** — removable chip with a 24px remove target, Tab-reachable (#102).
 - **Tabs** — `TabsTrigger` `trailing` slot (a sibling of the trigger, so it can hold a button or Switch) and `TabsList` `scrollable` (horizontal-only scroll that keeps the active underline visible) (#103).
@@ -25,6 +27,11 @@ All notable changes to this project are documented here.
 ### Fixed
 - **Slider in Firefox** — thumb and track are styled (`::-moz-range-*`) to match Chromium (#105); `step="any"` is no longer turned into `NaN`; an uncontrolled `showValue` slider shows its real value instead of 0.
 - **RangeSlider draggable marker** — pressing the bare track moves the marker to the pointer and continues as a drag (`onMarkerCommit`, and `onSeek` if passed, fire once on release instead of on press); grabbing it off-centre no longer jumps; the label shows the marker's own value during and right after a drag; the marker follows the pointer smoothly and glides between positions like the thumbs (#110).
+- **Badge, TagInput chips, SegmentedControl** — label text is optically centred (a `text-trim` utility built on `text-box` trim; Firefox keeps the plain line box). TagInput chips share Badge's remove button and are Badge-sized (22px). An inset TagInput keeps a gap between its label and the chips.
+- **SegmentedControl** shows a thin focus ring only for keyboard focus, never on a mouse click (`--focus-ring-width-thin`).
+- **Select** — a long value truncates inside the trigger (chevron stays visible, full text on hover); long options truncate and the list is capped to the viewport.
+- **Stepper** — an unbroken label, description or error no longer overflows.
+- **Showcase** — fixed-width demo content is centred by default; Slider, RangeSlider and SeekBar share one page; old links to a child entry (`#rangeslider`, `#mediarow`, `#image` …) open the right page and scroll to it.
 - **DropdownSubmenuTrigger** spaces its icon from its label like `DropdownMenuItem` (#98).
 
 ## [2026.11.3] - 2026-11-28

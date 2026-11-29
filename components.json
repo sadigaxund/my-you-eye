@@ -2042,13 +2042,19 @@
         "orientation": {
           "type": "\"horizontal\" | \"vertical\"",
           "optional": true
+        },
+        "itemMaxWidth": {
+          "type": "string",
+          "optional": true,
+          "doc": "Optional cap on each entry's label width (any CSS length, e.g. \"8rem\")."
         }
       },
       "demos": [
         "Rect swatches (bar / area fills)",
         "Line swatches",
         "Dot swatches (scatter / points)",
-        "Vertical orientation"
+        "Vertical orientation",
+        "Stress"
       ],
       "description": "Standalone series-identity legend, shared by every chart and by diagrams.",
       "extends": [
@@ -3704,6 +3710,11 @@
           "optional": true,
           "doc": "Always-visible marker on the cover (a count, \"New\", a duration)."
         },
+        "coverBadgePlacement": {
+          "type": "\"inset\" | \"edge\" | \"tab\" | \"scrim\"",
+          "optional": true,
+          "doc": "Where `coverBadge` sits."
+        },
         "onSelect": {
           "type": "() => void",
           "optional": true,
@@ -3714,7 +3725,10 @@
         "Albums grid",
         "Artists",
         "With play overlay",
-        "Cover badge",
+        "Cover badge: tab",
+        "Cover badge: edge",
+        "Cover badge: scrim",
+        "Cover badge: inset",
         "Duration on a video card",
         "Badge with overlay action",
         "Stress"
@@ -5053,6 +5067,7 @@
         "Stress"
       ],
       "description": "A two-thumb range slider with a minimum gap, shaded spans, progress layers and a seekable marker.",
+      "parent": "Slider",
       "variantDefaults": {
         "size": "md",
         "disabled": "false"
@@ -5127,6 +5142,7 @@
         "Stress"
       ],
       "description": "A single-position seek bar with played and buffered fills, a hover time label and commit-on-release.",
+      "parent": "Slider",
       "extends": [
         "Omit<HTMLAttributes<HTMLDivElement>, \"onChange\" | \"defaultValue\" | \"children\">",
         "Omit<VariantProps<typeof rangeSliderVariants>, \"disabled\">"
@@ -5224,7 +5240,8 @@
         "Icon + label",
         "Sizes",
         "States",
-        "No indicator"
+        "No indicator",
+        "Stress"
       ],
       "variantDefaults": {
         "size": "md"
@@ -5395,6 +5412,7 @@
         "Reset",
         "Stress"
       ],
+      "parent": "Slider",
       "variantDefaults": {
         "size": "md"
       },
@@ -5633,11 +5651,17 @@
         "separator": {
           "type": "ReactNode",
           "optional": true
+        },
+        "itemMaxWidth": {
+          "type": "string",
+          "optional": true,
+          "doc": "Optional cap on each crumb's label width (any CSS length, e.g. \"10rem\")."
         }
       },
       "demos": [
         "Default",
-        "Custom separator"
+        "Custom separator",
+        "Stress"
       ],
       "extends": [
         "HTMLAttributes<HTMLElement>"
@@ -5754,6 +5778,11 @@
           "optional": true,
           "doc": "Vertical (default) or horizontal row of items."
         },
+        "itemMaxWidth": {
+          "type": "string",
+          "optional": true,
+          "doc": "Optional cap on every item's label width (any CSS length, e.g. \"10rem\")."
+        },
         "aria-label": {
           "type": "string",
           "optional": true,
@@ -5765,7 +5794,8 @@
         "Horizontal",
         "With groups",
         "Links",
-        "Disabled & states"
+        "Disabled & states",
+        "Stress"
       ],
       "description": "Unfilled navigation list for sidebars, settings rails and tables of contents — aria-current, not tabs.",
       "extends": [
@@ -5824,10 +5854,16 @@
         "right": {
           "type": "ReactNode",
           "optional": true
+        },
+        "itemMaxWidth": {
+          "type": "string",
+          "optional": true,
+          "doc": "Optional cap on every item's label width (any CSS length, e.g. \"12rem\")."
         }
       },
       "demos": [
-        "Left and right slots"
+        "Left and right slots",
+        "Stress"
       ],
       "description": "Two-sided app-wide status strip — the light chrome counterpart to Toolbar. Tones map to semantic tokens; segments with something to say carry tooltips.",
       "variantDefaults": {
@@ -5909,6 +5945,7 @@
         "Filing",
         "Trailing slot",
         "Scrollable",
+        "Abbreviated labels",
         "Stress"
       ],
       "variantDefaults": {

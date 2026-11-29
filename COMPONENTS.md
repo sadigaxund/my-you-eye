@@ -424,7 +424,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `Funnel` | `my-you-eye` | — | Four stages, Two stages, Long stage labels, Empty, Draw-on progress (50%) |
 | `Gauge` | `my-you-eye` | — | Basic, Threshold bands — healthy, Threshold bands — critical, Custom range, Long label, Draw-on progress (50%) |
 | `Heatmap` | `my-you-eye` | — | Activity calendar, Single column, Long row label, Empty, Draw-on progress (50%) |
-| `Legend` | `my-you-eye` | — | Rect swatches (bar / area fills), Line swatches, Dot swatches (scatter / points), Vertical orientation |
+| `Legend` | `my-you-eye` | — | Rect swatches (bar / area fills), Line swatches, Dot swatches (scatter / points), Vertical orientation, Stress |
 | `LineChart` | `my-you-eye` | — | Single series, Multi-series, Area fill, No point markers, Long category label, Empty, Draw-on progress (50%), Focus a category |
 | `PieChart` | `my-you-eye` | — | Pie, Donut with center label, Single category (no legend), Long labels, Empty, Draw-on progress (50%) |
 | `ScatterPlot` | `my-you-eye` | — | Single series, With trend line, Multi-series (3, all-pairs cap), Long point label (tooltip), Loading, Empty, Draw-on progress (50%) |
@@ -516,6 +516,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLUListElement>, "children">
 | `items` | `LegendItem[]` | — |
 | `swatch?` | `"rect" \| "line" \| "dot"` | Swatch shape — "rect" for bar/area fills, "line" for line series, "dot" for point/scatter series. |
 | `orientation?` | `"horizontal" \| "vertical"` | — |
+| `itemMaxWidth?` | `string` | Optional cap on each entry's label width (any CSS length, e.g. "8rem"). |
 
 #### `LineChart`
 
@@ -770,7 +771,7 @@ Also accepts everything from `VariantProps<typeof texturedSurfaceVariants>`, `Om
 | `Kbd` | `my-you-eye` | — | Default, Combinations |
 | `Markdown` | `my-you-eye` | — | Rendered markdown |
 | `Marquee` | `my-you-eye` | — | Fits, Clipped, Speed, mode="loop", Resizable container, Stress |
-| `MediaCard` | `my-you-eye` | active: **false** / true<br>interactive: **false** / true | Albums grid, Artists, With play overlay, Cover badge, Duration on a video card, Badge with overlay action, Stress |
+| `MediaCard` | `my-you-eye` | active: **false** / true<br>interactive: **false** / true | Albums grid, Artists, With play overlay, Cover badge: tab, Cover badge: edge, Cover badge: scrim, Cover badge: inset, Duration on a video card, Badge with overlay action, Stress |
 | `MediaGrid` | `my-you-eye` | — | Min card width, Empty, Stress |
 | `MediaRow` | `my-you-eye` | size: **md** / sm<br>active: **false** / true<br>interactive: **false** / true | Track list, Active & playing, Static rows, Circle covers, Stress |
 | `ScrollArea` | `my-you-eye` | orientation: **both** / horizontal / vertical | Vertical scroll, Horizontal scroll, Both axes, Rounded corners (radius on ScrollArea itself, not a wrapper), Edge fade |
@@ -953,6 +954,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "o
 | `shape?` | `"square" \| "circle"` | — |
 | `overlayAction?` | `ReactNode` | Action over the cover (e.g. |
 | `coverBadge?` | `ReactNode` | Always-visible marker on the cover (a count, "New", a duration). |
+| `coverBadgePlacement?` | `"inset" \| "edge" \| "tab" \| "scrim"` | Where `coverBadge` sits. |
 | `onSelect?` | `() => void` | Without it the card is static (no button). |
 
 #### `MediaGrid`
@@ -1125,7 +1127,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Progress layers, Categorical overlays, Commit event, Seek bar, Disabled, Stress |
 | `SeekBar` | `my-you-eye` | — | Player, Sizes, Disabled, Stress |
 | `SegmentedControl` | `my-you-eye` | size: lg / md / **sm** / xs | Sizes, Disabled segment, Icon only, Full width, Stress, Controlled, Scrollable |
-| `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Empty value (Off), Icon + label, Sizes, States, No indicator |
+| `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Empty value (Off), Icon + label, Sizes, States, No indicator, Stress |
 | `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target |
 | `SettingsSection` | `my-you-eye` | — | Appearance, Shared control width |
 | `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes, Snap on release, Formatted value, Reset, Stress |
@@ -1662,14 +1664,14 @@ Also accepts everything from `Timing`.
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
 | `ActivityBar` | `my-you-eye` | — | Rail with footer item |
-| `Breadcrumbs` | `my-you-eye` | — | Default, Custom separator |
+| `Breadcrumbs` | `my-you-eye` | — | Default, Custom separator, Stress |
 | `EditorTabBar` | `my-you-eye` | — | Open documents |
 | `Link` | `my-you-eye` | variant: muted / **primary**<br>underline: false / **true**<br>size: **inline** / target | Variants, underline={false}, In a sentence, Sizes, Stress |
-| `NavList` | `my-you-eye` | — | Settings rail, Horizontal, With groups, Links, Disabled & states |
+| `NavList` | `my-you-eye` | — | Settings rail, Horizontal, With groups, Links, Disabled & states, Stress |
 | `Pagination` | `my-you-eye` | — | Default (10 pages), Few pages |
-| `StatusBar` | `my-you-eye` | tone: danger / **default** / primary / success / warning | Left and right slots |
+| `StatusBar` | `my-you-eye` | tone: danger / **default** / primary / success / warning | Left and right slots, Stress |
 | `Stepper` | `my-you-eye` | — | Horizontal, Vertical, Error & optional, Terminal step, Segmented, Stress |
-| `Tabs` | `my-you-eye` | variant: filing / pills / **underline** | Underline, Pills, Filing, Trailing slot, Scrollable, Stress |
+| `Tabs` | `my-you-eye` | variant: filing / pills / **underline** | Underline, Pills, Filing, Trailing slot, Scrollable, Abbreviated labels, Stress |
 | `TitleBar` | `my-you-eye` | — | Identity, breadcrumb, actions |
 
 ### navigation — props
@@ -1693,6 +1695,7 @@ Also accepts everything from `HTMLAttributes<HTMLElement>`.
 |---|---|---|
 | `items` | `BreadcrumbItem[]` | — |
 | `separator?` | `ReactNode` | — |
+| `itemMaxWidth?` | `string` | Optional cap on each crumb's label width (any CSS length, e.g. "10rem"). |
 
 #### `EditorTabBar`
 
@@ -1724,6 +1727,7 @@ Also accepts everything from `HTMLAttributes<HTMLElement>`.
 | Prop | Type | Description |
 |---|---|---|
 | `orientation?` | `NavListOrientation` | Vertical (default) or horizontal row of items. |
+| `itemMaxWidth?` | `string` | Optional cap on every item's label width (any CSS length, e.g. "10rem"). |
 | `aria-label?` | `string` | Encouraged: identifies the landmark, e.g. "Settings" or "Table of contents", since a bare `<nav>` is otherwise indistinguishable to assistive tech from any other nav region on the page. |
 
 #### `Pagination`
@@ -1744,6 +1748,7 @@ Also accepts everything from `HTMLAttributes<HTMLElement>`.
 |---|---|---|
 | `left?` | `ReactNode` | — |
 | `right?` | `ReactNode` | — |
+| `itemMaxWidth?` | `string` | Optional cap on every item's label width (any CSS length, e.g. "12rem"). |
 
 #### `Stepper`
 
