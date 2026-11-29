@@ -254,7 +254,9 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
           onDismiss={sg.dismiss}
         >
           {inset ? (
-            // Value line: one chip row tall; more chips wrap and grow the box.
+            // Value line: one chip row tall; more chips wrap and grow the box. With chips, pt-1
+            // opens a 4px gap under the label (the line is min-h 26 = 22px chip + 4px, so a
+            // single row keeps the fixed field height and further rows grow by chip + gap-1).
             <InsetField
               label={label}
               controlId={controlId}
@@ -263,7 +265,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
               invalid={Boolean(ariaInvalid)}
               disabled={disabled}
             >
-              <div className="flex min-h-field-inset-line min-w-0 flex-wrap items-center gap-1">{fieldRow}</div>
+              <div className={cn("flex min-h-field-inset-line min-w-0 flex-wrap items-center gap-1", value.length > 0 && "pt-1")}>{fieldRow}</div>
             </InsetField>
           ) : (
             <div
