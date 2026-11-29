@@ -49,7 +49,7 @@ const entry: ShowcaseEntry = {
         <div className="flex items-center justify-center gap-6">
           <ProgressRing value={65} thickness="thin" label="Sleep timer, 65% left">
             <Button variant="ghost" size="icon" shape="round" aria-label="Sleep timer">
-              <svg viewBox="0 0 16 16" className="size-4 fill-current" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 016.5 3a5.5 5.5 0 106.5 6.5z" /></svg>
+              <svg viewBox="0 0 16 16" className="size-4 fill-current" aria-hidden="true"><path d="M13.5 9.6A5.5 5.5 0 1 1 6.4 2.5a4.5 4.5 0 0 0 7.1 7.1z" /></svg>
             </Button>
           </ProgressRing>
           <ProgressRing value={40} thickness="thin" label="Download, 40% done">
@@ -107,7 +107,7 @@ const entry: ShowcaseEntry = {
       description: "Zero, over-100 and negative values clamp; a long label inside a w-80 container.",
       render: () => (
         <div className="mx-auto flex flex-col gap-3 w-80">
-          <div className="flex items-center gap-inline">
+          <div className="flex items-center justify-center gap-inline">
             <ProgressRing value={0} label="Zero" />
             <ProgressRing value={150} label="Over 100 clamps to full" />
             <ProgressRing value={-40} label="Negative clamps to empty" />
