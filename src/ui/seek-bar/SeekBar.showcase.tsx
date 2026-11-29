@@ -68,6 +68,7 @@ function StressDemo() {
 
 const entry: ShowcaseEntry = {
   title: "SeekBar",
+  parent: "Slider",
   group: "inputs",
   description: "A single-position seek bar with played and buffered fills, a hover time label and commit-on-release.",
   demos: [

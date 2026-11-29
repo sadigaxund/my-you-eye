@@ -9,7 +9,7 @@ import { PAGE_MEDIUM_URI, PAGE_MEDIUM_FROSTED_LAYERS } from "../ui/decorators/te
 import type { ShowcaseTexture } from "./types";
 import { Sidebar } from "./Sidebar";
 import { ComponentPage } from "./ComponentPage";
-import { pages, findPage } from "./registry";
+import { pages, findPage, resolveSlug } from "./registry";
 
 /**
  * Routing is still nothing but the URL hash (AGENTS.md §4) — it just carries
@@ -21,13 +21,18 @@ import { pages, findPage } from "./registry";
 function parseHash(): { slug?: string; anchor?: string } {
   const raw = window.location.hash.replace(/^#/, "");
   if (!raw) return {};
-  const [slug] = raw.split("--");
-  return { slug, anchor: raw.includes("--") ? raw : undefined };
+  const [leading] = raw.split("--");
+  // A child entry's own slug maps onto its parent page + that entry's heading.
+  const resolved = resolveSlug(leading);
+  if (resolved) {
+    return { slug: resolved.page.slug, anchor: raw.includes("--") ? raw : resolved.anchor };
+  }
+  return { slug: leading, anchor: raw.includes("--") ? raw : undefined };
 }
 
 function initialSlug(): string | undefined {
   const { slug } = parseHash();
-  if (slug && findPage(slug)) return slug;
+  if (slug && resolveSlug(slug)) return slug;
   return pages[0]?.slug;
 }
 
@@ -46,7 +51,7 @@ export default function App() {
   useEffect(() => {
     const onHashChange = () => {
       const parsed = parseHash();
-      if (parsed.slug && findPage(parsed.slug)) setActiveSlug(parsed.slug);
+      if (parsed.slug && resolveSlug(parsed.slug)) setActiveSlug(parsed.slug);
       setAnchor(parsed.anchor);
     };
     window.addEventListener("hashchange", onHashChange);

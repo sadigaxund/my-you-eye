@@ -162,6 +162,23 @@ export function findPage(slug: string): RegistryPage | undefined {
 }
 
 /**
+ * Resolve a hash's leading segment to a page. A page slug resolves to itself;
+ * a *child entry's* own slug (`#rangeslider`, an old deep link from before the
+ * entry moved under a parent page) resolves to its parent page plus the
+ * entry's heading anchor to scroll to.
+ */
+export function resolveSlug(slug: string): { page: RegistryPage; anchor?: string } | undefined {
+  const direct = findPage(slug);
+  if (direct) return { page: direct };
+  for (const page of pages) {
+    if (page.entries.length > 1 && page.entries.some((e) => e.slug === slug)) {
+      return { page, anchor: `${slug}--section` };
+    }
+  }
+  return undefined;
+}
+
+/**
  * Every page in the order the sidebar shows them: `GROUPS` order first, then
  * the alphabetical `pages` order within each group. This is the sequence the
  * prev/next footer walks, so "next" always means "the next thing down the

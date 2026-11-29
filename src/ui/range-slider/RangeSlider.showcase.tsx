@@ -217,6 +217,7 @@ function StressDemo() {
 
 const entry: ShowcaseEntry = {
   title: "RangeSlider",
+  parent: "Slider",
   group: "inputs",
   description: "A two-thumb range slider with a minimum gap, shaded spans, progress layers and a seekable marker.",
   demos: [

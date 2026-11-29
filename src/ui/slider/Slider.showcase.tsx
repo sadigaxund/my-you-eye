@@ -109,6 +109,7 @@ function StressDemo() {
 
 const entry: ShowcaseEntry = {
   title: "Slider",
+  parent: "Slider",
   group: "inputs",
   demos: [
     {
