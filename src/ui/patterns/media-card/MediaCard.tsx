@@ -37,7 +37,7 @@ export interface MediaCardProps
   overlayAction?: ReactNode;
   /**
    * Always-visible marker on the cover (a count, "New", a duration). Bottom-end corner; on a
-   * circle cover it is centred on the circle's edge at 45 degrees so it stays on the cover.
+   * circle cover its outer corner is anchored on the circle's edge at 45 degrees and the badge extends inward, so every corner stays inside the circle at any badge width.
    * With `overlayAction` also present (which owns the bottom-end corner on hover) the badge moves
    * to the top-end corner so the two never collide. Decorative to pointer input: clicks fall
    * through to the card.
@@ -76,16 +76,16 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
             <div
               className={cn(
                 "pointer-events-none absolute z-10 flex",
-                // Square: the same 0.5rem inset as overlayAction. Circle: on the circle edge.
+                // Square: the same 0.5rem inset as overlayAction. Circle: the badge's corner sits on the circle edge, the rest extends inward.
                 shape === "circle"
-                  ? "end-cover-badge-circle translate-x-1/2 rtl:-translate-x-1/2"
+                  ? "end-cover-badge-circle"
                   : "end-2",
                 overlayAction
                   ? shape === "circle"
-                    ? "top-cover-badge-circle -translate-y-1/2"
+                    ? "top-cover-badge-circle"
                     : "top-2"
                   : shape === "circle"
-                    ? "bottom-cover-badge-circle translate-y-1/2"
+                    ? "bottom-cover-badge-circle"
                     : "bottom-2",
               )}
             >

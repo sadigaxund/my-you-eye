@@ -93,7 +93,7 @@ const entry: ShowcaseEntry = {
             coverBadge={<Badge variant="primary" tone="solid">12</Badge>}
             overlayAction={<Button size="icon" variant="primary" aria-label="Play Midnight City">{PlayIcon}</Button>} />
           <MediaCard shape="circle" title="Daft Punk" subtitle="Artist" cover={COVER_B} onSelect={() => {}}
-            coverBadge={<Badge variant="primary" tone="solid">8</Badge>}
+            coverBadge={<Badge variant="primary" tone="solid">12</Badge>}
             overlayAction={<Button size="icon" variant="primary" aria-label="Play Daft Punk">{PlayIcon}</Button>} />
         </MediaGrid>
       ),
