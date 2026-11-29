@@ -216,6 +216,10 @@
   --spacing-progress-ring-xs: 1rem;
   --spacing-progress-ring-sm: 1.25rem;
   --spacing-progress-ring-md: 1.5rem;
+  /* ProgressRing halo: how far the ring sits outside the control it wraps, and the hairline
+     stroke width of thickness="thin" (a px token: the stroke is non-scaling). */
+  --spacing-progress-halo-outset: 0.1875rem;
+  --progress-ring-thin-stroke: 1.5px;
   /* CellType thumbnail size for `compact` contexts — sized to fit inside a
      TreeView "normal" density row (--spacing-tree-row, 1.5rem) with a little
      margin to spare, instead of overflowing it the way the full --spacing-thumb
