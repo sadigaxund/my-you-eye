@@ -62,7 +62,7 @@ const StepperList = forwardRef<HTMLOListElement, StepperListProps>(
         ref={ref}
         aria-label={ariaLabel}
         className={cn(
-          orientation === "vertical" ? "flex max-w-1/2 shrink-0 flex-col" : "flex w-full items-start justify-center",
+          orientation === "vertical" ? "flex max-w-stepper-rail shrink-0 flex-col" : "flex w-full items-start justify-center",
           className,
         )}
         {...rest}
