@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { cn } from "../../lib/cn";
 import { toPercent } from "./RangeSlider.utils";
 
@@ -45,7 +46,7 @@ interface TrackLayersProps {
 const GLIDE_WIDTH = "transition-[width] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none";
 const GLIDE = "transition-[left,width] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none";
 
-export function TrackLayers({ min, max, a, b, overlays, progress, buffered, progressMode, glide = false, glideFill = false }: TrackLayersProps) {
+function TrackLayersImpl({ min, max, a, b, overlays, progress, buffered, progressMode, glide = false, glideFill = false }: TrackLayersProps) {
   const pa = toPercent(a, min, max);
   const pb = toPercent(b, min, max);
   return (
@@ -79,3 +80,16 @@ export function TrackLayers({ min, max, a, b, overlays, progress, buffered, prog
     </>
   );
 }
+
+const sameOverlays = (x?: RangeSliderOverlay[], y?: RangeSliderOverlay[]) =>
+  x === y || (!!x && !!y && x.length === y.length && x.every((o, k) => o.from === y[k].from && o.to === y[k].to && o.tone === y[k].tone));
+
+/**
+ * Memoised: a marker-only update in the parent (a live playhead) re-renders none of it.
+ * Overlays compare by content, so an inline `overlays={[...]}` literal does not defeat the memo.
+ */
+export const TrackLayers = memo(TrackLayersImpl, (p, n) => {
+  const { overlays: po, ...pr } = p;
+  const { overlays: no, ...nr } = n;
+  return sameOverlays(po, no) && (Object.keys(pr) as (keyof typeof pr)[]).every((k) => pr[k] === nr[k]) && Object.keys(pr).length === Object.keys(nr).length;
+});

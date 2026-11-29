@@ -1,12 +1,15 @@
-import { forwardRef, useRef, useState } from "react";
+import { forwardRef, useMemo, useRef, useState } from "react";
 import type { HTMLAttributes, KeyboardEvent, PointerEvent } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
-import { clamp, moveThumb, snapToStep, toPercent } from "./RangeSlider.utils";
+import { clamp, moveThumb, snapToStep } from "./RangeSlider.utils";
 import type { RangeValue } from "./RangeSlider.utils";
 import { TrackLayers } from "./RangeSlider.Layers";
 import type { RangeSliderOverlay } from "./RangeSlider.Layers";
+import { MarkerSlot } from "./RangeSlider.Marker";
 import { ScrubLayer } from "./RangeSlider.ScrubLayer";
+import { Thumb } from "./RangeSlider.Thumb";
+import type { ThumbHandlers } from "./RangeSlider.Thumb";
 import { useScrub } from "./RangeSlider.useScrub";
 import { useSettle } from "./RangeSlider.useSettle";
 
@@ -25,22 +28,6 @@ export const trackVariants = cva("absolute inset-x-0 top-1/2 -translate-y-1/2 ro
   variants: { size: { sm: "h-1", md: "h-2" } },
   defaultVariants: { size: "md" },
 });
-
-// Thumb look = Slider's native thumb (primary fill, bg-colored ring, card shadow).
-// `before:-inset-1.5` grows the hit area to >= 24px without changing the visual size.
-// Keys, track clicks and the post-drag settle glide; the dragged thumb tracks the pointer 1:1.
-const GLIDE_THUMB = "transition-[left] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none";
-
-const thumbVariants = cva(
-  "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary border-2 border-bg shadow-card touch-none before:absolute before:-inset-1.5 before:content-[''] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
-  {
-    variants: {
-      size: { sm: "size-3", md: "size-4" },
-      disabled: { true: "pointer-events-none", false: "cursor-grab active:cursor-grabbing" },
-    },
-    defaultVariants: { size: "md", disabled: false },
-  },
-);
 
 export interface RangeSliderProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue" | "children">,
@@ -109,6 +96,12 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     const opts = { min, max, step, gap };
     const [a, b] = value;
     const fmt = (v: number) => (formatValue ? formatValue(v) : String(v));
+    // Thumbs are memoised, so they get handlers through identity-stable trampolines.
+    const api = useRef<ThumbHandlers>(null as unknown as ThumbHandlers);
+    const handlers = useMemo<ThumbHandlers>(() => ({
+      down: (i, e) => api.current.down(i, e), move: (e) => api.current.move(e),
+      end: (done) => api.current.end(done), key: (i, e) => api.current.key(i, e),
+    }), []);
 
     const valueAt = (clientX: number): number => {
       const r = trackRef.current?.getBoundingClientRect();
@@ -136,7 +129,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       return next;
     };
 
-    const onThumbDown = (i: 0 | 1) => (e: PointerEvent<HTMLDivElement>) => {
+    const onThumbDown = (i: 0 | 1, e: PointerEvent<HTMLDivElement>) => {
       if (disabled || e.button !== 0) return;
       e.stopPropagation();
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -151,7 +144,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       setLive({ i: d.i, v: d.i === 0 ? clamp(raw, min, Math.max(b - gap, min)) : clamp(raw, Math.min(a + gap, max), max) });
       commit(d.i, raw);
     };
-    const endDrag = (done: boolean) => () => {
+    const endDrag = (done: boolean) => {
       const d = drag.current;
       drag.current = null;
       setLive(null);
@@ -170,7 +163,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       }
     };
 
-    const onKey = (i: 0 | 1) => (e: KeyboardEvent<HTMLDivElement>) => {
+    const onKey = (i: 0 | 1, e: KeyboardEvent<HTMLDivElement>) => {
       if (disabled) return;
       const cur = i === 0 ? a : b;
       const page = Math.max(step, snapToStep((max - min) / 10, 0, max - min, step));
@@ -183,29 +176,14 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       if (commit(i, targets[e.key]) !== value) settle.schedule(String(i), () => fireCommit(i));
     };
 
+    api.current = { down: onThumbDown, move: onThumbMove, end: endDrag, key: onKey };
     const thumb = (i: 0 | 1) => {
       const cur = i === 0 ? a : b;
       return (
-        <div
-          key={i}
-          role="slider"
-          tabIndex={disabled ? -1 : 0}
-          aria-label={thumbLabels[i]}
-          aria-orientation="horizontal"
-          aria-disabled={disabled || undefined}
-          aria-valuemin={i === 0 ? min : Math.min(a + gap, max)}
-          aria-valuemax={i === 0 ? Math.max(b - gap, min) : max}
-          aria-valuenow={cur}
-          aria-valuetext={fmt(cur)}
-          data-thumb={i === 0 ? "start" : "end"}
-          className={cn(thumbVariants({ size, disabled }), top === i ? "z-[2]" : "z-[1]", live?.i !== i && GLIDE_THUMB)}
-          style={{ left: `${toPercent(live?.i === i ? live.v : cur, min, max)}%` }}
-          onPointerDown={onThumbDown(i)}
-          onPointerMove={onThumbMove}
-          onPointerUp={endDrag(true)}
-          onPointerCancel={endDrag(true)}
-          onLostPointerCapture={endDrag(false)}
-          onKeyDown={onKey(i)}
+        <Thumb
+          key={i} i={i} size={size} disabled={disabled} top={top === i} live={live?.i === i ? live.v : null}
+          value={cur} min={min} max={max} lo={i === 0 ? min : Math.min(a + gap, max)} hi={i === 0 ? Math.max(b - gap, min) : max}
+          label={thumbLabels[i]} valueText={fmt(cur)} handlers={handlers}
         />
       );
     };
@@ -218,12 +196,9 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
             <TrackLayers min={min} max={max} a={live?.i === 0 ? live.v : a} b={live?.i === 1 ? live.v : b} overlays={overlays} progress={progress} buffered={buffered} progressMode={progressMode} glide={live === null} />
           </div>
           {marker != null && !scrub.handleOn && (
-            <div
-              data-marker
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 h-5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg"
-              style={{ left: `${toPercent(marker, min, max)}%` }}
-            />
+            <MarkerSlot value={marker} min={min} max={max}>
+              <div data-marker aria-hidden="true" className="pointer-events-none absolute left-0 top-1/2 h-5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg" />
+            </MarkerSlot>
           )}
           <ScrubLayer
             min={min} max={max} label={scrub.label} format={fmt} dragging={scrub.dragging} marker={marker}

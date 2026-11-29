@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
 import { RangeSlider } from ".";
+import { LiveMarkerDemo } from "./RangeSlider.LiveDemo";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -235,6 +236,11 @@ const entry: ShowcaseEntry = {
       name: "Seek bar",
       description: "A hover label with a note past the rendered part; the playhead drags and takes arrow keys.",
       render: () => <SeekDemo />,
+    },
+    {
+      name: "Live marker",
+      description: "A playhead fed 4 times a second glides on the compositor; the track and thumbs stay put.",
+      render: () => <LiveMarkerDemo />,
     },
     {
       name: "Disabled",
