@@ -218,6 +218,9 @@
   --spacing-progress-ring-md: 1.5rem;
   /* ProgressRing halo: how far the ring sits outside the control it wraps, and the hairline
      stroke width of thickness="thin" (a px token: the stroke is non-scaling). */
+  /* MediaCard coverBadge on a circle cover: (1 - 1/sqrt(2)) / 2 of the cover size in from the
+     corner, i.e. the 45-degree point of the circle edge (the badge is centred on it). */
+  --spacing-cover-badge-circle: 14.6%;
   --spacing-progress-halo-outset: 0.1875rem;
   --progress-ring-thin-stroke: 1.5px;
   /* CellType thumbnail size for `compact` contexts — sized to fit inside a

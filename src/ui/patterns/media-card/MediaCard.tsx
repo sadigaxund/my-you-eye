@@ -35,6 +35,14 @@ export interface MediaCardProps
   shape?: "square" | "circle";
   /** Action over the cover (e.g. Play). Shown on hover/focus, always on touch; never triggers `onSelect`. */
   overlayAction?: ReactNode;
+  /**
+   * Always-visible marker on the cover (a count, "New", a duration). Bottom-end corner; on a
+   * circle cover it is centred on the circle's edge at 45 degrees so it stays on the cover.
+   * With `overlayAction` also present (which owns the bottom-end corner on hover) the badge moves
+   * to the top-end corner so the two never collide. Decorative to pointer input: clicks fall
+   * through to the card.
+   */
+  coverBadge?: ReactNode;
   /** Without it the card is static (no button). */
   onSelect?: () => void;
 }
@@ -44,7 +52,7 @@ export interface MediaCardProps
  * covers the card, so no interactive element is nested. `overlayAction` sits above it (`z-10`).
  */
 const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
-  ({ title, subtitle, cover, fallbackIcon, shape = "square", overlayAction, active, onSelect, className, ...props }, ref) => {
+  ({ title, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, active, onSelect, className, ...props }, ref) => {
     const subId = useId();
     const titleCls = "block w-full truncate text-start text-sm font-medium text-fg";
     return (
@@ -64,6 +72,26 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
             className="w-full"
             fallback={fallbackIcon ?? NoteIcon}
           />
+          {coverBadge && (
+            <div
+              className={cn(
+                "pointer-events-none absolute z-10 flex",
+                // Square: the same 0.5rem inset as overlayAction. Circle: on the circle edge.
+                shape === "circle"
+                  ? "end-cover-badge-circle translate-x-1/2 rtl:-translate-x-1/2"
+                  : "end-2",
+                overlayAction
+                  ? shape === "circle"
+                    ? "top-cover-badge-circle -translate-y-1/2"
+                    : "top-2"
+                  : shape === "circle"
+                    ? "bottom-cover-badge-circle translate-y-1/2"
+                    : "bottom-2",
+              )}
+            >
+              {coverBadge}
+            </div>
+          )}
           {overlayAction && (
             <div className="absolute bottom-2 end-2 z-10 opacity-0 transition-opacity duration-[var(--duration-fast)] group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
               {overlayAction}

@@ -1,4 +1,5 @@
 import type { ShowcaseEntry } from "../../../showcase/types";
+import { Badge } from "../../badge";
 import { Button } from "../../button";
 import { MediaGrid } from "../media-grid";
 import { MediaCard } from ".";
@@ -57,13 +58,57 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Cover badge",
+      description: "Always visible, bottom-end of the cover; on a circle it sits on the circle edge.",
+      render: () => (
+        <MediaGrid>
+          <MediaCard title="Hurry Up, We're Dreaming" subtitle="Album" cover={COVER_A} onSelect={() => {}}
+            coverBadge={<Badge variant="primary" tone="solid">12</Badge>} />
+          <MediaCard title="Drukqs" subtitle="Album" cover={COVER_C} onSelect={() => {}}
+            coverBadge={<Badge variant="success" tone="solid">New</Badge>} />
+          <MediaCard shape="circle" title="Daft Punk" subtitle="Artist" cover={COVER_B} onSelect={() => {}}
+            coverBadge={<Badge variant="primary" tone="solid">8</Badge>} />
+          <MediaCard shape="circle" title="Burial" subtitle="Artist" cover={COVER_A} onSelect={() => {}}
+            coverBadge={<Badge variant="success" tone="solid">New</Badge>} />
+        </MediaGrid>
+      ),
+    },
+    {
+      name: "Duration on a video card",
+      render: () => (
+        <MediaGrid>
+          <MediaCard title="Live at the Konzerthaus" subtitle="Concert film" cover={COVER_B} onSelect={() => {}}
+            coverBadge={<Badge variant="neutral" tone="solid">1:23:45</Badge>} />
+          <MediaCard title="Making of the album" subtitle="Documentary" cover={COVER_C} onSelect={() => {}}
+            coverBadge={<Badge variant="neutral" tone="solid">12:04</Badge>} />
+        </MediaGrid>
+      ),
+    },
+    {
+      name: "Badge with overlay action",
+      description: "With an overlay action the badge moves to the top-end corner so they never collide.",
+      render: () => (
+        <MediaGrid>
+          <MediaCard title="Midnight City" subtitle="M83" cover={COVER_A} onSelect={() => {}}
+            coverBadge={<Badge variant="primary" tone="solid">12</Badge>}
+            overlayAction={<Button size="icon" variant="primary" aria-label="Play Midnight City">{PlayIcon}</Button>} />
+          <MediaCard shape="circle" title="Daft Punk" subtitle="Artist" cover={COVER_B} onSelect={() => {}}
+            coverBadge={<Badge variant="primary" tone="solid">8</Badge>}
+            overlayAction={<Button size="icon" variant="primary" aria-label="Play Daft Punk">{PlayIcon}</Button>} />
+        </MediaGrid>
+      ),
+    },
+    {
       name: "Stress",
       render: () => (
         <div className="mx-auto w-80">
           <MediaGrid>
             <MediaCard title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
               overlayAction={<Button size="icon" variant="primary" aria-label="Play">{PlayIcon}</Button>} />
-            <MediaCard title="An exceptionally long album title that keeps going and going" subtitle="An equally long artist name for good measure" onSelect={() => {}} />
+            <MediaCard title="An exceptionally long album title that keeps going and going" subtitle="An equally long artist name for good measure" onSelect={() => {}}
+              coverBadge={<Badge variant="primary" tone="solid">{LONG}</Badge>} />
+            <MediaCard shape="circle" title="Round" subtitle="Badge on a circle" cover={COVER_B} onSelect={() => {}}
+              coverBadge={<Badge variant="success" tone="solid">999+</Badge>} />
           </MediaGrid>
         </div>
       ),
