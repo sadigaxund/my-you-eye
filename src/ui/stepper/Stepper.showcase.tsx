@@ -201,6 +201,21 @@ function StressDemo() {
     <div className="flex flex-col items-center gap-panel">
       <div className="w-80">
         <Stepper steps={stressSteps} current={current} onCurrentChange={setCurrent} completed={completed}>
+          <StepperList />
+        </Stepper>
+      </div>
+      <div className="w-80">
+        <Stepper steps={stressSteps} current={current} onCurrentChange={setCurrent} completed={completed}>
+          <StepperList stepMaxWidth="5rem" />
+        </Stepper>
+      </div>
+      <div className="w-80">
+        <Stepper steps={stressSteps} orientation="vertical" current={current} onCurrentChange={setCurrent} completed={completed}>
+          <StepperList stepMaxWidth="10rem" />
+        </Stepper>
+      </div>
+      <div className="w-80">
+        <Stepper steps={stressSteps} current={current} onCurrentChange={setCurrent} completed={completed}>
           <StepperList variant="segmented" />
         </Stepper>
       </div>
@@ -243,7 +258,7 @@ const entry: ShowcaseEntry = {
     ...dialogDemos,
     {
       name: "Stress",
-      description: "Long label, 220-character token and a single step inside a 20rem container.",
+      description: "Long label and 220-character token: wrapped, capped with stepMaxWidth, vertical, segmented, and a single step in 20rem.",
       render: () => <StressDemo />,
     },
   ],

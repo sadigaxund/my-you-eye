@@ -31,6 +31,10 @@ export interface StepperListProps extends OlHTMLAttributes<HTMLOListElement> {
    * horizontally, regardless of `Stepper`'s `orientation`.
    */
   variant?: "markers" | "segmented";
+  /** Optional cap on each step's label width (any CSS length, e.g. "8rem"), `markers` variant only.
+   *  A longer label truncates to one line with an ellipsis and shows the full text on hover (`title`)
+   *  instead of wrapping. Default: no cap (labels wrap at word boundaries, an unbroken token wraps anywhere). */
+  stepMaxWidth?: string;
 }
 
 function markerState(step: StepperStep, isCurrent: boolean, isCompleted: boolean) {
@@ -46,7 +50,7 @@ function markerState(step: StepperStep, isCurrent: boolean, isCompleted: boolean
  * on focus), locked steps are real disabled buttons with sr-only "locked".
  */
 const StepperList = forwardRef<HTMLOListElement, StepperListProps>(
-  ({ className, variant = "markers", "aria-label": ariaLabel = "Steps", ...rest }, ref) => {
+  ({ className, variant = "markers", stepMaxWidth, "aria-label": ariaLabel = "Steps", ...rest }, ref) => {
     const { steps, current, completed, orientation, isLocked, go } = useStepperContext();
 
     if (variant === "segmented") {
@@ -87,15 +91,19 @@ const StepperList = forwardRef<HTMLOListElement, StepperListProps>(
           );
           const text = (
             <span className={cn("flex min-w-0 flex-col", orientation === "horizontal" && "items-center text-center", locked && "opacity-50")}>
-              <span className={cn("text-sm", isCurrent || isCompleted ? "text-fg" : "text-muted", isCurrent && "font-medium")}>
+              <span
+                className={cn("text-sm", isCurrent || isCompleted ? "text-fg" : "text-muted", isCurrent && "font-medium", stepMaxWidth ? "min-w-0 max-w-full truncate whitespace-nowrap" : "wrap-anywhere")}
+                style={stepMaxWidth ? { maxWidth: stepMaxWidth } : undefined}
+                title={stepMaxWidth ? step.label : undefined}
+              >
                 {step.label}
                 {step.optional && <span className="text-muted"> (optional)</span>}
                 {locked && <span className="sr-only">, locked</span>}
               </span>
               {step.error ? (
-                <span className="text-xs text-danger">{step.error}</span>
+                <span className="text-xs text-danger wrap-anywhere">{step.error}</span>
               ) : step.description ? (
-                <span className="text-xs text-muted">{step.description}</span>
+                <span className="text-xs text-muted wrap-anywhere">{step.description}</span>
               ) : null}
             </span>
           );
