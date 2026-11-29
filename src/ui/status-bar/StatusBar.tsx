@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { createContext, forwardRef, useContext } from "react";
 import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
@@ -8,7 +8,7 @@ const statusBarItemVariants = cva(
   // A status strip is chrome: compact, mono, quiet. Interactive segments
   // hover on the sidebar family; non-interactive ones omit onClick and
   // render as plain text.
-  "inline-flex h-full items-center gap-1.5 whitespace-nowrap rounded-ui-sm px-2 font-mono",
+  "inline-flex h-full min-w-0 items-center gap-1.5 whitespace-nowrap rounded-ui-sm px-2 font-mono",
   {
     variants: {
       tone: {
@@ -25,15 +25,27 @@ const statusBarItemVariants = cva(
   },
 );
 
+// StatusBar `itemMaxWidth`: the default label cap for every item inside it.
+const StatusBarMaxWidthContext = createContext<string | undefined>(undefined);
+
 export interface StatusBarItemProps extends VariantProps<typeof statusBarItemVariants> {
   icon?: ReactNode;
   label: ReactNode;
   /** Hover explanation — segments that have something to say carry one. */
   tooltip?: string;
   onClick?: () => void;
+  /** Cap this item's label width (any CSS length). Truncates with an ellipsis; the full text goes
+   *  in `title` when the label is a plain string. Overrides the bar's `itemMaxWidth`. Default: no cap. */
+  labelMaxWidth?: string;
 }
 
-export const StatusBarItem = ({ icon, label, tooltip, tone, onClick }: StatusBarItemProps) => {
+export const StatusBarItem = ({ icon, label: rawLabel, tooltip, tone, onClick, labelMaxWidth }: StatusBarItemProps) => {
+  const barMax = useContext(StatusBarMaxWidthContext);
+  const maxWidth = labelMaxWidth ?? barMax;
+  // Capped label: truncate inside the caller's max width; full text in title.
+  const label = maxWidth ? (
+    <span className="min-w-0 truncate" style={{ maxWidth }} title={typeof rawLabel === "string" ? rawLabel : undefined}>{rawLabel}</span>
+  ) : rawLabel;
   const segment = onClick ? (
     <button
       type="button"
@@ -63,20 +75,25 @@ StatusBarItem.displayName = "StatusBarItem";
 export interface StatusBarProps extends HTMLAttributes<HTMLElement> {
   left?: ReactNode;
   right?: ReactNode;
+  /** Optional cap on every item's label width (any CSS length, e.g. "12rem"). A longer label
+   *  truncates with an ellipsis; an item's own `labelMaxWidth` wins. Default: no cap. */
+  itemMaxWidth?: string;
 }
 
 // Two-sided app-wide status strip (#7) — the light counterpart to Toolbar.
 // Persistent chrome: paints only from the --color-sidebar-* family (#27).
 const StatusBar = forwardRef<HTMLElement, StatusBarProps>(
-  ({ className, left, right, "aria-label": ariaLabel, ...props }, ref) => (
+  ({ className, left, right, itemMaxWidth, "aria-label": ariaLabel, ...props }, ref) => (
     <footer
       ref={ref}
       aria-label={ariaLabel ?? "Status bar"}
       className={cn("flex h-6 shrink-0 items-center justify-between gap-4 border-t border-sidebar-border bg-sidebar px-2 text-xs", className)}
       {...props}
     >
-      <div className="flex min-w-0 items-center gap-1">{left}</div>
-      <div className="flex shrink-0 items-center gap-1">{right}</div>
+      <StatusBarMaxWidthContext.Provider value={itemMaxWidth}>
+        <div className="flex min-w-0 items-center gap-1">{left}</div>
+        <div className="flex shrink-0 items-center gap-1">{right}</div>
+      </StatusBarMaxWidthContext.Provider>
     </footer>
   ),
 );

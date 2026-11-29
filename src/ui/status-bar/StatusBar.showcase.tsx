@@ -48,6 +48,26 @@ const entry: ShowcaseEntry = {
         </TooltipProvider>
       ),
     },
+    {
+      name: "Stress",
+      description: "itemMaxWidth truncates long segments (full text in the tooltip or title); empty bar; inside w-80.",
+      render: () => (
+        <TooltipProvider>
+          <div className="mx-auto flex w-80 flex-col overflow-hidden rounded-ui border border-sidebar-border">
+            <StatusBar
+              itemMaxWidth="7rem"
+              left={<StatusBarItem tone="primary" onClick={() => {}} label="feature/a-very-long-realistic-branch-name-for-the-stress-demo" />}
+              right={<StatusBarItem label="UTF-8" />}
+            />
+            <StatusBar
+              itemMaxWidth="7rem"
+              left={<StatusBarItem label="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" />}
+            />
+            <StatusBar />
+          </div>
+        </TooltipProvider>
+      ),
+    },
   ],
 };
 export default entry;
