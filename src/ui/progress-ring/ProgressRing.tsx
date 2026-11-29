@@ -5,7 +5,11 @@ import { cn } from "../../lib/cn";
 
 // Compact determinate ring for inline status (list rows). The geometry lives in
 // a fixed 24-unit viewBox, so the stroke scales proportionally with `size`.
-const progressRingVariants = cva("shrink-0 -rotate-90", {
+// The start-at-12-o'clock rotation is applied to the circles INSIDE the svg, never as a CSS
+// transform on the svg: a transformed element is composited and positioned at fractional
+// device pixels, while the (snapped) child it surrounds is not, which drifts the halo up to
+// half a pixel off-centre whenever the row lands on a fractional offset.
+const progressRingVariants = cva("shrink-0", {
   variants: {
     // Hairline: a token-width stroke that does not scale with the ring (also see R_THIN).
     thickness: { regular: "", thin: "overflow-visible" },
@@ -97,6 +101,7 @@ const ProgressRing = forwardRef<SVGSVGElement, ProgressRingProps>(
     const view = thin ? px : VIEW;
     const c = view / 2;
     const r = thin ? c : R;
+    const rot = `rotate(-90 ${c} ${c})`;
     const svg = (
       <svg
         ref={setRef}
@@ -115,11 +120,12 @@ const ProgressRing = forwardRef<SVGSVGElement, ProgressRingProps>(
         {...props}
         aria-hidden={ariaHidden}
       >
-        <circle cx={c} cy={c} r={r} strokeWidth={thin ? undefined : STROKE} className={cn("fill-none stroke-muted/40", strokeCls)} />
+        <circle cx={c} cy={c} r={r} transform={rot} strokeWidth={thin ? undefined : STROKE} className={cn("fill-none stroke-muted/40", strokeCls)} />
         <circle
           cx={c}
           cy={c}
           r={r}
+          transform={rot}
           strokeWidth={thin ? undefined : STROKE}
           pathLength={100}
           strokeDasharray={`${v} 100`}
