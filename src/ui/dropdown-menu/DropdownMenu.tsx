@@ -50,7 +50,7 @@ DropdownMenuContent.displayName = "DropdownMenuContent";
 // separates the indicator, label and trailing slot.
 const itemClass = (destructive?: boolean) =>
   cn(
-    "relative flex cursor-default select-none items-center gap-inline rounded-ui-sm px-2 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+    "relative flex cursor-default select-none items-center gap-inline rounded-ui-sm px-3 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
     destructive ? "text-danger focus:bg-danger/10" : "text-fg focus:bg-secondary focus:text-secondary-fg",
   );
 
@@ -59,7 +59,7 @@ const itemClass = (destructive?: boolean) =>
 function ItemBody({ children, trailing }: { children?: ReactNode; trailing?: ReactNode }) {
   return (
     <>
-      <span className="min-w-0 flex-1 truncate">{children}</span>
+      <span className="min-w-0 flex-1 truncate" title={typeof children === "string" ? children : undefined}>{children}</span>
       {trailing != null && <span className="ms-auto shrink-0">{trailing}</span>}
     </>
   );
@@ -90,6 +90,7 @@ const DropdownMenuItem = forwardRef<React.ComponentRef<typeof Item>, DropdownMen
 DropdownMenuItem.displayName = "DropdownMenuItem";
 
 // Fixed-width indicator column: keeps its width unchecked so labels align.
+// Trailing 16px mark slot, always reserved (even unchecked) so label width never changes with state.
 const indicatorCol = "flex size-4 shrink-0 items-center justify-center";
 
 export interface DropdownMenuCheckboxItemProps extends React.ComponentPropsWithoutRef<typeof CheckboxItem> {
@@ -110,6 +111,7 @@ const DropdownMenuCheckboxItem = forwardRef<React.ComponentRef<typeof CheckboxIt
       }}
       {...props}
     >
+      <ItemBody trailing={trailing}>{children}</ItemBody>
       <span className={indicatorCol} aria-hidden="true">
         <ItemIndicator>
           <svg viewBox="0 0 8 8" className="size-3 fill-current">
@@ -117,7 +119,6 @@ const DropdownMenuCheckboxItem = forwardRef<React.ComponentRef<typeof CheckboxIt
           </svg>
         </ItemIndicator>
       </span>
-      <ItemBody trailing={trailing}>{children}</ItemBody>
     </CheckboxItem>
   ),
 );
@@ -133,12 +134,12 @@ export interface DropdownMenuRadioItemProps extends React.ComponentPropsWithoutR
 const DropdownMenuRadioItem = forwardRef<React.ComponentRef<typeof RadioItem>, DropdownMenuRadioItemProps>(
   ({ className, destructive, trailing, children, ...props }, ref) => (
     <RadioItem ref={ref} className={cn(itemClass(destructive), className)} {...props}>
+      <ItemBody trailing={trailing}>{children}</ItemBody>
       <span className={indicatorCol} aria-hidden="true">
         <ItemIndicator>
           <span className="block size-dot rounded-full bg-current" />
         </ItemIndicator>
       </span>
-      <ItemBody trailing={trailing}>{children}</ItemBody>
     </RadioItem>
   ),
 );
@@ -153,7 +154,7 @@ DropdownMenuSeparator.displayName = "DropdownMenuSeparator";
 
 const DropdownMenuLabel = forwardRef<React.ComponentRef<typeof Label>, React.ComponentPropsWithoutRef<typeof Label>>(
   ({ className, ...props }, ref) => (
-    <Label ref={ref} className={cn("px-2 py-1.5 text-xs font-semibold text-muted", className)} {...props} />
+    <Label ref={ref} className={cn("px-3 py-1.5 text-xs font-semibold text-muted", className)} {...props} />
   ),
 );
 DropdownMenuLabel.displayName = "DropdownMenuLabel";
@@ -170,7 +171,7 @@ const DropdownSubmenuTrigger = forwardRef<React.ComponentRef<typeof SubTrigger>,
       ref={ref}
       className={cn(
         // gap-inline matches itemClass so a leading icon and the label space identically to DropdownMenuItem (#98).
-        "relative flex cursor-default select-none items-center gap-inline rounded-ui-sm px-2 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-default select-none items-center gap-inline rounded-ui-sm px-3 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "focus:bg-secondary focus:text-secondary-fg data-[state=open]:bg-secondary data-[state=open]:text-secondary-fg",
         className,
       )}

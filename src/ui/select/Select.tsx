@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import {
   Root,
@@ -68,8 +68,45 @@ export interface SelectTriggerProps
     VariantProps<typeof triggerVariants> {}
 
 const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTriggerProps>(
-  ({ className, size, invalid, children, ...props }, ref) => (
-    <Trigger ref={ref} className={cn("backdrop-blur-ui", triggerVariants({ size, invalid }), className)} {...props}>
+  ({ className, size, invalid, children, onClick, ...props }, ref) => {
+    // Touch (#117): Radix opens on `click` for non-mouse pointers, but while the list is open
+    // Radix disables pointer events outside it, so the second tap's pointerdown never reaches the
+    // trigger: it dismisses the list, then the same tap's click lands on the (re-enabled) trigger and
+    // reopens it (a close-then-reopen flash). Watch pointerdowns at the document: a touch/pen press
+    // inside the trigger's box while open arms a one-shot flag, and the click that follows is
+    // swallowed. Mouse opens on pointerdown in Radix and is untouched; keyboard clicks (detail 0)
+    // are never swallowed.
+    const el = useRef<HTMLButtonElement | null>(null);
+    const armedAt = useRef(-Infinity);
+    useEffect(() => {
+      const onDown = (e: PointerEvent) => {
+        armedAt.current = -Infinity;
+        const t = el.current;
+        if (!t || e.pointerType === "mouse" || t.dataset.state !== "open") return;
+        const r = t.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+          armedAt.current = performance.now();
+        }
+      };
+      document.addEventListener("pointerdown", onDown, true);
+      return () => document.removeEventListener("pointerdown", onDown, true);
+    }, []);
+    return (
+    <Trigger
+      ref={(node) => {
+        el.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      }}
+      className={cn("backdrop-blur-ui", triggerVariants({ size, invalid }), className)}
+      onClick={(e) => {
+        const swallow = e.detail > 0 && performance.now() - armedAt.current < 1000;
+        armedAt.current = -Infinity;
+        onClick?.(e);
+        if (swallow) e.preventDefault();
+      }}
+      {...props}
+    >
       {/* Value slot: shrinks inside the trigger so a long value truncates (ellipsis, full text on
           hover) and the chevron stays visible. */}
       <span
@@ -80,13 +117,15 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
       >
         {children}
       </span>
-      <Icon className="ml-2 shrink-0 opacity-50">
+      {/* 16px slot (same as the item's trailing check slot) so the chevron and the selected check share a centre. */}
+      <Icon className="ml-2 flex size-4 shrink-0 items-center justify-center opacity-50">
         <svg viewBox="0 0 8 8" className="size-3 fill-current">
           <path d="M0 2l4 4 4-4" />
         </svg>
       </Icon>
     </Trigger>
-  ),
+    );
+  },
 );
 SelectTrigger.displayName = "SelectTrigger";
 
@@ -98,12 +137,14 @@ const SelectContent = forwardRef<React.ComponentRef<typeof Content>, React.Compo
         position={position}
         data-slot="select-content"
         className={cn(
-          "backdrop-blur-ui relative z-[var(--z-overlay)] max-h-96 min-w-[8rem] max-w-[var(--radix-select-content-available-width)] overflow-hidden rounded-ui border border-border bg-bg text-fg shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out",
+          "backdrop-blur-ui relative z-[var(--z-overlay)] max-h-96 min-w-[max(8rem,var(--radix-select-trigger-width))] max-w-[var(--radix-select-content-available-width)] overflow-hidden rounded-ui border border-border bg-bg text-fg shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out",
           className,
         )}
         {...props}
       >
-        <Viewport className="p-1">{children}</Viewport>
+        {/* No horizontal padding: the content's 1px border + the item's 12px inset (px-3, same as the
+            trigger's px-3) put item text on the trigger's text left edge. */}
+        <Viewport className="px-0 py-1">{children}</Viewport>
       </Content>
     </Portal>
   ),
@@ -120,14 +161,27 @@ const SelectItem = forwardRef<React.ComponentRef<typeof Item>, SelectItemProps>(
       ref={ref}
       value={toInternal(value) as string}
       className={cn(
-        "relative flex w-full cursor-default select-none [&>span:last-child]:min-w-0 items-center rounded-ui-sm py-1.5 pr-2 text-sm outline-none focus:bg-secondary focus:text-secondary-fg data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-        showIndicator ? "pl-8" : "pl-2",
+        // Equal 12px insets (px-3 = the trigger's px-3); the selected mark lives in a trailing 16px slot
+        // that is always reserved (Radix ItemText ignores className for its own span, hence the child selector), so text width never changes with selection.
+        "relative flex w-full cursor-default select-none items-center gap-inline rounded-ui-sm px-3 py-1.5 text-sm outline-none [&>span:first-child]:min-w-0 [&>span:first-child]:flex-1 focus:bg-secondary focus:text-secondary-fg data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}
     >
+      {/* Item content is one visual unit: icon + label on a single row that
+          never wraps, so consumers compose an icon directly as a child
+          without hand-rolling the same wrapper span (#24). */}
+      <ItemText>
+        {/* Plain-text labels truncate (ellipsis, full text in title) so a long option never widens the list. */}
+        <span
+          className="inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap"
+          title={typeof children === "string" ? children : undefined}
+        >
+          {typeof children === "string" ? <span className="min-w-0 truncate">{children}</span> : children}
+        </span>
+      </ItemText>
       {showIndicator && (
-        <span className="absolute left-2 flex size-3.5 items-center justify-center">
+        <span className="flex size-4 shrink-0 items-center justify-center">
           <ItemIndicator>
             <svg viewBox="0 0 8 8" className="size-3 fill-current">
               <path d="M1 4l2 2 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" />
@@ -135,15 +189,6 @@ const SelectItem = forwardRef<React.ComponentRef<typeof Item>, SelectItemProps>(
           </ItemIndicator>
         </span>
       )}
-      {/* Item content is one visual unit: icon + label on a single row that
-          never wraps, so consumers compose an icon directly as a child
-          without hand-rolling the same wrapper span (#24). */}
-      <ItemText>
-        {/* Plain-text labels truncate (ellipsis) so a long option never widens the list. */}
-        <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap">
-          {typeof children === "string" ? <span className="min-w-0 truncate">{children}</span> : children}
-        </span>
-      </ItemText>
     </Item>
   ),
 );
