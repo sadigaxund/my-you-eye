@@ -339,6 +339,25 @@ html {
   -webkit-mask-composite: source-in;
 }
 
+/* Position-aware edge fade for horizontal scrollers (useEdgeFade sets the data
+   attributes). A mask, so it works over any background. Each edge fades by
+   --fade-edge only while content lies past it; no attribute = no mask at all.
+   start/end are logical: the gradient flips under :dir(rtl). */
+.edge-fade-x[data-fade-start],
+.edge-fade-x[data-fade-end] {
+  --_fade-s: 0px;
+  --_fade-e: 0px;
+  mask-image: linear-gradient(to right, transparent, black var(--_fade-s), black calc(100% - var(--_fade-e)), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black var(--_fade-s), black calc(100% - var(--_fade-e)), transparent);
+}
+.edge-fade-x[data-fade-start] { --_fade-s: var(--fade-edge); }
+.edge-fade-x[data-fade-end] { --_fade-e: var(--fade-edge); }
+.edge-fade-x[data-fade-start]:dir(rtl),
+.edge-fade-x[data-fade-end]:dir(rtl) {
+  mask-image: linear-gradient(to left, transparent, black var(--_fade-s), black calc(100% - var(--_fade-e)), transparent);
+  -webkit-mask-image: linear-gradient(to left, transparent, black var(--_fade-s), black calc(100% - var(--_fade-e)), transparent);
+}
+
 /* Syntax highlighting (CodeBlock) */
 .hl-keyword { color: var(--color-primary); font-weight: var(--font-weight-medium); }
 .hl-string { color: var(--color-success); }

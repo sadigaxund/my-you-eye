@@ -2,6 +2,7 @@ import { forwardRef, useCallback, useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { useEdgeFade } from "../../lib/use-edge-fade";
 import { Tooltip } from "../tooltip";
 
 export interface SegmentedOption<T extends string> {
@@ -89,21 +90,26 @@ export interface SegmentedControlProps<T extends string>
    *  applies inside each equal segment. With `iconOnly`, segments fill the width instead of
    *  staying square. Default false. */
   fullWidth?: boolean;
+  /** With `scrollable`: fade the edge(s) that have more segments past them (a CSS mask that tracks
+   *  the scroll position, RTL-aware; none when everything fits). Default true. */
+  fade?: boolean;
 }
 
 function SegmentedControlInner<T extends string>(
-  { options, value, onValueChange, size, className, iconOnly = false, scrollable = false, fullWidth = false, segmentMaxWidth, "aria-label": ariaLabel, ...props }: SegmentedControlProps<T>,
+  { options, value, onValueChange, size, className, iconOnly = false, scrollable = false, fullWidth = false, fade = true, segmentMaxWidth, "aria-label": ariaLabel, ...props }: SegmentedControlProps<T>,
   ref: React.ForwardedRef<HTMLDivElement>,
 ) {
   const name = useId();
   const groupRef = useRef<HTMLDivElement | null>(null);
+  const fadeRef = useEdgeFade<HTMLDivElement>(scrollable && fade);
   const setRefs = useCallback(
     (node: HTMLDivElement | null) => {
       groupRef.current = node;
+      fadeRef(node);
       if (typeof ref === "function") ref(node);
       else if (ref) ref.current = node;
     },
-    [ref],
+    [ref, fadeRef],
   );
   useEffect(() => {
     const group = groupRef.current;
@@ -122,7 +128,7 @@ function SegmentedControlInner<T extends string>(
       ref={setRefs}
       role="radiogroup"
       aria-label={ariaLabel}
-      className={cn(segmentedControlVariants({ size }), fullWidth && "flex w-full", scrollable && "overflow-x-auto scrollbar-none", "max-w-full", className)}
+      className={cn(segmentedControlVariants({ size }), fullWidth && "flex w-full", scrollable && "overflow-x-auto scrollbar-none", scrollable && fade && "edge-fade-x", "max-w-full", className)}
       {...props}
     >
       {options.map((option) => {

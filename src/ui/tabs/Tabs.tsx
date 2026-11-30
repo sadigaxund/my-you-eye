@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Root, List, Trigger, Content } from "@radix-ui/react-tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { useEdgeFade } from "../../lib/use-edge-fade";
 
 type TabsVariant = "underline" | "pills" | "filing";
 
@@ -77,6 +78,9 @@ export interface TabsListProps
    *  active underline fully visible. Scrollbar is hidden. The active tab is kept in view
    *  on keyboard focus. Default false. */
   scrollable?: boolean;
+  /** With `scrollable`: fade the edge(s) that have more tabs past them (a CSS mask that tracks the
+   *  scroll position, RTL-aware; none when everything fits). Default true. */
+  fade?: boolean;
   /** Optional cap on every trigger's label width (any CSS length, e.g. "8rem"). A longer label
    *  truncates with an ellipsis and shows the full text on hover (`title`); the accessible name
    *  stays the full label and a `trailing` slot stays visible. A trigger's own `labelMaxWidth`
@@ -109,20 +113,30 @@ const Tabs = forwardRef<React.ComponentRef<typeof Root>, TabsProps>(
 Tabs.displayName = "Tabs";
 
 const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
-  ({ className, variant: explicitVariant, scrollable = false, triggerMaxWidth, ...props }, ref) => {
+  ({ className, variant: explicitVariant, scrollable = false, fade = true, triggerMaxWidth, ...props }, ref) => {
     const ctxVariant = useContext(TabsVariantContext);
     const variant = explicitVariant ?? ctxVariant;
+    const fadeRef = useEdgeFade<HTMLDivElement>(scrollable && fade);
+    const setRefs = useCallback(
+      (node: HTMLDivElement | null) => {
+        fadeRef(node);
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [fadeRef, ref],
+    );
     return (
       <TabsScrollableContext.Provider value={scrollable}>
        <TabsMaxWidthContext.Provider value={triggerMaxWidth}>
         <List
-          ref={ref}
+          ref={setRefs}
           className={cn(
             tabsListVariants({ variant }),
             // Scrollable underline: the 1px bottom rule is an inset shadow (not a border) so the
             // trigger's -mb-px underline stays inside the scroll box and is not clipped, and
             // `pb-px` keeps the total height identical. overflow-y-hidden = never a vertical bar.
             scrollable && "max-w-full overflow-x-auto overflow-y-hidden scrollbar-none",
+            scrollable && fade && "edge-fade-x",
             scrollable && variant === "underline" && "border-b-0 pb-px shadow-[inset_0_-1px_0_0_var(--color-border)]",
             className,
           )}

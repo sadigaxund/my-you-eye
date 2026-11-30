@@ -477,6 +477,9 @@
   /* ScrollArea's optional edge-fade mask (`fade` prop) — how far the
      transparent-to-opaque mask gradient extends in from each scrollable edge. */
   --scrollarea-fade-size: calc(var(--grid-unit) * 1.5);
+  /* Position-aware edge fade on horizontal scrollers (useEdgeFade): length of the
+     fade at an edge that has more content past it. */
+  --fade-edge: 2rem;
 
   /* ---- Texture (Phase 4): overlay-only, off by default. A theme opts in
      by raising --texture-opacity above 0 in its own token block; the image

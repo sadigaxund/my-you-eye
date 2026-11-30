@@ -92,7 +92,7 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Scrollable",
-      description: "More tabs than fit: the list scrolls sideways only; the active underline stays fully visible.",
+      description: "More tabs than fit: scrolls sideways only; edge fade follows the scroll position; underline stays visible.",
       render: () => (
         <div className="mx-auto flex w-80 flex-col gap-6">
           <Tabs defaultValue="t3">
