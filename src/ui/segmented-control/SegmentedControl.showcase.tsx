@@ -43,6 +43,7 @@ function ScrollableDemo() {
     <div className="flex w-80 flex-col gap-3">
       <SegmentedControl scrollable options={months} value={month} onValueChange={setMonth} aria-label="Month" />
       <SegmentedControl scrollable size="md" options={months.slice(0, 2)} value={month} onValueChange={setMonth} aria-label="Two options, no overflow" />
+      <SegmentedControl scrollable fade={false} options={months} value={month} onValueChange={setMonth} aria-label="Month, no fade" />
       <p className="text-xs text-muted">Month: {month}</p>
     </div>
   );
@@ -150,7 +151,7 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Scrollable",
-      description: "scrollable keeps 12 options in a w-80 box: horizontal scroll, no wrapping, active segment kept in view.",
+      description: "scrollable keeps 12 options in a w-80 box: sideways scroll, edge fade follows position, active segment kept in view.",
       render: () => <div className="flex justify-center"><ScrollableDemo /></div>,
     },
   ],

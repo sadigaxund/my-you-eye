@@ -68,7 +68,7 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Edge fade",
-      description: "fade adds a token-sized CSS-mask fade at the scrollable edge(s) so the region reads as scrollable before it's touched.",
+      description: "fade adds a CSS-mask fade at the edge(s) with more content past them; horizontal tracks the scroll position.",
       render: () => (
         <div className="flex flex-col gap-4">
           <ScrollArea fade orientation="vertical" className="h-32 rounded-ui border border-border">
@@ -78,11 +78,28 @@ const entry: ShowcaseEntry = {
               ))}
             </div>
           </ScrollArea>
-          <ScrollArea fade orientation="horizontal" className="rounded-ui border border-border">
+          <ScrollArea fade orientation="horizontal" className="mx-auto max-w-md rounded-ui border border-border">
             <div className="flex gap-3 p-3 w-[800px]">
               {items.slice(0, 20).map((name) => (
                 <div key={name} className="shrink-0 w-32 h-16 flex items-center justify-center rounded-ui bg-secondary text-sm text-fg">{name}</div>
               ))}
+            </div>
+          </ScrollArea>
+        </div>
+      ),
+    },
+    {
+      name: "Card row",
+      description: "A sideways row of cards: the right edge fades at the start, both mid-scroll, only the left at the end.",
+      render: () => (
+        <div className="mx-auto w-full max-w-md">
+          <ScrollArea fade orientation="horizontal" className="scrollbar-none">
+            <div className="flex gap-3 py-2">
+              <div className="flex h-24 w-36 shrink-0 items-center justify-center rounded-ui bg-secondary text-sm text-fg">Daily Mix 1</div>
+              <div className="flex h-24 w-36 shrink-0 items-center justify-center rounded-ui bg-secondary text-sm text-fg">Release Radar</div>
+              <div className="flex h-24 w-36 shrink-0 items-center justify-center rounded-ui bg-secondary text-sm text-fg">Discover Weekly</div>
+              <div className="flex h-24 w-36 shrink-0 items-center justify-center rounded-ui bg-secondary text-sm text-fg">On Repeat</div>
+              <div className="flex h-24 w-36 shrink-0 items-center justify-center rounded-ui bg-secondary text-sm text-fg">Time Capsule</div>
             </div>
           </ScrollArea>
         </div>

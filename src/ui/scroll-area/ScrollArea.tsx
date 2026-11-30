@@ -1,7 +1,8 @@
-import { forwardRef } from "react";
+import { forwardRef, useCallback } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { useEdgeFade } from "../../lib/use-edge-fade";
 
 const scrollAreaVariants = cva(
   // scrollbar-gutter: stable reserves the scrollbar's track space up front so
@@ -34,25 +35,41 @@ export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement>, Variant
    * Adds a CSS-mask fade at the scrollable edge(s) so a scrollable region
    * visibly reads as scrollable even before it's touched. Mask size comes
    * from the `--scrollarea-fade-size` token. Fades on the axis/axes implied
-   * by `orientation` (both axes when orientation is "both").
+   * by `orientation` (both axes when orientation is "both"). Horizontal
+   * (`orientation="horizontal"`) is position-aware: an edge fades only while
+   * more content lies past it (length from `--fade-edge`, RTL-aware); with
+   * nothing overflowing there is no fade. Vertical and "both" keep the static
+   * `--scrollarea-fade-size` fade on every scrollable edge.
    */
   fade?: boolean;
 }
 
 const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
-  ({ className, children, orientation = "both", fade, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn(
-        scrollAreaVariants({ orientation }),
-        fade && (orientation === "vertical" ? "scroll-fade-y" : orientation === "horizontal" ? "scroll-fade-x" : "scroll-fade-xy"),
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  ),
+  ({ className, children, orientation = "both", fade, ...props }, ref) => {
+    const positional = !!fade && orientation === "horizontal";
+    const fadeRef = useEdgeFade<HTMLDivElement>(positional);
+    const setRefs = useCallback(
+      (node: HTMLDivElement | null) => {
+        fadeRef(node);
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [fadeRef, ref],
+    );
+    return (
+      <div
+        ref={setRefs}
+        className={cn(
+          scrollAreaVariants({ orientation }),
+          fade && (orientation === "vertical" ? "scroll-fade-y" : orientation === "horizontal" ? "edge-fade-x" : "scroll-fade-xy"),
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </div>
+    );
+  },
 );
 ScrollArea.displayName = "ScrollArea";
 
