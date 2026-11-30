@@ -14,6 +14,8 @@ export interface SortableHandleProps {
   "aria-pressed": boolean;
   "aria-roledescription": string;
   disabled: boolean;
+  /** Row-drag mode: the handle is keyboard-only, visually hidden until focused. */
+  visuallyHidden?: boolean;
   /** `touch-action: none` so a touch drag does not scroll the page. */
   style: CSSProperties;
   onPointerDown: PointerEventHandler<HTMLElement>;
@@ -33,7 +35,7 @@ export interface SortableHandleElementProps extends Omit<ButtonProps, keyof Sort
 /** Ghost icon-sm Button with a grip icon; the drag/keyboard handle of a SortableList row. */
 const SortableHandle = forwardRef<HTMLButtonElement, SortableHandleElementProps>(
   ({ handleProps, className, style, ...rest }, ref) => {
-    const { ref: handleRef, style: handleStyle, ...bag } = handleProps;
+    const { ref: handleRef, style: handleStyle, visuallyHidden, ...bag } = handleProps;
     return (
       <Button
         variant="ghost"
@@ -47,7 +49,12 @@ const SortableHandle = forwardRef<HTMLButtonElement, SortableHandleElementProps>
           else if (ref) ref.current = el;
         }}
         style={{ ...handleStyle, ...style }}
-        className={cn("shrink-0 cursor-grab active:cursor-grabbing", className)}
+        className={cn(
+          "shrink-0 cursor-grab active:cursor-grabbing",
+          // The row (`relative` <li>) anchors the sr-only box. Revealed on keyboard focus only.
+          visuallyHidden && "sr-only focus-visible:not-sr-only",
+          className,
+        )}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 fill-current">
           <circle cx="6" cy="3.5" r="1.25" />
