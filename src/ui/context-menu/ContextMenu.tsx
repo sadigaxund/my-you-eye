@@ -43,7 +43,7 @@ const ContextMenuItem = forwardRef<React.ComponentRef<typeof Item>, React.Compon
     <Item
       ref={ref}
       className={cn(
-        "relative flex cursor-default select-none items-center rounded-ui-sm px-2 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-default select-none items-center rounded-ui-sm px-3 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         destructive
           ? "text-danger focus:bg-danger/10"
           : "text-fg focus:bg-secondary focus:text-secondary-fg",
