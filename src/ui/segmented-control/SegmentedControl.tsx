@@ -122,7 +122,7 @@ function SegmentedControlInner<T extends string>(
       ref={setRefs}
       role="radiogroup"
       aria-label={ariaLabel}
-      className={cn(segmentedControlVariants({ size }), fullWidth && "flex w-full", scrollable && "max-w-full overflow-x-auto scrollbar-none", className)}
+      className={cn(segmentedControlVariants({ size }), fullWidth && "flex w-full", scrollable && "overflow-x-auto scrollbar-none", "max-w-full", className)}
       {...props}
     >
       {options.map((option) => {
@@ -133,6 +133,10 @@ function SegmentedControlInner<T extends string>(
             className={cn(
               segmentedSegmentVariants({ size }),
               iconOnly && !fullWidth && ICON_ONLY_SEGMENT,
+              // In a container narrower than the segments (#115) the group stops at max-w-full and
+              // text segments shrink (min-w-0) so their labels truncate inside the border instead of
+              // spilling past it. Square icon segments keep their size.
+              iconOnly && !fullWidth ? "shrink-0" : "min-w-0",
               fullWidth && "min-w-0 flex-1",
               fullWidth && scrollable && "min-w-fit",
               scrollable && "shrink-0 whitespace-nowrap",
@@ -164,7 +168,8 @@ function SegmentedControlInner<T extends string>(
                 // Full-width: the label truncates inside its equal share of the row.
                 <span className="min-w-0 truncate whitespace-nowrap text-trim" title={option.label}>{option.label}</span>
               ) : (
-                <span className="whitespace-nowrap text-trim">{option.label}</span>
+                // Content width while it fits; truncates only when the group is squeezed (#115).
+                <span className="min-w-0 truncate whitespace-nowrap text-trim" title={option.label}>{option.label}</span>
               ))}
           </label>
         );
