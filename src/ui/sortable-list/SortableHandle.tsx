@@ -15,7 +15,7 @@ export interface SortableHandleProps {
   "aria-roledescription": string;
   disabled: boolean;
   /** Row-drag mode: the handle is keyboard-only, visually hidden until focused. */
-  visuallyHidden: boolean;
+  visuallyHidden?: boolean;
   /** `touch-action: none` so a touch drag does not scroll the page. */
   style: CSSProperties;
   onPointerDown: PointerEventHandler<HTMLElement>;
