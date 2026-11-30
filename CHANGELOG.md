@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.11.6] - 2026-11-30
+
 ### Added
 - **Button `icon` + `iconPlacement="edge"`** — the leading icon is pinned to the start padding and the label is centred on the whole button (it reserves the icon's width on both sides and truncates), so equal-width buttons share one label centre line (#116).
 - **Combobox `groups`** — optional group labels and `collapsible` groups shown as one "Label · count ⌄" row that expands in place; a search filters every group and opens a collapsed group when it matches inside. `trigger` opens the picker from any element (a Button), with the search field inside the popup; `searchPlaceholder`, `popupClassName` (#120).
