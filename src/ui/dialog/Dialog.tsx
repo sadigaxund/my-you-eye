@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import { Root, Trigger, Portal, Overlay, Content, Title, Description, Close } from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { guardEscape } from "../../lib/escape-guard";
 
 const dialogOverlay =
   "fixed inset-0 z-[var(--z-overlay)] bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out";
@@ -29,10 +30,10 @@ export interface DialogContentProps
 const dialogOverlayWithBlur = `${dialogOverlay} backdrop-blur-ui`;
 
 const DialogContent = forwardRef<React.ComponentRef<typeof Content>, DialogContentProps>(
-  ({ className, size, children, ...props }, ref) => (
+  ({ className, size, children, onEscapeKeyDown, ...props }, ref) => (
     <Portal>
       <Overlay className={dialogOverlayWithBlur} />
-      <Content ref={ref} className={cn("backdrop-blur-ui", dialogContentVariants({ size }), className)} style={{ borderWidth: "var(--border-width)" }} {...props}>
+      <Content ref={ref} className={cn("backdrop-blur-ui", dialogContentVariants({ size }), className)} style={{ borderWidth: "var(--border-width)" }} onEscapeKeyDown={guardEscape(onEscapeKeyDown)} {...props}>
         {children}
         {/* Icon-only control: the accessible name is mandatory (#29). Radix's
             DialogContent already warns when DialogTitle is missing — a title
