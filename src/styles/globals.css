@@ -135,23 +135,43 @@ html {
   font-size: calc(1rem * var(--scale, 1));
 }
 
-*::-webkit-scrollbar {
-  width: var(--scrollbar-width);
-  height: var(--scrollbar-width);
-}
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-*::-webkit-scrollbar-thumb {
-  border-radius: var(--scrollbar-radius);
-  background: var(--color-scrollbar);
-}
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--color-scrollbar-hover);
-}
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-scrollbar) transparent;
+/* Global scrollbar styling and the default border colour live in `@layer base`
+   (#121, #123). Unlayered rules beat every cascade layer whatever their
+   specificity, so an unlayered `* { scrollbar-width: thin }` made the
+   `scrollbar-none` utility (utilities layer) a no-op. In base, any utility -
+   the library's or an app's - overrides them.
+
+   Border colour: Tailwind v4 defaults a bare `border` to currentColor, so parts
+   that write only `border` (DialogContent, SelectTrigger...) drew the text
+   colour. This is Tailwind's own v3-compatibility rule, pointed at the theme
+   token; `border-*` colour utilities still win. */
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border);
+  }
+
+  *::-webkit-scrollbar {
+    width: var(--scrollbar-width);
+    height: var(--scrollbar-width);
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    border-radius: var(--scrollbar-radius);
+    background: var(--color-scrollbar);
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--color-scrollbar-hover);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar) transparent;
+  }
 }
 
 /* The single definition of the library's translucent-surface blur. Every
