@@ -151,6 +151,8 @@
   --spacing-panel-xl: 2rem;
   --spacing-compact-x: 0.75rem;
   --spacing-compact-y: 0.5rem;
+  /* Tallest a picker popup's option list (Combobox) grows before it scrolls. */
+  --spacing-picker-list: 22rem;
   --spacing-stack: 0.75rem;
   --spacing-inline: 0.5rem;
   --spacing-tight: 0.25rem;
