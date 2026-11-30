@@ -129,17 +129,31 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
 );
 SelectTrigger.displayName = "SelectTrigger";
 
-const SelectContent = forwardRef<React.ComponentRef<typeof Content>, React.ComponentPropsWithoutRef<typeof Content>>(
-  ({ className, children, position = "popper", ...props }, ref) => (
+export interface SelectContentProps extends React.ComponentPropsWithoutRef<typeof Content> {
+  /**
+   * List width. `"trigger"` (default): exactly the trigger's width (at least 8rem), so item text
+   * and the check line up with the trigger's text and chevron; long options truncate (full text
+   * on hover). `"content"`: at least the trigger's width, growing with the longest option up to
+   * the space on screen. Any CSS length (`"20rem"`) sets it outright. Always capped by the
+   * available space.
+   */
+  width?: "trigger" | "content" | (string & {});
+}
+
+const SelectContent = forwardRef<React.ComponentRef<typeof Content>, SelectContentProps>(
+  ({ className, children, position = "popper", width = "trigger", style, ...props }, ref) => (
     <Portal>
       <Content
         ref={ref}
         position={position}
         data-slot="select-content"
         className={cn(
-          "backdrop-blur-ui relative z-[var(--z-overlay)] max-h-96 min-w-[max(8rem,var(--radix-select-trigger-width))] max-w-[var(--radix-select-content-available-width)] overflow-hidden rounded-ui border border-border bg-bg text-fg shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out",
+          "backdrop-blur-ui relative z-[var(--z-overlay)] max-h-96 max-w-[var(--radix-select-content-available-width)] overflow-hidden rounded-ui border border-border bg-bg text-fg shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out",
+          width === "trigger" && "w-[max(8rem,var(--radix-select-trigger-width))]",
+          width === "content" && "min-w-[max(8rem,var(--radix-select-trigger-width))]",
           className,
         )}
+        style={width !== "trigger" && width !== "content" ? { width, ...style } : style}
         {...props}
       >
         {/* No horizontal padding: the content's 1px border + the item's 12px inset (px-3, same as the

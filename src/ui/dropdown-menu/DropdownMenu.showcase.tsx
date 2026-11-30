@@ -94,6 +94,7 @@ function StressDemo() {
 const entry: ShowcaseEntry = {
   title: "DropdownMenu",
   group: "overlay",
+  parent: "DropdownMenu",
   description: "A click-triggered action menu with labels, separators, destructive items, disabled items and nested submenus.",
   demos: [
     {

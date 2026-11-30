@@ -17,6 +17,7 @@ import {
 } from "@radix-ui/react-dropdown-menu";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "./DropdownMenu.styles";
 
 // DropdownMenuContent forwards every Radix Content prop — including
 // onCloseAutoFocus (#23). Radix's default close behavior refocuses the
@@ -35,8 +36,8 @@ const DropdownMenuContent = forwardRef<React.ComponentRef<typeof Content>, React
         ref={ref}
         sideOffset={4}
         className={cn(
-          "backdrop-blur-ui z-[var(--z-overlay)] min-w-[8rem] overflow-hidden rounded-ui border border-border bg-bg p-1 shadow-lg",
-          "data-[state=open]:animate-in data-[state=closed]:animate-out",
+          MENU_SURFACE,
+          "min-w-[8rem]",
           className,
         )}
         {...props}
@@ -46,13 +47,8 @@ const DropdownMenuContent = forwardRef<React.ComponentRef<typeof Content>, React
 );
 DropdownMenuContent.displayName = "DropdownMenuContent";
 
-// Shared row styling for Item / CheckboxItem / RadioItem. `gap-inline` (0.5rem)
-// separates the indicator, label and trailing slot.
-const itemClass = (destructive?: boolean) =>
-  cn(
-    "relative flex cursor-default select-none items-center gap-inline rounded-ui-sm px-3 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-    destructive ? "text-danger focus:bg-danger/10" : "text-fg focus:bg-secondary focus:text-secondary-fg",
-  );
+// Row styling for Item / CheckboxItem / RadioItem, shared with ContextMenu (DropdownMenu.styles.ts).
+const itemClass = menuItemClass;
 
 // Text slot strategy: truncate (min-w-0 so the flex child can shrink).
 // `trailing` is pushed to the end (a shortcut, a direction arrow, a count).
@@ -147,7 +143,7 @@ DropdownMenuRadioItem.displayName = "DropdownMenuRadioItem";
 
 const DropdownMenuSeparator = forwardRef<React.ComponentRef<typeof Separator>, React.ComponentPropsWithoutRef<typeof Separator>>(
   ({ className, ...props }, ref) => (
-    <Separator ref={ref} className={cn("-mx-1 my-1 h-px bg-border-subtle", className)} {...props} />
+    <Separator ref={ref} className={cn(MENU_SEPARATOR, className)} {...props} />
   ),
 );
 DropdownMenuSeparator.displayName = "DropdownMenuSeparator";
@@ -196,8 +192,8 @@ const DropdownSubmenuContent = forwardRef<React.ComponentRef<typeof SubContent>,
         sideOffset={2}
         alignOffset={-4}
         className={cn(
-          "backdrop-blur-ui z-[var(--z-overlay)] min-w-[8rem] overflow-hidden rounded-ui border border-border bg-bg p-1 shadow-lg",
-          "data-[state=open]:animate-in data-[state=closed]:animate-out",
+          MENU_SURFACE,
+          "min-w-[8rem]",
           className,
         )}
         {...props}

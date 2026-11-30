@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- **SelectContent `width`** — `"trigger"` (default: exactly the trigger's width, min 8rem; long options truncate with the full text on hover), `"content"` (grows with the longest option up to the available space, the previous behaviour) or any CSS length.
+
+### Changed
+- **ContextMenu** — shares DropdownMenu's surface, item and separator styles (`DropdownMenu.styles.ts`), so the two menus can't drift apart; its showcase moved onto the DropdownMenu page.
+- **Select list width default** — the list now matches the trigger's width instead of growing with long options; pass `width="content"` for the old behaviour.
+
 ## [2026.11.6] - 2026-11-30
 
 ### Added

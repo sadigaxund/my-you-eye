@@ -5304,6 +5304,7 @@
       "demos": [
         "Empty value (Off)",
         "Aligned with trigger",
+        "List width",
         "Icon + label",
         "Sizes",
         "States",
@@ -6132,7 +6133,8 @@
       "demos": [
         "Row menu"
       ],
-      "description": "Right-click (or long-press) menu at the pointer position — DropdownMenu's sibling with identical styling and keyboard contract."
+      "description": "Right-click (or long-press) menu at the pointer position — DropdownMenu's sibling with identical styling and keyboard contract.",
+      "parent": "DropdownMenu"
     },
     {
       "name": "Dialog",
@@ -6209,7 +6211,8 @@
         "Trailing slot",
         "Stress"
       ],
-      "description": "A click-triggered action menu with labels, separators, destructive items, disabled items and nested submenus."
+      "description": "A click-triggered action menu with labels, separators, destructive items, disabled items and nested submenus.",
+      "parent": "DropdownMenu"
     },
     {
       "name": "FindWidget",

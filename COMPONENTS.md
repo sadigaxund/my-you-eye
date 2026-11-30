@@ -1128,7 +1128,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Progress layers, Categorical overlays, Commit event, Seek bar, Live marker, Disabled, Stress |
 | `SeekBar` | `my-you-eye` | — | Player, Media keys, Sizes, Disabled, Stress |
 | `SegmentedControl` | `my-you-eye` | size: lg / md / **sm** / xs | Sizes, Disabled segment, Icon only, Full width, Narrow container, Stress, Controlled, Scrollable |
-| `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Empty value (Off), Aligned with trigger, Icon + label, Sizes, States, No indicator, Stress |
+| `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Empty value (Off), Aligned with trigger, List width, Icon + label, Sizes, States, No indicator, Stress |
 | `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target |
 | `SettingsSection` | `my-you-eye` | — | Appearance, Shared control width |
 | `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes, Snap on release, Formatted value, Reset, Form rows, Stress |

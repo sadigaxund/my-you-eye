@@ -5,6 +5,7 @@ import { Card } from "../card";
 const entry: ShowcaseEntry = {
   title: "ContextMenu",
   group: "overlay",
+  parent: "DropdownMenu",
   description:
     "Right-click (or long-press) menu at the pointer position — DropdownMenu's sibling with identical styling and keyboard contract.",
   demos: [

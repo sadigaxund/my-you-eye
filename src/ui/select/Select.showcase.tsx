@@ -50,6 +50,41 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "List width",
+      description: "width=\"trigger\" (default) matches the trigger; \"content\" grows with the longest option; or any CSS length.",
+      render: () => (
+        <div className="mx-auto flex w-48 flex-col gap-3">
+          <Select defaultValue="loc">
+            <SelectTrigger aria-label="Group by, trigger width">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="loc">Recording location and studio</SelectItem>
+              <SelectItem value="year">Year</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select defaultValue="loc">
+            <SelectTrigger aria-label="Group by, content width">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent width="content">
+              <SelectItem value="loc">Recording location and studio</SelectItem>
+              <SelectItem value="year">Year</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select defaultValue="loc">
+            <SelectTrigger aria-label="Group by, 16rem">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent width="16rem">
+              <SelectItem value="loc">Recording location and studio</SelectItem>
+              <SelectItem value="year">Year</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      ),
+    },
+    {
       name: "Icon + label",
       description:
         "Item content is one unwrappable row — compose an icon directly as a child, no wrapper span needed.",

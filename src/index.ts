@@ -60,7 +60,7 @@ export type { MultiSelectProps, MultiSelectOption } from "./ui/multi-select";
 export { RadioGroup, RadioGroupItem, radioGroupItemVariants } from "./ui/radio-group";
 export type { RadioGroupProps, RadioGroupItemProps } from "./ui/radio-group";
 export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "./ui/select";
-export type { SelectProps, SelectTriggerProps, SelectItemProps } from "./ui/select";
+export type { SelectProps, SelectTriggerProps, SelectContentProps, SelectItemProps } from "./ui/select";
 export { RangeSlider, rangeSliderVariants } from "./ui/range-slider";
 export type { RangeSliderProps, RangeSliderOverlay } from "./ui/range-slider";
 export { SeekBar } from "./ui/seek-bar";

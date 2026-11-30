@@ -8,6 +8,8 @@ import {
   Separator,
 } from "@radix-ui/react-context-menu";
 import { cn } from "../../lib/cn";
+// Same menu styling as DropdownMenu, from one source.
+import { MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "../dropdown-menu/DropdownMenu.styles";
 
 // Pointer-position (right-click / long-press) menu — the sibling primitive
 // to DropdownMenu, restyled with that family's exact classes so the two are
@@ -27,8 +29,8 @@ const ContextMenuContent = forwardRef<React.ComponentRef<typeof Content>, React.
       <Content
         ref={ref}
         className={cn(
-          "backdrop-blur-ui z-[var(--z-overlay)] min-w-[10rem] overflow-hidden rounded-ui border border-border bg-bg p-1 shadow-lg",
-          "data-[state=open]:animate-in data-[state=closed]:animate-out",
+          MENU_SURFACE,
+          "min-w-[10rem]",
           className,
         )}
         {...props}
@@ -42,13 +44,7 @@ const ContextMenuItem = forwardRef<React.ComponentRef<typeof Item>, React.Compon
   ({ className, destructive, ...props }, ref) => (
     <Item
       ref={ref}
-      className={cn(
-        "relative flex cursor-default select-none items-center rounded-ui-sm px-3 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-        destructive
-          ? "text-danger focus:bg-danger/10"
-          : "text-fg focus:bg-secondary focus:text-secondary-fg",
-        className,
-      )}
+      className={cn(menuItemClass(destructive), className)}
       {...props}
     />
   ),
@@ -57,7 +53,7 @@ ContextMenuItem.displayName = "ContextMenuItem";
 
 const ContextMenuSeparator = forwardRef<React.ComponentRef<typeof Separator>, React.ComponentPropsWithoutRef<typeof Separator>>(
   ({ className, ...props }, ref) => (
-    <Separator ref={ref} className={cn("-mx-1 my-1 h-px bg-border-subtle", className)} {...props} />
+    <Separator ref={ref} className={cn(MENU_SEPARATOR, className)} {...props} />
   ),
 );
 ContextMenuSeparator.displayName = "ContextMenuSeparator";
