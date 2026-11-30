@@ -47,6 +47,32 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Icon at edge",
+      description: "iconPlacement=\"edge\" pins the icon to the start padding and centres the label on the whole button, so equal-width buttons share a label centre line.",
+      render: () => (
+        <div className="mx-auto flex w-72 flex-col gap-3">
+          <div className="flex gap-3">
+            <Button className="flex-1" icon={<svg viewBox="0 0 10 10" className="fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>} iconPlacement="edge">Play all</Button>
+            <Button className="flex-1" variant="secondary" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M10 6H2.5M5.5 2.5L2 6l3.5 3.5" /></svg>} iconPlacement="edge">Back</Button>
+          </div>
+          <Button variant="secondary" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M10 6H2.5M5.5 2.5L2 6l3.5 3.5" /></svg>} iconPlacement="edge">Date added</Button>
+          <Button variant="ghost" size="sm" icon={<svg viewBox="0 0 10 10" className="fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>}>Inline (default)</Button>
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      description: "Edge-icon labels truncate (never under the icon) at w-80; a 220-character token; loading keeps the layout.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-3">
+          <Button icon={<svg viewBox="0 0 10 10" className="fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>} iconPlacement="edge">Play every track in this very long playlist name right now</Button>
+          <Button variant="secondary" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M10 6H2.5M5.5 2.5L2 6l3.5 3.5" /></svg>} iconPlacement="edge" size="sm">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</Button>
+          <Button variant="secondary" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M10 6H2.5M5.5 2.5L2 6l3.5 3.5" /></svg>} iconPlacement="edge" loading>Back</Button>
+          <Button variant="ghost" icon={<svg viewBox="0 0 10 10" className="fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>}>Inline icon with a really long label that keeps going and going</Button>
+        </div>
+      ),
+    },
+    {
       name: "Icon-only tiers",
       description: "Icon-only sizes: xs 20px, icon-sm 24px, icon 32px, icon-lg 48px. xs is icon-only too.",
       render: () => (

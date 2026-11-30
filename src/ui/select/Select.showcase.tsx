@@ -31,6 +31,25 @@ const entry: ShowcaseEntry = {
       render: () => <EmptyValueDemo />,
     },
     {
+      name: "Aligned with trigger",
+      description: "Item text shares the trigger's left edge; the selected check sits in a trailing slot under the chevron.",
+      render: () => (
+        <div className="mx-auto flex w-72 flex-col gap-3">
+          <Select defaultValue="date">
+            <SelectTrigger aria-label="Sort by">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="date">Date added</SelectItem>
+              <SelectItem value="title">Title</SelectItem>
+              <SelectItem value="artist">Artist</SelectItem>
+              <SelectItem value="year" disabled>Year (unavailable)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      ),
+    },
+    {
       name: "Icon + label",
       description:
         "Item content is one unwrappable row — compose an icon directly as a child, no wrapper span needed.",

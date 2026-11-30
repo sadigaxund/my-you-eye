@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { Spinner } from "../spinner";
@@ -77,7 +77,25 @@ export interface ButtonProps
   onPressedChange?: (pressed: boolean) => void;
   /** Variant used while pressed. Default "secondary". */
   pressedVariant?: ButtonProps["variant"];
+  /** Leading icon. With `iconPlacement="inline"` it sits before the label like any child icon. */
+  icon?: ReactNode;
+  /**
+   * Where the leading `icon` goes. "inline" (default): icon and label are centred together.
+   * "edge": the icon is pinned to the start padding edge and the label is centred on the
+   * whole button, so equal-width buttons share one label centre line. The label reserves the
+   * icon's width + gap on BOTH sides (long labels truncate, never run under the icon). Sized
+   * from `--button-icon`; an icon with its own size class wider than that is not accounted for.
+   */
+  iconPlacement?: "inline" | "edge";
 }
+
+// Start offset of the pinned icon = that size tier's horizontal padding (logical, so RTL mirrors).
+const EDGE_INSET: Record<string, string> = {
+  compact: "start-2",
+  sm: "start-3",
+  md: "start-4",
+  lg: "start-6",
+};
 
 // Pressed must differ from unpressed by more than hue: a brand-coloured label
 // plus an inset 1px primary edge (box-shadow, so no layout shift). Only on the
@@ -88,7 +106,7 @@ const PRESSED_CUE =
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, ...props },
+    { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, icon, iconPlacement = "inline", ...props },
     ref,
   ) => {
     const isToggle = pressed !== undefined;
@@ -122,7 +140,26 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             `contents` keeps the children real flex items, so the layout is
             identical to rendering them directly. The spinner is hidden from
             the a11y tree (no second "Loading" name); aria-busy carries state. */}
-        <span className={cn("contents", loading && "invisible")}>{children}</span>
+        <span className={cn("contents", loading && "invisible")}>
+          {icon != null && iconPlacement === "edge" ? (
+            <>
+              <span className={cn("absolute inset-y-0 flex items-center", EDGE_INSET[size ?? "md"] ?? "start-4")}>{icon}</span>
+              {/* Label: symmetric reserve (icon width + gap) on both sides keeps it centred on the
+                  whole button; truncate (+ title for plain text) when it can't fit. */}
+              <span
+                className="min-w-0 truncate px-[calc(var(--button-icon,var(--icon-size-md))+var(--spacing-inline))]"
+                title={typeof children === "string" ? children : undefined}
+              >
+                {children}
+              </span>
+            </>
+          ) : (
+            <>
+              {icon}
+              {children}
+            </>
+          )}
+        </span>
         {loading && (
           <Spinner
             role={undefined}
