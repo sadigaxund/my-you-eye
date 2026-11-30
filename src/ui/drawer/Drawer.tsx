@@ -3,7 +3,7 @@ import { Root, Trigger, Portal, Overlay, Content, Title, Description, Close } fr
 import { cva, type VariantProps } from "class-variance-authority";
 import { ScrollArea } from "../scroll-area";
 import { cn } from "../../lib/cn";
-import { SheetContext, useSheet, useSheetDrag } from "./Drawer.sheet";
+import { SheetContext, useSheet, useSheetDrag, withDrag } from "./Drawer.sheet";
 
 const drawerOverlay = "fixed inset-0 z-[var(--z-overlay)] bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out";
 
@@ -115,8 +115,7 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
           className={cn("backdrop-blur-ui", drawerContentVariants({ side, size }), contentDrag && "overscroll-contain", className)}
           // Content mode: an <img> must never start the browser's native drag (it would swallow the swipe).
           onDragStart={contentDrag ? (e) => e.preventDefault() : undefined}
-          {...sheetDrag}
-          {...props}
+          {...withDrag(sheetDrag, props)}
         >
           <SheetContext.Provider value={{ side, dragProps: handleDrag }}>
             {isBottom && grabber && (
@@ -165,8 +164,7 @@ const DrawerHeader = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElem
       <div
         ref={ref}
         className={cn("flex flex-col gap-1.5 p-panel border-b border-border-subtle", dragProps && "touch-none", className)}
-        {...dragProps}
-        {...props}
+        {...withDrag(dragProps, props)}
       />
     );
   },

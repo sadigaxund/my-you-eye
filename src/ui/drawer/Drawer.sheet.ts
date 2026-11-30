@@ -157,3 +157,17 @@ export function useSheetDrag(
     } satisfies NonNullable<SheetContextValue["dragProps"]>,
   };
 }
+
+type Handlers = Record<string, ((e: never) => void) | undefined>;
+/** Chains the sheet's gesture handlers after a caller's handlers of the same name, so passing
+ *  e.g. `onPointerDown` to DrawerContent or DrawerHeader adds to the swipe instead of replacing it. */
+export function withDrag<P extends object>(drag: Handlers | undefined, props: P): P {
+  if (!drag) return props;
+  const out = { ...props } as Record<string, unknown>;
+  const own = props as unknown as Handlers;
+  for (const [k, fn] of Object.entries(drag)) {
+    const user = own[k];
+    out[k] = user && fn ? (e: never) => { user(e); fn(e); } : fn ?? user;
+  }
+  return out as P;
+}
