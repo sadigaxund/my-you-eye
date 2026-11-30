@@ -1,6 +1,7 @@
 import type { ShowcaseEntry } from "../../showcase/types";
 import { Drawer, DrawerTrigger, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerBody, DrawerFooter } from ".";
 import { Button } from "../button";
+import { PlayerDemo } from "./Drawer.PlayerDemo";
 
 const entry: ShowcaseEntry = {
   title: "Drawer",
@@ -178,6 +179,11 @@ const entry: ShowcaseEntry = {
           </Drawer>
         </div>
       ),
+    },
+    {
+      name: "Full-bleed player",
+      description: "grabber=\"overlay\" floats over the cover; dragArea=\"content\" lets a downward drag on the cover close the sheet. The seek bar keeps its own drag.",
+      render: () => <PlayerDemo />,
     },
     {
       name: "Close label",
