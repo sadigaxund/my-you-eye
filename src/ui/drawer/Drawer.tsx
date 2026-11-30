@@ -58,15 +58,27 @@ export interface DrawerContentProps
   showClose?: boolean;
   /** Accessible name of the built-in close button. Default "Close". */
   closeLabel?: string;
-  /** Bottom only: show a grab handle. Default true. */
-  grabber?: boolean;
-  /** Bottom only: drag the handle/header down to dismiss (>96px, or a fast flick). Default true. */
+  /**
+   * Bottom only: show a grab handle. `true` (default) puts it in its own strip above the
+   * content; `"overlay"` draws it over the top of the content (a translucent dark pill with a
+   * light edge, legible on any image or theme) so a full-bleed cover can run to the sheet's top edge.
+   */
+  grabber?: boolean | "overlay";
+  /** Bottom only: drag down to dismiss (>96px, or a fast flick). Default true. */
   swipeToDismiss?: boolean;
+  /**
+   * Bottom only: where the dismiss drag may start. `"header"` (default): the handle and
+   * `DrawerHeader`. `"content"`: anywhere in the sheet, for a mostly vertical downward drag, but
+   * only while the scroll container under the pointer is at its top (otherwise it scrolls).
+   * Buttons, links, form fields, `[role=slider]`, `touch-action: none` elements (SeekBar) and
+   * anything inside `[data-no-drag]` keep their own gesture; images never start a native drag.
+   */
+  dragArea?: "header" | "content";
 }
 
 const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerContentProps>(
   (
-    { className, side = "right", size, children, showClose = true, closeLabel = "Close", grabber = true, swipeToDismiss = true, ...props },
+    { className, side = "right", size, children, showClose = true, closeLabel = "Close", grabber = true, swipeToDismiss = true, dragArea = "header", ...props },
     ref,
   ) => {
     const isBottom = side === "bottom";
@@ -80,21 +92,52 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
       },
       [ref],
     );
-    const dragProps = useSheetDrag(innerRef, () => closeRef.current?.click());
     const swipe = isBottom && swipeToDismiss;
+    const contentDrag = swipe && dragArea === "content";
+    const { dragProps, attach } = useSheetDrag(innerRef, () => closeRef.current?.click(), contentDrag);
+    const setNode = useCallback(
+      (node: HTMLDivElement | null) => {
+        setRef(node);
+        attach(node);
+      },
+      [setRef, attach],
+    );
+    // Handle/header drag props; in content mode the whole sheet listens instead.
+    const handleDrag = swipe && !contentDrag ? dragProps : undefined;
+    const sheetDrag = contentDrag ? dragProps : undefined;
+    const overlayGrabber = grabber === "overlay";
 
     return (
       <Portal>
         <Overlay className={drawerOverlay} />
-        <Content ref={setRef} className={cn("backdrop-blur-ui", drawerContentVariants({ side, size }), className)} {...props}>
-          <SheetContext.Provider value={{ side, dragProps: swipe ? dragProps : undefined }}>
+        <Content
+          ref={setNode}
+          className={cn("backdrop-blur-ui", drawerContentVariants({ side, size }), contentDrag && "overscroll-contain", className)}
+          // Content mode: an <img> must never start the browser's native drag (it would swallow the swipe).
+          onDragStart={contentDrag ? (e) => e.preventDefault() : undefined}
+          {...sheetDrag}
+          {...props}
+        >
+          <SheetContext.Provider value={{ side, dragProps: handleDrag }}>
             {isBottom && grabber && (
               <div
                 aria-hidden="true"
-                className={cn("flex shrink-0 justify-center py-inline", swipe && "cursor-grab touch-none")}
-                {...(swipe ? dragProps : {})}
+                className={cn(
+                  "flex shrink-0 justify-center py-inline",
+                  swipe && "cursor-grab",
+                  handleDrag && "touch-none",
+                  // Overlay: out of the flow, over the content; only the pill itself takes pointer events.
+                  overlayGrabber && "pointer-events-none absolute inset-x-0 top-0 z-10 py-0",
+                )}
+                {...(overlayGrabber ? {} : handleDrag)}
               >
-                <div className="h-1 w-10 rounded-full bg-muted" />
+                {overlayGrabber ? (
+                  <div className={cn("pointer-events-auto px-panel py-inline", handleDrag && "touch-none")} {...handleDrag}>
+                    <div className="h-1 w-10 rounded-full bg-black/50 ring-1 ring-white/40" />
+                  </div>
+                ) : (
+                  <div className="h-1 w-10 rounded-full bg-muted" />
+                )}
               </div>
             )}
             {children}
