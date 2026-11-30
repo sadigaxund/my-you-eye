@@ -201,7 +201,7 @@ const GraphNode = forwardRef<HTMLDivElement, GraphNodeProps>(
             <div
               className={cn(
                 "flex items-center gap-inline px-3 border-b border-border flex-1 min-h-0",
-                subtitle && !isSimple && "flex-col items-stretch justify-center gap-0",
+                subtitle && !isSimple && "flex-col items-stretch justify-center",
               )}
             >
               <div className={cn("flex items-center gap-inline min-w-0 w-full", isSimple && "justify-center")}>

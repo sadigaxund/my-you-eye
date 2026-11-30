@@ -3,14 +3,15 @@ import type { HTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
-// See CardHeader.tsx for the size-scale rationale. `first:pt-*` gives full top
-// padding when the footer is the first child of the card.
+// See CardHeader.tsx for the size-scale rationale. `not-first:pt-0`: full top
+// padding only when the footer is the first child of the card (and a caller's
+// `p-*` replaces the padding evenly; see CardContent.tsx).
 const cardFooterVariants = cva("flex items-center", {
   variants: {
     size: {
-      sm: "p-panel-sm pt-0 first:pt-panel-sm",
-      md: "p-panel pt-0 first:pt-panel",
-      lg: "p-panel-lg pt-0 first:pt-panel-lg",
+      sm: "p-panel-sm not-first:pt-0",
+      md: "p-panel not-first:pt-0",
+      lg: "p-panel-lg not-first:pt-0",
     },
   },
   defaultVariants: {

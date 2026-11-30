@@ -2588,6 +2588,11 @@
           "type": "boolean",
           "optional": true
         },
+        "dragFrom": {
+          "type": "\"handle\" | \"row\"",
+          "optional": true,
+          "doc": "Where a pointer drag starts. \"handle\" (default): the `handleProps` element only. \"row\": anywhere on the row (mouse after a ~5px move, touch after a ~400ms hold; a quick swipe still scrolls)."
+        },
         "empty": {
           "type": "ReactNode",
           "optional": true,
@@ -2596,6 +2601,7 @@
       },
       "demos": [
         "Playlists",
+        "Whole-row drag",
         "Disabled",
         "Empty",
         "Stress"
@@ -3905,7 +3911,8 @@
         "Horizontal scroll",
         "Both axes",
         "Rounded corners (radius on ScrollArea itself, not a wrapper)",
-        "Edge fade"
+        "Edge fade",
+        "Card row"
       ],
       "variantDefaults": {
         "orientation": "both"
@@ -4494,6 +4501,7 @@
         "Dense row",
         "Inset label",
         "In a Dialog",
+        "In a Popover",
         "Stress"
       ],
       "description": "Free-text input with async suggestions; typed text stays valid even when nothing matches.",
@@ -4716,6 +4724,7 @@
       "demos": [
         "Basic",
         "Groups",
+        "In a Dialog",
         "Stress",
         "Uncontrolled",
         "Disabled"
@@ -5244,6 +5253,11 @@
           "type": "boolean",
           "optional": true,
           "doc": "Fill the container (`flex w-full`) with equal-width, centred segments instead of hugging the content."
+        },
+        "fade": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "With `scrollable`: fade the edge(s) that have more segments past them (a CSS mask that tracks the scroll position, RTL-aware; none when everything fits)."
         }
       },
       "demos": [

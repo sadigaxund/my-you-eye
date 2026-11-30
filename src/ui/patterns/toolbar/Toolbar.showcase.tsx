@@ -102,13 +102,13 @@ const entry: ShowcaseEntry = {
             <Toolbar
               search={<Input placeholder="Search files..." size="sm" />}
               filters={
-                <Button size="sm" variant="secondary" className="text-xs px-2 gap-1">
+                <Button size="sm" variant="secondary" className="text-xs px-2">
                   <svg viewBox="0 0 10 10" className="size-3 fill-current"><path d="M1 2h8v1H1V2zm1 3h6v1H2V5zm1 3h4v1H3V8z" /></svg>
                   Type
                 </Button>
               }
               actions={
-                <Button size="sm" className="text-xs px-2 gap-1">
+                <Button size="sm" className="text-xs px-2">
                   <svg viewBox="0 0 10 10" className="size-3 fill-current"><path d="M5 1v8M1 5h8" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
                   New
                 </Button>

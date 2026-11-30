@@ -583,7 +583,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLUListElement>, "children">
 | `CheckboxTree` | `my-you-eye` | — | Publish-style picker |
 | `DataList` | `my-you-eye` | striped: **false** / true | Density (normal vs compact), Striped, Label width, Alignment, Scrolling |
 | `DataTable` | `my-you-eye` | variant: **default** / striped<br>density: compact / **normal** | Default, Striped, Scrolling + sticky header, Alignment, Truncation, Row click & actions, Empty state |
-| `SortableList` | `my-you-eye` | — | Playlists, Disabled, Empty, Stress |
+| `SortableList` | `my-you-eye` | — | Playlists, Whole-row drag, Disabled, Empty, Stress |
 | `Table` | `my-you-eye` | variant: **default** / striped | Composition, Variants, Density, Truncation & expand, Sticky header |
 | `Timeline` | `my-you-eye` | — | Horizontal — single lane, Horizontal — lanes, Spans — events with a duration, Shared scale across lanes, Label placement, Density, Progress (playhead reveal), Vertical — single lane, Vertical — lanes |
 | `TreeList` | `my-you-eye` | density: compact / **normal** | Vault browser |
@@ -663,6 +663,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLUListElement>, "children" 
 | `getLabel?` | `(item: T) => string` | Handle names and announcements. |
 | `label` | `string` | Accessible name of the list. |
 | `disabled?` | `boolean` | — |
+| `dragFrom?` | `"handle" \| "row"` | Where a pointer drag starts. "handle" (default): the `handleProps` element only. "row": anywhere on the row (mouse after a ~5px move, touch after a ~400ms hold; a quick swipe still scrolls). |
 | `empty?` | `ReactNode` | Rendered instead of the list when `items` is empty. |
 
 #### `Table`
@@ -774,7 +775,7 @@ Also accepts everything from `VariantProps<typeof texturedSurfaceVariants>`, `Om
 | `MediaCard` | `my-you-eye` | active: **false** / true<br>interactive: **false** / true | Albums grid, Artists, With play overlay, Cover badge: tab, Cover badge: edge, Cover badge: scrim, Cover badge: inset, Duration on a video card, Badge with overlay action, Stress |
 | `MediaGrid` | `my-you-eye` | — | Min card width, Empty, Stress |
 | `MediaRow` | `my-you-eye` | size: **md** / sm<br>active: **false** / true<br>interactive: **false** / true | Track list, Active & playing, Static rows, Circle covers, Stress |
-| `ScrollArea` | `my-you-eye` | orientation: **both** / horizontal / vertical | Vertical scroll, Horizontal scroll, Both axes, Rounded corners (radius on ScrollArea itself, not a wrapper), Edge fade |
+| `ScrollArea` | `my-you-eye` | orientation: **both** / horizontal / vertical | Vertical scroll, Horizontal scroll, Both axes, Rounded corners (radius on ScrollArea itself, not a wrapper), Edge fade, Card row |
 | `Separator` | `my-you-eye` | orientation: **horizontal** / vertical | Horizontal, Vertical, Border tiers |
 | `StatusDot` | `my-you-eye` | variant: danger / info / **neutral** / success / warning<br>size: **md** / sm | Variants, Sizes, Pulsing |
 | `Terminal` | `my-you-eye` | variant: **default** / elevated<br>scheme: amber / **default** / matrix<br>chrome: **dots** / none | Prompt glyphs, Title bar, Exit status & spinner, Variant, Color schemes, Chrome decorator, Fixed height, scrolls as content grows, Prompt segments, changed mid-session |
@@ -1114,11 +1115,11 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
-| `AutocompleteInput` | `my-you-eye` | — | Basic, Dense row, Inset label, In a Dialog, Stress |
+| `AutocompleteInput` | `my-you-eye` | — | Basic, Dense row, Inset label, In a Dialog, In a Popover, Stress |
 | `Button` | `my-you-eye` | variant: danger / ghost / ghost-soft / **primary** / secondary<br>size: compact / icon / icon-lg / icon-sm / lg / **md** / sm / xs<br>shape: **default** / round | Variants, Sizes, Icon at edge, Stress, Icon-only tiers, Round transport, Icon-only (compact), Icon sizing, Touch target, Outline focus, Toggle (pressed), Disabled & loading |
 | `Checkbox` | `my-you-eye` | size: **md** / sm | Sizes, States |
 | `ColorField` | `my-you-eye` | — | Accent color |
-| `Combobox` | `my-you-eye` | — | Basic, Groups, Stress, Uncontrolled, Disabled |
+| `Combobox` | `my-you-eye` | — | Basic, Groups, In a Dialog, Stress, Uncontrolled, Disabled |
 | `FileDrop` | `my-you-eye` | state: **default** / dragging / error / success<br>size: lg / **md** / sm | Default, Sizes, States, Disabled, Single image only, Custom strings, Audio by extension, Busy, Controlled state, Stress |
 | `Input` | `my-you-eye` | variant: **default** / filled<br>size: **md** / sm<br>invalid: true | Variants, Sizes, Leading & trailing, Trailing menu trigger, Stress, States, Inset label, Inset label states |
 | `Label` | `my-you-eye` | — | Default |
@@ -1309,6 +1310,7 @@ Also accepts everything from `React.HTMLAttributes<HTMLDivElement>`, `VariantPro
 | `segmentMaxWidth?` | `string` | Optional cap on each segment's label width (any CSS length, e.g. "10rem"). |
 | `scrollable?` | `boolean` | Overflow handling for many options: the group gets `max-w-full overflow-x-auto` with a hidden scrollbar, segments never shrink or wrap, and the checked segment is kept in view (only the group scrolls, never an ancestor). |
 | `fullWidth?` | `boolean` | Fill the container (`flex w-full`) with equal-width, centred segments instead of hugging the content. |
+| `fade?` | `boolean` | With `scrollable`: fade the edge(s) that have more segments past them (a CSS mask that tracks the scroll position, RTL-aware; none when everything fits). |
 
 #### `Select`
 

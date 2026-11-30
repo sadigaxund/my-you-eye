@@ -7,17 +7,23 @@ All notable changes to this project are documented here.
 ### Added
 - **Button `icon` + `iconPlacement="edge"`** — the leading icon is pinned to the start padding and the label is centred on the whole button (it reserves the icon's width on both sides and truncates), so equal-width buttons share one label centre line (#116).
 - **Combobox `groups`** — optional group labels and `collapsible` groups shown as one "Label · count ⌄" row that expands in place; a search filters every group and opens a collapsed group when it matches inside. `trigger` opens the picker from any element (a Button), with the search field inside the popup; `searchPlaceholder`, `popupClassName` (#120).
-- **Drawer (bottom) `dragArea="content"`** — a downward drag anywhere in the sheet dismisses it while its content is scrolled to the top. Controls, sliders, `touch-action: none` elements (SeekBar) and `[data-no-drag]` keep their own gestures; images never start a native drag. **`grabber="overlay"`** draws the handle over the content so a full-bleed cover reaches the top edge (#118).
+- **Drawer (bottom) `dragArea="content"`** — a downward drag anywhere in the sheet dismisses it while its content is scrolled to the top. Controls, sliders, `touch-action: none` elements (SeekBar) and `[data-no-drag]` keep their own gestures; images never start a native drag. **`grabber="overlay"`** draws the handle over the content so a full-bleed cover reaches the top edge (#118, #126).
+- **Edge fade on sideways scrollers** — `SegmentedControl` and `TabsList` with `scrollable` get `fade` (default on): a position-aware CSS-mask fade only on the edge(s) with more content past them, RTL-aware, `--fade-edge` token. `ScrollArea` `fade` with `orientation="horizontal"` is now position-aware too (#122).
+- **SortableList `dragFrom="row"`** — whole-row drag: mouse after a 5px move, touch after a 400ms hold (a quick swipe still scrolls); plain clicks still activate the row, buttons/links/inputs/menu items and `[data-no-row-drag]` never start a drag, and the keyboard handle stays available, visually hidden until focused (#125).
 
 ### Changed
 - **Select, DropdownMenu, ContextMenu items** — equal 12px insets; the selected mark of SelectItem and menu checkbox/radio items moves to an always-reserved 16px trailing slot. Select item text now shares the trigger's left edge and the check sits under the chevron; the list is at least as wide as the trigger (#116).
 - **Combobox options** — the same 12px insets and trailing check; the active option shows a ring as well as a background; the list scrolls at `--spacing-picker-list` (#120).
-- **`cn()`** — tailwind-merge now recognises the library's spacing tokens (`p-panel`, `gap-inline`, `mx-stack`…), so a caller's `p-0` overrides a component's `p-panel` instead of both classes surviving (#118).
+- **`cn()`** — tailwind-merge now recognises the library's spacing tokens (`p-panel`, `gap-inline`, `mx-stack`…), so a caller's `p-0` overrides a component's `p-panel` instead of both classes surviving (#118, #126).
 
 ### Fixed
 - **SegmentedControl** — in a container narrower than its segments the group stops at the container and the labels truncate inside its border instead of spilling past it (#115).
 - **Badge** — number-only content (counts, durations) gets no `text-trim` lift, which was pushing digits up (#119).
 - **Select on touch** — tapping the trigger while the list is open closes it instead of closing and immediately reopening it (#117).
+- **Escape in overlays** — with an AutocompleteInput or TagInput suggestion list open inside a Dialog, Popover or Drawer, Escape closes the list first and the overlay on the next press (#124).
+- **`scrollbar-none`** — the global scrollbar styling moved into `@layer base`, so `scrollbar-none` (scrollable SegmentedControl/Tabs) and app utilities now override it (#121).
+- **Default border colour** — `styles.css` sets `border-color: var(--color-border)` in `@layer base`, so parts with a bare `border` (Dialog, SelectTrigger, Toast…) no longer draw the text colour under Tailwind v4 (#123).
+- **`cn()` and spacing tokens** — a caller's `p-*`, `gap-*` etc. now replace a part's `p-panel`/`gap-inline` (e.g. `PopoverContent className="p-1"`, `DrawerHeader className="p-0"`) (#126). Note: a numeric spacing class you pass that used to be silently overridden by a token now applies. CardContent/CardFooter padding is now `p-panel not-first:pt-0`, so a caller's `p-*` applies evenly.
 
 ## [2026.11.5] - 2026-11-29
 

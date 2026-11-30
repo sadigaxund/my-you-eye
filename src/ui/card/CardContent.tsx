@@ -3,16 +3,17 @@ import type { HTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
-// See CardHeader.tsx for the size-scale rationale. `pt-0` because CardContent
-// normally follows a CardHeader, which already carries its own bottom
-// spacing; `first:pt-*` restores full top padding when it is the first child
-// (a header-less card).
+// See CardHeader.tsx for the size-scale rationale. `not-first:pt-0` because
+// CardContent normally follows a CardHeader, which already carries its own
+// bottom spacing; as the first child (a header-less card) it keeps its full
+// padding. Written as one padding class plus a variant so a caller's `p-*`
+// replaces the padding evenly (with `first:pt-*`, the top kept the token value).
 const cardContentVariants = cva("", {
   variants: {
     size: {
-      sm: "p-panel-sm pt-0 first:pt-panel-sm",
-      md: "p-panel pt-0 first:pt-panel",
-      lg: "p-panel-lg pt-0 first:pt-panel-lg",
+      sm: "p-panel-sm not-first:pt-0",
+      md: "p-panel not-first:pt-0",
+      lg: "p-panel-lg not-first:pt-0",
     },
   },
   defaultVariants: {
