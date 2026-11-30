@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import {
   Root,
@@ -68,10 +68,43 @@ export interface SelectTriggerProps
     VariantProps<typeof triggerVariants> {}
 
 const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTriggerProps>(
-  ({ className, size, invalid, children, ...props }, ref) => (
+  ({ className, size, invalid, children, onClick, ...props }, ref) => {
+    // Touch (#117): Radix opens on `click` for non-mouse pointers, but while the list is open
+    // Radix disables pointer events outside it, so the second tap's pointerdown never reaches the
+    // trigger: it dismisses the list, then the same tap's click lands on the (re-enabled) trigger and
+    // reopens it (a close-then-reopen flash). Watch pointerdowns at the document: a touch/pen press
+    // inside the trigger's box while open arms a one-shot flag, and the click that follows is
+    // swallowed. Mouse opens on pointerdown in Radix and is untouched; keyboard clicks (detail 0)
+    // are never swallowed.
+    const el = useRef<HTMLButtonElement | null>(null);
+    const armedAt = useRef(-Infinity);
+    useEffect(() => {
+      const onDown = (e: PointerEvent) => {
+        armedAt.current = -Infinity;
+        const t = el.current;
+        if (!t || e.pointerType === "mouse" || t.dataset.state !== "open") return;
+        const r = t.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+          armedAt.current = performance.now();
+        }
+      };
+      document.addEventListener("pointerdown", onDown, true);
+      return () => document.removeEventListener("pointerdown", onDown, true);
+    }, []);
+    return (
     <Trigger
-      ref={ref}
+      ref={(node) => {
+        el.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      }}
       className={cn("backdrop-blur-ui", triggerVariants({ size, invalid }), className)}
+      onClick={(e) => {
+        const swallow = e.detail > 0 && performance.now() - armedAt.current < 1000;
+        armedAt.current = -Infinity;
+        onClick?.(e);
+        if (swallow) e.preventDefault();
+      }}
       {...props}
     >
       {/* Value slot: shrinks inside the trigger so a long value truncates (ellipsis, full text on
@@ -91,7 +124,8 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
         </svg>
       </Icon>
     </Trigger>
-  ),
+    );
+  },
 );
 SelectTrigger.displayName = "SelectTrigger";
 
