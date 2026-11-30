@@ -1,6 +1,7 @@
 import type { ShowcaseEntry } from "../../showcase/types";
 import { useState } from "react";
 import { Badge } from ".";
+import { Button } from "../button";
 import { DataTable } from "../patterns/data-table";
 
 function FilterPillsDemo() {
@@ -57,6 +58,23 @@ const entry: ShowcaseEntry = {
           <Badge size="sm" variant="neutral">
             Supercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocious
           </Badge>
+        </div>
+      ),
+    },
+    {
+      name: "Counts",
+      description: "Number-only content (counts, durations) is centred on its digits, which have no lowercase to compensate for.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Badge variant="primary">1</Badge>
+          <Badge variant="primary">12</Badge>
+          <Badge variant="danger">99+</Badge>
+          <Badge size="sm" variant="neutral" tone="soft">4:03</Badge>
+          <Badge size="sm" variant="primary" tone="soft">{3}</Badge>
+          <Button size="sm" variant="secondary">
+            Filter
+            <Badge size="sm" variant="primary">1</Badge>
+          </Button>
         </div>
       ),
     },

@@ -118,6 +118,17 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Narrow container",
+      description: "In a 200px column the border still encloses every segment: labels truncate, or the group scrolls.",
+      render: () => (
+        <div className="mx-auto flex w-50 flex-col gap-3">
+          <SegmentedControl options={[{ value: "local", label: "This computer" }, { value: "server", label: "Media server" }]} value="local" aria-label="Library location" />
+          <SegmentedControl options={[{ value: "xs", label: "Tiny" }, { value: "sm", label: "Small" }, { value: "md", label: "Medium" }, { value: "lg", label: "Large" }, { value: "xl", label: "Huge" }]} value="xl" aria-label="Text size" />
+          <SegmentedControl scrollable options={[{ value: "xs", label: "Tiny" }, { value: "sm", label: "Small" }, { value: "md", label: "Medium" }, { value: "lg", label: "Large" }, { value: "xl", label: "Huge" }]} value="xl" aria-label="Text size, scrollable" />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "Long labels scroll (scrollable) or truncate (segmentMaxWidth); empty list; icon-only stays square.",
       render: () => (

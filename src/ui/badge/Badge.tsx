@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { REMOVABLE_ROOT, RemoveButton } from "./Badge.RemoveButton";
@@ -96,13 +96,22 @@ export interface BadgeProps
   removeLabel?: string;
 }
 
+// text-trim lifts trimmed text by --text-trim-lift because lowercase mass sits below the cap
+// centre. A count ("1", "12", "99+", "4:03") has no lowercase: cap-centred is already optically
+// centred, and the lift would push it up (#119). No letters and at least one digit = numeric.
+const NUMERIC = /^[^\p{L}]*\p{N}[^\p{L}]*$/u;
+const isNumeric = (children: ReactNode) =>
+  typeof children === "number" || (typeof children === "string" && NUMERIC.test(children));
+const labelClass = (children: ReactNode) =>
+  cn("min-w-0 wrap-anywhere text-trim", isNumeric(children) && "[--text-trim-lift:0px]");
+
 const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
   ({ className, variant, tone, size, onRemove, removeLabel, children, ...props }, ref) => {
     if (!onRemove) {
       return (
         <span ref={ref} className={cn(badgeVariants({ variant, tone, size }), className)} {...props}>
           {/* text-trim: the label is cap-centred in the chip (see globals.css). */}
-          <span className="min-w-0 wrap-anywhere text-trim">{children}</span>
+          <span className={labelClass(children)}>{children}</span>
         </span>
       );
     }
@@ -114,7 +123,7 @@ const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
     return (
       <span ref={ref} className={cn(badgeVariants({ variant, tone, size }), REMOVABLE_ROOT, className)} {...props}>
         {/* Text slot strategy: wrap-anywhere inside the capped label; min-w-0 lets it shrink. */}
-        <span className="min-w-0 wrap-anywhere text-trim">{children}</span>
+        <span className={labelClass(children)}>{children}</span>
         <RemoveButton label={name} onClick={onRemove} />
       </span>
     );
