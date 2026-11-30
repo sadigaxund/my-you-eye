@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
 import { SortableList, SortableHandle } from ".";
 import { Badge } from "../badge";
+import { Button } from "../button";
 
 interface Playlist {
   id: string;
@@ -43,6 +44,40 @@ function PlaylistsDemo({ disabled = false }: { disabled?: boolean }) {
         </div>
       )}
     />
+  );
+}
+
+function WholeRowDemo() {
+  const [items, setItems] = useState(PLAYLISTS);
+  const [selected, setSelected] = useState("p1");
+  const [menuClicks, setMenuClicks] = useState(0);
+  return (
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-2">
+      <SortableList
+        label="Sidebar playlists"
+        className="gap-1"
+        dragFrom="row"
+        items={items}
+        getKey={(p) => p.id}
+        getLabel={(p) => p.name}
+        onReorder={(from, to) => setItems((l) => move(l, from, to))}
+        renderItem={(p, s) => (
+          <div
+            onClick={() => setSelected(p.id)}
+            aria-current={selected === p.id ? "true" : undefined}
+            className={`flex items-center gap-2 rounded-ui border p-1 ps-3 ${selected === p.id ? "border-primary bg-surface-opaque" : "border-border bg-surface-opaque"} ${s.dragging || s.picked ? "shadow-elevated border-ring" : ""}`}
+          >
+            <SortableHandle handleProps={s.handleProps} />
+            <span className="min-w-0 flex-1 truncate text-sm text-fg" title={p.name}>{p.name}</span>
+            <Badge variant="neutral">{p.tracks}</Badge>
+            <Button variant="ghost" size="icon-sm" aria-label={`Menu for ${p.name}`} onClick={(e) => { e.stopPropagation(); setMenuClicks((n) => n + 1); }}>...</Button>
+          </div>
+        )}
+      />
+      <p className="text-xs text-muted">
+        Selected: {items.find((p) => p.id === selected)?.name}. Menu clicks: {menuClicks}. Press and move to reorder, click to select; on touch, hold then drag. Tab to a row to reveal its keyboard handle.
+      </p>
+    </div>
   );
 }
 
@@ -129,6 +164,11 @@ const entry: ShowcaseEntry = {
       name: "Playlists",
       description: "Drag a grip, or focus it and press Space, then the arrow keys. Alt+Arrow moves directly.",
       render: () => <PlaylistsDemo />,
+    },
+    {
+      name: "Whole-row drag",
+      description: "dragFrom=\"row\": grab anywhere. Clicks still select; the trailing button never drags.",
+      render: () => <WholeRowDemo />,
     },
     { name: "Disabled", render: () => <PlaylistsDemo disabled /> },
     { name: "Empty", render: () => <EmptyDemo /> },
