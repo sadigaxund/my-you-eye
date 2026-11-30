@@ -39,7 +39,7 @@ export type { EditorTabBarProps, EditorTab } from "./ui/editor-tab-bar";
 export { ColorField } from "./ui/color-field";
 export type { ColorFieldProps } from "./ui/color-field";
 export { Combobox } from "./ui/combobox";
-export type { ComboboxProps, ComboboxOption } from "./ui/combobox";
+export type { ComboboxProps, ComboboxOption, ComboboxGroup } from "./ui/combobox";
 export {
   ContextMenu,
   ContextMenuTrigger,
