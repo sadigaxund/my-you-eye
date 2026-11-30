@@ -155,10 +155,10 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
             onChange={(e) => { setQuery(e.target.value); setActiveIndex(0); }}
             onKeyDown={onListKeyDown}
             placeholder={placeholder}
-            variant="filled"
+            variant="bare"
+            leading={<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className="size-4 text-muted"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>}
             aria-controls={listId}
             aria-activedescendant={activeId}
-            className="border-0 rounded-none ring-0 focus-visible:ring-0 focus-visible:outline-none!"
           />
         </div>
         {/* rounded-b-[inherit]: matches PopoverContent's inherited bottom

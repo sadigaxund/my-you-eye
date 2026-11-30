@@ -7,11 +7,15 @@ import { Button } from "../../button";
 import { Badge } from "../../badge";
 
 function ToolbarWithChipsDemo() {
-  const [chips, setChips] = useState<ToolbarFilterChip[]>([
+  const [active, setActive] = useState([
     { key: "status", label: "Status: Active" },
     { key: "role", label: "Role: Editor" },
     { key: "date", label: "Last 30 days" },
   ]);
+  const chips: ToolbarFilterChip[] = active.map((c) => ({
+    ...c,
+    onRemove: () => setActive((cur) => cur.filter((x) => x.key !== c.key)),
+  }));
 
   return (
     <div className="w-full max-w-2xl">
@@ -32,7 +36,7 @@ function ToolbarWithChipsDemo() {
         }
         resultCount={`${128 - chips.length * 12} results`}
         chips={chips}
-        onClearAll={() => setChips([])}
+        onClearAll={() => setActive([])}
       />
     </div>
   );

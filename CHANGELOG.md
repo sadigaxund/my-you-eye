@@ -12,6 +12,8 @@ All notable changes to this project are documented here.
 - **SortableList `dragFrom="row"`** — whole-row drag: mouse after a 5px move, touch after a 400ms hold (a quick swipe still scrolls); plain clicks still activate the row, buttons/links/inputs/menu items and `[data-no-row-drag]` never start a drag, and the keyboard handle stays available, visually hidden until focused (#125).
 
 ### Changed
+- **Picker search rows** — Combobox, MultiSelect and CommandPalette search fields are part of the popup instead of a filled box placed on it: a search icon aligned with the items, no fill or border, a divider below. New `Input variant="bare"` for fields embedded in a surface that draws the box.
+- **Toolbar filter chips** — built on Badge's removable mode (`onRemove`), so they get Badge's padding and 24px remove target instead of a hand-rolled button in tight end padding.
 - **Select, DropdownMenu, ContextMenu items** — equal 12px insets; the selected mark of SelectItem and menu checkbox/radio items moves to an always-reserved 16px trailing slot. Select item text now shares the trigger's left edge and the check sits under the chevron; the list is at least as wide as the trigger (#116).
 - **Combobox options** — the same 12px insets and trailing check; the active option shows a ring as well as a background; the list scrolls at `--spacing-picker-list` (#120).
 - **`cn()`** — tailwind-merge now recognises the library's spacing tokens (`p-panel`, `gap-inline`, `mx-stack`…), so a caller's `p-0` overrides a component's `p-panel` instead of both classes surviving (#118, #126).

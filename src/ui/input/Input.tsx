@@ -12,6 +12,9 @@ const inputVariants = cva(
       variant: {
         default: "border-border",
         filled: "border-transparent bg-secondary",
+        // Embedded in a surface that already draws the box (a picker's search row): no border,
+        // fill or ring of its own; the container's divider and active row carry focus.
+        bare: "border-transparent bg-transparent focus-visible:ring-0",
       },
       size: {
         sm: "h-8 text-xs",
@@ -88,7 +91,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         <InsetField
           label={label}
           controlId={id}
-          variant={variant}
+          // The inset field draws its own box; "bare" has no meaning there and renders like
+          // "default" (no variant class, so the base border colour applies). Type-only cast:
+          // a runtime mapping cost bytes the Button+Input budget doesn't have.
+          variant={variant as "default" | "filled" | null | undefined}
           size={size}
           invalid={Boolean(bad)}
           disabled={disabled}

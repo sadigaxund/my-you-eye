@@ -30,24 +30,12 @@ export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
   renderChip?: (chip: ToolbarFilterChip) => ReactNode;
 }
 
+// Built on Badge's own removable mode (#102): its spacing, 24px hit area and remove button,
+// rather than a hand-rolled button squeezed into the chip's end padding.
 function FilterChip({ label, onRemove }: Omit<ToolbarFilterChip, "key">) {
   return (
-    <Badge variant="neutral" tone="soft" className="gap-1 pr-1">
-      <span>{label}</span>
-      {onRemove && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onRemove}
-          aria-label={`Remove ${label} filter`}
-          className="h-4 w-4 min-h-0 p-0"
-        >
-          <svg aria-hidden="true" viewBox="0 0 8 8" className="size-2 shrink-0 fill-none stroke-current">
-            <path d="M1 1l6 6M7 1L1 7" strokeWidth="1.3" strokeLinecap="round" />
-          </svg>
-        </Button>
-      )}
+    <Badge variant="neutral" tone="soft" onRemove={onRemove} removeLabel={`Remove ${label} filter`}>
+      {label}
     </Badge>
   );
 }

@@ -4856,6 +4856,7 @@
       "folder": "ui/input",
       "variants": {
         "variant": [
+          "bare",
           "default",
           "filled"
         ],

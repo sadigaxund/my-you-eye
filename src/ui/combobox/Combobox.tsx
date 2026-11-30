@@ -172,21 +172,22 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
         )}
         onOpenAutoFocus={(e) => { e.preventDefault(); inputRef.current?.focus(); }}
       >
-        <div className="border-b border-border-subtle">
+        {/* px-1 = the list's p-1, so the search icon lines up with the item text below. */}
+        <div className="border-b border-border-subtle px-1">
           <Input
             ref={inputRef}
             value={query}
             onChange={(e) => { setQuery(e.target.value); setActiveKey(undefined); }}
             onKeyDown={onKeyDown}
             placeholder={searchPlaceholder ?? placeholder}
-            variant="filled"
+            variant="bare"
+            leading={<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className="size-4 text-muted"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>}
             role="combobox"
             data-owns-layer=""
             aria-expanded
             aria-autocomplete="list"
             aria-controls={listId}
             aria-activedescendant={activeNav?.id}
-            className="border-0 rounded-none ring-0 focus-visible:ring-0 focus-visible:outline-none!"
           />
         </div>
         <div ref={listRef} className="max-h-picker-list overflow-auto rounded-b-[inherit]">

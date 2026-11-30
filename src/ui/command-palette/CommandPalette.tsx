@@ -1,4 +1,5 @@
 import { forwardRef, useState, useMemo, useRef, useEffect, useCallback } from "react";
+import { Input } from "../input";
 import { Dialog, DialogContent } from "../dialog";
 import { ScrollArea } from "../scroll-area";
 import { cn } from "../../lib/cn";
@@ -99,14 +100,17 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     <Dialog open={open} onOpenChange={onOpenChange}>
       <div ref={ref}>
       <DialogContent size="lg" className="p-0 overflow-hidden gap-0">
-        <div className="border-b border-border-subtle">
-          <input
+        {/* px-1 + Input's own 12px = the list's p-2 + item px-2: the search icon lines up with the items. */}
+        <div className="border-b border-border-subtle px-1">
+          <Input
             ref={inputRef}
             value={query}
             onChange={(e) => { setQuery(e.target.value); setActiveIdx(0); }}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
-            className="w-full bg-transparent px-4 py-3 text-sm outline-none placeholder:text-muted"
+            variant="bare"
+            leading={<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className="size-4 text-muted"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>}
+            className="h-12"
           />
         </div>
         {/* rounded-b-[inherit]: this ScrollArea sits flush against
