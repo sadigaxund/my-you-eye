@@ -3079,6 +3079,7 @@
         "Variants (solid)",
         "Variants (soft)",
         "Sizes",
+        "Counts",
         "Long label",
         "Removable",
         "Stress"
@@ -4548,11 +4549,23 @@
           "type": "ButtonProps[\"variant\"]",
           "optional": true,
           "doc": "Variant used while pressed."
+        },
+        "icon": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Leading icon."
+        },
+        "iconPlacement": {
+          "type": "\"inline\" | \"edge\"",
+          "optional": true,
+          "doc": "Where the leading `icon` goes. \"inline\" (default): icon and label are centred together. \"edge\": the icon is pinned to the start padding edge and the label is centred on the whole button, so equal-width buttons share one label centre line."
         }
       },
       "demos": [
         "Variants",
         "Sizes",
+        "Icon at edge",
+        "Stress",
         "Icon-only tiers",
         "Round transport",
         "Icon-only (compact)",
@@ -4644,7 +4657,13 @@
       "props": {
         "options": {
           "type": "ComboboxOption[]",
-          "optional": false
+          "optional": true,
+          "doc": "Flat option list."
+        },
+        "groups": {
+          "type": "ComboboxGroup[]",
+          "optional": true,
+          "doc": "Grouped options: optional labels, and groups that collapse to one row until opened (or until a search matches inside them)."
         },
         "value": {
           "type": "string",
@@ -4662,11 +4681,18 @@
         },
         "placeholder": {
           "type": "string",
-          "optional": true
+          "optional": true,
+          "doc": "Shown on the built-in trigger when nothing is selected."
+        },
+        "searchPlaceholder": {
+          "type": "string",
+          "optional": true,
+          "doc": "Placeholder of the search field inside the popup."
         },
         "emptyText": {
           "type": "string",
-          "optional": true
+          "optional": true,
+          "doc": "Zero state when nothing matches."
         },
         "className": {
           "type": "string",
@@ -4675,10 +4701,22 @@
         "disabled": {
           "type": "boolean",
           "optional": true
+        },
+        "trigger": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Custom trigger (e.g. a Button), rendered through Popover's `asChild`: it must be a single element that forwards its ref and props."
+        },
+        "popupClassName": {
+          "type": "string",
+          "optional": true,
+          "doc": "Extra classes for the popup (e.g. a width)."
         }
       },
       "demos": [
         "Basic",
+        "Groups",
+        "Stress",
         "Uncontrolled",
         "Disabled"
       ]
@@ -5213,6 +5251,7 @@
         "Disabled segment",
         "Icon only",
         "Full width",
+        "Narrow container",
         "Stress",
         "Controlled",
         "Scrollable"
@@ -5249,6 +5288,7 @@
       },
       "demos": [
         "Empty value (Off)",
+        "Aligned with trigger",
         "Icon + label",
         "Sizes",
         "States",
@@ -6128,6 +6168,7 @@
         "Sizes",
         "Bottom sheet",
         "Full-height sheet",
+        "Full-bleed player",
         "Close label",
         "Stress"
       ],

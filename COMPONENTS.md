@@ -758,7 +758,7 @@ Also accepts everything from `VariantProps<typeof texturedSurfaceVariants>`, `Om
 |---|---|---|---|
 | `ActionBar` | `my-you-eye` | variant: **elevated** / flat | In a scrolling container, With progress, With offset, Flat, Stress |
 | `Avatar` | `my-you-eye` | size: lg / **md** / sm | Sizes, Fallback variants, With image, With ring, With status dot |
-| `Badge` | `my-you-eye` | variant: danger / **neutral** / primary / success / warning<br>tone: soft / **solid**<br>size: **md** / sm | Variants (solid), Variants (soft), Sizes, Long label, Removable, Stress |
+| `Badge` | `my-you-eye` | variant: danger / **neutral** / primary / success / warning<br>tone: soft / **solid**<br>size: **md** / sm | Variants (solid), Variants (soft), Sizes, Counts, Long label, Removable, Stress |
 | `Card` | `my-you-eye` | variant: **default** / elevated / outlined | Variants, Content only, With footer actions, Size |
 | `CodeBlock` | `my-you-eye` | variant: **default** / elevated<br>size: inherit / sm / **xs** | Bare (no header, no language), Language-only (badge overlay, no header bar), With header + language, Elevated, Line numbers, No wrap (horizontal scroll), Syntax highlighting (TS), Line highlights, Line highlights (implicit gutter), Multi-color highlights, Substring highlights, Substring highlights on a long line (wrap forced off), Merged highlights, Focus range (dims everything outside it), Bare (embedded in another surface), Syntax highlighting (CSS / HTML / SQL / YAML / Python), Sizes, Stress, Pre-tokenised lines, Extending the built-in tokenizer |
 | `Collapsible` | `my-you-eye` | — | Advanced options, Controlled, Default open, Disabled, Stress |
@@ -1115,10 +1115,10 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
 | `AutocompleteInput` | `my-you-eye` | — | Basic, Dense row, Inset label, In a Dialog, Stress |
-| `Button` | `my-you-eye` | variant: danger / ghost / ghost-soft / **primary** / secondary<br>size: compact / icon / icon-lg / icon-sm / lg / **md** / sm / xs<br>shape: **default** / round | Variants, Sizes, Icon-only tiers, Round transport, Icon-only (compact), Icon sizing, Touch target, Outline focus, Toggle (pressed), Disabled & loading |
+| `Button` | `my-you-eye` | variant: danger / ghost / ghost-soft / **primary** / secondary<br>size: compact / icon / icon-lg / icon-sm / lg / **md** / sm / xs<br>shape: **default** / round | Variants, Sizes, Icon at edge, Stress, Icon-only tiers, Round transport, Icon-only (compact), Icon sizing, Touch target, Outline focus, Toggle (pressed), Disabled & loading |
 | `Checkbox` | `my-you-eye` | size: **md** / sm | Sizes, States |
 | `ColorField` | `my-you-eye` | — | Accent color |
-| `Combobox` | `my-you-eye` | — | Basic, Uncontrolled, Disabled |
+| `Combobox` | `my-you-eye` | — | Basic, Groups, Stress, Uncontrolled, Disabled |
 | `FileDrop` | `my-you-eye` | state: **default** / dragging / error / success<br>size: lg / **md** / sm | Default, Sizes, States, Disabled, Single image only, Custom strings, Audio by extension, Busy, Controlled state, Stress |
 | `Input` | `my-you-eye` | variant: **default** / filled<br>size: **md** / sm<br>invalid: true | Variants, Sizes, Leading & trailing, Trailing menu trigger, Stress, States, Inset label, Inset label states |
 | `Label` | `my-you-eye` | — | Default |
@@ -1126,8 +1126,8 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `RadioGroup` | `my-you-eye` | — | Default |
 | `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Progress layers, Categorical overlays, Commit event, Seek bar, Live marker, Disabled, Stress |
 | `SeekBar` | `my-you-eye` | — | Player, Media keys, Sizes, Disabled, Stress |
-| `SegmentedControl` | `my-you-eye` | size: lg / md / **sm** / xs | Sizes, Disabled segment, Icon only, Full width, Stress, Controlled, Scrollable |
-| `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Empty value (Off), Icon + label, Sizes, States, No indicator, Stress |
+| `SegmentedControl` | `my-you-eye` | size: lg / md / **sm** / xs | Sizes, Disabled segment, Icon only, Full width, Narrow container, Stress, Controlled, Scrollable |
+| `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Empty value (Off), Aligned with trigger, Icon + label, Sizes, States, No indicator, Stress |
 | `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target |
 | `SettingsSection` | `my-you-eye` | — | Appearance, Shared control width |
 | `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes, Snap on release, Formatted value, Reset, Form rows, Stress |
@@ -1160,6 +1160,8 @@ Also accepts everything from `ButtonHTMLAttributes<HTMLButtonElement>`, `Variant
 | `pressed?` | `boolean` | Makes the button an independent on/off toggle. |
 | `onPressedChange?` | `(pressed: boolean) => void` | Called after `onClick` (unless it called `preventDefault`) with the next pressed value. |
 | `pressedVariant?` | `ButtonProps["variant"]` | Variant used while pressed. |
+| `icon?` | `ReactNode` | Leading icon. |
+| `iconPlacement?` | `"inline" \| "edge"` | Where the leading `icon` goes. "inline" (default): icon and label are centred together. "edge": the icon is pinned to the start padding edge and the label is centred on the whole button, so equal-width buttons share one label centre line. |
 
 #### `Checkbox`
 
@@ -1180,14 +1182,18 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \|
 
 | Prop | Type | Description |
 |---|---|---|
-| `options` | `ComboboxOption[]` | — |
+| `options?` | `ComboboxOption[]` | Flat option list. |
+| `groups?` | `ComboboxGroup[]` | Grouped options: optional labels, and groups that collapse to one row until opened (or until a search matches inside them). |
 | `value?` | `string` | Controlled selection. |
 | `defaultValue?` | `string` | Initial selection for uncontrolled use. |
 | `onChange?` | `(value: string) => void` | — |
-| `placeholder?` | `string` | — |
-| `emptyText?` | `string` | — |
+| `placeholder?` | `string` | Shown on the built-in trigger when nothing is selected. |
+| `searchPlaceholder?` | `string` | Placeholder of the search field inside the popup. |
+| `emptyText?` | `string` | Zero state when nothing matches. |
 | `className?` | `string` | — |
 | `disabled?` | `boolean` | — |
+| `trigger?` | `ReactNode` | Custom trigger (e.g. a Button), rendered through Popover's `asChild`: it must be a single element that forwards its ref and props. |
+| `popupClassName?` | `string` | Extra classes for the popup (e.g. a width). |
 
 #### `FileDrop`
 
@@ -1791,7 +1797,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLElement>, "title">`.
 | `CommandPalette` | `my-you-eye` | — | Basic, With groups |
 | `ContextMenu` | `my-you-eye` | — | Row menu |
 | `Dialog` | `my-you-eye` | size: lg / **md** / sm | Sizes, Form example |
-| `Drawer` | `my-you-eye` | side: bottom / left / **right**<br>size: auto / full / lg / **md** / sm | Left & Right, Sizes, Bottom sheet, Full-height sheet, Close label, Stress |
+| `Drawer` | `my-you-eye` | side: bottom / left / **right**<br>size: auto / full / lg / **md** / sm | Left & Right, Sizes, Bottom sheet, Full-height sheet, Full-bleed player, Close label, Stress |
 | `DropdownMenu` | `my-you-eye` | — | Default, With submenu, Submenu with icons, Checkbox items, Radio items, Trailing slot, Stress |
 | `FindWidget` | `my-you-eye` | — | Live demo over sample text |
 | `Popover` | `my-you-eye` | — | Anchored to a field, Default, Positioning, With close button |

@@ -4,6 +4,21 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- **Button `icon` + `iconPlacement="edge"`** — the leading icon is pinned to the start padding and the label is centred on the whole button (it reserves the icon's width on both sides and truncates), so equal-width buttons share one label centre line (#116).
+- **Combobox `groups`** — optional group labels and `collapsible` groups shown as one "Label · count ⌄" row that expands in place; a search filters every group and opens a collapsed group when it matches inside. `trigger` opens the picker from any element (a Button), with the search field inside the popup; `searchPlaceholder`, `popupClassName` (#120).
+- **Drawer (bottom) `dragArea="content"`** — a downward drag anywhere in the sheet dismisses it while its content is scrolled to the top. Controls, sliders, `touch-action: none` elements (SeekBar) and `[data-no-drag]` keep their own gestures; images never start a native drag. **`grabber="overlay"`** draws the handle over the content so a full-bleed cover reaches the top edge (#118).
+
+### Changed
+- **Select, DropdownMenu, ContextMenu items** — equal 12px insets; the selected mark of SelectItem and menu checkbox/radio items moves to an always-reserved 16px trailing slot. Select item text now shares the trigger's left edge and the check sits under the chevron; the list is at least as wide as the trigger (#116).
+- **Combobox options** — the same 12px insets and trailing check; the active option shows a ring as well as a background; the list scrolls at `--spacing-picker-list` (#120).
+- **`cn()`** — tailwind-merge now recognises the library's spacing tokens (`p-panel`, `gap-inline`, `mx-stack`…), so a caller's `p-0` overrides a component's `p-panel` instead of both classes surviving (#118).
+
+### Fixed
+- **SegmentedControl** — in a container narrower than its segments the group stops at the container and the labels truncate inside its border instead of spilling past it (#115).
+- **Badge** — number-only content (counts, durations) gets no `text-trim` lift, which was pushing digits up (#119).
+- **Select on touch** — tapping the trigger while the list is open closes it instead of closing and immediately reopening it (#117).
+
 ## [2026.11.5] - 2026-11-29
 
 ### Added
