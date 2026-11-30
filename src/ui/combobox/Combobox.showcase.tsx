@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
 import { Button } from "../button";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle } from "../dialog";
 import { Combobox } from ".";
 import type { ComboboxGroup, ComboboxOption } from ".";
 
@@ -112,6 +113,23 @@ function ComboboxBasicDemo() {
   );
 }
 
+function ComboboxDialogDemo() {
+  const [val, setVal] = useState("");
+  return (
+    <Dialog>
+      <div className="flex justify-center">
+        <DialogTrigger asChild><Button variant="secondary">Batch edit</Button></DialogTrigger>
+      </div>
+      <DialogContent size="sm">
+        <DialogHeader>
+          <DialogTitle>Batch edit</DialogTitle>
+        </DialogHeader>
+        <Combobox options={fruits} value={val} onChange={setVal} placeholder="Pick a fruit..." />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "Combobox",
   group: "inputs",
@@ -125,6 +143,11 @@ const entry: ShowcaseEntry = {
       description:
         "Eight fixed fields plus a collapsible group of 25 tags, opened from a Button. Search filters every group; arrows, Enter and Escape work throughout.",
       render: () => <ComboboxGroupsDemo />,
+    },
+    {
+      name: "In a Dialog",
+      description: "Escape closes the open list first, then the dialog.",
+      render: () => <ComboboxDialogDemo />,
     },
     {
       name: "Stress",

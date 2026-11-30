@@ -34,8 +34,11 @@ const AutocompleteInput = forwardRef<HTMLInputElement, AutocompleteInputProps>(
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+      // An enclosing Radix layer may already have preventDefault()ed Escape (escape-guard);
+      // only a caller's own handler cancelling it counts as "handled".
+      const pre = e.defaultPrevented;
       onKeyDown?.(e);
-      if (e.defaultPrevented || sg.navKey(e)) return;
+      if ((e.key === "Escape" ? e.defaultPrevented && !pre : e.defaultPrevented) || sg.navKey(e)) return;
       if (e.key === "Enter" && sg.open && sg.activeIndex >= 0) {
         e.preventDefault();
         pick(sg.items[sg.activeIndex]);

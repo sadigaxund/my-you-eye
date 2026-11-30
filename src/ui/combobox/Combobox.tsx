@@ -181,6 +181,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
             placeholder={searchPlaceholder ?? placeholder}
             variant="filled"
             role="combobox"
+            data-owns-layer=""
             aria-expanded
             aria-autocomplete="list"
             aria-controls={listId}

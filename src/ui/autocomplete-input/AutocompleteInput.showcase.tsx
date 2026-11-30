@@ -3,6 +3,7 @@ import type { ShowcaseEntry } from "../../showcase/types";
 import { AutocompleteInput } from ".";
 import { Input } from "../input";
 import { Button } from "../button";
+import { Popover, PopoverTrigger, PopoverContent } from "../popover";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "../dialog";
 
 const YEARS = ["1998", "1999", "2001", "2004", "2008", "2011", "2015", "2019", "2023"];
@@ -69,6 +70,20 @@ function DialogDemo() {
   );
 }
 
+function PopoverDemo() {
+  const [value, setValue] = useState("");
+  return (
+    <Popover>
+      <div className="flex justify-center">
+        <PopoverTrigger asChild><Button variant="secondary">Filter by genre</Button></PopoverTrigger>
+      </div>
+      <PopoverContent>
+        <AutocompleteInput value={value} onValueChange={setValue} suggest={suggestGenres} placeholder="Genre" aria-label="Genre filter" />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function StressDemo() {
   const [a, setA] = useState("");
   const [b, setB] = useState(LONG_TOKEN);
@@ -110,6 +125,7 @@ const entry: ShowcaseEntry = {
     { name: "Dense row", description: "size sm sits flush next to an Input size sm.", render: () => <DenseDemo /> },
     { name: "Inset label", description: "label sits inside the box above the value; suggestions open under the whole box.", render: () => <InsetDemo /> },
     { name: "In a Dialog", render: () => <DialogDemo /> },
+    { name: "In a Popover", description: "Escape closes the suggestions first, then the popover.", render: () => <PopoverDemo /> },
     { name: "Stress", render: () => <StressDemo /> },
   ],
 };

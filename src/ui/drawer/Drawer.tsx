@@ -3,6 +3,7 @@ import { Root, Trigger, Portal, Overlay, Content, Title, Description, Close } fr
 import { cva, type VariantProps } from "class-variance-authority";
 import { ScrollArea } from "../scroll-area";
 import { cn } from "../../lib/cn";
+import { guardEscape } from "../../lib/escape-guard";
 import { SheetContext, useSheet, useSheetDrag, withDrag } from "./Drawer.sheet";
 
 const drawerOverlay = "fixed inset-0 z-[var(--z-overlay)] bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out";
@@ -78,7 +79,7 @@ export interface DrawerContentProps
 
 const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerContentProps>(
   (
-    { className, side = "right", size, children, showClose = true, closeLabel = "Close", grabber = true, swipeToDismiss = true, dragArea = "header", ...props },
+    { className, side = "right", size, children, showClose = true, closeLabel = "Close", grabber = true, swipeToDismiss = true, dragArea = "header", onEscapeKeyDown, ...props },
     ref,
   ) => {
     const isBottom = side === "bottom";
@@ -115,6 +116,7 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
           className={cn("backdrop-blur-ui", drawerContentVariants({ side, size }), contentDrag && "overscroll-contain", className)}
           // Content mode: an <img> must never start the browser's native drag (it would swallow the swipe).
           onDragStart={contentDrag ? (e) => e.preventDefault() : undefined}
+          onEscapeKeyDown={guardEscape(onEscapeKeyDown)}
           {...withDrag(sheetDrag, props)}
         >
           <SheetContext.Provider value={{ side, dragProps: handleDrag }}>
