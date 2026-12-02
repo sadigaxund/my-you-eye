@@ -15,12 +15,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-fg hover:bg-primary/90",
-        secondary: "bg-secondary text-secondary-fg hover:bg-secondary/80",
-        ghost: "text-fg hover:bg-secondary",
+        primary: "backdrop-blur-ui bg-primary text-primary-fg hover:bg-primary/90",
+        secondary: "backdrop-blur-ui bg-secondary text-secondary-fg hover:bg-secondary/80",
+        // Quiet variants frost only while they draw a background (#131): a permanent blur
+        // shows as a dark square on a tinted surface.
+        ghost: "text-fg hover:bg-secondary hover:backdrop-blur-ui data-[pressed]:backdrop-blur-ui",
         // Ghost with a quieter hover/focus tint: fg at ~10% (--color-fg-soft).
-        "ghost-soft": "text-fg hover:bg-fg-soft focus-visible:bg-fg-soft",
-        danger: "bg-danger text-danger-fg hover:bg-danger/90",
+        "ghost-soft": "text-fg hover:bg-fg-soft focus-visible:bg-fg-soft hover:backdrop-blur-ui focus-visible:backdrop-blur-ui data-[pressed]:backdrop-blur-ui",
+        danger: "backdrop-blur-ui bg-danger text-danger-fg hover:bg-danger/90",
       },
       // Text tiers: compact 24px, sm 32px, md 40px, lg 48px.
       // Icon-only tiers (square, no label): xs 20px, icon-sm 24px, icon 32px,
@@ -119,7 +121,6 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         aria-pressed={isToggle ? pressed : undefined}
         data-pressed={isToggle && pressed ? "" : undefined}
         className={cn(
-          "backdrop-blur-ui",
           buttonVariants({ variant: resolved, size, shape }),
           isToggle && pressed && quiet && PRESSED_CUE,
           className,

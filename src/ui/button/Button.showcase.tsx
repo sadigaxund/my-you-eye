@@ -183,6 +183,24 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "On a tinted surface",
+      description: "Ghost and ghost-soft draw no blur at rest, so they vanish into a tinted chip or strip; they frost only on hover.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <span data-tint="ghost" className="inline-flex rounded-ui bg-primary/15 p-2">
+            <Button variant="ghost" size="icon-sm" aria-label="Remove">
+              <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg>
+            </Button>
+          </span>
+          <span data-tint="soft" className="inline-flex rounded-ui bg-primary/15 p-2">
+            <Button variant="ghost-soft" size="icon-sm" aria-label="Remove">
+              <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg>
+            </Button>
+          </span>
+        </div>
+      ),
+    },
+    {
       name: "Toggle (pressed)",
       description: "pressed makes a Button a toggle: aria-pressed is always set, and the pressed state adds a brand label and inset edge, not just a fill.",
       render: () => <ToggleDemo />,
