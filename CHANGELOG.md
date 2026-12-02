@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.12.0] - 2026-12-02
+
 ### Added
 - **ButtonGroup** (new) — a joined fixed-height bar of Buttons: one border, dividers, outer radius only; `size` sm/md; width stays fixed when an item swaps to a ring or spinner (#137).
 - **Meter** (new) — proportional stacked bar (`items`, `max` with a remainder track, xs/sm/md, optional legend), one `role="meter"` whose value text lists every part (#138).
