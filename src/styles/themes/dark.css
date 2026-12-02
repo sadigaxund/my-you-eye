@@ -32,6 +32,7 @@
   --color-code-muted: oklch(0.55 0.01 260);
   --color-danger: oklch(0.65 0.22 25);
   --color-danger-fg: oklch(0 0 0);
+  --color-danger-text: oklch(0.65 0.22 25);
   --color-success: oklch(0.62 0.17 150);
   --color-success-fg: oklch(0 0 0);
   --color-warning: oklch(0.7 0.18 80);

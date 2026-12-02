@@ -17,6 +17,7 @@
   --color-fg-soft: color-mix(in oklab, var(--color-fg) 10%, transparent);
   --color-danger: oklch(0.55 0.22 25);
   --color-danger-fg: oklch(1 0 0);
+  --color-danger-text: oklch(0.55 0.22 25);
   --color-success: oklch(0.5 0.16 150);
   --color-success-fg: oklch(1 0 0);
   --color-warning: oklch(0.7 0.18 80);
@@ -318,6 +319,10 @@
   --font-jetbrains-nerd: "JetBrainsMono NF", "JetBrains Mono", monospace;
   --font-comic: "Comic Sans MS", "Chalkboard SE", "Patrick Hand", "Marker Felt", cursive, sans-serif;
   --font-plus-jakarta: "Plus Jakarta Sans", "system-ui", sans-serif;
+  /* Corner count Badge (#134): 10px digits, below text-xs. Named 2xs so tailwind-merge
+     reads `text-2xs` as a font size (like xs/sm) and not as a colour. */
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 1;
   --text-xs: 0.75rem;
   /* CodeBlock text size (#54). A callers-overridable hook: set
      `--code-block-font-size` on the block or any ancestor to resize the code

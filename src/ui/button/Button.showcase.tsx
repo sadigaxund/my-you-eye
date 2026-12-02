@@ -36,6 +36,42 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Ghost danger",
+      description: "variant=\"ghost-danger\": red text, transparent at rest, danger-tinted on hover. For a destructive action that must not outweigh Save.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button variant="ghost-danger">Remove</Button>
+          <Button variant="ghost-danger" size="sm">Delete</Button>
+          <Button variant="ghost-danger" size="icon-sm" aria-label="Delete">
+            <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg>
+          </Button>
+          <Button variant="ghost-danger" disabled>Disabled</Button>
+          <span className="mx-2 h-6 w-px bg-border" aria-hidden="true" />
+          <Button variant="ghost-danger" size="sm">Remove</Button>
+          <Button variant="ghost" size="sm">Cancel</Button>
+          <Button size="sm">Save</Button>
+        </div>
+      ),
+    },
+    {
+      name: "Dashed",
+      description: "variant=\"dashed\": an empty list slot for \"add another\" rows; same height as secondary, usable full width.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-3">
+          <Button data-dashed="secondary" variant="secondary" className="w-full">Existing server</Button>
+          <Button data-dashed="dashed" variant="dashed" className="w-full">
+            <svg viewBox="0 0 12 12" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M6 2v8M2 6h8" /></svg>
+            Add Server
+          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="dashed" size="sm" className="whitespace-nowrap">New playlist</Button>
+            <Button variant="dashed" size="compact" className="whitespace-nowrap">Add field</Button>
+            <Button variant="dashed" size="lg" className="whitespace-nowrap">Add account</Button>
+          </div>
+        </div>
+      ),
+    },
+    {
       name: "Sizes",
       render: () => (
         <div className="flex items-center justify-center gap-3">
@@ -57,6 +93,18 @@ const entry: ShowcaseEntry = {
           </div>
           <Button variant="secondary" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M10 6H2.5M5.5 2.5L2 6l3.5 3.5" /></svg>} iconPlacement="edge">Date added</Button>
           <Button variant="ghost" size="sm" icon={<svg viewBox="0 0 10 10" className="fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>}>Inline (default)</Button>
+        </div>
+      ),
+    },
+    {
+      name: "Edge icon, tight widths",
+      description: "The label stays centred on the button while it fits, slides toward the free side next, and truncates last.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button data-edge="back" className="w-28" variant="secondary" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M10 6H2.5M5.5 2.5L2 6l3.5 3.5" /></svg>} iconPlacement="edge">Back</Button>
+          <Button data-edge="date" className="w-[170px]" variant="secondary" size="sm" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" /></svg>} iconPlacement="edge">Date Added</Button>
+          <Button data-edge="slide" className="w-32" variant="secondary" size="sm" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" /></svg>} iconPlacement="edge">Date Added</Button>
+          <Button data-edge="trunc" className="w-28" variant="secondary" size="sm" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" /></svg>} iconPlacement="edge">Date Added</Button>
         </div>
       ),
     },
@@ -179,6 +227,24 @@ const entry: ShowcaseEntry = {
           <Button variant="primary">Save changes</Button>
           <Button variant="secondary">Cancel</Button>
           <Link href="https://example.com" size="target">Read the guide</Link>
+        </div>
+      ),
+    },
+    {
+      name: "On a tinted surface",
+      description: "Ghost and ghost-soft draw no blur at rest, so they vanish into a tinted chip or strip; they frost only on hover.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <span data-tint="ghost" className="inline-flex rounded-ui bg-primary/15 p-2">
+            <Button variant="ghost" size="icon-sm" aria-label="Remove">
+              <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg>
+            </Button>
+          </span>
+          <span data-tint="soft" className="inline-flex rounded-ui bg-primary/15 p-2">
+            <Button variant="ghost-soft" size="icon-sm" aria-label="Remove">
+              <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg>
+            </Button>
+          </span>
         </div>
       ),
     },

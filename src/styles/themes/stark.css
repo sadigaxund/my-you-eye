@@ -19,6 +19,7 @@ html[data-theme="stark"].dark {
 
   --color-danger: oklch(0.50 0.20 25);
   --color-danger-fg: oklch(1 0 0);
+  --color-danger-text: oklch(0.50 0.20 25);
   --color-success: oklch(0.50 0.15 150);
   --color-success-fg: oklch(1 0 0);
   --color-warning: oklch(0.70 0.15 80);
@@ -80,6 +81,7 @@ html[data-theme="stark"].dark {
 
   --color-danger: oklch(0.65 0.20 25);
   --color-danger-fg: oklch(0 0 0);
+  --color-danger-text: oklch(0.65 0.20 25);
   --color-success: oklch(0.65 0.15 150);
   --color-success-fg: oklch(0 0 0);
   --color-warning: oklch(0.80 0.15 80);

@@ -15,12 +15,20 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-fg hover:bg-primary/90",
-        secondary: "bg-secondary text-secondary-fg hover:bg-secondary/80",
-        ghost: "text-fg hover:bg-secondary",
+        primary: "backdrop-blur-ui bg-primary text-primary-fg hover:bg-primary/90",
+        secondary: "backdrop-blur-ui bg-secondary text-secondary-fg hover:bg-secondary/80",
+        // Quiet variants frost only while they draw a background (#131): a permanent blur
+        // shows as a dark square on a tinted surface.
+        ghost: "text-fg hover:bg-secondary hover:backdrop-blur-ui data-[pressed]:backdrop-blur-ui",
         // Ghost with a quieter hover/focus tint: fg at ~10% (--color-fg-soft).
-        "ghost-soft": "text-fg hover:bg-fg-soft focus-visible:bg-fg-soft",
-        danger: "bg-danger text-danger-fg hover:bg-danger/90",
+        "ghost-soft": "text-fg hover:bg-fg-soft focus-visible:bg-fg-soft hover:backdrop-blur-ui focus-visible:backdrop-blur-ui data-[pressed]:backdrop-blur-ui",
+        // Quiet destructive (#140): red text/icon, transparent at rest, danger-tinted hover.
+        // --color-danger-text is a text-legible red per theme (the fill red fails AA on dark).
+        "ghost-danger": "text-danger-text hover:bg-danger/15 hover:backdrop-blur-ui data-[pressed]:backdrop-blur-ui",
+        // "Add another" slot (#141): dashed edge, muted text, secondary fill on hover. The border
+        // sits inside the fixed h-* of the size tier, so heights match every other variant.
+        dashed: "border border-dashed border-border text-muted hover:bg-secondary hover:text-secondary-fg hover:backdrop-blur-ui data-[pressed]:backdrop-blur-ui",
+        danger: "backdrop-blur-ui bg-danger text-danger-fg hover:bg-danger/90",
       },
       // Text tiers: compact 24px, sm 32px, md 40px, lg 48px.
       // Icon-only tiers (square, no label): xs 20px, icon-sm 24px, icon 32px,
@@ -82,8 +90,9 @@ export interface ButtonProps
   /**
    * Where the leading `icon` goes. "inline" (default): icon and label are centred together.
    * "edge": the icon is pinned to the start padding edge and the label is centred on the
-   * whole button, so equal-width buttons share one label centre line. The label reserves the
-   * icon's width + gap on BOTH sides (long labels truncate, never run under the icon). Sized
+   * whole button, so equal-width buttons share one label centre line. The label stays
+   * centred while it fits, then slides toward the free side, and only then truncates (it never
+   * runs under the icon); only the icon side reserves room. Sized
    * from `--button-icon`; an icon with its own size class wider than that is not accounted for.
    */
   iconPlacement?: "inline" | "edge";
@@ -119,7 +128,6 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         aria-pressed={isToggle ? pressed : undefined}
         data-pressed={isToggle && pressed ? "" : undefined}
         className={cn(
-          "backdrop-blur-ui",
           buttonVariants({ variant: resolved, size, shape }),
           isToggle && pressed && quiet && PRESSED_CUE,
           className,
@@ -144,13 +152,15 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           {icon != null && iconPlacement === "edge" ? (
             <>
               <span className={cn("absolute inset-y-0 flex items-center", EDGE_INSET[size ?? "md"] ?? "start-4")}>{icon}</span>
-              {/* Label: symmetric reserve (icon width + gap) on both sides keeps it centred on the
-                  whole button; truncate (+ title for plain text) when it can't fit. */}
-              <span
-                className="min-w-0 truncate px-[calc(var(--button-icon,var(--icon-size-md))+var(--spacing-inline))]"
-                title={typeof children === "string" ? children : undefined}
-              >
-                {children}
+              {/* Label slot (#132): a 3-track grid [>= icon reserve | label | rest]. The label is
+                  centred on the whole button while there is room; past that it slides toward the
+                  free end, and only then truncates. The empty end spacer restores the old
+                  symmetric intrinsic width for auto-width buttons without reserving any room. */}
+              <span className="grid min-w-0 flex-1 grid-cols-[minmax(var(--edge),1fr)_minmax(0,max-content)_minmax(0,1fr)] [--edge:calc(var(--button-icon,var(--icon-size-md))+var(--spacing-inline))]">
+                <span className="col-start-2 min-w-0 truncate" title={typeof children === "string" ? children : undefined}>
+                  {children}
+                </span>
+                <span aria-hidden="true" className="col-start-3 w-[var(--edge)]" />
               </span>
             </>
           ) : (

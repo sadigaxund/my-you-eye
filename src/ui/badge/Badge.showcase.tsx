@@ -62,6 +62,21 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Control height",
+      description: "size=\"control\" is 32px with Button sm's text, so chips sit beside sm Buttons; with onRemove the x stays a 24px keyboard target.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button data-ctl="btn" size="sm" variant="secondary">Add effect</Button>
+          <Badge data-ctl="chip" size="control" variant="primary" tone="soft" onRemove={() => {}}>Bass +3 dB</Badge>
+          <Badge data-ctl="chip" size="control" variant="neutral" onRemove={() => {}}>Reverb</Badge>
+          <Badge data-ctl="chip" size="control" variant="success" tone="soft">Applied</Badge>
+          <Badge data-ctl="chip" size="control" variant="warning" tone="soft" onRemove={() => {}}>Limiter</Badge>
+          <Badge data-ctl="chip" size="control" variant="danger" onRemove={() => {}}>Clipping</Badge>
+          <Button data-ctl="btn" size="sm">Apply</Button>
+        </div>
+      ),
+    },
+    {
       name: "Counts",
       description: "Number-only content (counts, durations) is centred on its digits, which have no lowercase to compensate for.",
       render: () => (
@@ -75,6 +90,38 @@ const entry: ShowcaseEntry = {
             Filter
             <Badge size="sm" variant="primary">1</Badge>
           </Button>
+        </div>
+      ),
+    },
+    {
+      name: "Corner count",
+      description: "size=\"count\" is a 16px pill with a 2px surface ring, placed at the corner of a 32px control with absolute -end-2 -top-2.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-6">
+          <span data-corner="1" className="relative inline-flex">
+            <Button size="icon" variant="secondary" aria-label="Filters (1 active)">
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M2 4h12M4.5 8h7M7 12h2" /></svg>
+            </Button>
+            <Badge size="count" variant="primary" className="absolute -end-2 -top-2" aria-hidden="true">1</Badge>
+          </span>
+          <span className="relative inline-flex">
+            <Button size="icon" variant="secondary" aria-label="Effects (12 active)">
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M8 2v12M2 8h12" /></svg>
+            </Button>
+            <Badge size="count" variant="danger" className="absolute -end-2 -top-2" aria-hidden="true">12</Badge>
+          </span>
+          <span className="relative inline-flex">
+            <Button size="icon" variant="ghost" aria-label="Unread (99+)">
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M3 11V7a5 5 0 0 1 10 0v4l1 1H2l1-1zM6.5 14h3" /></svg>
+            </Button>
+            <Badge size="count" variant="danger" className="absolute -end-2 -top-2" aria-hidden="true">99+</Badge>
+          </span>
+          <span className="relative inline-flex">
+            <Button size="icon" variant="secondary" aria-label="Queue (3)">
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M3 4h10M3 8h10M3 12h6" /></svg>
+            </Button>
+            <Badge size="count" variant="neutral" tone="solid" className="absolute -end-2 -top-2" aria-hidden="true">3</Badge>
+          </span>
         </div>
       ),
     },
@@ -131,6 +178,11 @@ const entry: ShowcaseEntry = {
             <Badge variant="neutral" onRemove={() => {}}>A very long realistic filter label that has to wrap inside its container</Badge>
             <Badge variant="neutral" size="sm">Supercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocious</Badge>
             <Badge variant="danger" onRemove={() => {}}>Viewer</Badge>
+            <Badge variant="primary" tone="soft" size="control" onRemove={() => {}}>
+              Supercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocious
+            </Badge>
+            <Badge variant="danger" size="count">99999+</Badge>
+            <Badge variant="neutral" size="control">A very long realistic filter label that truncates at control height</Badge>
           </div>
           <p className="text-xs text-muted">Zero state: with no badges, show a plain note instead (see Removable).</p>
           <DataTable

@@ -49,6 +49,7 @@ html[data-theme="comic"].dark {
   --color-fg-soft: color-mix(in oklab, var(--color-fg) 10%, transparent);
   --color-danger: oklch(0.50 0.28 30);
   --color-danger-fg: oklch(1 0 0);
+  --color-danger-text: oklch(0.46 0.26 30);
   --color-success: oklch(0.48 0.20 145);
   --color-success-fg: oklch(1 0 0);
   --color-warning: oklch(0.72 0.25 75);
@@ -113,6 +114,7 @@ html[data-theme="comic"].dark {
   --color-secondary-fg: oklch(0.92 0.015 65);
   --color-danger: oklch(0.45 0.28 30);
   --color-danger-fg: oklch(1 0 0);
+  --color-danger-text: oklch(0.74 0.20 30);
   --color-success: oklch(0.55 0.20 145);
   --color-success-fg: oklch(0 0 0);
   --color-warning: oklch(0.78 0.25 75);

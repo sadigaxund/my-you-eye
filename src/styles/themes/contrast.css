@@ -10,6 +10,7 @@
   --color-fg-soft: color-mix(in oklab, var(--color-fg) 10%, transparent);
   --color-danger: oklch(0.5 0.25 25);
   --color-danger-fg: oklch(1 0 0);
+  --color-danger-text: oklch(0.5 0.25 25);
   --color-success: oklch(0.45 0.2 150);
   --color-success-fg: oklch(1 0 0);
   --color-warning: oklch(0.6 0.2 80);
@@ -78,6 +79,7 @@
   --color-ring: oklch(0.7 0.2 265);
   --color-danger: oklch(0.62 0.24 25);
   --color-danger-fg: oklch(0 0 0);
+  --color-danger-text: oklch(0.62 0.24 25);
   --color-success: oklch(0.58 0.18 150);
   --color-success-fg: oklch(0 0 0);
   --color-grid-dot: oklch(0.6 0 0);
