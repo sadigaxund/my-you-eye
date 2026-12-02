@@ -14,7 +14,7 @@ import { VideoRoot } from "my-you-eye/video";
 import "my-you-eye/styles.css";
 ```
 
-**153 components** across 13 groups and 4 tiers (`ui` / `motion` / `scenes` / `present`).
+**155 components** across 13 groups and 4 tiers (`ui` / `motion` / `scenes` / `present`).
 
 ## Video schema
 
@@ -1085,6 +1085,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
 | `Alert` | `my-you-eye` | variant: danger / **info** / note / success / tip / warning<br>size: lg / **md** / sm / xl | Variants, With title, With icon, Size, Note & tip, Presentation size (xl) |
+| `LevelMeter` | `my-you-eye` | size: **md** / sm<br>tone: neutral / **primary** | Live, Sizes and tones, At rest, Stress |
 | `Meter` | `my-you-eye` | size: **md** / sm / xs | With remainder, Whole = sum of parts, Sizes, Tones and value format, Empty, Stress |
 | `Progress` | `my-you-eye` | variant: danger / **default** / success / warning<br>rounded: false / **true**<br>size: **md** / sm / xs | Variants, No label, Sizes, Segments, Flush on a card edge, Stress |
 | `ProgressRing` | `my-you-eye` | thickness: **regular** / thin<br>size: md / sm / **xs**<br>variant: danger / **default** / muted / success / warning | Values, Sizes, Variants, Halo around a control, Thin vs regular, In a list row, Stress |
@@ -1102,6 +1103,16 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 |---|---|---|
 | `title?` | `string` | — |
 | `icon?` | `ReactNode` | — |
+
+#### `LevelMeter`
+
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`, `VariantProps<typeof levelMeterVariants>`, `VariantProps<typeof barVariants>`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `source?` | `AnalyserNode \| null` | The analyser to read. |
+| `live?` | `boolean` | Run the loop. |
+| `bars?` | `number` | Number of bars, clamped to 1-256 and rounded. |
 
 #### `Meter`
 
@@ -1926,6 +1937,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onClose">`.
 
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
+| `ChoiceCard` | `my-you-eye` | — | Basic, With leading action, Disabled, Stress |
 | `Comparison` | `my-you-eye` | — | Side-by-side, Wipe (draggable), Wipe — progress-driven |
 | `ConfirmDialog` | `my-you-eye` | — | Variants, Custom labels, Body slot, Stress |
 | `FileTree` | `my-you-eye` | — | Project tree with git status, Compact density |
@@ -1940,6 +1952,20 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onClose">`.
 | `Toolbar` | `my-you-eye` | — | All slots filled, With leading label, Result count + removable filter chips, Narrow / responsive collapse, Grow + end-aligned meta, Stress |
 
 ### patterns — props
+
+#### `ChoiceCard`
+
+Also accepts everything from `Omit<ComponentPropsWithoutRef<typeof Item>, "title" \| "children" \| "asChild">`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `value` | `string` | Required: identifies the card inside its group. |
+| `leading?` | `ReactNode` | Mark at the start; may hold its own interactive control (it sits above the overlay). |
+| `title` | `ReactNode` | Radio's accessible name. |
+| `badge?` | `ReactNode` | — |
+| `description?` | `ReactNode` | Wraps anywhere; becomes the radio's accessible description. |
+| `footer?` | `ReactNode` | Pinned to the card's bottom (`mt-auto`) so footers align across a grid row. |
+| `className?` | `string` | Class for the card (outer element); the radio overlay is internal. |
 
 #### `Comparison`
 

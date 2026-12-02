@@ -1,7 +1,7 @@
 {
   "package": "my-you-eye",
   "generated": "auto — do not edit by hand; run `npm run manifest`",
-  "count": 153,
+  "count": 155,
   "components": [
     {
       "name": "Beat",
@@ -4358,6 +4358,56 @@
       ]
     },
     {
+      "name": "LevelMeter",
+      "group": "feedback",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/level-meter",
+      "variants": {
+        "size": [
+          "md",
+          "sm"
+        ],
+        "tone": [
+          "neutral",
+          "primary"
+        ]
+      },
+      "props": {
+        "source": {
+          "type": "AnalyserNode | null",
+          "optional": true,
+          "doc": "The analyser to read."
+        },
+        "live": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Run the loop."
+        },
+        "bars": {
+          "type": "number",
+          "optional": true,
+          "doc": "Number of bars, clamped to 1-256 and rounded."
+        }
+      },
+      "demos": [
+        "Live",
+        "Sizes and tones",
+        "At rest",
+        "Stress"
+      ],
+      "description": "Live audio bars read from an AnalyserNode, drawn without React renders; flat at rest.",
+      "variantDefaults": {
+        "size": "md",
+        "tone": "primary"
+      },
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"children\">",
+        "VariantProps<typeof levelMeterVariants>",
+        "VariantProps<typeof barVariants>"
+      ]
+    },
+    {
       "name": "Meter",
       "group": "feedback",
       "tier": "ui",
@@ -6637,6 +6687,60 @@
       },
       "demos": [
         "Directions"
+      ]
+    },
+    {
+      "name": "ChoiceCard",
+      "group": "patterns",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/patterns/choice-card",
+      "variants": {},
+      "props": {
+        "value": {
+          "type": "string",
+          "optional": false,
+          "doc": "Required: identifies the card inside its group."
+        },
+        "leading": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Mark at the start; may hold its own interactive control (it sits above the overlay)."
+        },
+        "title": {
+          "type": "ReactNode",
+          "optional": false,
+          "doc": "Radio's accessible name."
+        },
+        "badge": {
+          "type": "ReactNode",
+          "optional": true
+        },
+        "description": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Wraps anywhere; becomes the radio's accessible description."
+        },
+        "footer": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Pinned to the card's bottom (`mt-auto`) so footers align across a grid row."
+        },
+        "className": {
+          "type": "string",
+          "optional": true,
+          "doc": "Class for the card (outer element); the radio overlay is internal."
+        }
+      },
+      "demos": [
+        "Basic",
+        "With leading action",
+        "Disabled",
+        "Stress"
+      ],
+      "description": "Whole-card single choice on a radio group, with a leading mark, badge and bottom-pinned footer.",
+      "extends": [
+        "Omit<ComponentPropsWithoutRef<typeof Item>, \"title\" | \"children\" | \"asChild\">"
       ]
     },
     {
