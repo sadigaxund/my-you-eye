@@ -19,20 +19,21 @@ const entry: ShowcaseEntry = {
     {
       name: "Year of activity",
       description: "end 2026-12-01, 53 Monday-based weeks; hover or arrow through the cells.",
-      render: () => <CalendarHeatmap values={minutes} end="2026-12-01" valueFormat={fmtMinutes} legend label="Listening minutes per day" />,
+      render: () => <div className="flex justify-center"><CalendarHeatmap values={minutes} end="2026-12-01" valueFormat={fmtMinutes} legend label="Listening minutes per day" /></div>,
     },
     {
       name: "Sunday start, 26 weeks",
-      render: () => <CalendarHeatmap values={minutes} end="2026-06-15" weeks={26} weekStart="sunday" valueFormat={fmtMinutes} legend />,
+      render: () => <div className="flex justify-center"><CalendarHeatmap values={minutes} end="2026-06-15" weeks={26} weekStart="sunday" valueFormat={fmtMinutes} legend /></div>,
     },
     {
       name: "Three levels",
-      render: () => <CalendarHeatmap values={minutes} end="2026-03-01" weeks={20} levels={3} valueFormat={fmtMinutes} legend lessLabel="None" moreLabel="Lots" />,
+      render: () => <div className="flex justify-center"><CalendarHeatmap values={minutes} end="2026-03-01" weeks={20} levels={3} valueFormat={fmtMinutes} legend lessLabel="None" moreLabel="Lots" /></div>,
     },
     {
       name: "Pairs input",
       description: "`[date, value][]`; repeated dates add up.",
       render: () => (
+        <div className="flex justify-center">
         <CalendarHeatmap
           weeks={8}
           end="2026-12-01"
@@ -40,12 +41,13 @@ const entry: ShowcaseEntry = {
           valueFormat={(v) => `${v} commits`}
           legend
         />
+        </div>
       ),
     },
     {
       name: "Empty",
       description: "No values still draws the calendar, every day at zero.",
-      render: () => <CalendarHeatmap values={{}} end="2026-12-01" weeks={12} legend />,
+      render: () => <div className="flex justify-center"><CalendarHeatmap values={{}} end="2026-12-01" weeks={12} legend /></div>,
     },
     {
       name: "Stress",

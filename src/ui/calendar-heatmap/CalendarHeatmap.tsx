@@ -129,7 +129,7 @@ const CalendarHeatmap = forwardRef<HTMLDivElement, CalendarHeatmapProps>(
 
     const keys = [...Array(steps + 1).keys()];
     return (
-      <div ref={ref} className={cn("flex min-w-0 flex-col gap-inline", className)} {...props}>
+      <div ref={ref} className={cn("flex w-fit max-w-full min-w-0 flex-col gap-inline", className)} {...props}>
         <TooltipProvider delayDuration={100}>
           <div className="flex min-w-0">
             {/* Weekday names live OUTSIDE the scroller so they stay put while the weeks scroll. */}
