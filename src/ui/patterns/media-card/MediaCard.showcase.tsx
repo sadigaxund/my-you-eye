@@ -45,6 +45,18 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Centred",
+      description: "align=\"center\" centres title and subtitle under the cover; long text still truncates.",
+      render: () => (
+        <div className="mx-auto grid w-fit grid-cols-4 gap-x-2 gap-y-4 [&>*]:w-32">
+          <MediaCard align="center" title="Harbour Lights" subtitle="Album" cover={COVER_A} onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">12</Badge>} />
+          <MediaCard align="center" title="Late Night Mix" subtitle="Playlist" cover={COVER_C} onSelect={() => {}} coverBadge={<Badge variant="success" tone="solid">New</Badge>} />
+          <MediaCard align="center" shape="circle" title="Daft Punk" subtitle="12 albums" cover={COVER_B} onSelect={() => {}} />
+          <MediaCard align="center" title="Static tile with a very long title" subtitle="An equally long subtitle line" cover={COVER_B} />
+        </div>
+      ),
+    },
+    {
       name: "With play overlay",
       description: "The overlay action shows on hover and keyboard focus, always on touch; it never selects the card.",
       render: () => (
@@ -166,6 +178,8 @@ const entry: ShowcaseEntry = {
           <MediaCard title="Edge chip" subtitle="Square" cover={COVER_C} coverBadgePlacement="edge" onSelect={() => {}}
             coverBadge={<Badge variant="danger" tone="solid">{LONG}</Badge>} />
           <MediaCard shape="circle" title="Scrim label" subtitle="Circle" cover={COVER_A} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge={LONG} />
+          <MediaCard align="center" title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
+            coverBadge={<Badge variant="primary" tone="solid">New</Badge>} />
           <MediaCard title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
             overlayAction={<Button size="icon" variant="primary" aria-label="Play">{PlayIcon}</Button>} />
         </div>

@@ -61,6 +61,8 @@ export interface MediaCardProps
    * edge (`tab` top-centre, `edge` top-end corner, `scrim` rising from the top, `inset` top-end).
    */
   coverBadgePlacement?: "inset" | "edge" | "tab" | "scrim";
+  /** Alignment of title and subtitle under the cover. Default `start`; `center` suits cover grids with a `tab` badge. Truncation is unchanged. */
+  align?: "start" | "center";
   /** Without it the card is static (no button). */
   onSelect?: () => void;
 }
@@ -70,9 +72,10 @@ export interface MediaCardProps
  * covers the card, so no interactive element is nested. `overlayAction` sits above it (`z-10`).
  */
 const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
-  ({ title, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", active, onSelect, className, ...props }, ref) => {
+  ({ title, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", align = "start", active, onSelect, className, ...props }, ref) => {
     const subId = useId();
-    const titleCls = "block w-full truncate text-start text-sm font-medium text-fg";
+    const textAlign = align === "center" ? "text-center" : "text-start";
+    const titleCls = cn("block w-full truncate text-sm font-medium text-fg", textAlign);
     return (
       <div
         ref={ref}
@@ -123,7 +126,7 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
           ) : (
             <span title={title} className={titleCls}>{title}</span>
           )}
-          {subtitle && <span id={subId} title={subtitle} className="truncate text-xs text-muted">{subtitle}</span>}
+          {subtitle && <span id={subId} title={subtitle} className={cn("truncate text-xs text-muted", align === "center" && "text-center")}>{subtitle}</span>}
         </div>
       </div>
     );
