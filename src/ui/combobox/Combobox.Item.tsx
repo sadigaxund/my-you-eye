@@ -13,7 +13,8 @@ interface RowProps {
 // Same row as SelectItem / menu items (shared styles). The list keeps DOM focus in the search field, so
 // the "active" row (pointer hover or arrow keys) gets the fill a focused menu item gets; selected = trailing
 // check only. No ring: nothing in the list ever holds real focus.
-const rowClass = cn(menuItemClass(), "w-full text-start");
+// Pure-annotated: a module-level call would otherwise be kept by bundlers that tree-shake dist (see references/bundle-size.md).
+const rowClass = /* @__PURE__ */ cn(/* @__PURE__ */ menuItemClass(), "w-full text-start");
 const activeClass = MENU_ROW_ACTIVE;
 
 export function OptionRow({

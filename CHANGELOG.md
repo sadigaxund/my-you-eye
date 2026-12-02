@@ -5,11 +5,33 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 ### Added
+- **ButtonGroup** (new) — a joined fixed-height bar of Buttons: one border, dividers, outer radius only; `size` sm/md; width stays fixed when an item swaps to a ring or spinner (#137).
+- **Meter** (new) — proportional stacked bar (`items`, `max` with a remainder track, xs/sm/md, optional legend), one `role="meter"` whose value text lists every part (#138).
+- **CalendarHeatmap** (new) — day-by-day year calendar: weeks by weekday, `weekStart`, month labels, pinned weekday labels, Less/More key, keyboard-navigable grid with tooltips; timezone-independent date math; fixed `--radius-cell` token (#139).
+- **RangePlot** (new) — dumbbell plot (filled dot, ring, line per row), linear or log axis with ticks that thin to fit, a dash for missing values (#145).
+- **FieldTrigger** (new) — a closed Select trigger's look on a plain button, for Popover / Combobox pickers that sit among Selects (#129).
+- **SelectGroup / SelectLabel / SelectSeparator** — labelled sections in a Select list (#129).
+- **Combobox option `action`** — `{ icon, label, onAction }`: a per-option button beside the row that runs without picking or closing; ArrowRight + Enter from the keyboard; always visible on touch (#129).
+- **DropdownMenuItem `media` and `description`** — a 32px leading tile and a truncating second line (#144).
+- **Button `variant="ghost-danger"`** — quiet destructive action, with a new text-legible `--color-danger-text` token in every theme (#140); **`variant="dashed"`** for "add another" rows (#141).
+- **Badge `size="control"`** (32px, beside `Button size="sm"`, works with `onRemove`) (#130) and **`size="count"`** (16px corner count with a surface ring, `--text-2xs` token) (#134).
+- **Slider `readout="bubble"`** — value label over the thumb on hover, focus and drag; follows the live knob during a `snap="release"` drag (#127).
+- **TabsList `fullWidth`** — equal tabs that fill the list, label and trailing mark centred together; with `scrollable` falls back to natural widths (#128).
+- **StatCard `detail` and `footer`** — a neutral third line, and a bottom-pinned slot that lines up across a StatGrid row; StatGrid items forward both (#142, #143).
+- **SettingsSection `actions`** on the title row (#136); **MediaRow `subtitleLeading`** before the subtitle text (#135); **MediaCard `align="center"`** (#146).
+- **Legend** items take an optional `value`, and `token` is optional (a track swatch).
 - **SelectContent `width`** — `"trigger"` (default: exactly the trigger's width, min 8rem; long options truncate with the full text on hover), `"content"` (grows with the longest option up to the available space, the previous behaviour) or any CSS length.
 
 ### Changed
 - **ContextMenu** — shares DropdownMenu's surface, item and separator styles (`DropdownMenu.styles.ts`), so the two menus can't drift apart; its showcase moved onto the DropdownMenu page.
 - **Select list width default** — the list now matches the trigger's width instead of growing with long options; pass `width="content"` for the old behaviour.
+- **Combobox list** — rows, group labels and separators now use the Select / menu list style: the selected option is a trailing check only (no fill, ring or bold), the active row gets the menu hover fill (#133).
+- **Button `iconPlacement="edge"`** — reserves room only on the icon side: the label stays centred while it fits, slides toward the free side, then truncates (#132).
+- **Slider** thumb sizes come from `--spacing-slider-thumb-sm/md` (same sizes); **StatCard** label and value wrap long unbroken text instead of overflowing.
+- Button+Input bundle budget 58 → 59 kB.
+
+### Fixed
+- **Button ghost / ghost-soft** no longer blur at rest, so they don't show a dark square on tinted surfaces; they still frost on hover, press and focus (#131).
 
 ## [2026.11.6] - 2026-11-30
 

@@ -1,23 +1,10 @@
-import { createContext, useContext, forwardRef, useCallback, useLayoutEffect, useRef } from "react";
-import type { ReactNode } from "react";
-import { Root, List, Trigger, Content } from "@radix-ui/react-tabs";
+import { useContext, forwardRef, useCallback } from "react";
+import { Root, List, Content } from "@radix-ui/react-tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { useEdgeFade } from "../../lib/use-edge-fade";
-
-type TabsVariant = "underline" | "pills" | "filing";
-
-const TabsVariantContext = createContext<TabsVariant>("underline");
-
-// TabsList `scrollable` is shared with its triggers so a keyboard-focused tab
-// can scroll itself into view inside the list (horizontal only).
-const TabsScrollableContext = createContext(false);
-
-// TabsList `fullWidth`: equal-share tabs that fill the list.
-const TabsFullWidthContext = createContext(false);
-
-// TabsList `triggerMaxWidth`: the default label cap for every trigger in the list.
-const TabsMaxWidthContext = createContext<string | undefined>(undefined);
+import { TabsFullWidthContext, TabsMaxWidthContext, TabsScrollableContext, TabsVariantContext } from "./Tabs.context";
+import { TabsTrigger } from "./Tabs.Trigger";
 
 const tabsListVariants = cva("inline-flex items-center", {
   variants: {
@@ -32,28 +19,6 @@ const tabsListVariants = cva("inline-flex items-center", {
     variant: "underline",
   },
 });
-
-const tabsTriggerVariants = cva(
-  "relative inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-bg transition-all focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
-  {
-    variants: {
-      variant: {
-        underline:
-          "border-b-2 border-transparent px-3 py-2 -mb-px data-[state=active]:border-primary data-[state=active]:text-primary",
-        pills:
-          "rounded-ui-sm px-3 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-fg",
-        filing:
-          "rounded-t-ui-lg px-4 py-2 flex-shrink-0 border border-border " +
-          "data-[state=active]:bg-surface-elevated data-[state=active]:text-fg " +
-          "data-[state=active]:border-b-surface-elevated data-[state=active]:z-20 " +
-          "data-[state=inactive]:bg-surface data-[state=inactive]:text-muted data-[state=inactive]:z-10",
-      },
-    },
-    defaultVariants: {
-      variant: "underline",
-    },
-  },
-);
 
 const tabsContentVariants = cva(
   "relative ring-offset-bg focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
@@ -95,19 +60,6 @@ export interface TabsListProps
    *  stays the full label and a `trailing` slot stays visible. A trigger's own `labelMaxWidth`
    *  wins. Default: no cap. */
   triggerMaxWidth?: string;
-}
-export interface TabsTriggerProps
-  extends React.ComponentPropsWithoutRef<typeof Trigger>,
-    VariantProps<typeof tabsTriggerVariants> {
-  /** Content after the label, inside the tab (an unsaved mark, a count, a toggle). Rendered as a
-   *  SIBLING of the trigger button in a positioned wrapper, so it may hold its own button or
-   *  Switch without nesting interactive elements; it is reachable by Tab, arrow keys still
-   *  rove between triggers. The trigger reserves room for it. */
-  trailing?: ReactNode;
-  /** Cap this trigger's label width (any CSS length). Truncates with an ellipsis; the full text
-   *  goes in `title` when the label is a plain string. Overrides the list's `triggerMaxWidth`.
-   *  Default: no cap. */
-  labelMaxWidth?: string;
 }
 export type TabsContentProps = React.ComponentPropsWithoutRef<typeof Content> &
   VariantProps<typeof tabsContentVariants>;
@@ -164,100 +116,6 @@ const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
 );
 TabsList.displayName = "TabsList";
 
-// Keyboard focus keeps the tab visible by moving the list's own scrollLeft (never an ancestor).
-function revealInList(el: HTMLElement) {
-  const list = el.closest<HTMLElement>('[role="tablist"]');
-  if (!list) return;
-  const l = list.getBoundingClientRect();
-  const t = (el.parentElement?.dataset.tabWrapper != null ? el.parentElement : el).getBoundingClientRect();
-  if (t.left < l.left) list.scrollLeft -= l.left - t.left;
-  else if (t.right > l.right) list.scrollLeft += t.right - l.right;
-}
-
-const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerProps>(
-  ({ className, variant: explicitVariant, onFocus, trailing, labelMaxWidth, children, ...props }, ref) => {
-    const ctxVariant = useContext(TabsVariantContext);
-    const listMax = useContext(TabsMaxWidthContext);
-    const maxWidth = labelMaxWidth ?? listMax;
-    const scrollable = useContext(TabsScrollableContext);
-    const fullWidth = useContext(TabsFullWidthContext);
-    const variant = explicitVariant ?? ctxVariant;
-    const wrapRef = useRef<HTMLSpanElement>(null);
-    const trailRef = useRef<HTMLSpanElement>(null);
-    const labelRef = useRef<HTMLSpanElement>(null);
-    const hasTrailing = trailing != null && trailing !== false;
-    const measure = useCallback(() => {
-      const w = trailRef.current?.offsetWidth ?? 0;
-      wrapRef.current?.style.setProperty("--tab-trailing-w", `${w}px`);
-      // fullWidth: the label's width places the trailing mark right after it (see below).
-      wrapRef.current?.style.setProperty("--tab-label-w", `${labelRef.current?.offsetWidth ?? 0}px`);
-    }, []);
-    useLayoutEffect(() => {
-      const el = trailRef.current;
-      if (!hasTrailing || !el) return;
-      measure();
-      const ro = new ResizeObserver(measure);
-      ro.observe(el);
-      if (labelRef.current) ro.observe(labelRef.current);
-      return () => ro.disconnect();
-    }, [hasTrailing, measure]);
-    const trigger = (
-      <Trigger
-        ref={ref}
-        className={cn(
-          tabsTriggerVariants({ variant }),
-          maxWidth && scrollable && "shrink-0",
-          // fullWidth centres label + trailing as one group: the trailing mark's room (plus a
-          // matching start padding) goes on the end side and the mark follows the label.
-          hasTrailing && (fullWidth ? "flex-1 pe-[calc(var(--tab-trailing-w,0px)+var(--spacing)*4.5)]" : "pe-[calc(var(--tab-trailing-w,0px)+var(--spacing)*3.5)]"),
-          className,
-        )}
-        onFocus={(e) => {
-          if (scrollable) revealInList(e.currentTarget);
-          else if (variant === "filing") {
-            e.currentTarget.scrollIntoView({
-              block: "nearest",
-              inline: "nearest",
-            });
-          }
-          onFocus?.(e);
-        }}
-        {...props}
-      >
-        {fullWidth && hasTrailing && !maxWidth ? (
-          <span ref={labelRef}>{children}</span>
-        ) : maxWidth ? (
-          // Capped label: truncate inside the caller's max width; full text in title.
-          <span ref={labelRef} className="min-w-0 truncate" style={{ maxWidth }} title={typeof children === "string" ? children : undefined}>
-            {children}
-          </span>
-        ) : (
-          children
-        )}
-      </Trigger>
-    );
-    if (!hasTrailing) return trigger;
-    return (
-      // relative wrapper = containing block for the trailing slot; no z-index of its own so the
-      // filing trigger's stacking order is unchanged. Trailing sits above the trigger (z-30).
-      <span ref={wrapRef} data-tab-wrapper="" className={cn("relative inline-flex", (variant === "filing" || (maxWidth && scrollable)) && "shrink-0")}>
-        {trigger}
-        <span
-          ref={trailRef}
-          className={cn(
-            "absolute inset-y-0 z-30 flex items-center",
-            // fullWidth: start = centre + (label + gap - trailing) / 2, i.e. just after the label of the centred group.
-            fullWidth ? "start-[calc(50%+(var(--tab-label-w,0px)+var(--spacing)*1.5-var(--tab-trailing-w,0px))/2)]" : "end-2",
-          )}
-        >
-          {trailing}
-        </span>
-      </span>
-    );
-  },
-);
-TabsTrigger.displayName = "TabsTrigger";
-
 const TabsContent = forwardRef<React.ComponentRef<typeof Content>, TabsContentProps>(
   ({ className, ...props }, ref) => {
     const variant = useContext(TabsVariantContext);
@@ -273,3 +131,4 @@ const TabsContent = forwardRef<React.ComponentRef<typeof Content>, TabsContentPr
 TabsContent.displayName = "TabsContent";
 
 export { Tabs, TabsList, TabsTrigger, TabsContent };
+export type { TabsTriggerProps } from "./Tabs.Trigger";

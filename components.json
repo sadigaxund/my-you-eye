@@ -1,7 +1,7 @@
 {
   "package": "my-you-eye",
   "generated": "auto — do not edit by hand; run `npm run manifest`",
-  "count": 148,
+  "count": 153,
   "components": [
     {
       "name": "Beat",
@@ -1781,6 +1781,85 @@
       "description": "Vertical/horizontal, grouped/stacked. Bars grow from the baseline as `progress` sweeps 0→1."
     },
     {
+      "name": "CalendarHeatmap",
+      "group": "charts",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/calendar-heatmap",
+      "variants": {},
+      "props": {
+        "values": {
+          "type": "CalendarHeatmapEntries",
+          "optional": false,
+          "doc": "Value per day, keyed \"YYYY-MM-DD\" — a record or `[date, value][]` (repeated dates add up)."
+        },
+        "end": {
+          "type": "string | Date",
+          "optional": true,
+          "doc": "Last day shown: \"YYYY-MM-DD\" or a `Date` (read in the viewer's local calendar)."
+        },
+        "weeks": {
+          "type": "number",
+          "optional": true,
+          "doc": "Columns (Monday/Sunday-based weeks), the last one containing `end`."
+        },
+        "weekStart": {
+          "type": "WeekStart",
+          "optional": true
+        },
+        "levels": {
+          "type": "number",
+          "optional": true,
+          "doc": "Colour steps INCLUDING the empty one (so 5 = empty + 4 steps of the primary colour at rising opacity)."
+        },
+        "max": {
+          "type": "number",
+          "optional": true,
+          "doc": "Value that maps to the strongest step."
+        },
+        "valueFormat": {
+          "type": "(value: number) => string",
+          "optional": true,
+          "doc": "Formats the tooltip / accessible value."
+        },
+        "legend": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Show the \"Less ■■■■■ More\" key."
+        },
+        "locale": {
+          "type": "string",
+          "optional": true,
+          "doc": "BCP 47 tag for month / weekday / date names."
+        },
+        "lessLabel": {
+          "type": "string",
+          "optional": true
+        },
+        "moreLabel": {
+          "type": "string",
+          "optional": true
+        },
+        "label": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name of the grid."
+        }
+      },
+      "demos": [
+        "Year of activity",
+        "Sunday start, 26 weeks",
+        "Three levels",
+        "Pairs input",
+        "Empty",
+        "Stress"
+      ],
+      "description": "Day-by-day activity calendar: weeks as columns, month labels, future days blank, Less/More key.",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"children\">"
+      ]
+    },
+    {
       "name": "ChartFrame",
       "group": "charts",
       "tier": "ui",
@@ -2183,6 +2262,74 @@
         "Draw-on progress (50%)"
       ],
       "description": "Pie + donut variants, center label. The arc sweeps clockwise from 12 o'clock as `progress` sweeps 0→1."
+    },
+    {
+      "name": "RangePlot",
+      "group": "charts",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/range-plot",
+      "variants": {},
+      "props": {
+        "rows": {
+          "type": "RangePlotRow[]",
+          "optional": false
+        },
+        "scale": {
+          "type": "RangeScale",
+          "optional": true,
+          "doc": "Axis scale."
+        },
+        "domain": {
+          "type": "[number, number]",
+          "optional": true,
+          "doc": "Axis range."
+        },
+        "ticks": {
+          "type": "number[]",
+          "optional": true,
+          "doc": "Explicit tick values."
+        },
+        "tickFormat": {
+          "type": "(value: number) => string",
+          "optional": true,
+          "doc": "Tick text."
+        },
+        "showAxis": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Draw the ticks and faint guide lines."
+        },
+        "tone": {
+          "type": "ChartColorToken",
+          "optional": true
+        },
+        "fromLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Names of the two dots, shown as a key and used in the accessible text (\"Median\", \"p95\")."
+        },
+        "toLabel": {
+          "type": "string",
+          "optional": true
+        },
+        "label": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name of the whole plot."
+        }
+      },
+      "demos": [
+        "Log axis",
+        "Linear axis",
+        "Given domain, no axis",
+        "Empty",
+        "Stress"
+      ],
+      "description": "Dumbbell plot: a filled dot and a ring per row joined by a line, on a linear or log axis.",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"children\">"
+      ]
     },
     {
       "name": "ScatterPlot",
@@ -3065,6 +3212,8 @@
           "solid"
         ],
         "size": [
+          "control",
+          "count",
           "md",
           "sm"
         ]
@@ -3085,7 +3234,9 @@
         "Variants (solid)",
         "Variants (soft)",
         "Sizes",
+        "Control height",
         "Counts",
+        "Corner count",
         "Long label",
         "Removable",
         "Stress"
@@ -3722,6 +3873,11 @@
           "optional": true,
           "doc": "Where `coverBadge` sits."
         },
+        "align": {
+          "type": "\"start\" | \"center\"",
+          "optional": true,
+          "doc": "Alignment of title and subtitle under the cover."
+        },
         "onSelect": {
           "type": "() => void",
           "optional": true,
@@ -3731,6 +3887,7 @@
       "demos": [
         "Albums grid",
         "Artists",
+        "Centred",
         "With play overlay",
         "Cover badge: tab",
         "Cover badge: edge",
@@ -3814,6 +3971,11 @@
           "type": "string",
           "optional": true
         },
+        "subtitleLeading": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Inline mark before the subtitle text (a status ring, an \"explicit\" glyph, a verified badge), vertically centred on it."
+        },
         "cover": {
           "type": "string | null",
           "optional": true
@@ -3866,6 +4028,7 @@
       "demos": [
         "Track list",
         "Active & playing",
+        "Subtitle leading",
         "Static rows",
         "Circle covers",
         "Stress"
@@ -4195,6 +4358,67 @@
       ]
     },
     {
+      "name": "Meter",
+      "group": "feedback",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/meter",
+      "variants": {
+        "size": [
+          "md",
+          "sm",
+          "xs"
+        ]
+      },
+      "props": {
+        "items": {
+          "type": "MeterItem[]",
+          "optional": false
+        },
+        "max": {
+          "type": "number",
+          "optional": true,
+          "doc": "Whole = `max`; what the parts don't use is drawn as the track."
+        },
+        "legend": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Render \"■ label value\" keys under the bar (plus the remainder when `max` leaves one)."
+        },
+        "valueFormat": {
+          "type": "(value: number) => string",
+          "optional": true,
+          "doc": "Formats legend values and the accessible text."
+        },
+        "remainderLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Legend / accessible name of the remainder."
+        },
+        "label": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name of the meter (what is being measured)."
+        }
+      },
+      "demos": [
+        "With remainder",
+        "Whole = sum of parts",
+        "Sizes",
+        "Tones and value format",
+        "Empty",
+        "Stress"
+      ],
+      "description": "Proportional stacked bar: how a whole splits into parts, with an optional legend and a remainder track.",
+      "variantDefaults": {
+        "size": "md"
+      },
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"children\">",
+        "VariantProps<typeof meterVariants>"
+      ]
+    },
+    {
       "name": "Progress",
       "group": "feedback",
       "tier": "ui",
@@ -4518,7 +4742,9 @@
       "variants": {
         "variant": [
           "danger",
+          "dashed",
           "ghost",
+          "ghost-danger",
           "ghost-soft",
           "primary",
           "secondary"
@@ -4571,8 +4797,11 @@
       },
       "demos": [
         "Variants",
+        "Ghost danger",
+        "Dashed",
         "Sizes",
         "Icon at edge",
+        "Edge icon, tight widths",
         "Stress",
         "Icon-only tiers",
         "Round transport",
@@ -4580,6 +4809,7 @@
         "Icon sizing",
         "Touch target",
         "Outline focus",
+        "On a tinted surface",
         "Toggle (pressed)",
         "Disabled & loading"
       ],
@@ -4592,6 +4822,41 @@
       "extends": [
         "ButtonHTMLAttributes<HTMLButtonElement>",
         "VariantProps<typeof buttonVariants>"
+      ]
+    },
+    {
+      "name": "ButtonGroup",
+      "group": "inputs",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/button-group",
+      "variants": {
+        "size": [
+          "md",
+          "sm"
+        ]
+      },
+      "props": {
+        "aria-label": {
+          "type": "string",
+          "optional": false,
+          "doc": "Accessible name of the group (role=\"group\"), e.g. \"Playlist actions\"."
+        }
+      },
+      "demos": [
+        "Icon actions",
+        "Text and ghost items",
+        "On a tinted surface",
+        "Stable width",
+        "Stress"
+      ],
+      "description": "A joined, fixed-height bar of Buttons with one border, dividers and outer radius only.",
+      "variantDefaults": {
+        "size": "md"
+      },
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"aria-label\">",
+        "VariantProps<typeof buttonGroupVariants>"
       ]
     },
     {
@@ -4724,10 +4989,42 @@
       "demos": [
         "Basic",
         "Groups",
+        "Groups with actions",
         "In a Dialog",
         "Stress",
         "Uncontrolled",
         "Disabled"
+      ]
+    },
+    {
+      "name": "FieldTrigger",
+      "group": "inputs",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/field-trigger",
+      "variants": {},
+      "props": {
+        "value": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "The chosen value to show."
+        },
+        "placeholder": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "demos": [
+        "Sizes",
+        "Next to a Select",
+        "States",
+        "With Popover",
+        "Stress"
+      ],
+      "description": "A Select trigger's closed look on a plain button, to open Popover or Combobox pickers.",
+      "extends": [
+        "Omit<React.ComponentPropsWithoutRef<\"button\">, \"value\">",
+        "VariantProps<typeof triggerVariants>"
       ]
     },
     {
@@ -5302,6 +5599,7 @@
         }
       },
       "demos": [
+        "Groups",
         "Empty value (Off)",
         "Aligned with trigger",
         "List width",
@@ -5395,6 +5693,11 @@
           "optional": true,
           "doc": "Short blurb under the heading."
         },
+        "actions": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "One action for the whole section (\"Remove all\", \"Reset to defaults\"), at the end of the title row, centred on the title's line."
+        },
         "controlWidth": {
           "type": "SettingsControlWidth",
           "optional": true,
@@ -5408,7 +5711,9 @@
       },
       "demos": [
         "Appearance",
-        "Shared control width"
+        "Shared control width",
+        "Actions",
+        "Stress"
       ],
       "description": "Titled group of settings rows whose controls share one column width so they line up.",
       "parent": "Settings",
@@ -5472,7 +5777,7 @@
           "doc": "Keep the reset button's column even when `resetValue` is not set, so the value readouts and labels of a stack of sliders line up when only some of them are resettable."
         },
         "readout": {
-          "type": "\"stacked\" | \"inline\"",
+          "type": "\"stacked\" | \"inline\" | \"bubble\"",
           "optional": true,
           "doc": "`\"stacked\"` (default): label and value sit in a header row above the track. `\"inline\"`: one row, `track | value | reset`, as a control cell of a label | control form grid."
         },
@@ -5486,6 +5791,7 @@
         "Basic slider",
         "Sizes",
         "Snap on release",
+        "Value bubble",
         "Formatted value",
         "Reset",
         "Form rows",
@@ -6028,6 +6334,7 @@
         "Pills",
         "Filing",
         "Trailing slot",
+        "Full width",
         "Scrollable",
         "Abbreviated labels",
         "Stress"
@@ -6209,6 +6516,7 @@
         "Checkbox items",
         "Radio items",
         "Trailing slot",
+        "Media and description",
         "Stress"
       ],
       "description": "A click-triggered action menu with labels, separators, destructive items, disabled items and nested submenus.",
@@ -6747,6 +7055,16 @@
           "type": "ReactNode",
           "optional": true
         },
+        "detail": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Neutral third line after the value (and after `delta` when both are given): a plain fact (\"Best: <b>31 days</b>\", \"of 412 in the library\"). `text-sm text-muted`; `<b>` inside it reads in the foreground colour."
+        },
+        "footer": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Content pinned to the bottom of the card (a meter, a proportion bar)."
+        },
         "size": {
           "type": "\"sm\" | \"md\" | \"lg\"",
           "optional": true,
@@ -6767,6 +7085,9 @@
         "Default",
         "Size",
         "Numeric delta",
+        "Detail line",
+        "Footer",
+        "Stress",
         "Icon + sparkline"
       ],
       "extends": [
@@ -6798,7 +7119,7 @@
         "density": {
           "type": "\"default\" | \"compact\"",
           "optional": true,
-          "doc": "`default` = a bordered StatCard per item. `compact` = borderless inline figures (value `text-base font-semibold` over a muted `text-xs` label, tighter gap) for narrow settings rows; `size`, `delta`, `icon` and `sparkline` are not rendered in compact mode."
+          "doc": "`default` = a bordered StatCard per item. `compact` = borderless inline figures (value `text-base font-semibold` over a muted `text-xs` label, tighter gap) for narrow settings rows; `size`, `delta`, `detail`, `footer`, `icon` and `sparkline` are not rendered in compact mode."
         },
         "responsive": {
           "type": "\"viewport\" | \"container\"",
@@ -6813,6 +7134,7 @@
       },
       "demos": [
         "4-column KPI row",
+        "Detail and footer",
         "3-column with sparklines",
         "Size",
         "positiveIsGood",
