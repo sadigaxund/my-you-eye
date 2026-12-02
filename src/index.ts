@@ -171,6 +171,8 @@ export type { ThreadProps, ThreadStopProps } from "./ui/thread";
 // ---------------------------------------------------------------------------
 export { Alert, alertVariants } from "./ui/alert";
 export type { AlertProps } from "./ui/alert";
+export { LevelMeter, levelMeterVariants } from "./ui/level-meter";
+export type { LevelMeterProps } from "./ui/level-meter";
 export { Meter, meterVariants } from "./ui/meter";
 export type { MeterProps, MeterItem } from "./ui/meter";
 export { Progress } from "./ui/progress";
