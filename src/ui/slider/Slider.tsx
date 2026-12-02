@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import type { InputHTMLAttributes } from "react";
+import type { CSSProperties, InputHTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { SliderReset } from "./Slider.Reset";
@@ -22,8 +22,8 @@ const sliderTrackVariants = cva(
       // inline (e.g. CellType's AudioDisplay seek bar) rather than shown as
       // its own labelled control.
       size: {
-        sm: "h-1 [&::-webkit-slider-thumb]:size-3 [&::-moz-range-thumb]:size-3 [&::-moz-range-track]:h-1",
-        md: "h-2 [&::-webkit-slider-thumb]:size-4 [&::-moz-range-thumb]:size-4 [&::-moz-range-track]:h-2",
+        sm: "h-1 [&::-webkit-slider-thumb]:size-slider-thumb-sm [&::-moz-range-thumb]:size-slider-thumb-sm [&::-moz-range-track]:h-1",
+        md: "h-2 [&::-webkit-slider-thumb]:size-slider-thumb-md [&::-moz-range-thumb]:size-slider-thumb-md [&::-moz-range-track]:h-2",
       },
     },
     defaultVariants: {
@@ -73,8 +73,14 @@ export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
    * track. `"inline"`: one row, `track | value | reset`, as a control cell of
    * a label | control form grid. The visible `label` is not rendered inline
    * (the grid supplies it); it becomes the input's accessible name instead.
+   *
+   * `"bubble"`: like stacked, plus a Tooltip-styled label above the thumb (text from
+   * `formatValue`) shown on hover, keyboard focus and while dragging. It follows the live
+   * (unsnapped) knob position during a `snap="release"` drag and settles on the snapped value.
+   * `aria-hidden` (`aria-valuetext` already carries the value); it overlays, never shifts layout.
+   * Centred on the thumb, so an `overflow-hidden` ancestor hugging the track would clip it.
    */
-  readout?: "stacked" | "inline";
+  readout?: "stacked" | "inline" | "bubble";
   /**
    * Inline mode only: CSS length of the value column (default
    * `--spacing-slider-readout`, 4.5rem). Fixed, so a stack of sliders keeps
@@ -111,6 +117,12 @@ function decimalsForStep(step: number): number {
   if (step >= 0.01) return 2;
   return 3;
 }
+
+// Thumb diameter variable per size (token-backed) for the bubble's position.
+const BUBBLE_THUMB = {
+  sm: "[--slider-thumb:var(--spacing-slider-thumb-sm)]",
+  md: "[--slider-thumb:var(--spacing-slider-thumb-md)]",
+} as const;
 
 const Slider = forwardRef<HTMLInputElement, SliderProps>(
   (
@@ -176,6 +188,24 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
         </div>
       );
     }
+    const bubble = readout === "bubble";
+    // Live knob fraction: the raw drag position in release mode, else the current value.
+    const live = v.release ? Number(v.inputValue) : v.current;
+    const pct = hi > lo ? Math.min(1, Math.max(0, (live - lo) / (hi - lo))) : 0;
+    const input = (
+      <input
+        ref={ref}
+        type="range"
+        {...valueProps}
+        min={min}
+        max={max}
+        step={v.release || step === "any" ? "any" : numericStep!}
+        className={cn(sliderTrackVariants({ size }), bubble && "block")}
+        aria-valuetext={formatValue ? shown : undefined}
+        {...props}
+        {...v.handlers}
+      />
+    );
     return (
       <div className={cn("flex flex-col gap-1", className)}>
         {(label || showValue || hasReset || reserveResetSpace) && (
@@ -202,18 +232,26 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
             ) : null}
           </div>
         )}
-        <input
-          ref={ref}
-          type="range"
-          {...valueProps}
-          min={min}
-          max={max}
-          step={v.release || step === "any" ? "any" : numericStep!}
-          className={sliderTrackVariants({ size })}
-          aria-valuetext={formatValue ? shown : undefined}
-          {...props}
-          {...v.handlers}
-        />
+        {bubble ? (
+          // `relative` is the bubble's containing block (it is absolutely positioned: no layout shift).
+          <div className={cn("group/slider relative flex", BUBBLE_THUMB[size ?? "md"])}>
+            {input}
+            <span
+              aria-hidden="true"
+              style={{ "--slider-pct": pct } as CSSProperties}
+              className={cn(
+                // Tooltip's surface. Centre = thumb/2 + (100% - thumb) * pct; sits just above the thumb.
+                "pointer-events-none absolute z-[var(--z-overlay)] -translate-x-1/2 whitespace-nowrap tabular-nums rtl:translate-x-1/2",
+                "start-[calc(var(--slider-thumb)/2+(100%-var(--slider-thumb))*var(--slider-pct))] bottom-[calc(50%+var(--slider-thumb)/2+var(--spacing-tight))]",
+                "backdrop-blur-ui overflow-hidden rounded-ui-sm border border-border bg-bg px-2.5 py-1 text-xs text-fg shadow-lg",
+                "opacity-0 transition-opacity duration-[var(--duration-fast)] motion-reduce:transition-none",
+                "group-hover/slider:opacity-100 group-has-[:focus-visible]/slider:opacity-100 group-has-[:active]/slider:opacity-100",
+              )}
+            >
+              {shown}
+            </span>
+          </div>
+        ) : input}
       </div>
     );
   },
