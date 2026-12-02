@@ -41,7 +41,7 @@ export type { EditorTabBarProps, EditorTab } from "./ui/editor-tab-bar";
 export { ColorField } from "./ui/color-field";
 export type { ColorFieldProps } from "./ui/color-field";
 export { Combobox } from "./ui/combobox";
-export type { ComboboxProps, ComboboxOption, ComboboxGroup } from "./ui/combobox";
+export type { ComboboxProps, ComboboxOption, ComboboxOptionAction, ComboboxGroup } from "./ui/combobox";
 export {
   ContextMenu,
   ContextMenuTrigger,
@@ -49,6 +49,8 @@ export {
   ContextMenuItem,
   ContextMenuSeparator,
 } from "./ui/context-menu";
+export { FieldTrigger } from "./ui/field-trigger";
+export type { FieldTriggerProps } from "./ui/field-trigger";
 export { FileDrop, fileDropVariants } from "./ui/file-drop";
 export { FindWidget } from "./ui/find-widget";
 export type { FindWidgetProps, FindOptions } from "./ui/find-widget";
@@ -61,7 +63,7 @@ export { MultiSelect } from "./ui/multi-select";
 export type { MultiSelectProps, MultiSelectOption } from "./ui/multi-select";
 export { RadioGroup, RadioGroupItem, radioGroupItemVariants } from "./ui/radio-group";
 export type { RadioGroupProps, RadioGroupItemProps } from "./ui/radio-group";
-export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "./ui/select";
+export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue, SelectGroup, SelectLabel, SelectSeparator } from "./ui/select";
 export type { SelectProps, SelectTriggerProps, SelectContentProps, SelectItemProps } from "./ui/select";
 export { RangeSlider, rangeSliderVariants } from "./ui/range-slider";
 export type { RangeSliderProps, RangeSliderOverlay } from "./ui/range-slider";

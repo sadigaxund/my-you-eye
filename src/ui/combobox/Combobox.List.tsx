@@ -1,4 +1,5 @@
-import { cn } from "../../lib/cn";
+import { Fragment } from "react";
+import { MENU_LABEL, MENU_SEPARATOR } from "../dropdown-menu/DropdownMenu.styles";
 import { OptionRow, ToggleRow } from "./Combobox.Item";
 import type { NavItem, Section } from "./Combobox.model";
 
@@ -7,27 +8,28 @@ interface ListProps {
   sections: Section[];
   selected: string;
   activeKey: string | undefined;
+  /** Key of the option whose action is the active descendant, if any. */
+  actionKey: string | undefined;
   emptyText: string;
   onActivate: (key: string) => void;
   onPick: (nav: NavItem) => void;
 }
 
 /** Listbox body: sections as role=group, option rows, deliberate zero state. */
-export function ComboboxList({ id, sections, selected, activeKey, emptyText, onActivate, onPick }: ListProps) {
+export function ComboboxList({ id, sections, selected, activeKey, actionKey, emptyText, onActivate, onPick }: ListProps) {
   if (sections.length === 0) {
     return <p role="status" className="px-compact-x py-panel text-center text-sm text-muted">{emptyText}</p>;
   }
+  // One list: if any option has an action, every row reserves its slot so the check column stays put.
+  const reserveAction = sections.some((s) => s.options.some((o) => o.option.action));
   return (
     <div role="listbox" id={id} className="flex flex-col p-1">
       {sections.map((s) => {
         const labelId = `${id}-g${s.group}`;
         return (
-          <div
-            key={s.group}
-            role="group"
-            aria-labelledby={s.label ? labelId : undefined}
-            className={cn(s.rule && "mt-1 border-t border-border-subtle pt-1")}
-          >
+          <Fragment key={s.group}>
+          {s.rule && <div aria-hidden className={MENU_SEPARATOR} />}
+          <div role="group" aria-labelledby={s.label ? labelId : undefined}>
             {s.toggle ? (
               <ToggleRow
                 nav={s.toggle.nav}
@@ -41,7 +43,7 @@ export function ComboboxList({ id, sections, selected, activeKey, emptyText, onA
               />
             ) : (
               s.label && (
-                <div id={labelId} title={s.label} className="truncate px-compact-x pb-1 pt-1.5 text-xs text-muted">
+                <div id={labelId} title={s.label} className={`truncate ${MENU_LABEL}`}>
                   {s.label}
                 </div>
               )
@@ -53,11 +55,15 @@ export function ComboboxList({ id, sections, selected, activeKey, emptyText, onA
                 label={option.label}
                 selected={option.value === selected}
                 active={activeKey === nav.key}
+                action={option.action}
+                actionActive={actionKey === nav.key}
+                reserveAction={reserveAction}
                 onActivate={() => onActivate(nav.key)}
                 onPick={() => onPick(nav)}
               />
             ))}
           </div>
+          </Fragment>
         );
       })}
     </div>

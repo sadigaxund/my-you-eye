@@ -17,7 +17,7 @@ import {
 } from "@radix-ui/react-dropdown-menu";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
-import { MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "./DropdownMenu.styles";
+import { MENU_LABEL, MENU_MARK_SLOT, MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "./DropdownMenu.styles";
 
 // DropdownMenuContent forwards every Radix Content prop — including
 // onCloseAutoFocus (#23). Radix's default close behavior refocuses the
@@ -65,12 +65,35 @@ export interface DropdownMenuItemProps extends React.ComponentPropsWithoutRef<ty
   destructive?: boolean;
   /** Content pushed to the end of the row (shortcut, direction arrow). */
   trailing?: ReactNode;
+  /** Leading slot sized for a 32px tile (icon tile, avatar, device glyph). With a description too, the row is 48px tall. */
+  media?: ReactNode;
+  /** Second line under the label (`text-xs text-muted`, truncates). A row with a description is 48px tall. */
+  description?: ReactNode;
+}
+
+// Item that picks a thing (device, account, workspace): [media] label / description [trailing].
+// Both lines truncate (min-w-0 column). Two text lines (20 + 16px) + py-1.5 = 48px; the 32px media fits inside that.
+function RichBody({ media, description, trailing, children }: { media?: ReactNode; description?: ReactNode; trailing?: ReactNode; children?: ReactNode }) {
+  return (
+    <>
+      {media != null && <span className="flex size-8 shrink-0 items-center justify-center">{media}</span>}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate" title={typeof children === "string" ? children : undefined}>{children}</span>
+        {description != null && (
+          <span className="truncate text-xs text-muted" title={typeof description === "string" ? description : undefined}>{description}</span>
+        )}
+      </span>
+      {trailing != null && <span className="ms-auto shrink-0">{trailing}</span>}
+    </>
+  );
 }
 
 const DropdownMenuItem = forwardRef<React.ComponentRef<typeof Item>, DropdownMenuItemProps>(
-  ({ className, destructive, trailing, children, ...props }, ref) => (
+  ({ className, destructive, trailing, media, description, children, ...props }, ref) => (
     <Item ref={ref} className={cn(itemClass(destructive), className)} {...props}>
-      {typeof children === "string" || typeof children === "number" ? (
+      {media != null || description != null ? (
+        <RichBody media={media} description={description} trailing={trailing}>{children}</RichBody>
+      ) : typeof children === "string" || typeof children === "number" ? (
         <ItemBody trailing={trailing}>{children}</ItemBody>
       ) : trailing != null ? (
         <>
@@ -87,7 +110,7 @@ DropdownMenuItem.displayName = "DropdownMenuItem";
 
 // Fixed-width indicator column: keeps its width unchecked so labels align.
 // Trailing 16px mark slot, always reserved (even unchecked) so label width never changes with state.
-const indicatorCol = "flex size-4 shrink-0 items-center justify-center";
+const indicatorCol = MENU_MARK_SLOT;
 
 export interface DropdownMenuCheckboxItemProps extends React.ComponentPropsWithoutRef<typeof CheckboxItem> {
   destructive?: boolean;
@@ -150,7 +173,7 @@ DropdownMenuSeparator.displayName = "DropdownMenuSeparator";
 
 const DropdownMenuLabel = forwardRef<React.ComponentRef<typeof Label>, React.ComponentPropsWithoutRef<typeof Label>>(
   ({ className, ...props }, ref) => (
-    <Label ref={ref} className={cn("px-3 py-1.5 text-xs font-semibold text-muted", className)} {...props} />
+    <Label ref={ref} className={cn(MENU_LABEL, className)} {...props} />
   ),
 );
 DropdownMenuLabel.displayName = "DropdownMenuLabel";
