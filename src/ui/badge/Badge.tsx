@@ -26,7 +26,7 @@ const badgeVariants = cva(
   // `text-overflow` doesn't render on an inline-flex box, and
   // `whitespace-nowrap` would change today's wrapping behaviour for
   // multi-word labels.
-  "inline-flex items-center w-max max-w-full overflow-hidden wrap-anywhere text-xs font-medium",
+  "inline-flex items-center w-max max-w-full overflow-hidden wrap-anywhere font-medium",
   {
     variants: {
       variant: {
@@ -44,12 +44,20 @@ const badgeVariants = cva(
       // controls (TagInput size="sm"); its tighter padding comes from
       // --density-chip-sm-* so a 20px icon button still fits inside.
       size: {
-        md: "rounded-ui-sm px-2.5 py-[var(--density-chip-py)] min-h-[var(--density-chip-min-h)]",
-        sm: "rounded-ui-sm px-2 py-[var(--density-chip-sm-py)] min-h-[var(--density-chip-sm-min-h)]",
+        md: "rounded-ui-sm text-xs px-2.5 py-[var(--density-chip-py)] min-h-[var(--density-chip-min-h)]",
+        sm: "rounded-ui-sm text-xs px-2 py-[var(--density-chip-sm-py)] min-h-[var(--density-chip-sm-min-h)]",
         // Control height (#130): 32px like Button size="sm" (h-8, px-3, text-xs medium), so a
         // chip row mirrors a row of sm Buttons. The height is fixed, so the label truncates
         // (see labelClass) instead of wrapping.
-        control: "h-8 rounded-ui px-3",
+        // Control height (#130): 32px like Button size="sm" (h-8, px-3, text-xs medium), so a
+        // chip row mirrors a row of sm Buttons. The height is fixed, so the label truncates
+        // (see labelClass) instead of wrapping.
+        control: "h-8 rounded-ui px-3 text-xs",
+        // Corner count (#134): 16px pill for the corner of a 32px control (place it with
+        // `absolute -end-2 -top-2`). The 2px ring in the opaque surface colour separates it
+        // from the control and stays solid on translucent themes; digits are cap-centred (the
+        // numeric no-lift rule in labelClass).
+        count: "h-4 min-w-4 justify-center rounded-full px-1 text-2xs font-bold tabular-nums ring-2 ring-surface-opaque",
       },
     },
     compoundVariants: [

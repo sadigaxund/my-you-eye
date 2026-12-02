@@ -319,6 +319,10 @@
   --font-jetbrains-nerd: "JetBrainsMono NF", "JetBrains Mono", monospace;
   --font-comic: "Comic Sans MS", "Chalkboard SE", "Patrick Hand", "Marker Felt", cursive, sans-serif;
   --font-plus-jakarta: "Plus Jakarta Sans", "system-ui", sans-serif;
+  /* Corner count Badge (#134): 10px digits, below text-xs. Named 2xs so tailwind-merge
+     reads `text-2xs` as a font size (like xs/sm) and not as a colour. */
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 1;
   --text-xs: 0.75rem;
   /* CodeBlock text size (#54). A callers-overridable hook: set
      `--code-block-font-size` on the block or any ancestor to resize the code
