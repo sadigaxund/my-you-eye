@@ -1,4 +1,5 @@
 import type { ShowcaseEntry } from "../../../showcase/types";
+import { Progress } from "../../progress";
 import { StatGrid } from ".";
 import type { StatGridItem } from ".";
 
@@ -13,6 +14,13 @@ const withSparklines: StatGridItem[] = [
   { label: "Requests/min", value: "1,204", delta: { value: 3.2 }, sparkline: { data: [30, 34, 32, 38, 40, 44, 48], area: true } },
   { label: "Error rate", value: "0.4%", delta: { value: 0.1 }, sparkline: { data: [2, 1.5, 1.8, 1.2, 0.8, 0.6, 0.4] } },
   { label: "P95 latency", value: "220ms", delta: { value: -8.6 }, sparkline: { data: [280, 270, 260, 250, 235, 225, 220] } },
+];
+
+const withFooter: StatGridItem[] = [
+  { label: "On disk", value: "38.6 GB", detail: <>of <b>50 GB</b> budget</>, footer: <Progress size="xs" value={77} label="Disk share" /> },
+  { label: "Tracks", value: "812", detail: <>Best month: <b>96</b></> },
+  { label: "Streak", value: "14 days", delta: { value: 2, label: "vs last week" } },
+  { label: "Plays", value: "1,204", detail: <><b>136</b> of 174 plays</> },
 ];
 
 const inverted: StatGridItem[] = [
@@ -42,6 +50,15 @@ const entry: ShowcaseEntry = {
       render: () => (
         <div className="w-full max-w-3xl mx-auto">
           <StatGrid items={kpis} columns={4} />
+        </div>
+      ),
+    },
+    {
+      name: "Detail and footer",
+      description: "One card with a footer: every card stretches to the row height and values stay on one line.",
+      render: () => (
+        <div className="w-full max-w-3xl mx-auto">
+          <StatGrid items={withFooter} columns={4} />
         </div>
       ),
     },

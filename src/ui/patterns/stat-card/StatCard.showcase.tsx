@@ -1,5 +1,8 @@
 import type { ShowcaseEntry } from "../../../showcase/types";
+import { Progress } from "../../progress";
 import { StatCard } from ".";
+
+const LONG = "x".repeat(220);
 
 const entry: ShowcaseEntry = {
   title: "StatCard",
@@ -34,6 +37,38 @@ const entry: ShowcaseEntry = {
           <StatCard label="Latency (ms)" value="182" delta={{ value: -14.2, label: "vs last week" }} />
           <StatCard label="Error rate" value="0.4%" delta={{ value: 0.3, label: "vs last week" }} />
           <StatCard label="Churn" value="2.1%" delta={{ value: 0, label: "unchanged" }} />
+        </div>
+      ),
+    },
+    {
+      name: "Detail line",
+      description: "A neutral third line, same rhythm as delta; <b> reads in the foreground colour; follows align.",
+      render: () => (
+        <div className="flex flex-col gap-4 w-full max-w-xs mx-auto">
+          <StatCard label="Streak" value="14 days" detail={<>Best: <b>31 days</b></>} />
+          <StatCard label="Library" value="136" delta={{ value: 4.2, label: "this week" }} detail={<>of <b>412</b> in the library</>} />
+          <StatCard align="center" label="Listening" value="8 min" detail={<>Average <b>8 min</b></>} />
+          <StatCard align="end" label="Plays" value="136" detail={<><b>136</b> of 174 plays</>} />
+        </div>
+      ),
+    },
+    {
+      name: "Footer",
+      description: "The footer is pinned to the card's bottom edge; footers of cards in a StatGrid row share it.",
+      render: () => (
+        <div className="grid w-full max-w-xl mx-auto grid-cols-2 gap-4">
+          <StatCard label="On disk" value="38.6 GB" detail="FLAC, MP3 and AAC" footer={<Progress size="xs" value={64} label="Disk share" />} />
+          <StatCard label="Cache hit rate" value="78%" delta={{ value: 2.1, label: "vs last week" }} footer={<Progress size="xs" value={78} variant="success" label="Cache hit rate" />} />
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      render: () => (
+        <div className="flex w-80 flex-col gap-4 mx-auto">
+          <StatCard label={LONG} value="14 days" detail={LONG} footer={<Progress size="xs" value={40} label="Share" />} />
+          <StatCard align="center" label="Streak" value="14 days" detail={<>Best: <b>{LONG}</b></>} />
+          <StatCard label="Empty detail" value="0" detail="" />
         </div>
       ),
     },
