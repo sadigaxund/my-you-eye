@@ -36,6 +36,24 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Ghost danger",
+      description: "variant=\"ghost-danger\": red text, transparent at rest, danger-tinted on hover. For a destructive action that must not outweigh Save.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button variant="ghost-danger">Remove</Button>
+          <Button variant="ghost-danger" size="sm">Delete</Button>
+          <Button variant="ghost-danger" size="icon-sm" aria-label="Delete">
+            <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg>
+          </Button>
+          <Button variant="ghost-danger" disabled>Disabled</Button>
+          <span className="mx-2 h-6 w-px bg-border" aria-hidden="true" />
+          <Button variant="ghost-danger" size="sm">Remove</Button>
+          <Button variant="ghost" size="sm">Cancel</Button>
+          <Button size="sm">Save</Button>
+        </div>
+      ),
+    },
+    {
       name: "Sizes",
       render: () => (
         <div className="flex items-center justify-center gap-3">

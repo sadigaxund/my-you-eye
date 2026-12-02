@@ -17,6 +17,7 @@
   --color-fg-soft: color-mix(in oklab, var(--color-fg) 10%, transparent);
   --color-danger: oklch(0.55 0.22 25);
   --color-danger-fg: oklch(1 0 0);
+  --color-danger-text: oklch(0.55 0.22 25);
   --color-success: oklch(0.5 0.16 150);
   --color-success-fg: oklch(1 0 0);
   --color-warning: oklch(0.7 0.18 80);

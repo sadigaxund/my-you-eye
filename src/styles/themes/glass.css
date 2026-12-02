@@ -74,6 +74,7 @@ html[data-theme="glass"]::before {
      --color-surface-*, never on state colors; see AGENTS.md §7) */
   --color-danger: oklch(0.50 0.22 25);
   --color-danger-fg: oklch(0.98 0 0);
+  --color-danger-text: oklch(0.50 0.22 25);
   --color-success: oklch(0.42 0.15 150);
   --color-success-fg: oklch(0.98 0 0);
   --color-warning: oklch(0.75 0.18 75);
@@ -156,6 +157,7 @@ html[data-theme="glass"]::before {
   /* Colors - Semantic states (opaque) */
   --color-danger: oklch(0.50 0.22 25);
   --color-danger-fg: oklch(0.98 0 0);
+  --color-danger-text: oklch(0.72 0.19 25);
   --color-success: oklch(0.42 0.15 150);
   --color-success-fg: oklch(0.98 0 0);
   --color-warning: oklch(0.78 0.20 75);

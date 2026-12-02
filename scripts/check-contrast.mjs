@@ -161,6 +161,9 @@ const PAIRS = [
   // translucent, and contrast on a translucent color is undefined.
   ["fg", "surface-opaque"],
   ["muted", "surface-opaque"],
+  // Quiet destructive ghost (#140): danger-coloured text/icon sits on the page and on panels.
+  ["danger-text", "bg"],
+  ["danger-text", "surface-opaque"],
 ];
 
 // Base tokens.css may define a color as a var() alias of another token

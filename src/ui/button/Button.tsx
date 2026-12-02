@@ -22,6 +22,9 @@ const buttonVariants = cva(
         ghost: "text-fg hover:bg-secondary hover:backdrop-blur-ui data-[pressed]:backdrop-blur-ui",
         // Ghost with a quieter hover/focus tint: fg at ~10% (--color-fg-soft).
         "ghost-soft": "text-fg hover:bg-fg-soft focus-visible:bg-fg-soft hover:backdrop-blur-ui focus-visible:backdrop-blur-ui data-[pressed]:backdrop-blur-ui",
+        // Quiet destructive (#140): red text/icon, transparent at rest, danger-tinted hover.
+        // --color-danger-text is a text-legible red per theme (the fill red fails AA on dark).
+        "ghost-danger": "text-danger-text hover:bg-danger/15 hover:backdrop-blur-ui data-[pressed]:backdrop-blur-ui",
         danger: "backdrop-blur-ui bg-danger text-danger-fg hover:bg-danger/90",
       },
       // Text tiers: compact 24px, sm 32px, md 40px, lg 48px.
