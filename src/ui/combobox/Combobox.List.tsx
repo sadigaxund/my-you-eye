@@ -20,6 +20,8 @@ export function ComboboxList({ id, sections, selected, activeKey, actionKey, emp
   if (sections.length === 0) {
     return <p role="status" className="px-compact-x py-panel text-center text-sm text-muted">{emptyText}</p>;
   }
+  // One list: if any option has an action, every row reserves its slot so the check column stays put.
+  const reserveAction = sections.some((s) => s.options.some((o) => o.option.action));
   return (
     <div role="listbox" id={id} className="flex flex-col p-1">
       {sections.map((s) => {
@@ -55,6 +57,7 @@ export function ComboboxList({ id, sections, selected, activeKey, actionKey, emp
                 active={activeKey === nav.key}
                 action={option.action}
                 actionActive={actionKey === nav.key}
+                reserveAction={reserveAction}
                 onActivate={() => onActivate(nav.key)}
                 onPick={() => onPick(nav)}
               />

@@ -23,9 +23,10 @@ export function OptionRow({
   active,
   action,
   actionActive,
+  reserveAction,
   onActivate,
   onPick,
-}: RowProps & { label: string; selected: boolean; action?: ComboboxOptionAction; actionActive: boolean }) {
+}: RowProps & { label: string; selected: boolean; action?: ComboboxOptionAction; actionActive: boolean; reserveAction: boolean }) {
   const row = (
     <button
       id={nav.id}
@@ -34,7 +35,7 @@ export function OptionRow({
       aria-selected={selected}
       tabIndex={-1}
       title={label}
-      className={cn(rowClass, active && !actionActive && activeClass, action && "pe-10")}
+      className={cn(rowClass, active && !actionActive && activeClass, reserveAction && "pe-10")}
       onMouseMove={onActivate}
       onClick={onPick}
     >
