@@ -47,6 +47,11 @@ export interface MediaRowProps
     Pick<VariantProps<typeof mediaRowVariants>, "size"> {
   title: string;
   subtitle?: string;
+  /**
+   * Inline mark before the subtitle text (a status ring, an "explicit" glyph, a verified badge),
+   * vertically centred on it. It never shrinks or truncates; only the subtitle text does.
+   */
+  subtitleLeading?: ReactNode;
   cover?: string | null;
   /** Shown when there is no cover or it fails to load. Default: a music note. */
   fallbackIcon?: ReactNode;
@@ -72,7 +77,7 @@ export interface MediaRowProps
 
 const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
   (
-    { title, subtitle, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", onSelect, hint, className, ...props },
+    { title, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", onSelect, hint, className, ...props },
     ref,
   ) => {
     const coverSize = size === "sm" ? "size-9" : "size-12";
@@ -106,7 +111,14 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
         {/* Text strategy: truncate (+ title with the full string). */}
         <span className="flex min-w-0 flex-1 flex-col text-start">
           <span className="truncate text-sm font-medium text-fg" title={title}>{title}</span>
-          {subtitle && <span className="truncate text-xs text-muted" title={subtitle}>{subtitle}</span>}
+          {subtitleLeading != null ? (
+            <span className="flex min-w-0 items-center gap-1 text-xs text-muted">
+              <span className="inline-flex shrink-0 items-center">{subtitleLeading}</span>
+              {subtitle && <span className="min-w-0 truncate" title={subtitle}>{subtitle}</span>}
+            </span>
+          ) : (
+            subtitle && <span className="truncate text-xs text-muted" title={subtitle}>{subtitle}</span>
+          )}
         </span>
         {meta != null && <span className="shrink-0 text-xs tabular-nums text-muted">{meta}</span>}
       </>
