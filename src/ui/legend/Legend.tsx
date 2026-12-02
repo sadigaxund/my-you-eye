@@ -42,7 +42,7 @@ const Legend = forwardRef<HTMLUListElement, LegendProps>(
           <span
             aria-hidden
             className={cn(
-              item.token ? chartBg(item.token) : "border border-border bg-secondary",
+              item.token ? chartBg(item.token) : "border border-muted bg-secondary",
               "shrink-0",
               swatch === "dot" && "size-2 rounded-full",
               swatch === "rect" && "size-2.5 rounded-ui-sm",
