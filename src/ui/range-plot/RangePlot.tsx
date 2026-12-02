@@ -1,9 +1,9 @@
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { formatTickNumber } from "../patterns/chart-frame";
 import type { ChartColorToken } from "../patterns/chart-frame";
-import { buildAxis, DOT_BG, RING_BORDER } from "./range-scale";
+import { buildAxis, DOT_BG, RING_BORDER, thinTicks } from "./range-scale";
 import type { RangeScale } from "./range-scale";
 
 export interface RangePlotRow {
@@ -50,6 +50,19 @@ const RangePlot = forwardRef<HTMLDivElement, RangePlotProps>(
   ({ rows, scale = "linear", domain, ticks, tickFormat = formatTickNumber, showAxis = true, tone = "chart-1", fromLabel, toLabel, label, className, ...props }, ref) => {
     const axis = buildAxis(scale, rows.flatMap((r) => [r.from, r.to]), domain, ticks);
     const keyed = Boolean(fromLabel || toLabel);
+    // Tick labels are thinned to what fits the measured track (large text / narrow screens).
+    const trackRef = useRef<HTMLDivElement>(null);
+    const [track, setTrack] = useState({ width: 0, font: 12 });
+    useEffect(() => {
+      const el = trackRef.current;
+      if (!el) return;
+      const read = (): void => setTrack({ width: el.clientWidth, font: parseFloat(getComputedStyle(el).fontSize) || 12 });
+      read();
+      const ro = new ResizeObserver(read);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }, [rows.length]);
+    const shownTicks = thinTicks(axis.ticks, axis.pos, tickFormat, track.width, track.font);
     if (rows.length === 0) {
       return (
         <div ref={ref} className={cn("text-sm text-muted", className)} {...props}>
@@ -70,7 +83,7 @@ const RangePlot = forwardRef<HTMLDivElement, RangePlotProps>(
               <div key={`${row.label}-${i}`} role="group" aria-label={text} className="col-span-2 grid grid-cols-subgrid items-center gap-y-0.5 @md:col-span-3">
                 <span className="col-start-1 row-start-1 min-w-0 truncate text-sm text-secondary-fg" title={row.label}>{row.label}</span>
                 <div aria-hidden className="relative col-span-2 row-start-2 mx-1.5 h-5 @md:col-span-1 @md:col-start-2 @md:row-start-1 @md:h-7">
-                  {showAxis && axis.ticks.map((t) => (
+                  {showAxis && shownTicks.map((t) => (
                     <span key={t} className="absolute inset-y-0 w-px -translate-x-1/2 bg-border-subtle" style={{ left: `${(axis.pos(t) ?? 0) * 100}%` }} />
                   ))}
                   {lo !== null && hi !== null && (
@@ -89,9 +102,9 @@ const RangePlot = forwardRef<HTMLDivElement, RangePlotProps>(
           })}
           {showAxis && axis.ticks.length > 0 && (
             <div aria-hidden className="col-span-2 @md:col-span-1 @md:col-start-2">
-              <div className="relative mx-1.5 h-4">
-                {axis.ticks.map((t) => (
-                  <span key={t} className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs tabular-nums text-muted" style={{ left: `${(axis.pos(t) ?? 0) * 100}%` }}>
+              <div ref={trackRef} className="relative mx-1.5 h-4 text-xs">
+                {shownTicks.map((t) => (
+                  <span key={t} className="absolute top-0 -translate-x-1/2 whitespace-nowrap tabular-nums text-muted" style={{ left: `${(axis.pos(t) ?? 0) * 100}%` }}>
                     {tickFormat(t)}
                   </span>
                 ))}

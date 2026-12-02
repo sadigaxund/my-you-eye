@@ -1,5 +1,5 @@
 // Pure axis math for RangePlot: domain, 0-1 position and ticks for linear / log scales.
-import { niceTicks } from "../patterns/chart-frame";
+import { measureTextWidth, niceTicks } from "../patterns/chart-frame";
 
 export type RangeScale = "linear" | "log";
 
@@ -61,3 +61,27 @@ export const RING_BORDER = {
   "chart-1": "border-chart-1", "chart-2": "border-chart-2", "chart-3": "border-chart-3", "chart-4": "border-chart-4",
   "chart-5": "border-chart-5", "chart-6": "border-chart-6", "chart-7": "border-chart-7", "chart-8": "border-chart-8",
 } as const;
+
+/** Drops ticks whose labels would touch (greedy from the left; the last tick always survives). */
+export function thinTicks(ticks: number[], pos: (v: number) => number | null, text: (v: number) => string, trackPx: number, fontPx: number): number[] {
+  if (!(trackPx > 0) || ticks.length < 3) return ticks;
+  const font = `${fontPx}px Inter, system-ui, sans-serif`;
+  const box = (t: number): [number, number] => {
+    const w = measureTextWidth(text(t), font);
+    const c = (pos(t) ?? 0) * trackPx;
+    return [c - w / 2, c + w / 2];
+  };
+  const gap = fontPx;
+  const kept: number[] = [];
+  let edge = -Infinity;
+  for (const t of ticks) {
+    const [l, r] = box(t);
+    if (l >= edge + gap) { kept.push(t); edge = r; }
+  }
+  const last = ticks[ticks.length - 1];
+  if (kept[kept.length - 1] !== last) {
+    while (kept.length > 1 && box(kept[kept.length - 1])[1] + gap > box(last)[0]) kept.pop();
+    kept.push(last);
+  }
+  return kept;
+}
