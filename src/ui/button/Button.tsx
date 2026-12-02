@@ -84,8 +84,9 @@ export interface ButtonProps
   /**
    * Where the leading `icon` goes. "inline" (default): icon and label are centred together.
    * "edge": the icon is pinned to the start padding edge and the label is centred on the
-   * whole button, so equal-width buttons share one label centre line. The label reserves the
-   * icon's width + gap on BOTH sides (long labels truncate, never run under the icon). Sized
+   * whole button, so equal-width buttons share one label centre line. The label stays
+   * centred while it fits, then slides toward the free side, and only then truncates (it never
+   * runs under the icon); only the icon side reserves room. Sized
    * from `--button-icon`; an icon with its own size class wider than that is not accounted for.
    */
   iconPlacement?: "inline" | "edge";
@@ -145,13 +146,15 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           {icon != null && iconPlacement === "edge" ? (
             <>
               <span className={cn("absolute inset-y-0 flex items-center", EDGE_INSET[size ?? "md"] ?? "start-4")}>{icon}</span>
-              {/* Label: symmetric reserve (icon width + gap) on both sides keeps it centred on the
-                  whole button; truncate (+ title for plain text) when it can't fit. */}
-              <span
-                className="min-w-0 truncate px-[calc(var(--button-icon,var(--icon-size-md))+var(--spacing-inline))]"
-                title={typeof children === "string" ? children : undefined}
-              >
-                {children}
+              {/* Label slot (#132): a 3-track grid [>= icon reserve | label | rest]. The label is
+                  centred on the whole button while there is room; past that it slides toward the
+                  free end, and only then truncates. The empty end spacer restores the old
+                  symmetric intrinsic width for auto-width buttons without reserving any room. */}
+              <span className="grid min-w-0 flex-1 grid-cols-[minmax(var(--edge),1fr)_minmax(0,max-content)_minmax(0,1fr)] [--edge:calc(var(--button-icon,var(--icon-size-md))+var(--spacing-inline))]">
+                <span className="col-start-2 min-w-0 truncate" title={typeof children === "string" ? children : undefined}>
+                  {children}
+                </span>
+                <span aria-hidden="true" className="col-start-3 w-[var(--edge)]" />
               </span>
             </>
           ) : (

@@ -61,6 +61,18 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Edge icon, tight widths",
+      description: "The label stays centred on the button while it fits, slides toward the free side next, and truncates last.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button data-edge="back" className="w-28" variant="secondary" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M10 6H2.5M5.5 2.5L2 6l3.5 3.5" /></svg>} iconPlacement="edge">Back</Button>
+          <Button data-edge="date" className="w-[170px]" variant="secondary" size="sm" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" /></svg>} iconPlacement="edge">Date Added</Button>
+          <Button data-edge="slide" className="w-32" variant="secondary" size="sm" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" /></svg>} iconPlacement="edge">Date Added</Button>
+          <Button data-edge="trunc" className="w-28" variant="secondary" size="sm" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" /></svg>} iconPlacement="edge">Date Added</Button>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "Edge-icon labels truncate (never under the icon) at w-80; a 220-character token; loading keeps the layout.",
       render: () => (
