@@ -54,6 +54,24 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Dashed",
+      description: "variant=\"dashed\": an empty list slot for \"add another\" rows; same height as secondary, usable full width.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-3">
+          <Button data-dashed="secondary" variant="secondary" className="w-full">Existing server</Button>
+          <Button data-dashed="dashed" variant="dashed" className="w-full">
+            <svg viewBox="0 0 12 12" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M6 2v8M2 6h8" /></svg>
+            Add Server
+          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="dashed" size="sm" className="whitespace-nowrap">New playlist</Button>
+            <Button variant="dashed" size="compact" className="whitespace-nowrap">Add field</Button>
+            <Button variant="dashed" size="lg" className="whitespace-nowrap">Add account</Button>
+          </div>
+        </div>
+      ),
+    },
+    {
       name: "Sizes",
       render: () => (
         <div className="flex items-center justify-center gap-3">

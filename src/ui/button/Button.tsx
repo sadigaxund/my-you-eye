@@ -25,6 +25,9 @@ const buttonVariants = cva(
         // Quiet destructive (#140): red text/icon, transparent at rest, danger-tinted hover.
         // --color-danger-text is a text-legible red per theme (the fill red fails AA on dark).
         "ghost-danger": "text-danger-text hover:bg-danger/15 hover:backdrop-blur-ui data-[pressed]:backdrop-blur-ui",
+        // "Add another" slot (#141): dashed edge, muted text, secondary fill on hover. The border
+        // sits inside the fixed h-* of the size tier, so heights match every other variant.
+        dashed: "border border-dashed border-border text-muted hover:bg-secondary hover:text-secondary-fg hover:backdrop-blur-ui data-[pressed]:backdrop-blur-ui",
         danger: "backdrop-blur-ui bg-danger text-danger-fg hover:bg-danger/90",
       },
       // Text tiers: compact 24px, sm 32px, md 40px, lg 48px.
