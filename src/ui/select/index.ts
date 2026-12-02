@@ -1,2 +1,2 @@
-export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "./Select";
+export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue, SelectGroup, SelectLabel, SelectSeparator } from "./Select";
 export type { SelectProps, SelectTriggerProps, SelectContentProps, SelectItemProps } from "./Select";

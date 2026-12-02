@@ -5,9 +5,9 @@ import { Input } from "../input";
 import { cn } from "../../lib/cn";
 import { ComboboxList } from "./Combobox.List";
 import { buildSections, optionKey, toggleKey } from "./Combobox.model";
-import type { ComboboxGroup, ComboboxOption, NavItem } from "./Combobox.model";
+import type { ComboboxGroup, ComboboxOption, ComboboxOptionAction, NavItem } from "./Combobox.model";
 
-export type { ComboboxGroup, ComboboxOption } from "./Combobox.model";
+export type { ComboboxGroup, ComboboxOption, ComboboxOptionAction } from "./Combobox.model";
 
 export interface ComboboxProps {
   /** Flat option list. Ignored when `groups` is given. */
@@ -48,6 +48,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   const [query, setQuery] = useState("");
   const [activeKey, setActiveKey] = useState<string | undefined>();
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
+  // Key of the option whose action button is the active descendant (null = the option itself).
+  const [actionKey, setActionKey] = useState<string | undefined>();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
@@ -64,6 +66,12 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   );
   // With nothing explicitly active (fresh open, or just typed) the first stop is.
   const activeNav = nav.find((n) => n.key === activeKey) ?? nav[0];
+  const actionOf = (n: NavItem | undefined): ComboboxOptionAction | undefined =>
+    n?.kind === "option" ? allGroups[n.group]?.options.find((o) => o.value === n.value)?.action : undefined;
+  const activeAction = actionOf(activeNav);
+  const onAction = activeAction && actionKey === activeNav?.key;
+  // Any other way of moving the highlight leaves the action.
+  const activate = (key: string | undefined) => { setActiveKey(key); setActionKey(undefined); };
   const selectedLabel = allGroups.flatMap((g) => g.options).find((o) => o.value === selected)?.label ?? "";
 
   useEffect(() => {
@@ -73,6 +81,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
 
   const changeOpen = (next: boolean) => {
     setOpen(next);
+    setActionKey(undefined);
     if (next) {
       const gi = allGroups.findIndex((g) => g.options.some((o) => o.value === selected));
       setActiveKey(gi >= 0 ? optionKey(gi, selected) : undefined);
@@ -96,7 +105,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   };
 
   const move = (to: number) => {
-    if (nav.length > 0) setActiveKey(nav[(to + nav.length) % nav.length].key);
+    if (nav.length > 0) activate(nav[(to + nav.length) % nav.length].key);
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -111,10 +120,18 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
       case "ArrowUp": e.preventDefault(); move(idx - 1); break;
       case "Home": e.preventDefault(); move(0); break;
       case "End": e.preventDefault(); move(nav.length - 1); break;
-      case "ArrowRight":
+      case "ArrowRight": {
+        const input = e.currentTarget as HTMLInputElement;
+        if (activeAction && !onAction && input.selectionStart === input.value.length) {
+          e.preventDefault();
+          setActionKey(activeNav!.key);
+          break;
+        }
         if (browsing && onToggle && !groupOpen) { e.preventDefault(); setGroupOpen(activeNav!.group, true); }
         break;
+      }
       case "ArrowLeft":
+        if (onAction) { e.preventDefault(); setActionKey(undefined); break; }
         if (browsing && group?.collapsible && groupOpen) { e.preventDefault(); setGroupOpen(activeNav!.group, false); }
         break;
       case " ":
@@ -123,7 +140,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
       case "Enter":
         if (!activeNav) return;
         e.preventDefault();
-        pick(activeNav);
+        if (onAction) activeAction.onAction();
+        else pick(activeNav);
         break;
       case "Escape": e.preventDefault(); changeOpen(false); break;
       default: break;
@@ -177,7 +195,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
           <Input
             ref={inputRef}
             value={query}
-            onChange={(e) => { setQuery(e.target.value); setActiveKey(undefined); }}
+            onChange={(e) => { setQuery(e.target.value); activate(undefined); }}
             onKeyDown={onKeyDown}
             placeholder={searchPlaceholder ?? placeholder}
             variant="bare"
@@ -187,7 +205,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
             aria-expanded
             aria-autocomplete="list"
             aria-controls={listId}
-            aria-activedescendant={activeNav?.id}
+            aria-activedescendant={onAction ? `${activeNav!.id}-action` : activeNav?.id}
           />
         </div>
         <div ref={listRef} className="max-h-picker-list overflow-auto rounded-b-[inherit]">
@@ -196,8 +214,9 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
             sections={sections}
             selected={selected}
             activeKey={activeNav?.key}
+            actionKey={onAction ? activeNav?.key : undefined}
             emptyText={emptyText}
-            onActivate={setActiveKey}
+            onActivate={activate}
             onPick={pick}
           />
         </div>

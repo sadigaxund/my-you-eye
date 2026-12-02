@@ -11,10 +11,13 @@ import {
   Item,
   ItemText,
   ItemIndicator,
+  Group,
+  Label,
+  Separator,
 } from "@radix-ui/react-select";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
-import { MENU_MARK_SLOT, menuItemClass } from "../dropdown-menu/DropdownMenu.styles";
+import { MENU_LABEL, MENU_MARK_SLOT, MENU_SEPARATOR, menuItemClass } from "../dropdown-menu/DropdownMenu.styles";
 
 // Radix treats "" as "no value" (SelectValue shows the placeholder). To let an
 // "Off" item carry the empty string, "" is swapped for a private sentinel on
@@ -46,7 +49,8 @@ function Select({ value, defaultValue, onValueChange, ...props }: SelectProps) {
   );
 }
 
-const triggerVariants = cva(
+/** The closed field look; `FieldTrigger` reuses it so a custom picker matches a Select pixel for pixel. */
+export const triggerVariants = cva(
   "flex w-full items-center justify-between rounded-ui border bg-bg px-3 py-2 text-sm ring-offset-bg placeholder:text-muted focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted",
   {
     variants: {
@@ -210,4 +214,16 @@ const SelectItem = forwardRef<React.ComponentRef<typeof Item>, SelectItemProps>(
 );
 SelectItem.displayName = "SelectItem";
 
-export { Select, SelectTrigger, SelectContent, SelectItem, Value as SelectValue };
+// Group heading + divider: the menus' own label and separator styles. The separator's -mx-1 is
+// harmless here (the viewport has no horizontal padding) and keeps one class string for every list.
+const SelectLabel = forwardRef<React.ComponentRef<typeof Label>, React.ComponentPropsWithoutRef<typeof Label>>(
+  ({ className, ...props }, ref) => <Label ref={ref} className={cn("truncate", MENU_LABEL, className)} {...props} />,
+);
+SelectLabel.displayName = "SelectLabel";
+
+const SelectSeparator = forwardRef<React.ComponentRef<typeof Separator>, React.ComponentPropsWithoutRef<typeof Separator>>(
+  ({ className, ...props }, ref) => <Separator ref={ref} className={cn(MENU_SEPARATOR, className)} {...props} />,
+);
+SelectSeparator.displayName = "SelectSeparator";
+
+export { Select, SelectTrigger, SelectContent, SelectItem, Value as SelectValue, Group as SelectGroup, SelectLabel, SelectSeparator };

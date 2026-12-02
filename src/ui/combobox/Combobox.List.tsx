@@ -8,13 +8,15 @@ interface ListProps {
   sections: Section[];
   selected: string;
   activeKey: string | undefined;
+  /** Key of the option whose action is the active descendant, if any. */
+  actionKey: string | undefined;
   emptyText: string;
   onActivate: (key: string) => void;
   onPick: (nav: NavItem) => void;
 }
 
 /** Listbox body: sections as role=group, option rows, deliberate zero state. */
-export function ComboboxList({ id, sections, selected, activeKey, emptyText, onActivate, onPick }: ListProps) {
+export function ComboboxList({ id, sections, selected, activeKey, actionKey, emptyText, onActivate, onPick }: ListProps) {
   if (sections.length === 0) {
     return <p role="status" className="px-compact-x py-panel text-center text-sm text-muted">{emptyText}</p>;
   }
@@ -51,6 +53,8 @@ export function ComboboxList({ id, sections, selected, activeKey, emptyText, onA
                 label={option.label}
                 selected={option.value === selected}
                 active={activeKey === nav.key}
+                action={option.action}
+                actionActive={actionKey === nav.key}
                 onActivate={() => onActivate(nav.key)}
                 onPick={() => onPick(nav)}
               />

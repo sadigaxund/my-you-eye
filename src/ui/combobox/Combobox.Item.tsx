@@ -1,6 +1,7 @@
 import { cn } from "../../lib/cn";
 import { MENU_MARK_SLOT, MENU_ROW_ACTIVE, menuItemClass } from "../dropdown-menu/DropdownMenu.styles";
-import type { NavItem } from "./Combobox.model";
+import type { ReactNode } from "react";
+import type { NavItem, ComboboxOptionAction } from "./Combobox.model";
 
 interface RowProps {
   nav: NavItem;
@@ -20,10 +21,12 @@ export function OptionRow({
   label,
   selected,
   active,
+  action,
+  actionActive,
   onActivate,
   onPick,
-}: RowProps & { label: string; selected: boolean }) {
-  return (
+}: RowProps & { label: string; selected: boolean; action?: ComboboxOptionAction; actionActive: boolean }) {
+  const row = (
     <button
       id={nav.id}
       type="button"
@@ -31,7 +34,7 @@ export function OptionRow({
       aria-selected={selected}
       tabIndex={-1}
       title={label}
-      className={cn(rowClass, active && activeClass)}
+      className={cn(rowClass, active && !actionActive && activeClass, action && "pe-10")}
       onMouseMove={onActivate}
       onClick={onPick}
     >
@@ -45,6 +48,38 @@ export function OptionRow({
           </svg>
         )}
       </span>
+    </button>
+  );
+  if (!action) return row;
+  // Wrapper (relative) holds the option and its action side by side. The action is an aria-activedescendant
+  // target like the options (focus stays in the search field), so it is reachable by keyboard and announced.
+  return (
+    <div className={cn("group/opt relative rounded-ui-sm", active && activeClass)} data-active={active ? "" : undefined}>
+      {row}
+      <ActionButton id={`${nav.id}-action`} label={label} action={action} active={actionActive} />
+    </div>
+  );
+}
+
+function ActionButton({ id, label, action, active }: { id: string; label: string; action: ComboboxOptionAction; active: boolean }): ReactNode {
+  return (
+    <button
+      id={id}
+      type="button"
+      tabIndex={-1}
+      title={action.label}
+      aria-label={`${action.label}: ${label}`}
+      data-active={active ? "" : undefined}
+      className={cn(
+        "absolute end-1.5 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-ui-sm text-muted outline-none",
+        "opacity-0 group-data-[active]/opt:opacity-100 group-hover/opt:opacity-100 [@media(hover:none)]:opacity-100",
+        "hover:bg-border-subtle hover:text-fg data-[active]:opacity-100 data-[active]:text-fg data-[active]:ring-[length:var(--focus-ring-width)] data-[active]:ring-ring",
+      )}
+      // Keep DOM focus in the search field.
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={action.onAction}
+    >
+      <span aria-hidden className="flex size-4 items-center justify-center">{action.icon}</span>
     </button>
   );
 }

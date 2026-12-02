@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
 import { Button } from "../button";
+import { FieldTrigger } from "../field-trigger";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle } from "../dialog";
 import { Combobox } from ".";
 import type { ComboboxGroup, ComboboxOption } from ".";
@@ -77,6 +78,40 @@ function ComboboxGroupsDemo() {
   );
 }
 
+function PresetsDemo() {
+  const [mine, setMine] = useState<ComboboxOption[]>([
+    { value: "late", label: "Late night" },
+    { value: "podcast", label: "Podcast voice" },
+    { value: "garage", label: "Garage band" },
+  ]);
+  const [value, setValue] = useState("flat");
+  const remove = (v: string) => setMine((m) => m.filter((o) => o.value !== v));
+  const trash = <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="size-4"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.5 8h5l.5-8" /></svg>;
+  const yours: ComboboxOption[] = [
+    { value: "late", label: "Late night", action: { icon: trash, label: "Delete", onAction: () => remove("late") } },
+    { value: "podcast", label: "Podcast voice", action: { icon: trash, label: "Delete", onAction: () => remove("podcast") } },
+    { value: "garage", label: "Garage band", action: { icon: trash, label: "Delete", onAction: () => remove("garage") } },
+  ].filter((o) => mine.some((m) => m.value === o.value));
+  const groups: ComboboxGroup[] = [
+    { label: "Yours", options: yours },
+    { label: "Built-in", options: [{ value: "flat", label: "Flat" }, { value: "bass", label: "Bass boost" }, { value: "vocal", label: "Vocal" }] },
+  ];
+  const label = [...yours, ...groups[1].options].find((o) => o.value === value)?.label;
+  return (
+    <div className="mx-auto flex w-72 flex-col gap-2">
+      <Combobox
+        groups={groups}
+        value={value}
+        onChange={setValue}
+        searchPlaceholder="Find a preset…"
+        trigger={<FieldTrigger size="sm" value={label} placeholder="Choose a preset" aria-label="Equalizer preset" />}
+        popupClassName="w-[var(--radix-popover-trigger-width)]"
+      />
+      <p className="text-xs text-muted">Hover a preset of yours for its delete button, or press ArrowRight on it and Enter.</p>
+    </div>
+  );
+}
+
 const longLabel = "Remastered deluxe anniversary edition with bonus live recordings and previously unreleased studio outtakes";
 const unbroken = "x".repeat(220);
 
@@ -143,6 +178,11 @@ const entry: ShowcaseEntry = {
       description:
         "Eight fixed fields plus a collapsible group of 25 tags, opened from a Button. Search filters every group; arrows, Enter and Escape work throughout.",
       render: () => <ComboboxGroupsDemo />,
+    },
+    {
+      name: "Groups with actions",
+      description: "A per-option action beside the row: deleting does not pick the preset or close the list. FieldTrigger opens it.",
+      render: () => <PresetsDemo />,
     },
     {
       name: "In a Dialog",

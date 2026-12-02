@@ -1,6 +1,25 @@
+import type { ReactNode } from "react";
+
+/** A small icon button beside an option (delete a saved preset, pin, edit...). */
+export interface ComboboxOptionAction {
+  /** Icon only; the button is labelled by `label`. */
+  icon: ReactNode;
+  /** Accessible name ("Delete"); announced with the option's label. Also the hover title. */
+  label: string;
+  /** Runs without selecting the option or closing the list. */
+  onAction: () => void;
+}
+
 export interface ComboboxOption {
   value: string;
   label: string;
+  /**
+   * Per-option action, rendered beside the option (a sibling of the `role="option"` row, never inside
+   * it). Shown on hover and while the row is active; always shown on devices without hover. Keyboard:
+   * with the option active, ArrowRight (at the end of the search text) moves to the action, Enter runs it,
+   * ArrowLeft returns to the option.
+   */
+  action?: ComboboxOptionAction;
 }
 
 export interface ComboboxGroup {

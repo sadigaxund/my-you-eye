@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from ".";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectGroup, SelectLabel, SelectSeparator } from ".";
 
 function EmptyValueDemo() {
   const [value, setValue] = useState("");
@@ -25,6 +25,33 @@ const entry: ShowcaseEntry = {
   title: "Select",
   group: "inputs",
   demos: [
+    {
+      name: "Groups",
+      description: "SelectGroup with a SelectLabel heading, and SelectSeparator between groups; same label and divider as the menus.",
+      render: () => (
+        <div className="mx-auto w-72">
+          <Select defaultValue="flat">
+            <SelectTrigger aria-label="Equalizer preset">
+              <SelectValue placeholder="Choose a preset" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectLabel>Yours</SelectLabel>
+                <SelectItem value="late">Late night</SelectItem>
+                <SelectItem value="podcast">Podcast voice</SelectItem>
+              </SelectGroup>
+              <SelectSeparator />
+              <SelectGroup>
+                <SelectLabel>Built-in</SelectLabel>
+                <SelectItem value="flat">Flat</SelectItem>
+                <SelectItem value="bass">Bass boost</SelectItem>
+                <SelectItem value="vocal">Vocal</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+      ),
+    },
     {
       name: "Empty value (Off)",
       description: 'An item with value="" is selectable, shows its own label and reports "" back.',
