@@ -4845,7 +4845,7 @@
       },
       "demos": [
         "Icon actions",
-        "Text and ghost items",
+        "Text items",
         "On a tinted surface",
         "Stable width",
         "Stress"
@@ -5015,13 +5015,12 @@
         }
       },
       "demos": [
-        "Sizes",
         "Next to a Select",
-        "States",
-        "With Popover",
+        "Sizes and states",
         "Stress"
       ],
-      "description": "A Select trigger's closed look on a plain button, to open Popover or Combobox pickers.",
+      "description": "A closed Select's look on a plain button, for pickers that open a Combobox or Popover instead of a Select list.",
+      "parent": "Select",
       "extends": [
         "Omit<React.ComponentPropsWithoutRef<\"button\">, \"value\">",
         "VariantProps<typeof triggerVariants>"
@@ -5609,6 +5608,7 @@
         "No indicator",
         "Stress"
       ],
+      "parent": "Select",
       "variantDefaults": {
         "size": "md"
       },

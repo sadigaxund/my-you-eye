@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { cn } from "../../lib/cn";
 import { MENU_LABEL, MENU_SEPARATOR } from "../dropdown-menu/DropdownMenu.styles";
 import { OptionRow, ToggleRow } from "./Combobox.Item";
 import type { NavItem, Section } from "./Combobox.model";
@@ -23,12 +24,12 @@ export function ComboboxList({ id, sections, selected, activeKey, actionKey, emp
   // One list: if any option has an action, every row reserves its slot so the check column stays put.
   const reserveAction = sections.some((s) => s.options.some((o) => o.option.action));
   return (
-    <div role="listbox" id={id} className="flex flex-col p-1">
+    <div role="listbox" id={id} className="flex flex-col py-1">
       {sections.map((s) => {
         const labelId = `${id}-g${s.group}`;
         return (
           <Fragment key={s.group}>
-          {s.rule && <div aria-hidden className={MENU_SEPARATOR} />}
+          {s.rule && <div aria-hidden className={cn(MENU_SEPARATOR, "mx-0")} />}
           <div role="group" aria-labelledby={s.label ? labelId : undefined}>
             {s.toggle ? (
               <ToggleRow

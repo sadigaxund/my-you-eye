@@ -24,6 +24,7 @@ function EmptyValueDemo() {
 const entry: ShowcaseEntry = {
   title: "Select",
   group: "inputs",
+  parent: "Select",
   demos: [
     {
       name: "Groups",

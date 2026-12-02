@@ -104,7 +104,7 @@ function PresetsDemo() {
         value={value}
         onChange={setValue}
         searchPlaceholder="Find a preset…"
-        trigger={<FieldTrigger size="sm" value={label} placeholder="Choose a preset" aria-label="Equalizer preset" />}
+        trigger={<FieldTrigger value={label} placeholder="Choose a preset" aria-label="Equalizer preset" />}
         popupClassName="w-[var(--radix-popover-trigger-width)]"
       />
       <p className="text-xs text-muted">Hover a preset of yours for its delete button, or press ArrowRight on it and Enter.</p>

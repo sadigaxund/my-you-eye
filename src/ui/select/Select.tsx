@@ -222,7 +222,7 @@ const SelectLabel = forwardRef<React.ComponentRef<typeof Label>, React.Component
 SelectLabel.displayName = "SelectLabel";
 
 const SelectSeparator = forwardRef<React.ComponentRef<typeof Separator>, React.ComponentPropsWithoutRef<typeof Separator>>(
-  ({ className, ...props }, ref) => <Separator ref={ref} className={cn(MENU_SEPARATOR, className)} {...props} />,
+  ({ className, ...props }, ref) => <Separator ref={ref} className={cn(MENU_SEPARATOR, "mx-0", className)} {...props} />,
 );
 SelectSeparator.displayName = "SelectSeparator";
 

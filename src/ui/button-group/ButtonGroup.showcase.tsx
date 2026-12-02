@@ -59,15 +59,10 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
-      name: "Text and ghost items",
-      description: "Text Buttons join the same way; ghost items stay transparent at rest.",
+      name: "Text items",
+      description: "Text Buttons join the same way. Use one Button variant for every item in a group.",
       render: () => (
-        <div className="flex flex-wrap items-center justify-center gap-6">
-          <ButtonGroup size="sm" aria-label="Text style">
-            <Button variant="ghost" size="sm" pressed onPressedChange={() => {}}>Bold</Button>
-            <Button variant="ghost" size="sm">Italic</Button>
-            <Button variant="ghost" size="sm">Link</Button>
-          </ButtonGroup>
+        <div className="flex justify-center">
           <ButtonGroup size="sm" aria-label="Zoom">
             <Button variant="secondary" size="sm">Zoom out</Button>
             <Button variant="secondary" size="sm">Fit</Button>
@@ -78,7 +73,7 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "On a tinted surface",
-      description: "Ghost items draw no blur at rest, so the group reads cleanly on a tinted or translucent header.",
+      description: "On a coloured or translucent header use ghost items: transparent at rest, so the surface shows through.",
       render: () => (
         <div className="flex items-center justify-center gap-4 rounded-ui bg-primary/15 p-4">
           <ButtonGroup size="sm" aria-label="Header actions">
@@ -86,7 +81,6 @@ const entry: ShowcaseEntry = {
             <Button variant="ghost" size="icon" aria-label="Download"><Download /></Button>
             <Button variant="ghost" size="icon" aria-label="More actions"><More /></Button>
           </ButtonGroup>
-          <Button size="sm">Play</Button>
         </div>
       ),
     },
@@ -105,7 +99,7 @@ const entry: ShowcaseEntry = {
             <Button variant="secondary" size="icon" aria-label="Download"><Download /></Button>
           </ButtonGroup>
           <ButtonGroup size="md" aria-label="Long labels">
-            <Button variant="secondary">Add every selected track to the queue</Button>
+            <Button variant="secondary"><span className="min-w-0 truncate">Add every selected track to the queue</span></Button>
             <Button variant="secondary">Share</Button>
           </ButtonGroup>
           <ButtonGroup size="sm" aria-label="Single item">

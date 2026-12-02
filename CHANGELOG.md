@@ -31,6 +31,8 @@ All notable changes to this project are documented here.
 - Button+Input bundle budget 58 → 60 kB.
 
 ### Fixed
+- **TabsList pills** — trailing content on the active pill (a checked Switch, a primary Badge) is drawn inverted so it no longer melts into the fill.
+- **FieldTrigger** value truncates on one line; its demos moved onto the Select page. **Combobox** list has no side inset and Select/Combobox separators no longer overflow sideways, so a FieldTrigger + Combobox matches a Select exactly.
 - **Button ghost / ghost-soft** no longer blur at rest, so they don't show a dark square on tinted surfaces; they still frost on hover, press and focus (#131).
 
 ## [2026.11.6] - 2026-11-30

@@ -190,8 +190,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
         )}
         onOpenAutoFocus={(e) => { e.preventDefault(); inputRef.current?.focus(); }}
       >
-        {/* px-1 = the list's p-1, so the search icon lines up with the item text below. */}
-        <div className="border-b border-border-subtle px-1">
+        {/* No side inset, like the list below (and Select's viewport): the search icon lines up with the item text. */}
+        <div className="border-b border-border-subtle">
           <Input
             ref={inputRef}
             value={query}

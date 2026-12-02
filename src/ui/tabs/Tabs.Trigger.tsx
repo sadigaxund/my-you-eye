@@ -51,6 +51,15 @@ function revealInList(el: HTMLElement) {
   else if (t.right > l.right) list.scrollLeft += t.right - l.right;
 }
 
+// An active pills tab is filled with --color-primary, so trailing content drawn in primary (a checked
+// Switch, a primary Badge) would melt into it. While the tab is active, the trailing slot swaps the
+// primary pair (and the page background, which Switch's knob uses) so that content reads inverted:
+// white track + primary knob, white badge text. The wrapper captures the outer values first; setting
+// them on the same element would be a custom-property cycle. Token override only, no per-child CSS.
+const PILL_SCOPE = "[--tab-pill-fill:var(--color-primary)] [--tab-pill-on:var(--color-primary-fg)]";
+const PILL_INVERT =
+  "group-has-[[data-state=active]]/tab:[--color-primary:var(--tab-pill-on)] group-has-[[data-state=active]]/tab:[--color-primary-fg:var(--tab-pill-fill)] group-has-[[data-state=active]]/tab:[--color-bg:var(--tab-pill-fill)]";
+
 const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerProps>(
   ({ className, variant: explicitVariant, onFocus, trailing, labelMaxWidth, children, ...props }, ref) => {
     const ctxVariant = useContext(TabsVariantContext);
@@ -117,12 +126,13 @@ const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerPr
     return (
       // relative wrapper = containing block for the trailing slot; no z-index of its own so the
       // filing trigger's stacking order is unchanged. Trailing sits above the trigger (z-30).
-      <span ref={wrapRef} data-tab-wrapper="" className={cn("relative inline-flex", (variant === "filing" || (maxWidth && scrollable)) && "shrink-0")}>
+      <span ref={wrapRef} data-tab-wrapper="" className={cn("group/tab relative inline-flex", (variant === "filing" || (maxWidth && scrollable)) && "shrink-0", variant === "pills" && PILL_SCOPE)}>
         {trigger}
         <span
           ref={trailRef}
           className={cn(
             "absolute inset-y-0 z-30 flex items-center",
+            variant === "pills" && PILL_INVERT,
             // fullWidth: start = centre + (label + gap - trailing) / 2, i.e. just after the label of the centred group.
             fullWidth ? "start-[calc(50%+(var(--tab-label-w,0px)+var(--spacing)*1.5-var(--tab-trailing-w,0px))/2)]" : "end-2",
           )}

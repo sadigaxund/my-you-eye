@@ -30,11 +30,13 @@ const FieldTrigger = forwardRef<HTMLButtonElement, FieldTriggerProps>(
         className={cn("backdrop-blur-ui", triggerVariants({ size, invalid }), className)}
         {...props}
       >
-        {/* Same value slot as SelectTrigger: truncates, full text on hover, chevron stays visible. */}
+        {/* Value slot: one line, truncates with an ellipsis (§3a.1), full text in `title` for a plain
+            string (on hover otherwise); the chevron never shrinks. */}
         <span
-          className="flex min-w-0 flex-1 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full"
+          className="block min-w-0 flex-1 truncate text-start"
+          title={typeof (empty ? placeholder : shown) === "string" ? ((empty ? placeholder : shown) as string) : undefined}
           onMouseEnter={(e) => {
-            e.currentTarget.title = e.currentTarget.textContent ?? "";
+            if (!e.currentTarget.title) e.currentTarget.title = e.currentTarget.textContent ?? "";
           }}
         >
           {empty ? placeholder : shown}

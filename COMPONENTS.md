@@ -1171,11 +1171,11 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 |---|---|---|---|
 | `AutocompleteInput` | `my-you-eye` | — | Basic, Dense row, Inset label, In a Dialog, In a Popover, Stress |
 | `Button` | `my-you-eye` | variant: danger / dashed / ghost / ghost-danger / ghost-soft / **primary** / secondary<br>size: compact / icon / icon-lg / icon-sm / lg / **md** / sm / xs<br>shape: **default** / round | Variants, Ghost danger, Dashed, Sizes, Icon at edge, Edge icon, tight widths, Stress, Icon-only tiers, Round transport, Icon-only (compact), Icon sizing, Touch target, Outline focus, On a tinted surface, Toggle (pressed), Disabled & loading |
-| `ButtonGroup` | `my-you-eye` | size: **md** / sm | Icon actions, Text and ghost items, On a tinted surface, Stable width, Stress |
+| `ButtonGroup` | `my-you-eye` | size: **md** / sm | Icon actions, Text items, On a tinted surface, Stable width, Stress |
 | `Checkbox` | `my-you-eye` | size: **md** / sm | Sizes, States |
 | `ColorField` | `my-you-eye` | — | Accent color |
 | `Combobox` | `my-you-eye` | — | Basic, Groups, Groups with actions, In a Dialog, Stress, Uncontrolled, Disabled |
-| `FieldTrigger` | `my-you-eye` | — | Sizes, Next to a Select, States, With Popover, Stress |
+| `FieldTrigger` | `my-you-eye` | — | Next to a Select, Sizes and states, Stress |
 | `FileDrop` | `my-you-eye` | state: **default** / dragging / error / success<br>size: lg / **md** / sm | Default, Sizes, States, Disabled, Single image only, Custom strings, Audio by extension, Busy, Controlled state, Stress |
 | `Input` | `my-you-eye` | variant: bare / **default** / filled<br>size: **md** / sm<br>invalid: true | Variants, Sizes, Leading & trailing, Trailing menu trigger, Stress, States, Inset label, Inset label states |
 | `Label` | `my-you-eye` | — | Default |
