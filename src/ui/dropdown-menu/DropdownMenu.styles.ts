@@ -1,8 +1,8 @@
 import { cn } from "../../lib/cn";
 
 /**
- * Menu styling shared by DropdownMenu and ContextMenu (and nothing else): one source, so the two
- * menus can't drift apart again (ContextMenu kept 8px insets after DropdownMenu moved to 12px).
+ * Menu/list styling shared by DropdownMenu, ContextMenu, Select and Combobox: one source, so the lists
+ * can't drift apart again (ContextMenu kept 8px insets after DropdownMenu moved to 12px).
  * Each menu keeps its own min-width and Radix wiring.
  */
 export const MENU_SURFACE =
@@ -16,3 +16,12 @@ export const menuItemClass = (destructive?: boolean) =>
   );
 
 export const MENU_SEPARATOR = "-mx-1 my-1 h-px bg-border-subtle";
+
+/** Group heading above a run of items (menus, Select groups, Combobox groups). */
+export const MENU_LABEL = "px-3 py-1.5 text-xs font-semibold text-muted";
+
+/** Trailing 16px mark slot (check / radio dot), always reserved so label width never changes with state. */
+export const MENU_MARK_SLOT = "flex size-4 shrink-0 items-center justify-center";
+
+/** The highlighted row of a list that keeps focus elsewhere (Combobox's aria-activedescendant): same fill as a focused menu item. */
+export const MENU_ROW_ACTIVE = "bg-secondary text-secondary-fg";

@@ -17,7 +17,7 @@ import {
 } from "@radix-ui/react-dropdown-menu";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
-import { MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "./DropdownMenu.styles";
+import { MENU_LABEL, MENU_MARK_SLOT, MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "./DropdownMenu.styles";
 
 // DropdownMenuContent forwards every Radix Content prop — including
 // onCloseAutoFocus (#23). Radix's default close behavior refocuses the
@@ -87,7 +87,7 @@ DropdownMenuItem.displayName = "DropdownMenuItem";
 
 // Fixed-width indicator column: keeps its width unchecked so labels align.
 // Trailing 16px mark slot, always reserved (even unchecked) so label width never changes with state.
-const indicatorCol = "flex size-4 shrink-0 items-center justify-center";
+const indicatorCol = MENU_MARK_SLOT;
 
 export interface DropdownMenuCheckboxItemProps extends React.ComponentPropsWithoutRef<typeof CheckboxItem> {
   destructive?: boolean;
@@ -150,7 +150,7 @@ DropdownMenuSeparator.displayName = "DropdownMenuSeparator";
 
 const DropdownMenuLabel = forwardRef<React.ComponentRef<typeof Label>, React.ComponentPropsWithoutRef<typeof Label>>(
   ({ className, ...props }, ref) => (
-    <Label ref={ref} className={cn("px-3 py-1.5 text-xs font-semibold text-muted", className)} {...props} />
+    <Label ref={ref} className={cn(MENU_LABEL, className)} {...props} />
   ),
 );
 DropdownMenuLabel.displayName = "DropdownMenuLabel";

@@ -1,4 +1,5 @@
-import { cn } from "../../lib/cn";
+import { Fragment } from "react";
+import { MENU_LABEL, MENU_SEPARATOR } from "../dropdown-menu/DropdownMenu.styles";
 import { OptionRow, ToggleRow } from "./Combobox.Item";
 import type { NavItem, Section } from "./Combobox.model";
 
@@ -22,12 +23,9 @@ export function ComboboxList({ id, sections, selected, activeKey, emptyText, onA
       {sections.map((s) => {
         const labelId = `${id}-g${s.group}`;
         return (
-          <div
-            key={s.group}
-            role="group"
-            aria-labelledby={s.label ? labelId : undefined}
-            className={cn(s.rule && "mt-1 border-t border-border-subtle pt-1")}
-          >
+          <Fragment key={s.group}>
+          {s.rule && <div aria-hidden className={MENU_SEPARATOR} />}
+          <div role="group" aria-labelledby={s.label ? labelId : undefined}>
             {s.toggle ? (
               <ToggleRow
                 nav={s.toggle.nav}
@@ -41,7 +39,7 @@ export function ComboboxList({ id, sections, selected, activeKey, emptyText, onA
               />
             ) : (
               s.label && (
-                <div id={labelId} title={s.label} className="truncate px-compact-x pb-1 pt-1.5 text-xs text-muted">
+                <div id={labelId} title={s.label} className={`truncate ${MENU_LABEL}`}>
                   {s.label}
                 </div>
               )
@@ -58,6 +56,7 @@ export function ComboboxList({ id, sections, selected, activeKey, emptyText, onA
               />
             ))}
           </div>
+          </Fragment>
         );
       })}
     </div>

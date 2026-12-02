@@ -1,4 +1,5 @@
 import { cn } from "../../lib/cn";
+import { MENU_MARK_SLOT, MENU_ROW_ACTIVE, menuItemClass } from "../dropdown-menu/DropdownMenu.styles";
 import type { NavItem } from "./Combobox.model";
 
 interface RowProps {
@@ -8,9 +9,11 @@ interface RowProps {
   onPick: () => void;
 }
 
-const rowClass =
-  "flex w-full items-center gap-inline rounded-ui-sm px-compact-x py-1.5 text-start text-sm outline-none";
-const activeClass = "bg-secondary ring-1 ring-inset ring-ring";
+// Same row as SelectItem / menu items (shared styles). The list keeps DOM focus in the search field, so
+// the "active" row (pointer hover or arrow keys) gets the fill a focused menu item gets; selected = trailing
+// check only. No ring: nothing in the list ever holds real focus.
+const rowClass = cn(menuItemClass(), "w-full text-start");
+const activeClass = MENU_ROW_ACTIVE;
 
 export function OptionRow({
   nav,
@@ -28,14 +31,14 @@ export function OptionRow({
       aria-selected={selected}
       tabIndex={-1}
       title={label}
-      className={cn(rowClass, active && activeClass, selected && "font-medium text-primary")}
+      className={cn(rowClass, active && activeClass)}
       onMouseMove={onActivate}
       onClick={onPick}
     >
       {/* truncate: a long label ends in an ellipsis; the full text is in `title`. */}
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {/* Trailing check slot is always reserved so labels never shift. */}
-      <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden>
+      <span className={MENU_MARK_SLOT} aria-hidden>
         {selected && (
           <svg viewBox="0 0 8 8" className="size-3 fill-current">
             <path d="M1 4l2 2 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" />
@@ -64,7 +67,7 @@ export function ToggleRow({
       aria-selected={false}
       tabIndex={-1}
       title={label}
-      className={cn(rowClass, "text-fg", active && activeClass)}
+      className={cn(rowClass, active && activeClass)}
       onMouseMove={onActivate}
       onClick={onPick}
     >
