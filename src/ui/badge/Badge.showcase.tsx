@@ -62,6 +62,21 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Control height",
+      description: "size=\"control\" is 32px with Button sm's text, so chips sit beside sm Buttons; with onRemove the x stays a 24px keyboard target.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button data-ctl="btn" size="sm" variant="secondary">Add effect</Button>
+          <Badge data-ctl="chip" size="control" variant="primary" tone="soft" onRemove={() => {}}>Bass +3 dB</Badge>
+          <Badge data-ctl="chip" size="control" variant="neutral" onRemove={() => {}}>Reverb</Badge>
+          <Badge data-ctl="chip" size="control" variant="success" tone="soft">Applied</Badge>
+          <Badge data-ctl="chip" size="control" variant="warning" tone="soft" onRemove={() => {}}>Limiter</Badge>
+          <Badge data-ctl="chip" size="control" variant="danger" onRemove={() => {}}>Clipping</Badge>
+          <Button data-ctl="btn" size="sm">Apply</Button>
+        </div>
+      ),
+    },
+    {
       name: "Counts",
       description: "Number-only content (counts, durations) is centred on its digits, which have no lowercase to compensate for.",
       render: () => (
@@ -131,6 +146,10 @@ const entry: ShowcaseEntry = {
             <Badge variant="neutral" onRemove={() => {}}>A very long realistic filter label that has to wrap inside its container</Badge>
             <Badge variant="neutral" size="sm">Supercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocious</Badge>
             <Badge variant="danger" onRemove={() => {}}>Viewer</Badge>
+            <Badge variant="primary" tone="soft" size="control" onRemove={() => {}}>
+              Supercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocious
+            </Badge>
+            <Badge variant="neutral" size="control">A very long realistic filter label that truncates at control height</Badge>
           </div>
           <p className="text-xs text-muted">Zero state: with no badges, show a plain note instead (see Removable).</p>
           <DataTable
