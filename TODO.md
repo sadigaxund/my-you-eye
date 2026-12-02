@@ -794,7 +794,9 @@ primitives — **charts own their own reveal**, so scenes don't have to orchestr
 - [ ] **`PieChart`** — pie + donut, centre label.
 - [ ] **`Gauge`** — arc meter with threshold bands. Metrics/SLOs.
 - [ ] **`Heatmap`** — matrix with the sequential ramp. Latency grids, activity calendars.
+- [x] **`CalendarHeatmap`** — day-by-day year calendar (#139).
 - [x] **`RangePlot`** — dumbbell rows on a linear/log axis (#145).
+- [x] **`Meter`** — proportional stacked bar + legend (#138).
 - [ ] **`ScatterPlot`** — points + optional trend line.
 - [ ] **`Funnel`** — stage conversion.
 - [ ] **`ChartFrame`** (pattern) — shared axes/grid/legend/tooltip/empty-state chrome, so

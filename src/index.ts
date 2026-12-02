@@ -167,6 +167,8 @@ export type { ThreadProps, ThreadStopProps } from "./ui/thread";
 // ---------------------------------------------------------------------------
 export { Alert, alertVariants } from "./ui/alert";
 export type { AlertProps } from "./ui/alert";
+export { Meter, meterVariants } from "./ui/meter";
+export type { MeterProps, MeterItem } from "./ui/meter";
 export { Progress } from "./ui/progress";
 export type { ProgressProps, ProgressSegment } from "./ui/progress";
 export { ProgressRing, progressRingVariants } from "./ui/progress-ring";
@@ -323,6 +325,8 @@ export type { PortProps } from "./ui/port";
 // ---------------------------------------------------------------------------
 export { BarChart } from "./ui/bar-chart";
 export type { BarChartProps, BarChartSeries } from "./ui/bar-chart";
+export { CalendarHeatmap } from "./ui/calendar-heatmap";
+export type { CalendarHeatmapProps, CalendarHeatmapEntries } from "./ui/calendar-heatmap";
 export {
   ChartFrame,
   ChartGhost,
