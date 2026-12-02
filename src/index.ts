@@ -420,6 +420,8 @@ export type { TreeViewProps, TreeNode, TreeNodeValue } from "./ui/tree-view";
 // ---------------------------------------------------------------------------
 // Patterns — compositions built FROM the primitives above (src/ui/patterns/).
 // ---------------------------------------------------------------------------
+export { ChoiceCard, ChoiceCardGroup, choiceCardVariants } from "./ui/patterns/choice-card";
+export type { ChoiceCardProps, ChoiceCardGroupProps } from "./ui/patterns/choice-card";
 export { Comparison } from "./ui/patterns/comparison";
 export type { ComparisonProps } from "./ui/patterns/comparison";
 export { ConfirmDialog } from "./ui/patterns/confirm-dialog";
