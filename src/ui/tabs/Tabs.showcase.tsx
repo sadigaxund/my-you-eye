@@ -91,6 +91,58 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Full width",
+      description: "fullWidth: equal tabs that fill the list; label and trailing mark are centred together. Never narrower than a tab's natural width.",
+      render: () => (
+        <div className="flex flex-col items-center gap-6">
+          <div className="w-125">
+          <Tabs defaultValue="eq">
+            <TabsList fullWidth>
+              <TabsTrigger value="eq" trailing={<Switch size="sm" defaultChecked aria-label="EQ on" />}>EQ</TabsTrigger>
+              <TabsTrigger value="gate" trailing={<Switch size="sm" aria-label="Gate on" />}>Gate</TabsTrigger>
+              <TabsTrigger value="mod" trailing={<Badge size="sm" variant="primary" tone="soft">3</Badge>}>Mod</TabsTrigger>
+              <TabsTrigger value="verb">Verb</TabsTrigger>
+              <TabsTrigger value="delay">Delay</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          </div>
+          <div className="w-125">
+          <Tabs defaultValue="eq" variant="pills">
+            <TabsList fullWidth>
+              <TabsTrigger value="eq" trailing={<Switch size="sm" defaultChecked aria-label="EQ on" />}>EQ</TabsTrigger>
+              <TabsTrigger value="gate" trailing={<Switch size="sm" aria-label="Gate on" />}>Gate</TabsTrigger>
+              <TabsTrigger value="mod" trailing={<Badge size="sm" variant="primary" tone="soft">3</Badge>}>Mod</TabsTrigger>
+              <TabsTrigger value="verb">Verb</TabsTrigger>
+              <TabsTrigger value="delay">Delay</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          </div>
+          <div className="w-125">
+          <Tabs defaultValue="eq" variant="filing">
+            <TabsList fullWidth>
+              <TabsTrigger value="eq" trailing={<Switch size="sm" defaultChecked aria-label="EQ on" />}>EQ</TabsTrigger>
+              <TabsTrigger value="gate" trailing={<Switch size="sm" aria-label="Gate on" />}>Gate</TabsTrigger>
+              <TabsTrigger value="mod" trailing={<Badge size="sm" variant="primary" tone="soft">3</Badge>}>Mod</TabsTrigger>
+              <TabsTrigger value="verb">Verb</TabsTrigger>
+              <TabsTrigger value="delay">Delay</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          </div>
+          <div className="w-70">
+          <Tabs defaultValue="eq">
+            <TabsList fullWidth scrollable>
+              <TabsTrigger value="eq" trailing={<Switch size="sm" defaultChecked aria-label="EQ on" />}>EQ</TabsTrigger>
+              <TabsTrigger value="gate" trailing={<Switch size="sm" aria-label="Gate on" />}>Gate</TabsTrigger>
+              <TabsTrigger value="mod" trailing={<Badge size="sm" variant="primary" tone="soft">3</Badge>}>Mod</TabsTrigger>
+              <TabsTrigger value="verb">Verb</TabsTrigger>
+              <TabsTrigger value="delay">Delay</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          </div>
+        </div>
+      ),
+    },
+    {
       name: "Scrollable",
       description: "More tabs than fit: scrolls sideways only; edge fade follows the scroll position; underline stays visible.",
       render: () => (
@@ -172,6 +224,15 @@ const entry: ShowcaseEntry = {
           </Tabs>
           <Tabs>
             <TabsList scrollable aria-label="No tabs" />
+          </Tabs>
+          <Tabs defaultValue="a">
+            <TabsList fullWidth scrollable>
+              <TabsTrigger value="a" trailing={<Switch size="sm" aria-label="Enabled" />}>A very long realistic tab label for the stress demo</TabsTrigger>
+              <TabsTrigger value="b">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Tabs>
+            <TabsList fullWidth aria-label="No tabs" />
           </Tabs>
         </div>
       ),
