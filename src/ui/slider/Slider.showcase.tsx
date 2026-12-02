@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
+import { Card, CardContent } from "../card";
 import { Slider } from ".";
 
 function SnapDemo() {
@@ -108,6 +109,18 @@ function FormRowsDemo() {
   );
 }
 
+function BubbleDemo() {
+  return (
+    <Card className="mx-auto max-w-xs">
+      <CardContent className="space-y-8 pt-8">
+        <Slider readout="bubble" size="sm" snap="release" min={-12} max={12} step={1} defaultValue={0} formatValue={db} aria-label="Gain (small, snaps on release)" />
+        <Slider readout="bubble" label="Pan" min={-100} max={100} step={1} defaultValue={25} formatValue={(v) => `${v} %`} />
+        <Slider readout="bubble" label="Speed" min={0.5} max={2} step={0.05} defaultValue={1} formatValue={speed} />
+      </CardContent>
+    </Card>
+  );
+}
+
 function StressDemo() {
   return (
     <div className="w-80 space-y-4">
@@ -124,6 +137,9 @@ function StressDemo() {
         reserveResetSpace
       />
       <Slider aria-label="No label, no readout" min={0} max={0} defaultValue={0} />
+      <div className="pt-8">
+        <Slider readout="bubble" size="sm" min={0} max={10} step={1} defaultValue={9} formatValue={(v) => `${LONG_TOKEN}-${v}`} aria-label="Bubble stress" />
+      </div>
       <Slider readout="inline" label="Inline stress" showValue min={0} max={10} step={1} defaultValue={4} formatValue={(v) => `${LONG_TOKEN}-${v}`} resetValue={0} />
     </div>
   );
@@ -158,6 +174,11 @@ const entry: ShowcaseEntry = {
       name: "Snap on release",
       description: "snap=\"release\": the knob follows the pointer freely and settles on the nearest step; onValueCommit fires once per release or key step.",
       render: () => <SnapDemo />,
+    },
+    {
+      name: "Value bubble",
+      description: "readout=\"bubble\": a label over the thumb on hover, keyboard focus and while dragging; follows the unsnapped knob and settles on the step.",
+      render: () => <BubbleDemo />,
     },
     {
       name: "Formatted value",

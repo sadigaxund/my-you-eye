@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ShowcaseEntry } from "../../../showcase/types";
 import { Button } from "../../button";
+import { ProgressRing } from "../../progress-ring";
 import { MediaRow } from ".";
 
 const cover = (a: string, b: string): string =>
@@ -66,6 +67,17 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Subtitle leading",
+      description: "A status mark before the subtitle, centred on it; long subtitles still truncate and keep the mark.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-1">
+          <MediaRow title="Midnight City" subtitle="M83" cover={COVER_A} meta="4:03" subtitleLeading={<ProgressRing size="xs" value={40} aria-label="Downloading, 40%" />} onSelect={() => {}} />
+          <MediaRow title="Intro" subtitle="The xx" cover={COVER_B} meta="2:07" subtitleLeading={<ProgressRing size="xs" value={100} variant="success" aria-label="Downloaded" />} onSelect={() => {}} />
+          <MediaRow size="sm" title="Windowlicker" subtitle="Aphex Twin, with a deliberately long list of featured artists" cover={COVER_C} meta="6:07" subtitleLeading={<ProgressRing size="xs" value={0} aria-label="Waiting" />} onSelect={() => {}} />
+        </div>
+      ),
+    },
+    {
       name: "Static rows",
       description: "Without onSelect the main area is a plain div.",
       render: () => (
@@ -89,6 +101,7 @@ const entry: ShowcaseEntry = {
         <div className="mx-auto flex w-80 flex-col gap-1">
           <MediaRow index={10} title={LONG} subtitle={LONG} meta="1:23:45" onSelect={() => {}}
             actions={<><Button size="icon-sm" variant="ghost" aria-label="Play">{PlayIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="Like">{HeartIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button></>} />
+          <MediaRow title={LONG} subtitle={LONG} subtitleLeading={<ProgressRing size="xs" value={65} aria-label="Downloading, 65%" />} cover="covers/missing-404.png" meta="4:03" onSelect={() => {}} />
           <MediaRow title={SENTENCE} subtitle={SENTENCE} cover="covers/missing-404.png" meta="4:03" active playing onSelect={() => {}}
             actions={<Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button>} />
         </div>

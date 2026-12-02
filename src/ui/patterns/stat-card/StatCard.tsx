@@ -53,6 +53,17 @@ export interface StatCardProps extends HTMLAttributes<HTMLDivElement> {
   value: ReactNode;
   delta?: StatCardDelta;
   icon?: ReactNode;
+  /**
+   * Neutral third line after the value (and after `delta` when both are given): a plain fact
+   * ("Best: <b>31 days</b>", "of 412 in the library"). `text-sm text-muted`; `<b>` inside it
+   * reads in the foreground colour. Follows `align`.
+   */
+  detail?: ReactNode;
+  /**
+   * Content pinned to the bottom of the card (a meter, a proportion bar). The card becomes a
+   * column whose content grows, so footers of cards in one `StatGrid` row share a bottom edge.
+   */
+  footer?: ReactNode;
   /** Padding density, forwarded to CardContent. Default "md" matches Card/Alert. */
   size?: "sm" | "md" | "lg";
   /** Inline trend chart under the value/delta, composing Sparkline. */
@@ -102,15 +113,15 @@ function resolveDelta(delta: StatCardDelta): ResolvedDelta {
 }
 
 const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
-  ({ label, value, delta, icon, size = "md", sparkline, align = "start", className, ...props }, ref) => {
+  ({ label, value, delta, detail, footer, icon, size = "md", sparkline, align = "start", className, ...props }, ref) => {
     const resolved = delta ? resolveDelta(delta) : null;
     return (
-      <Card ref={ref} className={cn(className)} {...props}>
-        <CardContent size={size} className={PT_BY_SIZE[size]}>
+      <Card ref={ref} className={cn(footer != null && "flex flex-col", className)} {...props}>
+        <CardContent size={size} className={cn(PT_BY_SIZE[size], footer != null && "flex flex-1 flex-col")}>
           <div className={cn("flex", ALIGN[align].row)}>
             <div className={cn("flex min-w-0 flex-col gap-tight", ALIGN[align].col)}>
-              <p className="text-sm text-muted">{label}</p>
-              <p className="text-2xl font-bold">{value}</p>
+              <p className="text-sm text-muted wrap-anywhere">{label}</p>
+              <p className="text-2xl font-bold wrap-anywhere">{value}</p>
               {resolved && (
                 <p className={cn("flex items-center gap-tight text-sm", ALIGN[align].inline)}>
                   <Badge variant={resolved.variant} tone="soft">
@@ -118,6 +129,9 @@ const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
                   </Badge>
                   {delta?.label && <span className="text-muted">{delta.label}</span>}
                 </p>
+              )}
+              {detail != null && detail !== false && detail !== "" && (
+                <p className="min-w-0 text-sm text-muted wrap-anywhere [&_b]:text-fg">{detail}</p>
               )}
               {sparkline && (
                 <Sparkline
@@ -131,6 +145,7 @@ const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
             </div>
             {icon && <div className="text-muted">{icon}</div>}
           </div>
+          {footer != null && <div className="mt-auto min-w-0 pt-stack">{footer}</div>}
         </CardContent>
       </Card>
     );

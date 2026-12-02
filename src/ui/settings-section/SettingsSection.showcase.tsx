@@ -6,6 +6,9 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from ".
 import { Switch } from "../switch";
 import { Input } from "../input";
 import { Textarea } from "../textarea";
+import { Button } from "../button";
+
+const LONG = "x".repeat(220);
 
 function AppearanceDemo() {
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -87,6 +90,56 @@ const entry: ShowcaseEntry = {
             <Input defaultValue="100" aria-label="Word wrap column" />
           </SettingsRow>
         </SettingsSection>
+      ),
+    },
+    {
+      name: "Actions",
+      description: "A section-wide action sits on the title row; under a narrow container it wraps below the description.",
+      render: () => (
+        <div className="flex flex-col gap-6">
+          <SettingsSection
+            title="Storage"
+            description="This device only."
+            actions={<Button size="sm" variant="danger">Remove all</Button>}
+          >
+            <SettingsRow label="Downloaded tracks" description="Stored for offline playback." controlWidth="auto">
+              <span className="text-sm text-muted">412 MB</span>
+            </SettingsRow>
+          </SettingsSection>
+          <SettingsSection title="Shortcuts" actions={<Button size="sm" variant="secondary">Reset to defaults</Button>}>
+            <SettingsRow label="Play / pause" controlWidth="auto">
+              <span className="text-sm text-muted">Space</span>
+            </SettingsRow>
+          </SettingsSection>
+          <div className="w-64">
+            <SettingsSection
+              title="Storage"
+              description="This device only."
+              actions={<Button size="sm" variant="danger">Remove all</Button>}
+            >
+              <SettingsRow label="Tracks" controlWidth="auto">
+                <span className="text-sm text-muted">412 MB</span>
+              </SettingsRow>
+            </SettingsSection>
+          </div>
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      description: "220-character title and description with actions, inside a w-80 container.",
+      render: () => (
+        <div className="w-80">
+          <SettingsSection
+            title={LONG}
+            description={LONG}
+            actions={<Button size="sm" variant="danger">Remove all</Button>}
+          >
+            <SettingsRow label="Nothing stored" controlWidth="auto">
+              <span className="text-sm text-muted">0 MB</span>
+            </SettingsRow>
+          </SettingsSection>
+        </div>
       ),
     },
   ],

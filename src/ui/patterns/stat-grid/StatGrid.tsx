@@ -10,6 +10,10 @@ export interface StatGridItem {
    * — lets a caller (e.g. `StatScene`) drop in a live `CountUp` per tile. */
   value: ReactNode;
   delta?: StatCardDelta;
+  /** Forwarded to StatCard `detail` (not rendered in compact density). */
+  detail?: ReactNode;
+  /** Forwarded to StatCard `footer`, bottom-aligned across the row (not rendered in compact density). */
+  footer?: ReactNode;
   icon?: ReactNode;
   sparkline?: StatCardSparklineProps;
   /**
@@ -31,7 +35,7 @@ export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * `default` = a bordered StatCard per item. `compact` = borderless inline
    * figures (value `text-base font-semibold` over a muted `text-xs` label,
-   * tighter gap) for narrow settings rows; `size`, `delta`, `icon` and
+   * tighter gap) for narrow settings rows; `size`, `delta`, `detail`, `footer`, `icon` and
    * `sparkline` are not rendered in compact mode.
    */
   density?: "default" | "compact";
@@ -103,6 +107,8 @@ const StatGrid = forwardRef<HTMLDivElement, StatGridProps>(
               label={item.label}
               value={item.value}
               delta={item.delta}
+              detail={item.detail}
+              footer={item.footer}
               icon={item.icon}
               sparkline={item.sparkline}
               size={size}
