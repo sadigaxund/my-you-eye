@@ -171,6 +171,8 @@ export type { ThreadProps, ThreadStopProps } from "./ui/thread";
 // ---------------------------------------------------------------------------
 export { Alert, alertVariants } from "./ui/alert";
 export type { AlertProps } from "./ui/alert";
+export { Meter, meterVariants } from "./ui/meter";
+export type { MeterProps, MeterItem } from "./ui/meter";
 export { Progress } from "./ui/progress";
 export type { ProgressProps, ProgressSegment } from "./ui/progress";
 export { ProgressRing, progressRingVariants } from "./ui/progress-ring";
@@ -327,6 +329,8 @@ export type { PortProps } from "./ui/port";
 // ---------------------------------------------------------------------------
 export { BarChart } from "./ui/bar-chart";
 export type { BarChartProps, BarChartSeries } from "./ui/bar-chart";
+export { CalendarHeatmap } from "./ui/calendar-heatmap";
+export type { CalendarHeatmapProps, CalendarHeatmapEntries } from "./ui/calendar-heatmap";
 export {
   ChartFrame,
   ChartGhost,
@@ -366,6 +370,8 @@ export { LineChart } from "./ui/line-chart";
 export type { LineChartProps, LineChartSeries } from "./ui/line-chart";
 export { PieChart } from "./ui/pie-chart";
 export type { PieChartProps, PieChartSlice } from "./ui/pie-chart";
+export { RangePlot } from "./ui/range-plot";
+export type { RangePlotProps, RangePlotRow } from "./ui/range-plot";
 export { ScatterPlot } from "./ui/scatter-plot";
 export type { ScatterPlotProps, ScatterSeries, ScatterPoint } from "./ui/scatter-plot";
 export { Sparkline } from "./ui/sparkline";

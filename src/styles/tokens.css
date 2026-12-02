@@ -126,6 +126,8 @@
   --radius-ui-sm: 4px;
   --radius-ui-lg: 10px;
   --radius-node: 6px;
+  /* Fixed small corner for dense grid cells (CalendarHeatmap). Never themed: a 12px cell must stay a rounded square. */
+  --radius-cell: 2px;
   /* Safe-area insets (0px without env() support). Utilities: pt-safe-top,
      pb-safe-bottom, bottom-safe-bottom, ... Hosts need viewport-fit=cover in
      their meta viewport for env() to be non-zero. */
