@@ -2,6 +2,7 @@ import type { ShowcaseEntry } from "../../showcase/types";
 import { useState } from "react";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel, DropdownSubmenu, DropdownSubmenuTrigger, DropdownSubmenuContent } from ".";
 import { Button } from "../button";
+import { StatusDot } from "../status-dot";
 
 function PinKeysDemo() {
   const [artist, setArtist] = useState(true);
@@ -85,6 +86,49 @@ function StressDemo() {
             <DropdownMenuRadioItem value="a">Show the full release history for every album by this artist, including live recordings and unreleased demos</DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
           <DropdownMenuItem>Short item</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
+const tile = (glyph: string) => (
+  <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-ui-sm bg-secondary text-secondary-fg">{glyph}</span>
+);
+
+function DevicesDemo() {
+  return (
+    <div className="flex justify-center">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary">Play on</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-72">
+          <DropdownMenuItem media={tile("D")} description="Playing now" trailing={<StatusDot variant="success" />}>Desk speakers</DropdownMenuItem>
+          <DropdownMenuItem media={tile("P")} description="Available">Living room</DropdownMenuItem>
+          <DropdownMenuItem media={tile("H")} description="Not reachable" disabled>Headphones</DropdownMenuItem>
+          <DropdownMenuItem description="Same row, no media">This computer</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
+function RichStressDemo() {
+  return (
+    <div className="flex justify-center">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary">Open rich stress menu</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-80">
+          <DropdownMenuItem media={tile("L")} description="Show the full release history for every album by this artist, including live recordings and unreleased demos" trailing={<StatusDot variant="success" />}>
+            Living room speakers in the downstairs extension next to the garden office and the garage
+          </DropdownMenuItem>
+          <DropdownMenuItem media={tile("U")} description="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+            AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+          </DropdownMenuItem>
+          <DropdownMenuItem media={tile("S")} description="Short">Short item</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -195,9 +239,19 @@ const entry: ShowcaseEntry = {
       render: () => <SortDemo />,
     },
     {
+      name: "Media and description",
+      description: "A leading 32px tile and a second line, with a trailing status; 48px rows that focus and disable like any item.",
+      render: () => <DevicesDemo />,
+    },
+    {
       name: "Stress",
-      description: "A 220-character token and a long sentence truncate inside a 20rem menu.",
-      render: () => <StressDemo />,
+      description: "A 220-character token and a long sentence truncate inside a 20rem menu, plain and with media and description.",
+      render: () => (
+        <div className="flex flex-col items-center gap-3">
+          <StressDemo />
+          <RichStressDemo />
+        </div>
+      ),
     },
   ],
 };

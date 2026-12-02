@@ -65,12 +65,35 @@ export interface DropdownMenuItemProps extends React.ComponentPropsWithoutRef<ty
   destructive?: boolean;
   /** Content pushed to the end of the row (shortcut, direction arrow). */
   trailing?: ReactNode;
+  /** Leading slot sized for a 32px tile (icon tile, avatar, device glyph). With a description too, the row is 48px tall. */
+  media?: ReactNode;
+  /** Second line under the label (`text-xs text-muted`, truncates). A row with a description is 48px tall. */
+  description?: ReactNode;
+}
+
+// Item that picks a thing (device, account, workspace): [media] label / description [trailing].
+// Both lines truncate (min-w-0 column). Two text lines (20 + 16px) + py-1.5 = 48px; the 32px media fits inside that.
+function RichBody({ media, description, trailing, children }: { media?: ReactNode; description?: ReactNode; trailing?: ReactNode; children?: ReactNode }) {
+  return (
+    <>
+      {media != null && <span className="flex size-8 shrink-0 items-center justify-center">{media}</span>}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate" title={typeof children === "string" ? children : undefined}>{children}</span>
+        {description != null && (
+          <span className="truncate text-xs text-muted" title={typeof description === "string" ? description : undefined}>{description}</span>
+        )}
+      </span>
+      {trailing != null && <span className="ms-auto shrink-0">{trailing}</span>}
+    </>
+  );
 }
 
 const DropdownMenuItem = forwardRef<React.ComponentRef<typeof Item>, DropdownMenuItemProps>(
-  ({ className, destructive, trailing, children, ...props }, ref) => (
+  ({ className, destructive, trailing, media, description, children, ...props }, ref) => (
     <Item ref={ref} className={cn(itemClass(destructive), className)} {...props}>
-      {typeof children === "string" || typeof children === "number" ? (
+      {media != null || description != null ? (
+        <RichBody media={media} description={description} trailing={trailing}>{children}</RichBody>
+      ) : typeof children === "string" || typeof children === "number" ? (
         <ItemBody trailing={trailing}>{children}</ItemBody>
       ) : trailing != null ? (
         <>
