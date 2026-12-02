@@ -11,7 +11,7 @@ const levelMeterVariants = cva("flex w-full items-end gap-level-meter-gap", {
   defaultVariants: { size: "md" },
 });
 
-const barVariants = cva("h-full min-w-0 flex-1 origin-bottom rounded-full", {
+const barVariants = cva("h-full w-full rounded-full", {
   variants: { tone: { primary: "bg-primary", neutral: "bg-muted" } },
   defaultVariants: { tone: "primary" },
 });
@@ -32,14 +32,17 @@ export interface LevelMeterProps
  * Live audio level bars. Fills its container's width; the bar row is `size`-high.
  *
  * Performance: its own requestAnimationFrame loop reads `getByteFrequencyData` into one reused
- * Uint8Array and writes `transform: scaleY()` straight onto the bar elements (origin bottom,
- * compositor-friendly). No React state or render per frame. The loop runs only while `live`,
+ * Uint8Array and writes `transform: translateY()` straight onto the bars (compositor-friendly).
+ * Each bar is a full-height pill sliding up inside an overflow-hidden column, so the rounded
+ * cap is never distorted (scaleY would squash it into an ellipse). No React state or render per frame. The loop runs only while `live`,
  * `source` is set, the document is visible, the meter is on screen (IntersectionObserver) and
  * reduced motion is off; otherwise it is cancelled and the bars return to rest.
  *
- * Frequency mapping: bins are grouped logarithmically from bin 1 (skipping DC) up to ~16 kHz, so
- * bars get equal octave-ish widths instead of all but a few sitting in the treble; every bar
- * covers at least one bin and takes the MAX of its bins (livelier than the mean).
+ * Frequency mapping: bins are grouped logarithmically from ~50 Hz to ~16 kHz, so bars get equal
+ * octave-ish widths instead of all but a few sitting in the treble; every bar covers at least
+ * one bin. A bar shows the MEAN of its bins through a ^2 curve, which leaves headroom so
+ * typical content spreads across the range instead of pinning the top. Tune the analyser's
+ * `minDecibels` / `maxDecibels` to set the loudness window.
  *
  * Reduced motion: flat rest bars, no loop. A frozen "static level" would be an arbitrary sample
  * of the audio and would read as a stuck meter, so the honest static state is rest.
@@ -64,7 +67,9 @@ const LevelMeter = forwardRef<HTMLDivElement, LevelMeterProps>(
         {...props}
       >
         {restBars(count).map((i) => (
-          <div key={i} className={barVariants({ tone })} style={REST_STYLE} />
+          <div key={i} className="h-full min-w-0 flex-1 overflow-hidden">
+            <div className={barVariants({ tone })} style={REST_STYLE} />
+          </div>
         ))}
       </div>
     );

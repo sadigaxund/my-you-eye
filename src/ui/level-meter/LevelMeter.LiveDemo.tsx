@@ -17,32 +17,62 @@ export function LiveToneDemo() {
     const ctx = new AudioContext();
     const an = ctx.createAnalyser();
     an.fftSize = 2048;
-    an.smoothingTimeConstant = 0.7;
+    an.smoothingTimeConstant = 0.6;
     const mute = ctx.createGain();
     mute.gain.value = 0; // silent: only the analyser hears the tones
     an.connect(mute).connect(ctx.destination);
 
-    // [type, Hz, level, amplitude-LFO Hz]: tones pulsing at different rates so bars move apart.
-    const tones: Array<[OscillatorType, number, number, number]> = [
-      ["sawtooth", 110, 0.5, 0.6],
-      ["sine", 440, 0.6, 1.1],
-      ["square", 1320, 0.35, 0.35],
-      ["sine", 4200, 0.5, 0.8],
+    an.minDecibels = -85;
+    an.maxDecibels = -25;
+    const bus = ctx.createGain();
+    bus.gain.value = 2.4;
+    bus.connect(an);
+
+    // Looping white noise, so the spectrum is broad.
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    const lfo = (hz: number, depth: number, target: AudioParam) => {
+      const o = ctx.createOscillator();
+      o.frequency.value = hz;
+      const g = ctx.createGain();
+      g.gain.value = depth;
+      o.connect(g).connect(target);
+      o.start();
+    };
+    // [centre Hz, sweep Hz depth, level, sweep rate, burst rate]: narrow noise bands, each pulsing
+    // and drifting on its own clock, so different parts of the spectrum rise and fall apart.
+    const bands: Array<[number, number, number, number, number]> = [
+      [220, 120, 1.6, 0.21, 0.7],
+      [900, 500, 1.4, 0.33, 1.3],
+      [2800, 1400, 1.2, 0.27, 2.1],
+      [7500, 3000, 1.0, 0.19, 0.9],
     ];
-    for (const [type, hz, level, lfoHz] of tones) {
+    for (const [hz, sweep, level, sweepRate, burstRate] of bands) {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const f = ctx.createBiquadFilter();
+      f.type = "bandpass";
+      f.Q.value = 6;
+      f.frequency.value = hz;
+      lfo(sweepRate, sweep, f.frequency);
+      const amp = ctx.createGain();
+      amp.gain.value = level / 2;
+      lfo(burstRate, level / 2, amp.gain);
+      src.connect(f).connect(amp).connect(bus);
+      src.start();
+    }
+    // Two tones with their own slow amplitude swells.
+    for (const [hz, level, rate] of [[130, 0.25, 0.5], [523, 0.15, 0.8]] as const) {
       const osc = ctx.createOscillator();
-      osc.type = type;
+      osc.type = "sawtooth";
       osc.frequency.value = hz;
       const amp = ctx.createGain();
       amp.gain.value = level / 2;
-      const lfo = ctx.createOscillator();
-      lfo.frequency.value = lfoHz;
-      const depth = ctx.createGain();
-      depth.gain.value = level / 2;
-      lfo.connect(depth).connect(amp.gain);
-      osc.connect(amp).connect(an);
+      lfo(rate, level / 2, amp.gain);
+      osc.connect(amp).connect(bus);
       osc.start();
-      lfo.start();
     }
     void ctx.resume();
     ctxRef.current = ctx;
@@ -52,7 +82,7 @@ export function LiveToneDemo() {
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center gap-stack">
-      <LevelMeter aria-label="Test tone level" source={analyser} live={analyser !== null} bars={32} />
+      <LevelMeter aria-label="Test tone level" source={analyser} live={analyser !== null} bars={40} />
       <Button variant="secondary" onClick={analyser ? stop : start}>{analyser ? "Stop" : "Play test tone"}</Button>
     </div>
   );

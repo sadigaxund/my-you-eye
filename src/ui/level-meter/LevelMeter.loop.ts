@@ -2,20 +2,28 @@ import { useEffect } from "react";
 import type { CSSProperties, RefObject } from "react";
 
 /** Resting bar height as a fraction of the row: small but visible. */
-export const REST = 0.15;
-export const REST_STYLE: CSSProperties = { transform: `scaleY(${REST})` };
+export const REST = 0.3;
+/** Fill level (0-1) as a translateY of the bar inside its clipping column: translation never
+ *  distorts the rounded cap the way a scaleY would. */
+export const lift = (v: number): string => `translateY(${((1 - v) * 100).toFixed(1)}%)`;
+export const REST_STYLE: CSSProperties = { transform: lift(REST) };
+/** Quiet content must not sit at the floor and loud content must not pin the ceiling. */
+const CURVE = 2;
+const MIN_HZ = 50;
 const MAX_HZ = 16000;
 
 export const clampBars = (n: number): number => (Number.isFinite(n) ? Math.min(256, Math.max(1, Math.round(n))) : 24);
 export const restBars = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
 
-/** Log-spaced [start, end) bin ranges, one per bar; each at least one bin wide, monotonic. */
+/** Log-spaced [start, end) bin ranges (MIN_HZ..MAX_HZ), one per bar; each at least one bin wide, monotonic. */
 export function binRanges(bars: number, binCount: number, sampleRate: number): Array<[number, number]> {
-  const hi = Math.max(2, Math.min(binCount, Math.round((MAX_HZ / (sampleRate / 2)) * binCount)));
+  const nyq = sampleRate / 2;
+  const lo = Math.max(1, Math.round((MIN_HZ / nyq) * binCount));
+  const hi = Math.max(lo + 1, Math.min(binCount, Math.round((MAX_HZ / nyq) * binCount)));
   const out: Array<[number, number]> = [];
-  let prev = 1;
+  let prev = lo;
   for (let i = 0; i < bars; i++) {
-    const edge = Math.round(Math.pow(hi, (i + 1) / bars));
+    const edge = Math.round(lo * Math.pow(hi / lo, (i + 1) / bars));
     const start = Math.min(prev, binCount - 1);
     const end = Math.min(binCount, Math.max(edge, start + 1));
     out.push([start, end]);
@@ -34,8 +42,9 @@ export function useMeterLoop(
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const els = Array.from(root.children) as HTMLElement[];
-    const setAll = (v: number) => els.forEach((el) => (el.style.transform = `scaleY(${v})`));
+    // Each child is a clipping column; its first child is the bar that moves.
+    const els = Array.from(root.children).map((c) => c.firstElementChild as HTMLElement);
+    const setAll = (v: number) => els.forEach((el) => (el.style.transform = lift(v)));
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let onScreen = true;
     let raf = 0;
@@ -52,9 +61,10 @@ export function useMeterLoop(
       source.getByteFrequencyData(data);
       for (let i = 0; i < els.length; i++) {
         const [a, b] = ranges[i];
-        let m = 0;
-        for (let k = a; k < b; k++) if (data[k] > m) m = data[k];
-        els[i].style.transform = `scaleY(${REST + (1 - REST) * (m / 255)})`;
+        let sum = 0;
+        for (let k = a; k < b; k++) sum += data[k];
+        const level = Math.pow(sum / (b - a) / 255, CURVE);
+        els[i].style.transform = lift(REST + (1 - REST) * level);
       }
     };
     const sync = () => {

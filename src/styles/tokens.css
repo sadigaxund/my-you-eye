@@ -236,8 +236,8 @@
      image chip" size. */
   --spacing-thumb: 2rem;
   /* LevelMeter: bar-row heights per size, and the gap between bars. */
-  --spacing-level-meter-sm: 1rem;
-  --spacing-level-meter-md: 2rem;
+  --spacing-level-meter-sm: 1.5rem;
+  --spacing-level-meter-md: 3rem;
   --spacing-level-meter-gap: 0.125rem;
   /* ProgressRing diameters: xs sits beside an icon-sm Button in a list row. */
   --spacing-progress-ring-xs: 1rem;
