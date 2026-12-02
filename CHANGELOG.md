@@ -28,7 +28,7 @@ All notable changes to this project are documented here.
 - **Combobox list** — rows, group labels and separators now use the Select / menu list style: the selected option is a trailing check only (no fill, ring or bold), the active row gets the menu hover fill (#133).
 - **Button `iconPlacement="edge"`** — reserves room only on the icon side: the label stays centred while it fits, slides toward the free side, then truncates (#132).
 - **Slider** thumb sizes come from `--spacing-slider-thumb-sm/md` (same sizes); **StatCard** label and value wrap long unbroken text instead of overflowing.
-- Button+Input bundle budget 58 → 59 kB.
+- Button+Input bundle budget 58 → 60 kB.
 
 ### Fixed
 - **Button ghost / ghost-soft** no longer blur at rest, so they don't show a dark square on tinted surfaces; they still frost on hover, press and focus (#131).

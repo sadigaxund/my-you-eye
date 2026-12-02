@@ -46,6 +46,11 @@ budget 58 kB. Raise the budget only with a reason recorded here.
 
 Budget history: 55 kB -> 58 kB for the Input inset label (#96). The branch is inside `Input` (same bundle as
 `Button`+`Input`), adds ~1.9 kB (53.9 -> 55.8 kB) and uses plain class lookups: no cva, no Radix Label.
-58 kB -> 59 kB (2026-12-02, owner approved): Button gained ghost hover-only blur (#131), a one-sided edge-icon
+58 kB -> 60 kB (2026-12-02, owner approved in two steps): Button gained ghost hover-only blur (#131), a one-sided edge-icon
 reserve (#132), a quiet danger ghost (#140) and a dashed variant (#141); cn() spacing-token awareness (#126) had
 already taken the bundle to the 58 kB line.
+Measured after merging #127-#146: 57,981 -> 59,385 bytes. About 0.7 kB is Button itself; the rest is tsup's
+shared-chunk split shifting once the new components (Meter, CalendarHeatmap, RangePlot, ButtonGroup, FieldTrigger)
+exist: more per-chunk `import {..} from "react"` headers, no code from those components. A module-level
+`cn(menuItemClass(), ..)` in Combobox.Item.tsx did leak (~0.3 kB) and is now `/* @__PURE__ */`-annotated: any
+module-level call in src/ui must be pure-annotated or moved into a function.
