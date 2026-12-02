@@ -30,6 +30,8 @@ export { AutocompleteInput } from "./ui/autocomplete-input";
 export type { AutocompleteInputProps } from "./ui/autocomplete-input";
 export { Button, buttonVariants } from "./ui/button";
 export type { ButtonProps } from "./ui/button";
+export { ButtonGroup, buttonGroupVariants } from "./ui/button-group";
+export type { ButtonGroupProps } from "./ui/button-group";
 export { Checkbox, checkboxVariants } from "./ui/checkbox";
 export type { CheckboxProps } from "./ui/checkbox";
 export { CheckboxTree } from "./ui/checkbox-tree";
