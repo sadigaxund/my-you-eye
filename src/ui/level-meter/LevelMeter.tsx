@@ -11,7 +11,7 @@ const levelMeterVariants = cva("flex w-full items-end gap-level-meter-gap", {
   defaultVariants: { size: "md" },
 });
 
-const barVariants = cva("h-full w-full rounded-full", {
+const barVariants = cva("h-full w-full", {
   variants: { tone: { primary: "bg-primary", neutral: "bg-muted" } },
   defaultVariants: { tone: "primary" },
 });
@@ -32,9 +32,9 @@ export interface LevelMeterProps
  * Live audio level bars. Fills its container's width; the bar row is `size`-high.
  *
  * Performance: its own requestAnimationFrame loop reads `getByteFrequencyData` into one reused
- * Uint8Array and writes `transform: translateY()` straight onto the bars (compositor-friendly).
- * Each bar is a full-height pill sliding up inside an overflow-hidden column, so the rounded
- * cap is never distorted (scaleY would squash it into an ellipse). No React state or render per frame. The loop runs only while `live`,
+ * Uint8Array and writes `clip-path: inset(... round 9999px)` straight onto the full-height bars. The clip's
+ * radius is clamped to a pill, so both ends are round at every height (scaleY squashes the caps,
+ * a translate inside a clip cuts the bottom one); it is paint-only, with no layout. No React state or render per frame. The loop runs only while `live`,
  * `source` is set, the document is visible, the meter is on screen (IntersectionObserver) and
  * reduced motion is off; otherwise it is cancelled and the bars return to rest.
  *
@@ -67,7 +67,7 @@ const LevelMeter = forwardRef<HTMLDivElement, LevelMeterProps>(
         {...props}
       >
         {restBars(count).map((i) => (
-          <div key={i} className="h-full min-w-0 flex-1 overflow-hidden">
+          <div key={i} className="h-full min-w-0 flex-1">
             <div className={barVariants({ tone })} style={REST_STYLE} />
           </div>
         ))}

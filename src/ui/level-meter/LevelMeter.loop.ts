@@ -3,10 +3,11 @@ import type { CSSProperties, RefObject } from "react";
 
 /** Resting bar height as a fraction of the row: small but visible. */
 export const REST = 0.3;
-/** Fill level (0-1) as a translateY of the bar inside its clipping column: translation never
- *  distorts the rounded cap the way a scaleY would. */
-export const lift = (v: number): string => `translateY(${((1 - v) * 100).toFixed(1)}%)`;
-export const REST_STYLE: CSSProperties = { transform: lift(REST) };
+/** Fill level (0-1) as a clip-path on the full-height bar: the bar is inset from the top and the
+ *  corners are rounded to a pill, so both caps stay round at every height (a scaleY would squash
+ *  them, a translate in a clip would cut the bottom cap). Paint-only: no layout, no React. */
+export const lift = (v: number): string => `inset(${((1 - v) * 100).toFixed(1)}% 0 0 0 round 9999px)`;
+export const REST_STYLE: CSSProperties = { clipPath: lift(REST) };
 /** Quiet content must not sit at the floor and loud content must not pin the ceiling. */
 const CURVE = 2;
 const MIN_HZ = 50;
@@ -32,7 +33,7 @@ export function binRanges(bars: number, binCount: number, sampleRate: number): A
   return out;
 }
 
-/** The imperative loop. Writes transforms on `root`'s children; never touches React state. */
+/** The imperative loop. Writes clip-paths on `root`'s children; never touches React state. */
 export function useMeterLoop(
   rootRef: RefObject<HTMLDivElement | null>,
   source: AnalyserNode | null,
@@ -42,9 +43,9 @@ export function useMeterLoop(
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    // Each child is a clipping column; its first child is the bar that moves.
+    // Each child is a column; its first child is the bar that is clipped.
     const els = Array.from(root.children).map((c) => c.firstElementChild as HTMLElement);
-    const setAll = (v: number) => els.forEach((el) => (el.style.transform = lift(v)));
+    const setAll = (v: number) => els.forEach((el) => (el.style.clipPath = lift(v)));
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let onScreen = true;
     let raf = 0;
@@ -64,7 +65,7 @@ export function useMeterLoop(
         let sum = 0;
         for (let k = a; k < b; k++) sum += data[k];
         const level = Math.pow(sum / (b - a) / 255, CURVE);
-        els[i].style.transform = lift(REST + (1 - REST) * level);
+        els[i].style.clipPath = lift(REST + (1 - REST) * level);
       }
     };
     const sync = () => {
