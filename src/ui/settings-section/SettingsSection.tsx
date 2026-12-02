@@ -9,6 +9,12 @@ export interface SettingsSectionProps extends HTMLAttributes<HTMLElement> {
   title: string;
   /** Short blurb under the heading. */
   description?: ReactNode;
+  /**
+   * One action for the whole section ("Remove all", "Reset to defaults"), at the end of the
+   * title row, centred on the title's line. Under a section container narrower than `@md` it
+   * wraps below the description instead.
+   */
+  actions?: ReactNode;
   /** Shared default `controlWidth` for every `SettingsRow` inside, so their
    * control columns line up. A row's own `controlWidth` prop overrides this.
    * Default "md". */
@@ -21,7 +27,7 @@ export interface SettingsSectionProps extends HTMLAttributes<HTMLElement> {
 // the section's own width (not just the viewport) — mirrors Toolbar's
 // `@container/toolbar` wrapper idiom.
 const SettingsSection = forwardRef<HTMLElement, SettingsSectionProps>(
-  ({ title, description, controlWidth = "md", className, children, ...props }, ref) => {
+  ({ title, description, actions, controlWidth = "md", className, children, ...props }, ref) => {
     const headingId = useId();
     return (
       <section
@@ -30,11 +36,18 @@ const SettingsSection = forwardRef<HTMLElement, SettingsSectionProps>(
         className={cn("@container/settings-section flex flex-col gap-stack", className)}
         {...props}
       >
-        <div className="flex flex-col gap-tight">
-          <h3 id={headingId} className="text-base font-semibold text-fg">
+        {/* With `actions` the header is a grid so the action shares the title's row (DOM order
+            keeps it after the description, which is where it lands when the container is narrow). */}
+        <div className={cn("flex flex-col gap-tight", actions && "@md/settings-section:grid @md/settings-section:grid-cols-[minmax(0,1fr)_auto] @md/settings-section:gap-x-stack")}>
+          <h3 id={headingId} className="min-w-0 wrap-anywhere text-base font-semibold text-fg">
             {title}
           </h3>
-          {description && <p className="text-sm text-muted">{description}</p>}
+          {description && <p className="min-w-0 text-sm text-muted @md/settings-section:col-start-1">{description}</p>}
+          {actions && (
+            <div className="flex flex-wrap items-center gap-tight text-base @md/settings-section:col-start-2 @md/settings-section:row-span-2 @md/settings-section:row-start-1 @md/settings-section:h-[1lh] @md/settings-section:flex-nowrap @md/settings-section:self-start">
+              {actions}
+            </div>
+          )}
         </div>
         <SettingsSectionContext.Provider value={{ controlWidth }}>
           <div className="flex flex-col divide-y divide-border">{children}</div>
