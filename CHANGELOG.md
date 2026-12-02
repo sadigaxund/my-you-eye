@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.12.1] - 2026-12-02
+
 ### Added
 - **ChoiceCard / ChoiceCardGroup** (new pattern) — whole-card single choice on the Radix radio group: leading mark, badge, description and a footer pinned to the bottom so a grid row shares its lines; accent border + soft tint when selected, focus ring on keyboard focus, disabled state. The card content stays outside the radio, so a leading control (a play button) never selects the card (#147).
 - **LevelMeter** (new) — live audio bars from an `AnalyserNode` (`source`, `live`, `bars`, `size`, `tone`). Its own requestAnimationFrame loop clips full-height pill bars with `clip-path`, with no React renders per frame; log-spaced bands (~50 Hz–16 kHz) with headroom; the loop stops when not live, without a source, in a hidden tab, off screen or with reduced motion, and the bars rest as short pills. Tokens `--spacing-level-meter-sm/md/gap` (#148).
