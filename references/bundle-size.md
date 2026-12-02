@@ -46,3 +46,6 @@ budget 58 kB. Raise the budget only with a reason recorded here.
 
 Budget history: 55 kB -> 58 kB for the Input inset label (#96). The branch is inside `Input` (same bundle as
 `Button`+`Input`), adds ~1.9 kB (53.9 -> 55.8 kB) and uses plain class lookups: no cva, no Radix Label.
+58 kB -> 59 kB (2026-12-02, owner approved): Button gained ghost hover-only blur (#131), a one-sided edge-icon
+reserve (#132), a quiet danger ghost (#140) and a dashed variant (#141); cn() spacing-token awareness (#126) had
+already taken the bundle to the 58 kB line.
