@@ -5,6 +5,9 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 ### Fixed
+- DropdownMenu, ContextMenu, Select, Combobox, CommandPalette, MultiSelect, AutocompleteInput suggestions and FindWidget text buttons centre plain-text labels on cap height (they read ~1px high); row heights unchanged. ContextMenu and MultiSelect labels truncate with a `title`.
+- Full-width filing Tabs share one 1px edge between tabs and end flush with the panel.
+- FindWidget fits containers narrower than its 20rem width: capped to the container, the query field keeps a minimum width, and the zero state shortens to a red "0".
 - `cn()` dropped a colour class placed next to the library's own `text-trim`, `text-trim-cap`, `text-trim-line` or `text-wrap-prose` utilities (tailwind-merge read them as text colours). SettingsRow descriptions lost `text-muted` in 2026.12.2; the same could hit any `cn("text-<colour> text-trim…")`. These utilities now have their own merge groups, and a new `check-cn` validation step fails if a future custom utility collides.
 - Button no longer turns a whitespace-only child (`<Icon /> <span>Label</span>`) into a space-wide item; the icon-to-label gap is back to its 2026.11 width (regression in 2026.12.2).
 
