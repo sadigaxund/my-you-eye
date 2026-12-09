@@ -4,6 +4,36 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- **InputGroup** (new) — one bordered box joining a field with content-sized leading/trailing addons (text, a unit, a Button or a menu trigger) behind a divider, one focus ring, sizes sm/md, default/filled, invalid, disabled (#173).
+- **Dialog** — `DialogBody`, the scrolling middle between a fixed header and footer (optional `fade`); `DialogContent` `showClose` / `closeLabel` (same names as Drawer). ConfirmDialog passes `showClose` through and scrolls a tall body (#162, #170).
+- **ActionBar `position="static"`** keeps the bar in the document flow, progress line still on its top edge (#172).
+- **TagInput** `trailing` slot (same measured padding as Input) and `enterHint`, a ↵ key cap shown only while there is draft text (#153).
+- **SettingsRow / SettingsSection** `align` ("start" | "center") and `controlSize` ("short" | "wide"): below 36rem a short control stays on the name's line and a wide one takes its own full-width line (#163, #166).
+- **Collapsible `size`** ("sm" default | "md"), matching Button sm/md (#167).
+- **`fitOptions`** on SelectTrigger and FieldTrigger (label list) and Combobox (boolean): the trigger keeps the width of the widest option (#168).
+- **`indicator="slide"`** on NavList and the underline TabsList: one indicator glides to the current item (instant under reduced motion), via the shared `useSlidingIndicator` hook; **NavListItem `collapsed`** animates its label open and shut (#165).
+- **MediaRow / MediaCard** `titleSuffix` (a secondary part of the title in the subtitle style, one shared ellipsis) and `disabled` (dimmed, `aria-disabled`, `onSelect` still fires) (#150, #159).
+- **SortableList `dropIndicator`** (on by default, visible only while dragging): an accent insertion line at the drop point and a raised dragged row; `SortableItemState` gains `dropBefore` / `dropAfter` (#151).
+- **Tooltip** reading-width cap (`--width-tooltip-max`, 18rem, within the viewport) with `text-wrap: pretty`; also applied to ChartFrame's hover tooltip (#154).
+- Utilities `text-trim-cap` (exact cap-height centring) and `text-wrap-prose` (no lone last word; balance where `pretty` is unsupported).
+
+### Changed
+- **Bundle size**: `dist` now imports each external module once per file, and module-level presets (TexturedSurface SVGs, Slider, LevelMeter, connection-line arrowheads) are tree-shakeable. A `{ Button, Input }` bundle went from 59.8 kB to 38.0 kB.
+- Base styles: running text uses `text-wrap: pretty`, headings `balance`, form fields `wrap`; short-text slots (Toast, Dialog/Drawer descriptions, EmptyState, SettingsRow/Section, Alert, Stepper, ChoiceCard, StatCard) avoid a lone last word in Firefox too (#164).
+- DialogContent is capped at the viewport height; DropdownMenu and ContextMenu content scroll within the available height instead of running off screen (#162 sweep).
+- Tooltip with empty `content` renders only its trigger.
+
+### Fixed
+- Button labels, Select/FieldTrigger values, the Avatar initial and the Collapsible title sat ~1px high at 40px and above; now centred on the capitals in Chromium/Safari (#157, #158, #167).
+- Tooltip no longer opens on touch- or pointer-originated focus, and stays shut after its trigger's menu or popover closes until the pointer leaves and returns; keyboard focus still shows it (#156, #171).
+- Input keeps one element tree when `leading`/`trailing` flips between a node and `null`/`false`, so focus and caret survive (#161).
+- A wide SettingsRow control no longer squeezes the label to one letter per line: the label keeps at least `--width-settings-label-min` and the control wraps below (#155).
+- SegmentedControl `fullWidth` cells shrink their padding before truncating a label that would fit (#160).
+- `SortableList dragFrom="row"` starts on a clickable MediaRow (and NavList items) via `data-row-main`, while a click still selects (#152).
+- Image stays invisible until loaded, so a missing picture never flashes the browser's broken-image icon; Avatar benefits too (#169).
+- Global scrollbar styling applies only to non-coarse pointers, so touch devices keep native overlay scrollbars (#149).
+
 ## [2026.12.1] - 2026-12-02
 
 ### Added
