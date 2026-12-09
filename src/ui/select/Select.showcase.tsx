@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
+import { Button } from "../button";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectGroup, SelectLabel, SelectSeparator } from ".";
 
 function EmptyValueDemo() {
@@ -17,6 +18,29 @@ function EmptyValueDemo() {
         </SelectContent>
       </Select>
       <p className="text-sm text-muted">Current value: {JSON.stringify(value)}</p>
+    </div>
+  );
+}
+
+function FitOptionsDemo() {
+  const [order, setOrder] = useState("title");
+  return (
+    <div className="mx-auto flex items-center justify-center gap-3">
+      <Select value={order} onValueChange={setOrder}>
+        <SelectTrigger
+          aria-label="Sort order"
+          className="w-auto"
+          fitOptions={["Title", "Recently added", "Artist, then album"]}
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent width="content">
+          <SelectItem value="title">Title</SelectItem>
+          <SelectItem value="recent">Recently added</SelectItem>
+          <SelectItem value="artist">Artist, then album</SelectItem>
+        </SelectContent>
+      </Select>
+      <Button variant="secondary">Shuffle</Button>
     </div>
   );
 }
@@ -209,6 +233,11 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Fit to longest option",
+      description: "fitOptions keeps the trigger as wide as the widest option, so the button beside it stays put.",
+      render: () => <FitOptionsDemo />,
+    },
+    {
       name: "Stress",
       description: "A 220-character value truncates inside the trigger (chevron stays); long options truncate in the list; no options; inside w-80.",
       render: () => (
@@ -220,6 +249,15 @@ const entry: ShowcaseEntry = {
             <SelectContent>
               <SelectItem value="long">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</SelectItem>
               <SelectItem value="sentence">A very long realistic option label for the stress demo that goes on and on and on and on</SelectItem>
+              <SelectItem value="short">Short</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select defaultValue="short">
+            <SelectTrigger aria-label="Fit options, long list" fitOptions={["Short", "A very long realistic option label for the stress demo that goes on and on and on and on"]}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="long">A very long realistic option label for the stress demo that goes on and on and on and on</SelectItem>
               <SelectItem value="short">Short</SelectItem>
             </SelectContent>
           </Select>

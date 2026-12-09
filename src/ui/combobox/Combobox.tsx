@@ -1,5 +1,6 @@
 import { forwardRef, useState, useMemo, useRef, useEffect, useId } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { WidestValue } from "../select/Select.Widest";
 import { Popover, PopoverTrigger, PopoverContent } from "../popover";
 import { Input } from "../input";
 import { cn } from "../../lib/cn";
@@ -33,6 +34,11 @@ export interface ComboboxProps {
    * built-in field is not rendered and the popup is `w-64` unless overridden
    * via `popupClassName`. Focus returns to it when the popup closes. */
   trigger?: ReactNode;
+  /** Built-in trigger only: keep the width of the widest option label (and the placeholder), so
+   *  neighbours do not move when the selection changes. Uses the combobox's own option labels
+   *  (same recipe as `SelectTrigger`'s `fitOptions`). Give the trigger an intrinsic width
+   *  (`className="w-auto"`). Default false. */
+  fitOptions?: boolean;
   /** Extra classes for the popup (e.g. a width). */
   popupClassName?: string;
 }
@@ -40,7 +46,7 @@ export interface ComboboxProps {
 export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Combobox(
   {
     options, groups, value, defaultValue, onChange, placeholder = "Search...", searchPlaceholder,
-    emptyText = "No results found", className, disabled, trigger, popupClassName,
+    emptyText = "No results found", className, disabled, trigger, popupClassName, fitOptions,
   },
   ref,
 ) {
@@ -173,7 +179,17 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
               if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); changeOpen(true); }
             }}
           >
-            <span className="min-w-0 truncate" title={selectedLabel || undefined}>{selectedLabel || placeholder}</span>
+            {fitOptions ? (
+              <WidestValue
+                labels={[placeholder, ...allGroups.flatMap((g) => g.options.map((o) => o.label))]}
+                className="min-w-0 truncate"
+                title={selectedLabel || undefined}
+              >
+                {selectedLabel || placeholder}
+              </WidestValue>
+            ) : (
+              <span className="min-w-0 truncate" title={selectedLabel || undefined}>{selectedLabel || placeholder}</span>
+            )}
             <svg viewBox="0 0 8 8" className="size-3 shrink-0 fill-current opacity-dim">
               <path d="M0 2l4 4 4-4" />
             </svg>

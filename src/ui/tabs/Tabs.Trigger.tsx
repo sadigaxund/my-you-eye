@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Trigger } from "@radix-ui/react-tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
-import { TabsFullWidthContext, TabsMaxWidthContext, TabsScrollableContext, TabsVariantContext } from "./Tabs.context";
+import { TabsFullWidthContext, TabsSlideContext, TabsMaxWidthContext, TabsScrollableContext, TabsVariantContext } from "./Tabs.context";
 
 const tabsTriggerVariants = cva(
   "relative inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-bg transition-all focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
@@ -67,6 +67,7 @@ const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerPr
     const maxWidth = labelMaxWidth ?? listMax;
     const scrollable = useContext(TabsScrollableContext);
     const fullWidth = useContext(TabsFullWidthContext);
+    const slide = useContext(TabsSlideContext);
     const variant = explicitVariant ?? ctxVariant;
     const wrapRef = useRef<HTMLSpanElement>(null);
     const trailRef = useRef<HTMLSpanElement>(null);
@@ -93,6 +94,7 @@ const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerPr
         className={cn(
           tabsTriggerVariants({ variant }),
           maxWidth && scrollable && "shrink-0",
+          slide && "data-[state=active]:border-transparent",
           // fullWidth centres label + trailing as one group: the trailing mark's room (plus a
           // matching start padding) goes on the end side and the mark follows the label.
           hasTrailing && (fullWidth ? "flex-1 pe-[calc(var(--tab-trailing-w,0px)+var(--spacing)*4.5)]" : "pe-[calc(var(--tab-trailing-w,0px)+var(--spacing)*3.5)]"),

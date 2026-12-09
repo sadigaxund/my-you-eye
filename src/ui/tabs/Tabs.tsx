@@ -3,7 +3,8 @@ import { Root, List, Content } from "@radix-ui/react-tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { useEdgeFade } from "../../lib/use-edge-fade";
-import { TabsFullWidthContext, TabsMaxWidthContext, TabsScrollableContext, TabsVariantContext } from "./Tabs.context";
+import { useSlidingIndicator } from "../../lib/use-sliding-indicator";
+import { TabsFullWidthContext, TabsSlideContext, TabsMaxWidthContext, TabsScrollableContext, TabsVariantContext } from "./Tabs.context";
 import { TabsTrigger } from "./Tabs.Trigger";
 
 const tabsListVariants = cva("inline-flex items-center", {
@@ -60,6 +61,11 @@ export interface TabsListProps
    *  stays the full label and a `trailing` slot stays visible. A trigger's own `labelMaxWidth`
    *  wins. Default: no cap. */
   triggerMaxWidth?: string;
+  /** `underline` variant only. `"item"` (default): the active trigger draws its own bottom border, so it
+   *  jumps. `"slide"`: the list owns ONE underline that glides to the active trigger (transform only;
+   *  moves without animation under `prefers-reduced-motion`) and triggers draw no border of their own.
+   *  Ignored by `pills` (its fill is the trigger's own background) and `filing`. */
+  indicator?: "item" | "slide";
 }
 export type TabsContentProps = React.ComponentPropsWithoutRef<typeof Content> &
   VariantProps<typeof tabsContentVariants>;
@@ -74,22 +80,30 @@ const Tabs = forwardRef<React.ComponentRef<typeof Root>, TabsProps>(
 Tabs.displayName = "Tabs";
 
 const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
-  ({ className, variant: explicitVariant, scrollable = false, fullWidth = false, fade = true, triggerMaxWidth, ...props }, ref) => {
+  ({ className, variant: explicitVariant, scrollable = false, fullWidth = false, fade = true, triggerMaxWidth, indicator = "item", children, ...props }, ref) => {
     const ctxVariant = useContext(TabsVariantContext);
     const variant = explicitVariant ?? ctxVariant;
     const fadeRef = useEdgeFade<HTMLDivElement>(scrollable && fade);
+    const slide = indicator === "slide" && variant === "underline";
+    const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement, HTMLSpanElement>({
+      enabled: slide,
+      axis: "x",
+      currentSelector: '[role="tab"][data-state="active"]',
+    });
     const setRefs = useCallback(
       (node: HTMLDivElement | null) => {
         fadeRef(node);
+        containerRef(node);
         if (typeof ref === "function") ref(node);
         else if (ref) ref.current = node;
       },
-      [fadeRef, ref],
+      [fadeRef, containerRef, ref],
     );
     return (
       <TabsScrollableContext.Provider value={scrollable}>
        <TabsFullWidthContext.Provider value={fullWidth}>
        <TabsMaxWidthContext.Provider value={triggerMaxWidth}>
+       <TabsSlideContext.Provider value={slide}>
         <List
           ref={setRefs}
           className={cn(
@@ -100,6 +114,7 @@ const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
             // Grid, not flex: `flex: 1 1 0` pads each tab by its own padding on top of the share, so tabs
             // with different padding (a `trailing` reserve) come out unequal. `minmax(auto, 1fr)` columns are
             // exactly equal until a tab's natural width (nowrap) no longer fits.
+            slide && "relative",
             fullWidth && "grid w-full auto-cols-[minmax(auto,1fr)] grid-flow-col",
             scrollable && "max-w-full overflow-x-auto overflow-y-hidden scrollbar-none",
             scrollable && fade && "edge-fade-x",
@@ -107,7 +122,22 @@ const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
             className,
           )}
           {...props}
-        />
+        >
+          {children}
+          {slide && (
+            // Sits over the list's bottom rule (the trigger's own -mb-px underline did the same).
+            <span
+              ref={indicatorRef}
+              aria-hidden="true"
+              data-tabs-indicator=""
+              className={cn(
+                "pointer-events-none absolute left-0 h-0.5 w-px origin-left bg-primary opacity-0",
+                scrollable ? "bottom-0" : "-bottom-px",
+              )}
+            />
+          )}
+        </List>
+       </TabsSlideContext.Provider>
        </TabsMaxWidthContext.Provider>
        </TabsFullWidthContext.Provider>
       </TabsScrollableContext.Provider>

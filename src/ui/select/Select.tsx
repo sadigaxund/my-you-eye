@@ -17,6 +17,7 @@ import {
 } from "@radix-ui/react-select";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { WidestValue } from "./Select.Widest";
 import { MENU_LABEL, MENU_MARK_SLOT, MENU_SEPARATOR, menuItemClass } from "../dropdown-menu/DropdownMenu.styles";
 
 // Radix treats "" as "no value" (SelectValue shows the placeholder). To let an
@@ -70,10 +71,22 @@ export const triggerVariants = cva(
 
 export interface SelectTriggerProps
   extends React.ComponentPropsWithoutRef<typeof Trigger>,
-    VariantProps<typeof triggerVariants> {}
+    VariantProps<typeof triggerVariants> {
+  /**
+   * Labels of every option. The trigger then keeps the width of the widest one, so neighbours in a
+   * toolbar or settings row do not move when the choice changes (give the trigger an intrinsic width,
+   * e.g. `className="w-auto"`). Each label is drawn invisibly (`aria-hidden`) in the same grid cell as
+   * the value; screen readers still read only the current value, and a container narrower than the
+   * widest label still truncates the visible value.
+   *
+   * Why an explicit list: Radix Select only mounts its items while the list is open, so the closed
+   * trigger cannot discover the labels itself. Default: none (the trigger sizes to its value).
+   */
+  fitOptions?: string[];
+}
 
 const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTriggerProps>(
-  ({ className, size, invalid, children, onClick, ...props }, ref) => {
+  ({ className, size, invalid, fitOptions, children, onClick, ...props }, ref) => {
     // Touch (#117): Radix opens on `click` for non-mouse pointers, but while the list is open
     // Radix disables pointer events outside it, so the second tap's pointerdown never reaches the
     // trigger: it dismisses the list, then the same tap's click lands on the (re-enabled) trigger and
@@ -114,6 +127,17 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
     >
       {/* Value slot: shrinks inside the trigger so a long value truncates (ellipsis, full text on
           hover) and the chevron stays visible. */}
+      {fitOptions?.length ? (
+        <WidestValue
+          labels={fitOptions}
+          className="flex min-w-0 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full [&>span]:text-trim-cap"
+          onMouseEnter={(e) => {
+            e.currentTarget.title = e.currentTarget.textContent ?? "";
+          }}
+        >
+          {children}
+        </WidestValue>
+      ) : (
       <span
         className="flex min-w-0 flex-1 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full [&>span]:text-trim-cap"
         onMouseEnter={(e) => {
@@ -122,6 +146,7 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
       >
         {children}
       </span>
+      )}
       {/* 16px slot (same as the item's trailing check slot) so the chevron and the selected check share a centre. */}
       <Icon className="ml-2 flex size-4 shrink-0 items-center justify-center opacity-50">
         <svg viewBox="0 0 8 8" className="size-3 fill-current">

@@ -1,16 +1,20 @@
 import { createContext, forwardRef, useContext, useEffect, useRef } from "react";
 import type { HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
+import { useSlidingIndicator } from "../../lib/use-sliding-indicator";
 import { createRovingKeyDownHandler, ensureRovingTabStop } from "./NavList.useRoving";
 
 export type NavListOrientation = "vertical" | "horizontal";
+/** `"item"` (default): each current item draws its own accent bar. `"slide"`: the list owns ONE bar that glides to the current item. */
+export type NavListIndicator = "item" | "slide";
 
 interface NavListContextValue {
   orientation: NavListOrientation;
   itemMaxWidth?: string;
+  indicator: NavListIndicator;
 }
 
-const NavListContext = createContext<NavListContextValue>({ orientation: "vertical" });
+const NavListContext = createContext<NavListContextValue>({ orientation: "vertical", indicator: "item" });
 
 export function useNavListContext() {
   return useContext(NavListContext);
@@ -24,6 +28,11 @@ export interface NavListProps extends HTMLAttributes<HTMLElement> {
    *  truncates with an ellipsis and shows the full text on hover (`title`) instead of wrapping.
    *  An item's own `labelMaxWidth` wins. Default: no cap. */
   itemMaxWidth?: string;
+  /** Where the current item's accent bar lives. `"item"` (default): inside each item, so it jumps.
+   *  `"slide"`: the list owns one bar, measured from the current item and moved with a transform
+   *  (compositor-only; honours `prefers-reduced-motion` by moving without animation). Items draw no
+   *  bar of their own, so no consumer CSS has to reach into them. */
+  indicator?: NavListIndicator;
   /** Encouraged: identifies the landmark, e.g. "Settings" or "Table of
    * contents", since a bare `<nav>` is otherwise indistinguishable to
    * assistive tech from any other nav region on the page. */
@@ -47,7 +56,7 @@ export interface NavListProps extends HTMLAttributes<HTMLElement> {
  * already current, so the list always has exactly one tab stop.
  */
 const NavList = forwardRef<HTMLElement, NavListProps>(
-  ({ orientation = "vertical", itemMaxWidth, children, onKeyDown, ...props }, ref) => {
+  ({ orientation = "vertical", itemMaxWidth, indicator = "item", className, children, onKeyDown, ...props }, ref) => {
     const listRef = useRef<HTMLUListElement>(null);
     const handleKeyDown = createRovingKeyDownHandler(orientation);
 
@@ -55,9 +64,23 @@ const NavList = forwardRef<HTMLElement, NavListProps>(
       ensureRovingTabStop(listRef.current);
     });
 
+    const slide = indicator === "slide";
+    const horizontal = orientation === "horizontal";
+    const { containerRef, indicatorRef } = useSlidingIndicator<HTMLElement, HTMLSpanElement>({
+      enabled: slide,
+      axis: horizontal ? "x" : "y",
+      currentSelector: "[data-nav-list-item][data-current]",
+      inset: horizontal ? 8 : 4,
+    });
+    const setNav = (node: HTMLElement | null) => {
+      containerRef(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    };
+
     return (
-      <nav ref={ref} data-orientation={orientation} {...props}>
-        <NavListContext.Provider value={{ orientation, itemMaxWidth }}>
+      <nav ref={setNav} data-orientation={orientation} className={cn(slide && "relative", className)} {...props}>
+        <NavListContext.Provider value={{ orientation, itemMaxWidth, indicator }}>
           <ul
             ref={listRef}
             role="list"
@@ -74,6 +97,17 @@ const NavList = forwardRef<HTMLElement, NavListProps>(
           >
             {children}
           </ul>
+          {slide && (
+            <span
+              ref={indicatorRef}
+              aria-hidden="true"
+              data-nav-list-indicator=""
+              className={cn(
+                "pointer-events-none absolute left-0 top-0 bg-primary opacity-0",
+                horizontal ? "bottom-0 top-auto h-0.5 w-px origin-left" : "h-px w-0.5 origin-top",
+              )}
+            />
+          )}
         </NavListContext.Provider>
       </nav>
     );
