@@ -33,7 +33,7 @@ const FieldTrigger = forwardRef<HTMLButtonElement, FieldTriggerProps>(
         {/* Value slot: one line, truncates with an ellipsis (§3a.1), full text in `title` for a plain
             string (on hover otherwise); the chevron never shrinks. */}
         <span
-          className="block min-w-0 flex-1 truncate text-start"
+          className="block min-w-0 flex-1 truncate text-start text-trim-cap"
           title={typeof (empty ? placeholder : shown) === "string" ? ((empty ? placeholder : shown) as string) : undefined}
           onMouseEnter={(e) => {
             if (!e.currentTarget.title) e.currentTarget.title = e.currentTarget.textContent ?? "";

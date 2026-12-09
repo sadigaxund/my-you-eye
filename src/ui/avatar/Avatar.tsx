@@ -48,7 +48,8 @@ const Avatar = forwardRef<React.ComponentRef<typeof Root>, AvatarProps>(
     <Root ref={ref} className={cn(avatarVariants({ size }), className)} {...props}>
       {src && <Image src={src} alt={alt} className="size-full object-cover" />}
       <Fallback className={cn(fallbackVariants({ size }))}>
-        {fallback.slice(0, 2).toUpperCase()}
+        {/* text-trim-cap: the initial is cap-centred in the circle (#157, see globals.css). */}
+        <span className="text-trim-cap">{fallback.slice(0, 2).toUpperCase()}</span>
       </Fallback>
     </Root>
   ),

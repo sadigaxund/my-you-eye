@@ -1,4 +1,5 @@
 import { forwardRef } from "react";
+import { Fragment } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
@@ -113,6 +114,23 @@ const EDGE_INSET: Record<string, string> = {
 const PRESSED_CUE =
   "text-primary shadow-[inset_0_0_0_1px_var(--color-primary)]";
 
+// Optical centring (#158): plain-text runs are wrapped in a cap-trimmed span (`text-trim-cap`, see
+// globals.css) so a label sits on the cap-height centre of the fixed-height button, not its line
+// box. Adjacent strings/numbers stay ONE span so gap-inline never splits "Count: 3". Elements
+// (icons) pass through untouched.
+const isText = (n: ReactNode) => typeof n === "string" || typeof n === "number";
+function trimLabel(children: ReactNode): ReactNode {
+  if (!Array.isArray(children)) return isText(children) ? <span className="text-trim-cap">{children}</span> : children;
+  const out: ReactNode[] = [];
+  for (let i = 0; i < children.length; i++) {
+    if (!isText(children[i])) { out.push(<Fragment key={i}>{children[i]}</Fragment>); continue; }
+    const run = [children[i]];
+    while (isText(children[i + 1])) run.push(children[++i]);
+    out.push(<span key={i} className="text-trim-cap">{run}</span>);
+  }
+  return out;
+}
+
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
     { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, icon, iconPlacement = "inline", ...props },
@@ -157,7 +175,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                   free end, and only then truncates. The empty end spacer restores the old
                   symmetric intrinsic width for auto-width buttons without reserving any room. */}
               <span className="grid min-w-0 flex-1 grid-cols-[minmax(var(--edge),1fr)_minmax(0,max-content)_minmax(0,1fr)] [--edge:calc(var(--button-icon,var(--icon-size-md))+var(--spacing-inline))]">
-                <span className="col-start-2 min-w-0 truncate" title={typeof children === "string" ? children : undefined}>
+                <span className="col-start-2 min-w-0 truncate text-trim-cap" title={typeof children === "string" ? children : undefined}>
                   {children}
                 </span>
                 <span aria-hidden="true" className="col-start-3 w-[var(--edge)]" />
@@ -166,7 +184,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           ) : (
             <>
               {icon}
-              {children}
+              {trimLabel(children)}
             </>
           )}
         </span>
