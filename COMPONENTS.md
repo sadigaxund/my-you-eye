@@ -14,7 +14,7 @@ import { VideoRoot } from "my-you-eye/video";
 import "my-you-eye/styles.css";
 ```
 
-**156 components** across 13 groups and 4 tiers (`ui` / `motion` / `scenes` / `present`).
+**157 components** across 13 groups and 4 tiers (`ui` / `motion` / `scenes` / `present`).
 
 ## Video schema
 
@@ -811,9 +811,9 @@ Also accepts everything from `VariantProps<typeof texturedSurfaceVariants>`, `Om
 | `Kbd` | `my-you-eye` | — | Default, Combinations |
 | `Markdown` | `my-you-eye` | — | Rendered markdown |
 | `Marquee` | `my-you-eye` | — | Fits, Clipped, Speed, mode="loop", Resizable container, Stress |
-| `MediaCard` | `my-you-eye` | active: **false** / true<br>interactive: **false** / true | Albums grid, Artists, Centred, With play overlay, Cover badge: tab, Cover badge: edge, Cover badge: scrim, Cover badge: inset, Duration on a video card, Badge with overlay action, Title suffix, Disabled, Stress |
+| `MediaCard` | `my-you-eye` | active: **false** / true<br>interactive: **false** / true<br>selected: **false** / true | Albums grid, Artists, Centred, With play overlay, Cover badge: tab, Cover badge: edge, Cover badge: scrim, Cover badge: inset, Duration on a video card, Badge with overlay action, Title suffix, Disabled, Selection mode, Selection states, Stress |
 | `MediaGrid` | `my-you-eye` | — | Min card width, Empty, Stress |
-| `MediaRow` | `my-you-eye` | size: **md** / sm<br>active: **false** / true<br>interactive: **false** / true | Track list, Active & playing, Subtitle leading, Static rows, Circle covers, Title suffix, Disabled, Stress |
+| `MediaRow` | `my-you-eye` | size: **md** / sm<br>active: **false** / true<br>interactive: **false** / true<br>selected: **false** / true | Track list, Active & playing, Subtitle leading, Static rows, Circle covers, Title suffix, Disabled, Selection mode, Selection states, Stress |
 | `ScrollArea` | `my-you-eye` | orientation: **both** / horizontal / vertical | Vertical scroll, Horizontal scroll, Both axes, Rounded corners (radius on ScrollArea itself, not a wrapper), Edge fade, Card row |
 | `Separator` | `my-you-eye` | orientation: **horizontal** / vertical | Horizontal, Vertical, Border tiers |
 | `StatusDot` | `my-you-eye` | variant: danger / info / **neutral** / success / warning<br>size: **md** / sm | Variants, Sizes, Pulsing |
@@ -1000,6 +1000,11 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "o
 | `coverBadgePlacement?` | `"inset" \| "edge" \| "tab" \| "scrim"` | Where `coverBadge` sits. |
 | `align?` | `"start" \| "center"` | Alignment of title and subtitle under the cover. |
 | `disabled?` | `boolean` | Unavailable item: cover and text are dimmed (the library's disabled opacity), no hover fill, `aria-disabled="true"` on the select button; `overlayAction` and `coverBadge` stay at full strength. `onSelect` STILL fires so the app can say why. |
+| `selectable?` | `boolean` | Selection mode, part 1: a checkbox on the cover (top-start) on hover / focus starts selecting; not drawn on touch (long-press via `useRowSelection`). |
+| `selecting?` | `boolean` | Selection mode, part 2: the grid is selecting. |
+| `selected?` | `boolean` | Picked: tinted (distinct from `active`), filled tick, `aria-checked`. |
+| `onSelectedChange?` | `(selected: boolean, event: MouseEvent<HTMLElement>) => void` | — |
+| `selectLabel?` | `string` | Accessible name of the cover checkbox. |
 | `onSelect?` | `() => void` | Without it the card is static (no button). |
 
 #### `MediaGrid`
@@ -1031,6 +1036,11 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "o
 | `active?` | `boolean` | Current item: `aria-current`, primary border and tinted background. |
 | `playing?` | `boolean \| "paused"` | Decorative activity glyph over the cover: `true` animates the bars, `"paused"` freezes them (a loaded but paused track is still marked); static under reduced motion. |
 | `disabled?` | `boolean` | Unavailable item (offline, region-locked, removed): the main area is dimmed (the library's disabled opacity), has no hover fill and gets `aria-disabled="true"`; `actions` stay at full strength. `onSelect` STILL fires so the app can say why it cannot be used, which is why this is `aria-disabled` and… |
+| `selectable?` | `boolean` | Selection mode, part 1: show a checkbox over the cover on hover / keyboard focus that starts selecting (not drawn on touch devices; use long-press via `useRowSelection`). |
+| `selecting?` | `boolean` | Selection mode, part 2: the LIST is selecting. |
+| `selected?` | `boolean` | Picked: tinted (distinct from `active`), filled tick, `aria-checked`. |
+| `onSelectedChange?` | `(selected: boolean, event: MouseEvent<HTMLElement>) => void` | Fires on a tap/click while `selecting` and on the cover checkbox. |
+| `selectLabel?` | `string` | Accessible name of the cover checkbox. |
 | `onSelect?` | `() => void` | Without it the row is static (the main area is a div). |
 | `hint?` | `string` | `title` attribute of the main area. |
 
@@ -1972,6 +1982,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onClose">`.
 | `FormField` | `my-you-eye` | — | Default, With hint, Required with error, Inline layout, Inset layout, Stress |
 | `FormGrid` | `my-you-eye` | — | Label widths, Stress |
 | `PageShell` | `my-you-eye` | — | Default, With actions |
+| `SelectionBar` | `my-you-eye` | variant: **bar** / plain<br>size: **md** / sm | Top bar, Inline above a list, With a table, Overflow, Custom label, Stress |
 | `SequenceDiagram` | `my-you-eye` | — | Request flow, Self-messages, spanning note, error path, Progress reveal |
 | `SidebarContainer` | `my-you-eye` | — | Width + collapse are the region's |
 | `SplitPane` | `my-you-eye` | — | Nested grid |
@@ -2067,6 +2078,24 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
 | `title` | `string` | — |
 | `description?` | `string` | — |
 | `actions?` | `ReactNode` | — |
+
+#### `SelectionBar`
+
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`, `VariantProps<typeof selectionBarVariants>`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `count` | `number` | How many items are picked. 0 is a real state: "Nothing selected", actions disabled. |
+| `total?` | `number` | How many could be picked; with `onSelectAll`, "Select all" shows while `count < total`. |
+| `onClear` | `() => void` | The × button, and Esc while focus is inside the bar (or anywhere, with `escToClear`). |
+| `actions?` | `SelectionBarAction[]` | Main actions: icon buttons with tooltips, folded into the overflow menu when the bar is narrow. |
+| `menu?` | `ReactNode` | Extra `DropdownMenuItem`s, below the folded actions and "Select all" in the overflow menu. |
+| `onSelectAll?` | `() => void` | Adds "Select all" to the overflow menu while `count < total`. |
+| `label?` | `(count: number, total?: number) => string` | Text of the count. |
+| `clearLabel?` | `string` | — |
+| `selectAllLabel?` | `string` | — |
+| `moreLabel?` | `string` | — |
+| `escToClear?` | `boolean` | Also clear on Esc from anywhere in the document (not only with focus in the bar). |
 
 #### `SequenceDiagram`
 

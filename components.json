@@ -1,7 +1,7 @@
 {
   "package": "my-you-eye",
   "generated": "auto — do not edit by hand; run `npm run manifest`",
-  "count": 156,
+  "count": 157,
   "components": [
     {
       "name": "Beat",
@@ -3860,6 +3860,10 @@
         "interactive": [
           "false",
           "true"
+        ],
+        "selected": [
+          "false",
+          "true"
         ]
       },
       "props": {
@@ -3914,6 +3918,30 @@
           "optional": true,
           "doc": "Unavailable item: cover and text are dimmed (the library's disabled opacity), no hover fill, `aria-disabled=\"true\"` on the select button; `overlayAction` and `coverBadge` stay at full strength. `onSelect` STILL fires so the app can say why."
         },
+        "selectable": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Selection mode, part 1: a checkbox on the cover (top-start) on hover / focus starts selecting; not drawn on touch (long-press via `useRowSelection`)."
+        },
+        "selecting": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Selection mode, part 2: the grid is selecting."
+        },
+        "selected": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Picked: tinted (distinct from `active`), filled tick, `aria-checked`."
+        },
+        "onSelectedChange": {
+          "type": "(selected: boolean, event: MouseEvent<HTMLElement>) => void",
+          "optional": true
+        },
+        "selectLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name of the cover checkbox."
+        },
         "onSelect": {
           "type": "() => void",
           "optional": true,
@@ -3933,13 +3961,16 @@
         "Badge with overlay action",
         "Title suffix",
         "Disabled",
+        "Selection mode",
+        "Selection states",
         "Stress"
       ],
       "description": "Cover-first tile with a single click target and an optional action over the cover.",
       "parent": "Media",
       "variantDefaults": {
         "active": "false",
-        "interactive": "false"
+        "interactive": "false",
+        "selected": "false"
       },
       "extends": [
         "Omit<HTMLAttributes<HTMLDivElement>, \"title\" | \"onSelect\">",
@@ -3996,6 +4027,10 @@
           "true"
         ],
         "interactive": [
+          "false",
+          "true"
+        ],
+        "selected": [
           "false",
           "true"
         ]
@@ -4062,6 +4097,31 @@
           "optional": true,
           "doc": "Unavailable item (offline, region-locked, removed): the main area is dimmed (the library's disabled opacity), has no hover fill and gets `aria-disabled=\"true\"`; `actions` stay at full strength. `onSelect` STILL fires so the app can say why it cannot be used, which is why this is `aria-disabled` and…"
         },
+        "selectable": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Selection mode, part 1: show a checkbox over the cover on hover / keyboard focus that starts selecting (not drawn on touch devices; use long-press via `useRowSelection`)."
+        },
+        "selecting": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Selection mode, part 2: the LIST is selecting."
+        },
+        "selected": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Picked: tinted (distinct from `active`), filled tick, `aria-checked`."
+        },
+        "onSelectedChange": {
+          "type": "(selected: boolean, event: MouseEvent<HTMLElement>) => void",
+          "optional": true,
+          "doc": "Fires on a tap/click while `selecting` and on the cover checkbox."
+        },
+        "selectLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name of the cover checkbox."
+        },
         "onSelect": {
           "type": "() => void",
           "optional": true,
@@ -4081,6 +4141,8 @@
         "Circle covers",
         "Title suffix",
         "Disabled",
+        "Selection mode",
+        "Selection states",
         "Stress"
       ],
       "description": "List row with cover, two-line text, meta and trailing actions that never trigger the row select.",
@@ -4088,7 +4150,8 @@
       "variantDefaults": {
         "size": "md",
         "active": "false",
-        "interactive": "false"
+        "interactive": "false",
+        "selected": "false"
       },
       "extends": [
         "Omit<HTMLAttributes<HTMLDivElement>, \"title\" | \"onSelect\">",
@@ -7187,6 +7250,94 @@
       ],
       "extends": [
         "HTMLAttributes<HTMLDivElement>"
+      ]
+    },
+    {
+      "name": "SelectionBar",
+      "group": "patterns",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/patterns/selection-bar",
+      "variants": {
+        "variant": [
+          "bar",
+          "plain"
+        ],
+        "size": [
+          "md",
+          "sm"
+        ]
+      },
+      "props": {
+        "count": {
+          "type": "number",
+          "optional": false,
+          "doc": "How many items are picked. 0 is a real state: \"Nothing selected\", actions disabled."
+        },
+        "total": {
+          "type": "number",
+          "optional": true,
+          "doc": "How many could be picked; with `onSelectAll`, \"Select all\" shows while `count < total`."
+        },
+        "onClear": {
+          "type": "() => void",
+          "optional": false,
+          "doc": "The × button, and Esc while focus is inside the bar (or anywhere, with `escToClear`)."
+        },
+        "actions": {
+          "type": "SelectionBarAction[]",
+          "optional": true,
+          "doc": "Main actions: icon buttons with tooltips, folded into the overflow menu when the bar is narrow."
+        },
+        "menu": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Extra `DropdownMenuItem`s, below the folded actions and \"Select all\" in the overflow menu."
+        },
+        "onSelectAll": {
+          "type": "() => void",
+          "optional": true,
+          "doc": "Adds \"Select all\" to the overflow menu while `count < total`."
+        },
+        "label": {
+          "type": "(count: number, total?: number) => string",
+          "optional": true,
+          "doc": "Text of the count."
+        },
+        "clearLabel": {
+          "type": "string",
+          "optional": true
+        },
+        "selectAllLabel": {
+          "type": "string",
+          "optional": true
+        },
+        "moreLabel": {
+          "type": "string",
+          "optional": true
+        },
+        "escToClear": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Also clear on Esc from anywhere in the document (not only with focus in the bar)."
+        }
+      },
+      "demos": [
+        "Top bar",
+        "Inline above a list",
+        "With a table",
+        "Overflow",
+        "Custom label",
+        "Stress"
+      ],
+      "description": "Contextual action bar for picked items: count, close, icon actions that overflow into a menu, Select all.",
+      "variantDefaults": {
+        "variant": "bar",
+        "size": "md"
+      },
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"children\">",
+        "VariantProps<typeof selectionBarVariants>"
       ]
     },
     {
