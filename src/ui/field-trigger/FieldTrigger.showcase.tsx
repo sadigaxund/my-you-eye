@@ -62,12 +62,22 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Fit to longest value",
+      description: "fitOptions reserves the width of the widest value, so the field does not resize when the choice changes.",
+      render: () => (
+        <div className="mx-auto flex items-center justify-center gap-3">
+          <FieldTrigger className="w-auto" value="Flat" fitOptions={["Flat", "Bass boost", "Vocal"]} aria-label="Preset" />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "A 220-character value, a long sentence and the empty state inside w-80: one line, truncated.",
       render: () => (
         <div className="mx-auto flex w-80 max-w-full flex-col gap-3">
           <FieldTrigger value={unbroken} aria-label="Unbroken value" />
           <FieldTrigger size="sm" value={longLabel} aria-label="Long value" />
+          <FieldTrigger value="Flat" fitOptions={["Flat", longLabel]} aria-label="Fit options, long list" />
           <FieldTrigger placeholder="Nothing chosen" aria-label="Empty" />
         </div>
       ),

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { triggerVariants } from "../select/Select";
+import { WidestValue } from "../select/Select.Widest";
 
 export interface FieldTriggerProps
   extends Omit<React.ComponentPropsWithoutRef<"button">, "value">,
@@ -10,6 +11,11 @@ export interface FieldTriggerProps
   /** The chosen value to show. Nothing (null / undefined / "") shows `placeholder` in the muted colour. */
   value?: ReactNode;
   placeholder?: string;
+  /** Labels of every value this field can show; the trigger keeps the width of the widest (same recipe
+   *  as `SelectTrigger`'s `fitOptions`, invisible `aria-hidden` copies in one grid cell). A custom
+   *  picker's options are not mounted while closed, so they must be listed. Give the field an
+   *  intrinsic width (`className="w-auto"`). Default: none. */
+  fitOptions?: string[];
 }
 
 /**
@@ -19,7 +25,7 @@ export interface FieldTriggerProps
  * its ref and spreads rest props, so Popover/Radix can drive it.
  */
 const FieldTrigger = forwardRef<HTMLButtonElement, FieldTriggerProps>(
-  ({ className, size, invalid, value, placeholder, children, type = "button", ...props }, ref) => {
+  ({ className, size, invalid, value, placeholder, fitOptions, children, type = "button", ...props }, ref) => {
     const shown = children ?? value;
     const empty = shown == null || shown === "";
     return (
@@ -32,15 +38,22 @@ const FieldTrigger = forwardRef<HTMLButtonElement, FieldTriggerProps>(
       >
         {/* Value slot: one line, truncates with an ellipsis (§3a.1), full text in `title` for a plain
             string (on hover otherwise); the chevron never shrinks. */}
-        <span
-          className="block min-w-0 flex-1 truncate text-start"
-          title={typeof (empty ? placeholder : shown) === "string" ? ((empty ? placeholder : shown) as string) : undefined}
-          onMouseEnter={(e) => {
-            if (!e.currentTarget.title) e.currentTarget.title = e.currentTarget.textContent ?? "";
-          }}
-        >
-          {empty ? placeholder : shown}
-        </span>
+        {(() => {
+          const slotProps = {
+            className: "block min-w-0 flex-1 truncate text-start",
+            title: typeof (empty ? placeholder : shown) === "string" ? ((empty ? placeholder : shown) as string) : undefined,
+            onMouseEnter: (e: React.MouseEvent<HTMLSpanElement>) => {
+              if (!e.currentTarget.title) e.currentTarget.title = e.currentTarget.textContent ?? "";
+            },
+          };
+          return fitOptions?.length ? (
+            <WidestValue labels={fitOptions} {...slotProps} className="block min-w-0 truncate text-start">
+              {empty ? placeholder : shown}
+            </WidestValue>
+          ) : (
+            <span {...slotProps}>{empty ? placeholder : shown}</span>
+          );
+        })()}
         <span aria-hidden className="ml-2 flex size-4 shrink-0 items-center justify-center opacity-50">
           <svg viewBox="0 0 8 8" className="size-3 fill-current">
             <path d="M0 2l4 4 4-4" />

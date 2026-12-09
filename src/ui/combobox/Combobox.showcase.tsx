@@ -128,6 +128,7 @@ function ComboboxStressDemo() {
           { label: "Custom tags", collapsible: true, options: [{ value: "t1", label: unbroken }, { value: "t2", label: "Mood" }] },
         ]}
       />
+      <Combobox fitOptions defaultValue="short" groups={[{ label: "Fields", options: [{ value: "long", label: longLabel }, { value: "short", label: "Year" }] }]} />
       <Combobox groups={[]} placeholder="Zero state: no options" emptyText="No matches" />
     </div>
   );
@@ -188,6 +189,15 @@ const entry: ShowcaseEntry = {
       name: "In a Dialog",
       description: "Escape closes the open list first, then the dialog.",
       render: () => <ComboboxDialogDemo />,
+    },
+    {
+      name: "Fit to longest option",
+      description: "fitOptions keeps the built-in trigger as wide as the widest option label.",
+      render: () => (
+        <div className="mx-auto flex justify-center">
+          <Combobox className="w-auto" options={fruits} defaultValue="date" fitOptions placeholder="Pick a fruit..." />
+        </div>
+      ),
     },
     {
       name: "Stress",
