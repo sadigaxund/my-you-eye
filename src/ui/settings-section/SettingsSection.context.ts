@@ -1,8 +1,10 @@
 import { createContext, useContext } from "react";
-import type { SettingsControlWidth } from "../settings-row/SettingsRow";
+import type { SettingsControlSize, SettingsControlWidth, SettingsRowAlign } from "../settings-row/SettingsRow.styles";
 
 export interface SettingsSectionContextValue {
   controlWidth: SettingsControlWidth;
+  align?: SettingsRowAlign;
+  controlSize?: SettingsControlSize;
 }
 
 // Internal — not exported from the folder index. `SettingsRow` deep-imports

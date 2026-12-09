@@ -84,7 +84,7 @@ export interface SegmentedControlProps<T extends string>
    *  segments never shrink or wrap, and the checked segment is kept in view (only the group scrolls, never an ancestor). Default false. */
   scrollable?: boolean;
   /** Fill the container (`flex w-full`) with equal-width, centred segments instead of hugging the
-   *  content. A label wider than its share truncates (full text in the tooltip title).
+   *  content. A label wider than its share truncates (full text in the tooltip title); cell padding shrinks first, so a label that fits the cell is never cut.
    *  With `scrollable`, segments share the width equally until they no longer fit, then keep
    *  their content width and the group scrolls. With `segmentMaxWidth`, the label cap still
    *  applies inside each equal segment. With `iconOnly`, segments fill the width instead of
@@ -144,6 +144,9 @@ function SegmentedControlInner<T extends string>(
               // spilling past it. Square icon segments keep their size.
               iconOnly && !fullWidth ? "shrink-0" : "min-w-0",
               fullWidth && "min-w-0 flex-1",
+              // Equal cells are centred, so the size's horizontal padding is invisible while the
+              // label fits: shrink it to a hairline so labels truncate only when truly too wide (#160).
+              fullWidth && !scrollable && !iconOnly && "px-1",
               fullWidth && scrollable && "min-w-fit",
               scrollable && "shrink-0 whitespace-nowrap",
               active ? "bg-primary/15 font-medium text-primary" : "",

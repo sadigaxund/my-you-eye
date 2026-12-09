@@ -1,19 +1,17 @@
 import { forwardRef } from "react";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { Label } from "../label";
 import { useSettingsSection } from "../settings-section/SettingsSection.context";
+import { CONTROL_WIDTH_VAR, settingsRowLayout } from "./SettingsRow.styles";
+import type { SettingsControlSize, SettingsControlWidth, SettingsRowAlign } from "./SettingsRow.styles";
 
-export type SettingsControlWidth = "auto" | "xs" | "sm" | "md" | "lg" | "full";
+export type { SettingsControlWidth, SettingsControlSize, SettingsRowAlign } from "./SettingsRow.styles";
 
-const CONTROL_WIDTH_VAR = {
-  xs: "var(--width-settings-control-xs)",
-  sm: "var(--width-settings-control-sm)",
-  md: "var(--width-settings-control-md)",
-  lg: "var(--width-settings-control-lg)",
-} as const;
-
+/** The original row recipe (stack / single row per `stackAt`), kept for consumers that compose it.
+ * `SettingsRow` itself now builds its layout from `SettingsRow.styles.ts`, which adds label-floor
+ * wrapping, `align` and the phone layout. */
 const settingsRowVariants = cva("flex flex-col gap-inline", {
   variants: {
     stackAt: {
@@ -21,14 +19,11 @@ const settingsRowVariants = cva("flex flex-col gap-inline", {
       md: "@md/settings-row:flex-row @md/settings-row:items-start @md/settings-row:justify-between @md/settings-row:gap-panel",
     },
   },
-  defaultVariants: {
-    stackAt: "sm",
-  },
+  defaultVariants: { stackAt: "sm" },
 });
 
 export interface SettingsRowProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, "children">,
-    VariantProps<typeof settingsRowVariants> {
+  extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   /** Setting name, left column. */
   label: ReactNode;
   /** Longer explanation under the label, left column. */
@@ -46,36 +41,39 @@ export interface SettingsRowProps
    * which it switches from stacked (label above control) to a single row
    * (label left, control right). `"sm"` (default) or `"md"`. */
   stackAt?: "sm" | "md";
+  /** Vertical alignment of the control against the label block in the one-line layout:
+   * `"start"` (default) pins it to the name's top, `"center"` centres it on the name + description
+   * pair. Inherits the section's `align`. Stacked rows are unaffected. */
+  align?: SettingsRowAlign;
+  /** Phone layout hint. Below a row width of 36rem, `"short"` (switch, menu button, number) keeps
+   * the control on the name's line at the end with the description wrapping below across the full
+   * width; `"wide"` (segmented chooser, slider, text field) puts it on its own full-width line
+   * under the description. From 36rem the usual side-by-side layout applies. Unset keeps the
+   * `stackAt` behaviour. Inherits the section's `controlSize`. */
+  controlSize?: SettingsControlSize;
   /** The control (Switch, Input, Select, ...). */
   children: ReactNode;
 }
 
 const SettingsRow = forwardRef<HTMLDivElement, SettingsRowProps>(
-  ({ label, description, htmlFor, controlWidth, stackAt = "sm", className, children, ...props }, ref) => {
+  ({ label, description, htmlFor, controlWidth, stackAt = "sm", align, controlSize, className, children, ...props }, ref) => {
     const section = useSettingsSection();
     const resolvedWidth: SettingsControlWidth = controlWidth ?? section?.controlWidth ?? "auto";
-
     const sizedWidth = resolvedWidth !== "auto" && resolvedWidth !== "full" ? resolvedWidth : undefined;
-
-    const controlClasses = cn(
-      "flex shrink-0 items-center justify-start",
-      stackAt === "md" ? "@md/settings-row:justify-end" : "@sm/settings-row:justify-end",
-      resolvedWidth === "full" &&
-        (stackAt === "md" ? "w-full @md/settings-row:flex-1" : "w-full @sm/settings-row:flex-1"),
-      sizedWidth &&
-        (stackAt === "md"
-          ? "w-full max-w-full @md/settings-row:w-[var(--settings-control-w)]"
-          : "w-full max-w-full @sm/settings-row:w-[var(--settings-control-w)]"),
-      (resolvedWidth === "full" || sizedWidth) && "[&>*]:w-full",
-    );
+    const layout = settingsRowLayout({
+      stackAt,
+      align: align ?? section?.align ?? "start",
+      controlSize: controlSize ?? section?.controlSize,
+      width: resolvedWidth,
+    });
 
     const controlStyle = sizedWidth
       ? ({ "--settings-control-w": CONTROL_WIDTH_VAR[sizedWidth] } as CSSProperties)
       : undefined;
 
-    const titleSpan = <span className="text-sm font-medium text-fg">{label}</span>;
+    const titleSpan = <span className={cn("min-w-0 wrap-anywhere text-sm font-medium text-fg", layout.title)}>{label}</span>;
     const descriptionSpan = description && (
-      <span className="text-sm font-normal text-muted">{description}</span>
+      <span className={cn("min-w-0 wrap-anywhere text-sm font-normal text-muted", layout.description)}>{description}</span>
     );
 
     return (
@@ -85,22 +83,19 @@ const SettingsRow = forwardRef<HTMLDivElement, SettingsRowProps>(
         data-control-width={resolvedWidth}
         {...props}
       >
-        <div className={settingsRowVariants({ stackAt })}>
+        <div className={layout.row}>
           {htmlFor ? (
-            <Label
-              htmlFor={htmlFor}
-              className="flex min-w-0 flex-1 cursor-pointer flex-col gap-tight leading-normal"
-            >
+            <Label htmlFor={htmlFor} className={cn("cursor-pointer leading-normal", layout.label)}>
               {titleSpan}
               {descriptionSpan}
             </Label>
           ) : (
-            <div className="flex min-w-0 flex-1 flex-col gap-tight">
+            <div className={layout.label}>
               {titleSpan}
               {descriptionSpan}
             </div>
           )}
-          <div className={controlClasses} style={controlStyle}>
+          <div className={layout.control} style={controlStyle}>
             {children}
           </div>
         </div>
