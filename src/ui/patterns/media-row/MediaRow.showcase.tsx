@@ -3,6 +3,7 @@ import type { ShowcaseEntry } from "../../../showcase/types";
 import { Button } from "../../button";
 import { ProgressRing } from "../../progress-ring";
 import { MediaRow } from ".";
+import { SelectionDemo } from "./MediaRow.SelectionDemo";
 
 const cover = (a: string, b: string): string =>
   `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -120,6 +121,26 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Selection mode",
+      description: "Cover checkbox on hover starts it; the end slot becomes a tick in the same width. Try Shift, Ctrl and Esc.",
+      render: () => <SelectionDemo />,
+    },
+    {
+      name: "Selection states",
+      description: "Static states: selectable at rest, picked, not picked, picked + current, disabled, with and without end content.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-1">
+          <MediaRow index={1} title="Selectable at rest" subtitle="Hover for the cover checkbox" meta="4:03" selectable onSelectedChange={() => {}} onSelect={() => {}} />
+          <MediaRow index={2} title="Picked" subtitle="Tint plus filled tick" meta="2:07" selecting selected onSelectedChange={() => {}} />
+          <MediaRow index={3} title="Not picked" subtitle="Empty ring" meta="6:07" selecting onSelectedChange={() => {}}
+            actions={<Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button>} />
+          <MediaRow index={4} title="Picked and current" subtitle="Border from active, tick from picked" meta="3:40" active playing selecting selected onSelectedChange={() => {}} />
+          <MediaRow index={5} title="Disabled but pickable" subtitle="Dimmed" meta="4:51" disabled selecting selected onSelectedChange={() => {}} />
+          <MediaRow size="sm" title="No end content" subtitle="Tick takes its own box" selecting selected onSelectedChange={() => {}} />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       render: () => (
         <div className="mx-auto flex w-80 flex-col gap-1">
@@ -130,6 +151,9 @@ const entry: ShowcaseEntry = {
           <MediaRow title={LONG} subtitle={LONG} subtitleLeading={<ProgressRing size="xs" value={65} aria-label="Downloading, 65%" />} cover="covers/missing-404.png" meta="4:03" onSelect={() => {}} />
           <MediaRow title={SENTENCE} subtitle={SENTENCE} cover="covers/missing-404.png" meta="4:03" active playing onSelect={() => {}}
             actions={<Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button>} />
+          <MediaRow index={10} title={LONG} subtitle={LONG} meta="1:23:45" selecting selected onSelectedChange={() => {}}
+            actions={<><Button size="icon-sm" variant="ghost" aria-label="Play">{PlayIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button></>} />
+          <MediaRow title={SENTENCE} titleSuffix={LONG} subtitle="Selecting, no end content" selecting onSelectedChange={() => {}} />
         </div>
       ),
     },

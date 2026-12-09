@@ -157,6 +157,8 @@ export { MediaGrid, mediaGridVariants } from "./ui/patterns/media-grid";
 export type { MediaGridProps } from "./ui/patterns/media-grid";
 export { MediaRow, mediaRowVariants } from "./ui/patterns/media-row";
 export type { MediaRowProps } from "./ui/patterns/media-row";
+export { useRowSelection } from "./ui/patterns/media-row";
+export type { RowSelection, RowSelectionRowProps, UseRowSelectionOptions } from "./ui/patterns/media-row";
 export { ScrollArea, scrollAreaVariants } from "./ui/scroll-area";
 export type { ScrollAreaProps } from "./ui/scroll-area";
 export { Separator, separatorVariants } from "./ui/separator";
@@ -439,6 +441,8 @@ export { FormGrid } from "./ui/patterns/form-grid";
 export type { FormGridProps } from "./ui/patterns/form-grid";
 export { PageShell } from "./ui/patterns/page-shell";
 export type { PageShellProps } from "./ui/patterns/page-shell";
+export { SelectionBar, selectionBarVariants } from "./ui/patterns/selection-bar";
+export type { SelectionBarProps, SelectionBarAction } from "./ui/patterns/selection-bar";
 export { SequenceDiagram } from "./ui/patterns/sequence-diagram";
 export type {
   SequenceDiagramProps,
