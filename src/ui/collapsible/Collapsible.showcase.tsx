@@ -68,6 +68,20 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Sizes",
+      description: "size=\"sm\" (default) and size=\"md\" match the Button tiers; the chevron centres on the capitals.",
+      render: () => (
+        <div className="mx-auto flex max-w-md flex-col gap-3">
+          <Collapsible title="Small section (sm)" size="sm" defaultOpen>
+            <p className="pt-2 ps-6 text-sm text-fg">Header is 32px with text-xs.</p>
+          </Collapsible>
+          <Collapsible title="Medium section (md)" size="md" defaultOpen>
+            <p className="pt-2 ps-6 text-sm text-fg">Header is 40px with text-sm, like an md list label.</p>
+          </Collapsible>
+        </div>
+      ),
+    },
+    {
       name: "Disabled",
       render: () => (
         <div className="mx-auto max-w-md">
@@ -88,6 +102,11 @@ const entry: ShowcaseEntry = {
           </div>
           <div className="w-80">
             <Collapsible title={unbroken}>
+              <p className="pt-2 ps-6 text-sm text-fg">Hidden until opened.</p>
+            </Collapsible>
+          </div>
+          <div className="w-80">
+            <Collapsible title={longTitle} size="md">
               <p className="pt-2 ps-6 text-sm text-fg">Hidden until opened.</p>
             </Collapsible>
           </div>

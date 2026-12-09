@@ -20,6 +20,11 @@ export interface CollapsibleProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   disabled?: boolean;
+  /**
+   * Header size, matching the Button tiers: "sm" (default, 32px, text-xs) or "md" (40px, text-sm,
+   * the size of md list labels).
+   */
+  size?: "sm" | "md";
 }
 
 /**
@@ -27,7 +32,7 @@ export interface CollapsibleProps extends Omit<HTMLAttributes<HTMLDivElement>, "
  * order and the accessibility tree), so form fields keep their values.
  */
 const Collapsible = forwardRef<HTMLDivElement, CollapsibleProps>(
-  ({ title, children, open: openProp, defaultOpen = false, onOpenChange, disabled = false, className, ...props }, ref) => {
+  ({ title, children, open: openProp, defaultOpen = false, onOpenChange, disabled = false, size = "sm", className, ...props }, ref) => {
     const uid = useId();
     const [inner, setInner] = useState(defaultOpen);
     const open = openProp ?? inner;
@@ -42,7 +47,7 @@ const Collapsible = forwardRef<HTMLDivElement, CollapsibleProps>(
           id={`${uid}-h`}
           type="button"
           variant="ghost"
-          size="sm"
+          size={size}
           disabled={disabled}
           aria-expanded={open}
           aria-controls={`${uid}-r`}
@@ -62,8 +67,9 @@ const Collapsible = forwardRef<HTMLDivElement, CollapsibleProps>(
           >
             <path d="M6 3.5 10.5 8 6 12.5" />
           </svg>
-          {/* Strategy: truncate (+ title when the header is plain text). */}
-          <span className="min-w-0 truncate" title={typeof title === "string" ? title : undefined}>{title}</span>
+          {/* Strategy: truncate (+ title when the header is plain text). text-trim-cap centres the
+              capitals (and so the chevron beside them) in the fixed-height header (#167). */}
+          <span className="min-w-0 truncate text-trim-cap" title={typeof title === "string" ? title : undefined}>{title}</span>
         </Button>
         <div
           id={`${uid}-r`}
