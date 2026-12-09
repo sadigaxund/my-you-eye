@@ -240,6 +240,8 @@ A decorator lives under `src/ui/decorators/<kebab-name>/` with the same file lay
 5. `npm run validate` green + visual check in showcase (§2.6–7).
 6. If the change touches text handling, layout, sizing, focus, or a token: walk **§3a
    (hardening)** and update or add the "Stress" demo.
+7. If the change fixes a defect or adds a capability: run the **§3b sibling sweep** before
+   you start, and fix every sibling it finds in the same change.
 
 ### 3a. Hardening — the edge-case contract (binding for §2 and §3)
 
@@ -301,6 +303,32 @@ the "Stress" showcase demo (rule 11) proves it in the showcase. Cheap to check, 
     component inside a `w-80` (20rem) container. Visual verification (§2.7 / §3.5) includes
     this demo in default dark and one non-default theme. This is the artefact reviewers and
     screenshot diffs look at first; a component without it is not done.
+
+### 3b. Sibling sweep — fix the pattern, not the instance (binding for §3)
+
+An issue names one component, but the defect usually lives in a *structure* that several
+components repeat (a leading/trailing icon slot, a menu row, a truncating title, a tinted
+active state, a trigger label's vertical centring). Fixing only the named component means the
+same issue is reported again later from a sibling. So:
+
+1. **Name the structure** the defect lives in, in one line ("label beside an asymmetric icon
+   slot", "text baseline inside a fixed-height control").
+2. **Search for every sibling** with that structure: `grep` `src/ui` for the same classes,
+   slot props (`leading`, `trailing`, `icon*`, `media`, `actions`) and layout recipe, and
+   check the components built on the same Radix primitive. List each sibling as
+   *affected*, *not affected* (and why), or *affected but different enough to fix separately*.
+3. **One shared recipe when the structure is identical.** If two or more components need the
+   same fix to the same markup, extract it once into the owning component's folder as a
+   `*.styles.ts` export (the `menuItemClass` / `MENU_SEPARATOR` precedent in
+   `dropdown-menu/DropdownMenu.styles.ts`) or a token, and have every sibling consume it.
+   Never paste the fix into each file. Never create a cross-component grab-bag (§0.3).
+4. **Separate fixes when the structure only looks alike.** Fix each sibling in its own file,
+   in the same change, with the same approach.
+5. **Siblings that already look right must not move.** A shared fix is a visual change to
+   every consumer: pixel-diff every affected sibling's showcase page before and after, and
+   treat any unintended diff as a regression.
+6. **Report the sweep** in the change description (and CHANGELOG entry): the structure, the
+   siblings fixed, and the siblings checked and left alone.
 
 ## 4. Showcase rules
 
