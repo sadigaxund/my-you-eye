@@ -1208,7 +1208,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `Input` | `my-you-eye` | variant: bare / **default** / filled<br>size: **md** / sm<br>invalid: true | Variants, Sizes, Leading & trailing, Trailing menu trigger, Conditional trailing, Stress, States, Inset label, Inset label states |
 | `InputGroup` | `my-you-eye` | variant: **default** / filled<br>size: **md** / sm<br>invalid: true | Text addons, Menu and button addons, Both sides, Sizes, Filled, States, Stress |
 | `Label` | `my-you-eye` | — | Default |
-| `MultiSelect` | `my-you-eye` | — | Basic, Uncontrolled, Empty, Disabled |
+| `MultiSelect` | `my-you-eye` | — | Basic, Uncontrolled, Empty, Disabled, Stress |
 | `RadioGroup` | `my-you-eye` | — | Default |
 | `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Progress layers, Categorical overlays, Commit event, Seek bar, Live marker, Disabled, Stress |
 | `SeekBar` | `my-you-eye` | — | Player, Media keys, Sizes, Disabled, Stress |
@@ -1919,12 +1919,12 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLElement>, "title">`.
 
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
-| `CommandPalette` | `my-you-eye` | — | Basic, With groups |
-| `ContextMenu` | `my-you-eye` | — | Row menu |
+| `CommandPalette` | `my-you-eye` | — | Basic, With groups, Stress |
+| `ContextMenu` | `my-you-eye` | — | Row menu, Stress |
 | `Dialog` | `my-you-eye` | size: lg / **md** / sm | Sizes, Form example, Scrolling body, Without DialogBody, Without close button, Stress |
 | `Drawer` | `my-you-eye` | side: bottom / left / **right**<br>size: auto / full / lg / **md** / sm | Left & Right, Sizes, Bottom sheet, Full-height sheet, Full-bleed player, Close label, Stress |
 | `DropdownMenu` | `my-you-eye` | — | Default, With submenu, Submenu with icons, Checkbox items, Radio items, Trailing slot, Media and description, Stress |
-| `FindWidget` | `my-you-eye` | — | Live demo over sample text |
+| `FindWidget` | `my-you-eye` | — | Live demo over sample text, Stress |
 | `Popover` | `my-you-eye` | — | Anchored to a field, Default, Positioning, With close button |
 | `Tooltip` | `my-you-eye` | — | Directions, On a menu trigger, Long help text, Stress |
 

@@ -5507,7 +5507,8 @@
         "Basic",
         "Uncontrolled",
         "Empty",
-        "Disabled"
+        "Disabled",
+        "Stress"
       ]
     },
     {
@@ -6711,7 +6712,8 @@
       },
       "demos": [
         "Basic",
-        "With groups"
+        "With groups",
+        "Stress"
       ]
     },
     {
@@ -6723,7 +6725,8 @@
       "variants": {},
       "props": {},
       "demos": [
-        "Row menu"
+        "Row menu",
+        "Stress"
       ],
       "description": "Right-click (or long-press) menu at the pointer position — DropdownMenu's sibling with identical styling and keyboard contract.",
       "parent": "DropdownMenu"
@@ -6880,7 +6883,8 @@
         }
       },
       "demos": [
-        "Live demo over sample text"
+        "Live demo over sample text",
+        "Stress"
       ],
       "description": "Floating find/replace card docking to a container's top-right corner — engine-agnostic and fully controlled; the consumer owns the search state.",
       "extends": [
