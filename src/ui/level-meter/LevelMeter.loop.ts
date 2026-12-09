@@ -7,7 +7,7 @@ export const REST = 0.3;
  *  corners are rounded to a pill, so both caps stay round at every height (a scaleY would squash
  *  them, a translate in a clip would cut the bottom cap). Paint-only: no layout, no React. */
 export const lift = (v: number): string => `inset(${((1 - v) * 100).toFixed(1)}% 0 0 0 round 9999px)`;
-export const REST_STYLE: CSSProperties = { clipPath: lift(REST) };
+export const REST_STYLE: CSSProperties = { clipPath: /* @__PURE__ */ lift(REST) };
 /** Quiet content must not sit at the floor and loud content must not pin the ceiling. */
 const CURVE = 2;
 const MIN_HZ = 50;

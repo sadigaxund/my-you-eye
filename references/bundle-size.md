@@ -54,3 +54,36 @@ shared-chunk split shifting once the new components (Meter, CalendarHeatmap, Ran
 exist: more per-chunk `import {..} from "react"` headers, no code from those components. A module-level
 `cn(menuItemClass(), ..)` in Combobox.Item.tsx did leak (~0.3 kB) and is now `/* @__PURE__ */`-annotated: any
 module-level call in src/ui must be pure-annotated or moved into a function.
+
+## 2026-12-09: 59,820 -> 37.3 kB (no budget change)
+
+The bundle had crept to 59.8 kB of the 60 kB budget with only ~1 kB of Button/Input growth. Two build-level causes:
+
+1. **One `import` statement (and one alias) per source module (~18 kB).** tsup/esbuild's code splitting emits
+   `import { forwardRef as forwardRef42 } from "react"` once per original module, in `dist/index.js` and every
+   chunk (337 statements reached a Button+Input bundle, because react is external and the consumer's bundler
+   keeps each statement and every alias, including those of components it dropped). `scripts/merge-imports.mjs`,
+   run from tsup's `onSuccess`, now rewrites every emitted `.js`: each bare specifier is imported once per file,
+   each imported name under a single local binding (the first alias; the other aliases are renamed to it with a
+   TypeScript AST walk). This is safe because static imports are hoisted, aliases of one export are one binding,
+   and unminified esbuild output never lets a nested scope reuse a top-level name. Relative, default and namespace
+   imports are untouched. Verified: all 191 exports of `dist/index.js` render identical `renderToStaticMarkup`
+   output before/after, and every entry (`motion`, `scenes`, `present`, ...) still imports in Node.
+2. **Module-level code of components the consumer never imports (~9 kB).** A statement is only droppable if the
+   bundler can prove it side-effect free, and `/* @__PURE__ */ f(args)` only counts when the *arguments* are
+   pure too. Leaks, and why each was retained:
+   - TexturedSurface `svg-utils.ts`: `layerPaper/Metallic/Frosted` (calls to `pAssets` etc.),
+     `PAGE_MEDIUM_FROSTED_LAYERS` (`.map().join()`), `PAGE_MEDIUM_URI` (a property read could hit a getter) and
+     `FROSTED_DITHER` (`dataUri(ditherSvg())`, unannotated inner call). Now `/* @__PURE__ */ (() => ...)()` IIFEs
+     / annotated calls: still evaluated exactly once at module load when something uses them, dropped otherwise.
+   - Slider `sliderTrackVariants`: `cva` was annotated, but its template-literal argument interpolates module
+     constants, which counts as a possible side effect. Wrapped in a pure IIFE (this also pulled in
+     `THUMB_WEBKIT` / `THUMB_MOZ`).
+   - LevelMeter `REST_STYLE = { clipPath: lift(REST) }` and connection-line `ARROWHEAD_SHAPES = Object.keys(..)`:
+     annotated `/* @__PURE__ */`.
+   Importing TexturedSurface / Slider / LevelMeter alone still bundles their code (checked).
+
+Reading the *unminified* esbuild bundle to hunt leaks is misleading: without `--minify` esbuild keeps unused
+pure declarations. Inspect the minified output (`import{` headers and everything after `from"react-dom"`).
+Leaked constants that are plain literals/arithmetic (`D = Math.SQRT1_2`, `EMPTY_GHOST_*`, `ANCHOR_NORMALS`) were
+already dropped; only calls and template literals matter.
