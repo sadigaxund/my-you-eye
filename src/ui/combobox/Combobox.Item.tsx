@@ -41,7 +41,7 @@ export function OptionRow({
       onClick={onPick}
     >
       {/* truncate: a long label ends in an ellipsis; the full text is in `title`. */}
-      <span className="min-w-0 flex-1 truncate">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-trim-line">{label}</span>
       {/* Trailing check slot is always reserved so labels never shift. */}
       <span className={MENU_MARK_SLOT} aria-hidden>
         {selected && (
@@ -108,11 +108,11 @@ export function ToggleRow({
       onMouseMove={onActivate}
       onClick={onPick}
     >
-      <span id={labelId} className="min-w-0 flex-1 truncate">
+      <span id={labelId} className="min-w-0 flex-1 truncate text-trim-line">
         {label}
         <span className="sr-only">{expanded ? ", expanded" : ", collapsed"}</span>
       </span>
-      <span className="shrink-0 text-xs text-muted tabular-nums">{count}</span>
+      <span className="shrink-0 text-xs text-muted tabular-nums text-trim-line">{count}</span>
       <svg
         viewBox="0 0 8 8"
         aria-hidden

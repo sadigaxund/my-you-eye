@@ -9,6 +9,7 @@ function LiveFindDemo() {
   const [query, setQuery] = useState("the");
   const [activeMatch, setActiveMatch] = useState(0);
   const [options, setOptions] = useState<FindOptions>({ caseSensitive: false, wholeWord: false, regex: false });
+  const [replacement, setReplacement] = useState("");
 
   // Demo engine: naive word scan standing in for whatever the consumer wires
   // (CodeMirror's @codemirror/search in the motivating case).
@@ -36,6 +37,11 @@ function LiveFindDemo() {
         activeMatch={clamped}
         options={options}
         onOptionsChange={setOptions}
+        replaceable
+        replaceValue={replacement}
+        onReplaceValueChange={setReplacement}
+        onReplace={() => setActiveMatch((i) => (matches.length ? (i + 1) % matches.length : 0))}
+        onReplaceAll={() => setQuery("")}
         onNext={() => setActiveMatch((i) => (matches.length ? (i + 1) % matches.length : 0))}
         onPrevious={() => setActiveMatch((i) => (matches.length ? (i - 1 + matches.length) % matches.length : 0))}
         onClose={() => setQuery("")}
@@ -51,6 +57,28 @@ function LiveFindDemo() {
   );
 }
 
+function StressFindDemo() {
+  const [query, setQuery] = useState("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
+  const [replacement, setReplacement] = useState("Replace every remastered, reissued or re-sequenced recording with its original pressing");
+  return (
+    <div className="relative mx-auto h-48 w-80 max-w-full overflow-hidden rounded-ui border border-border bg-surface">
+      <FindWidget
+        query={query}
+        onQueryChange={setQuery}
+        matchCount={0}
+        activeMatch={0}
+        options={{ caseSensitive: false, wholeWord: false, regex: false }}
+        replaceable
+        replaceValue={replacement}
+        onReplaceValueChange={setReplacement}
+        onReplace={() => setQuery("")}
+        onReplaceAll={() => setQuery("")}
+        onClose={() => setQuery("")}
+      />
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "FindWidget",
   group: "overlay",
@@ -62,6 +90,11 @@ const entry: ShowcaseEntry = {
       description:
         "Enter = next, Shift+Enter = previous, Escape closes. Toggle replace via the chevron. The counter announces politely to screen readers.",
       render: () => <LiveFindDemo />,
+    },
+    {
+      name: "Stress",
+      description: "A 220-character query and a long replacement stay inside a 20rem container; zero matches shows 0 in the danger colour.",
+      render: () => <StressFindDemo />,
     },
   ],
 };

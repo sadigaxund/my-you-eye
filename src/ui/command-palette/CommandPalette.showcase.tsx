@@ -69,6 +69,27 @@ function CommandPaletteGroupedDemo() {
   );
 }
 
+const stressActions: CommandAction[] = [
+  { id: "long", label: "Show the full release history for every recording that was remastered, reissued or re-sequenced since the original pressing", shortcut: "⌘⇧H" },
+  { id: "token", label: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", shortcut: "Ctrl+Alt+Shift+Backspace" },
+  { id: "short", label: "Year" },
+];
+
+function CommandPaletteStressDemo() {
+  const [open, setOpen] = useState(false);
+  const [empty, setEmpty] = useState(false);
+  return (
+    <div className="mx-auto flex w-80 flex-col gap-3">
+      <div className="flex justify-center gap-2">
+        <Button onClick={() => setOpen(true)}>Open stress palette</Button>
+        <Button variant="secondary" onClick={() => setEmpty(true)}>Open empty palette</Button>
+      </div>
+      <CommandPalette open={open} onOpenChange={setOpen} actions={stressActions} onSelect={() => setOpen(false)} />
+      <CommandPalette open={empty} onOpenChange={setEmpty} actions={[]} emptyText="No commands available" onSelect={() => setEmpty(false)} />
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "CommandPalette",
   group: "overlay",
@@ -80,6 +101,11 @@ const entry: ShowcaseEntry = {
     {
       name: "With groups",
       render: () => <CommandPaletteGroupedDemo />,
+    },
+    {
+      name: "Stress",
+      description: "A long sentence and a 220-character token truncate in the list; the empty palette shows its empty text.",
+      render: () => <CommandPaletteStressDemo />,
     },
   ],
 };

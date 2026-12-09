@@ -13,7 +13,7 @@ const tabsListVariants = cva("inline-flex items-center", {
       underline: "border-b border-border gap-0",
       pills: "gap-1",
       filing:
-        "flex items-end gap-0 overflow-x-auto scrollbar-gutter-stable w-fit max-w-full",
+        "flex items-end gap-0 overflow-x-auto w-fit max-w-full",
     },
   },
   defaultVariants: {
@@ -120,9 +120,11 @@ const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
             slide && "relative",
             // Filing: the panel's top-end corner is rounded, so keep one radius of room after the last tab; the
             // strip then never ends exactly where that corner starts to curve. (fullWidth squares the corner instead.)
-            variant === "filing" && !fullWidth && "pe-[var(--radius-ui-lg)]",
-            // Neighbouring tabs share one 1px edge instead of drawing two side by side.
-            variant === "filing" && !fullWidth && "[&>:not(:first-child)]:-ms-px",
+            variant === "filing" && !fullWidth && "pe-[var(--radius-ui-lg)] scrollbar-gutter-stable",
+            // (fullWidth reserves no scrollbar gutter: the list must end flush with the panel, the gutter left the last tab ~10px short.)
+            // Neighbouring tabs share one 1px edge instead of drawing two side by side. In a full-width grid the
+            // same -1px start margin widens each later cell by 1px leftwards (columns stay equal), so the edges coincide too.
+            variant === "filing" && "[&>:not(:first-child)]:-ms-px",
             fullWidth && "grid w-full auto-cols-[minmax(auto,1fr)] grid-flow-col",
             scrollable && "max-w-full overflow-x-auto overflow-y-hidden scrollbar-none",
             scrollable && fade && "edge-fade-x",

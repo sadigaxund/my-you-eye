@@ -51,13 +51,20 @@ DropdownMenuContent.displayName = "DropdownMenuContent";
 // Row styling for Item / CheckboxItem / RadioItem, shared with ContextMenu (DropdownMenu.styles.ts).
 const itemClass = menuItemClass;
 
+// Optical centring: a plain-text slot is centred on its cap height (`text-trim-line`), not its line box, so
+// labels do not read ~1px high/low in fonts whose ascent/descent split differs. The slot keeps the exact height
+// of the untrimmed line, so the row's box never changes. Rich (non-text) children stay unwrapped.
+const isPlain = (n: ReactNode) => typeof n === "string" || typeof n === "number";
+// Plain string concat, not cn(): tailwind-merge reads `text-trim-line` as a text colour and would drop `text-muted`.
+const trim = (base: string, n: ReactNode) => (isPlain(n) ? `${base} text-trim-line` : base);
+
 // Text slot strategy: truncate (min-w-0 so the flex child can shrink).
 // `trailing` is pushed to the end (a shortcut, a direction arrow, a count).
 function ItemBody({ children, trailing }: { children?: ReactNode; trailing?: ReactNode }) {
   return (
     <>
-      <span className="min-w-0 flex-1 truncate" title={typeof children === "string" ? children : undefined}>{children}</span>
-      {trailing != null && <span className="ms-auto shrink-0">{trailing}</span>}
+      <span className={trim("min-w-0 flex-1 truncate", children)} title={typeof children === "string" ? children : undefined}>{children}</span>
+      {trailing != null && <span className={trim("ms-auto shrink-0", trailing)}>{trailing}</span>}
     </>
   );
 }
@@ -79,19 +86,19 @@ function RichBody({ media, description, trailing, children }: { media?: ReactNod
     <>
       {media != null && <span className="flex size-8 shrink-0 items-center justify-center">{media}</span>}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate" title={typeof children === "string" ? children : undefined}>{children}</span>
+        <span className={trim("truncate", children)} title={typeof children === "string" ? children : undefined}>{children}</span>
         {description != null && (
-          <span className="truncate text-xs text-muted" title={typeof description === "string" ? description : undefined}>{description}</span>
+          <span className={trim("truncate text-xs text-muted", description)} title={typeof description === "string" ? description : undefined}>{description}</span>
         )}
       </span>
-      {trailing != null && <span className="ms-auto shrink-0">{trailing}</span>}
+      {trailing != null && <span className={trim("ms-auto shrink-0", trailing)}>{trailing}</span>}
     </>
   );
 }
 
 const DropdownMenuItem = forwardRef<React.ComponentRef<typeof Item>, DropdownMenuItemProps>(
   ({ className, destructive, trailing, media, description, children, ...props }, ref) => (
-    <Item ref={ref} className={cn(itemClass(destructive), className)} {...props}>
+    <Item ref={ref} className={cn(itemClass(destructive), (media != null || description != null) && "min-h-12", className)} {...props}>
       {media != null || description != null ? (
         <RichBody media={media} description={description} trailing={trailing}>{children}</RichBody>
       ) : typeof children === "string" || typeof children === "number" ? (
@@ -99,7 +106,7 @@ const DropdownMenuItem = forwardRef<React.ComponentRef<typeof Item>, DropdownMen
       ) : trailing != null ? (
         <>
           {children}
-          <span className="ms-auto shrink-0">{trailing}</span>
+          <span className={trim("ms-auto shrink-0", trailing)}>{trailing}</span>
         </>
       ) : (
         children
@@ -191,13 +198,13 @@ const DropdownSubmenuTrigger = forwardRef<React.ComponentRef<typeof SubTrigger>,
       ref={ref}
       className={cn(
         // gap-inline matches itemClass so a leading icon and the label space identically to DropdownMenuItem (#98).
-        "relative flex cursor-default select-none items-center gap-inline rounded-ui-sm px-3 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex min-h-8 cursor-default select-none items-center gap-inline rounded-ui-sm px-3 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "focus:bg-secondary focus:text-secondary-fg data-[state=open]:bg-secondary data-[state=open]:text-secondary-fg",
         className,
       )}
       {...props}
     >
-      {children}
+      {isPlain(children) ? <span className="text-trim-line">{children}</span> : children}
       {/* Sized by the menu icon token, like a leading item icon (#111). The gap to the label is the
           row's own gap-inline plus ms-auto, never padding: padding on an svg shrinks the glyph. */}
       <svg viewBox="0 0 8 8" aria-hidden="true" className="ms-auto size-[var(--icon-size-md)] shrink-0 fill-none">

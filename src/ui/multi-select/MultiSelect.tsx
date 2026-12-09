@@ -176,7 +176,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
                   role="option"
                   aria-selected={selected.includes(option.value)}
                   className={cn(
-                    "flex items-center gap-2 px-2 py-1.5 rounded-ui-sm text-sm hover:bg-secondary cursor-pointer",
+                    "flex min-h-8 items-center gap-2 px-2 py-1.5 rounded-ui-sm text-sm hover:bg-secondary cursor-pointer",
                     i === activeIndex && "bg-secondary",
                   )}
                   onMouseEnter={() => setActiveIndex(i)}
@@ -185,7 +185,8 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
                     checked={selected.includes(option.value)}
                     onCheckedChange={() => toggle(option.value)}
                   />
-                  {option.label}
+                  {/* Truncates (full text in `title`); centred on cap height like every menu row (`text-trim-line` keeps the row's height). */}
+                  <span className="min-w-0 truncate text-trim-line" title={option.label}>{option.label}</span>
                 </label>
               ))
             )}

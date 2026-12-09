@@ -193,16 +193,16 @@ function CommandItem({
       type="button"
       data-active={active ? "true" : undefined}
       className={cn(
-        "flex w-full items-center gap-3 rounded-ui-sm px-2 py-1.5 text-sm text-left",
+        "flex min-h-8 w-full items-center gap-3 rounded-ui-sm px-2 py-1.5 text-sm text-left",
         active ? "bg-secondary text-secondary-fg" : "text-fg",
       )}
       onClick={onSelect}
       onMouseEnter={onMouseEnter}
     >
       {action.icon && <span className="shrink-0 size-4 text-muted">{action.icon}</span>}
-      <span className="flex-1 truncate">{action.label}</span>
+      <span className="flex-1 truncate text-trim-line">{action.label}</span>
       {action.shortcut && (
-        <span className="shrink-0 text-xs text-muted">{action.shortcut}</span>
+        <span className="shrink-0 text-xs text-muted text-trim-line">{action.shortcut}</span>
       )}
     </button>
   );
