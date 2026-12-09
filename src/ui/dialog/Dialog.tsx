@@ -62,14 +62,14 @@ DialogHeader.displayName = "DialogHeader";
 
 const DialogTitle = forwardRef<React.ComponentRef<typeof Title>, React.ComponentPropsWithoutRef<typeof Title>>(
   ({ className, ...props }, ref) => (
-    <Title ref={ref} className={cn("text-lg font-semibold leading-tight", className)} {...props} />
+    <Title ref={ref} className={cn("text-lg font-semibold leading-tight text-balance", className)} {...props} />
   ),
 );
 DialogTitle.displayName = "DialogTitle";
 
 const DialogDescription = forwardRef<React.ComponentRef<typeof Description>, React.ComponentPropsWithoutRef<typeof Description>>(
   ({ className, ...props }, ref) => (
-    <Description ref={ref} className={cn("text-sm text-muted", className)} {...props} />
+    <Description ref={ref} className={cn("text-sm text-muted text-wrap-prose", className)} {...props} />
   ),
 );
 DialogDescription.displayName = "DialogDescription";

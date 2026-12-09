@@ -75,7 +75,7 @@ const SettingsRow = forwardRef<HTMLDivElement, SettingsRowProps>(
 
     const titleSpan = <span className="text-sm font-medium text-fg">{label}</span>;
     const descriptionSpan = description && (
-      <span className="text-sm font-normal text-muted">{description}</span>
+      <span className="text-sm font-normal text-muted text-wrap-prose">{description}</span>
     );
 
     return (

@@ -42,7 +42,7 @@ const SettingsSection = forwardRef<HTMLElement, SettingsSectionProps>(
           <h3 id={headingId} className="min-w-0 wrap-anywhere text-base font-semibold text-fg">
             {title}
           </h3>
-          {description && <p className="min-w-0 text-sm text-muted @md/settings-section:col-start-1">{description}</p>}
+          {description && <p className="min-w-0 text-sm text-muted text-wrap-prose @md/settings-section:col-start-1">{description}</p>}
           {actions && (
             <div className="flex flex-wrap items-center gap-tight text-base @md/settings-section:col-start-2 @md/settings-section:row-span-2 @md/settings-section:row-start-1 @md/settings-section:h-[1lh] @md/settings-section:flex-nowrap @md/settings-section:self-start">
               {actions}

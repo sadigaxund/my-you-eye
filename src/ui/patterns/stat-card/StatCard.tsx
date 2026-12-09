@@ -131,7 +131,7 @@ const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
                 </p>
               )}
               {detail != null && detail !== false && detail !== "" && (
-                <p className="min-w-0 text-sm text-muted wrap-anywhere [&_b]:text-fg">{detail}</p>
+                <p className="min-w-0 text-sm text-muted wrap-anywhere text-wrap-prose [&_b]:text-fg">{detail}</p>
               )}
               {sparkline && (
                 <Sparkline

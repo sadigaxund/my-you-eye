@@ -45,14 +45,14 @@ const toastVariants = cva(
   },
 );
 
-const toastTitleVariants = cva("text-sm wrap-anywhere", {
+const toastTitleVariants = cva("text-sm wrap-anywhere text-balance", {
   variants: {
     tone: { solid: "font-semibold", soft: "font-medium text-fg" },
   },
   defaultVariants: { tone: "soft" },
 });
 
-const toastDescriptionVariants = cva("text-sm wrap-anywhere", {
+const toastDescriptionVariants = cva("text-sm wrap-anywhere text-wrap-prose", {
   variants: {
     tone: {
       solid: "opacity-90",
