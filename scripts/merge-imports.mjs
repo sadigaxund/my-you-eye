@@ -47,7 +47,6 @@ export function mergeImports(src, file = "x.js") {
     });
   }
   if (rename.size) {
-    const skip = new Set();
     const walk = (node) => {
       if (ts.isImportDeclaration(node)) return;
       if (ts.isIdentifier(node) && rename.has(node.text)) {
