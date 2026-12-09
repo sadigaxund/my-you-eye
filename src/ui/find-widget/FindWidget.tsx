@@ -143,17 +143,17 @@ const FindWidget = forwardRef<HTMLDivElement, FindWidgetProps>(
               type="button"
               onClick={onReplace}
               disabled={!onReplace}
-              className="shrink-0 cursor-pointer rounded-ui-sm px-2 py-1 text-xs hover:bg-surface-hover focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+              className="min-h-6 shrink-0 cursor-pointer rounded-ui-sm px-2 py-1 text-xs hover:bg-surface-hover focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
             >
-              Replace
+              <span className="block text-trim-line">Replace</span>
             </button>
             <button
               type="button"
               onClick={onReplaceAll}
               disabled={!onReplaceAll}
-              className="shrink-0 cursor-pointer rounded-ui-sm px-2 py-1 text-xs hover:bg-surface-hover focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+              className="min-h-6 shrink-0 cursor-pointer rounded-ui-sm px-2 py-1 text-xs hover:bg-surface-hover focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
             >
-              All
+              <span className="block text-trim-line">All</span>
             </button>
           </div>
         )}

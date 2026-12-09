@@ -41,12 +41,18 @@ const ContextMenuContent = forwardRef<React.ComponentRef<typeof Content>, React.
 ContextMenuContent.displayName = "ContextMenuContent";
 
 const ContextMenuItem = forwardRef<React.ComponentRef<typeof Item>, React.ComponentPropsWithoutRef<typeof Item> & { destructive?: boolean }>(
-  ({ className, destructive, ...props }, ref) => (
+  ({ className, destructive, children, ...props }, ref) => (
     <Item
       ref={ref}
       className={cn(menuItemClass(destructive), className)}
       {...props}
-    />
+    >
+      {/* Plain text: truncates (full text in `title`) and is centred on its cap height (`text-trim-line`, same height as the
+          line); rich children stay as given. */}
+      {typeof children === "string" || typeof children === "number" ? (
+        <span className="min-w-0 flex-1 truncate text-trim-line" title={typeof children === "string" ? children : undefined}>{children}</span>
+      ) : children}
+    </Item>
   ),
 );
 ContextMenuItem.displayName = "ContextMenuItem";

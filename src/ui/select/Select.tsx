@@ -219,10 +219,12 @@ const SelectItem = forwardRef<React.ComponentRef<typeof Item>, SelectItemProps>(
       <ItemText>
         {/* Plain-text labels truncate (ellipsis, full text in title) so a long option never widens the list. */}
         <span
-          className="inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap"
+          // `align-top` only for plain text: its trimmed label would otherwise shift the baseline-aligned box by a
+          // fraction of a pixel; rich children keep the alignment (and row height) they always had.
+          className={cn("inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap", typeof children === "string" && "align-top")}
           title={typeof children === "string" ? children : undefined}
         >
-          {typeof children === "string" ? <span className="min-w-0 truncate">{children}</span> : children}
+          {typeof children === "string" ? <span className="min-w-0 truncate text-trim-line">{children}</span> : children}
         </span>
       </ItemText>
       {showIndicator && (

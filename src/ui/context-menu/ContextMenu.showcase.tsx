@@ -34,6 +34,26 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    {
+      name: "Stress",
+      description: "A 220-character token and a long sentence truncate inside a 20rem menu; a menu with no items renders nothing.",
+      render: () => (
+        <div className="flex justify-center">
+          <ContextMenu>
+            <ContextMenuTrigger asChild>
+              <Card className="w-80 cursor-default select-none px-4 py-3 text-sm">
+                <span className="font-mono">Right-click for the stress menu</span>
+              </Card>
+            </ContextMenuTrigger>
+            <ContextMenuContent className="w-80">
+              <ContextMenuItem>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</ContextMenuItem>
+              <ContextMenuItem>Show the full release history for every recording that was remastered, reissued or re-sequenced since the original pressing</ContextMenuItem>
+              <ContextMenuItem destructive>Delete</ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        </div>
+      ),
+    },
   ],
 };
 export default entry;

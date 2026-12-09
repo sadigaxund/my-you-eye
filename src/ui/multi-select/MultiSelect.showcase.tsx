@@ -29,6 +29,12 @@ function BasicDemo() {
   );
 }
 
+const stressOptions: MultiSelectOption[] = [
+  { value: "long", label: "Remastered deluxe anniversary edition with bonus tracks, alternate takes and live recordings from the 1978 tour" },
+  { value: "token", label: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
+  { value: "short", label: "Year" },
+];
+
 const entry: ShowcaseEntry = {
   title: "MultiSelect",
   group: "inputs",
@@ -64,6 +70,16 @@ const entry: ShowcaseEntry = {
       render: () => (
         <div className="max-w-xs mx-auto">
           <MultiSelect options={fruits} value={["banana"]} placeholder="Pick fruits..." disabled />
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      description: "A long sentence and a 220-character token truncate inside a 20rem field; an empty option list shows the empty text.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-3">
+          <MultiSelect options={stressOptions} defaultValue={["long", "short"]} placeholder="Pick editions..." />
+          <MultiSelect options={[]} placeholder="Nothing to pick" emptyText="No editions available" />
         </div>
       ),
     },
