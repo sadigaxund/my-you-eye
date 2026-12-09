@@ -60,7 +60,7 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
           {icon && <span className="mt-0.5 shrink-0">{icon}</span>}
           <div className="flex flex-col gap-tight">
             {title && <h5 className={cn(TITLE_TEXT_BY_SIZE[resolvedSize], "font-semibold")}>{title}</h5>}
-            <div className={BODY_TEXT_BY_SIZE[resolvedSize]}>{children}</div>
+            <div className={cn(BODY_TEXT_BY_SIZE[resolvedSize], "text-wrap-prose")}>{children}</div>
           </div>
         </div>
       </div>

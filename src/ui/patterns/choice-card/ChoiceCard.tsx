@@ -56,7 +56,7 @@ const ChoiceCard = forwardRef<ComponentRef<typeof Item>, ChoiceCardProps>(
         </div>
         {/* description: wraps anywhere (never truncates). */}
         {description ? (
-          <div id={descId} className="min-w-0 text-sm text-muted wrap-anywhere">
+          <div id={descId} className="min-w-0 text-sm text-muted wrap-anywhere text-wrap-prose">
             {description}
           </div>
         ) : null}

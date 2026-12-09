@@ -153,24 +153,64 @@ html {
   ::file-selector-button {
     border-color: var(--color-border);
   }
+}
 
-  *::-webkit-scrollbar {
-    width: var(--scrollbar-width);
-    height: var(--scrollbar-width);
+/* Scrollbar styling is for pointer devices only (#149). With a coarse primary
+   pointer (phones, tablets) Chrome/Android turns any `scrollbar-width`/
+   `scrollbar-color` or ::-webkit-scrollbar rule into a permanent, non-fading
+   bar, so touch devices keep their native overlay scrollbars. `not (pointer:
+   coarse)` rather than `(pointer: fine)`: the query reports the PRIMARY input,
+   so a mouse-and-touch laptop (primary fine) stays styled, an Android tablet
+   with a stylus or mouse (primary coarse) stays native, and a device reporting
+   `pointer: none` is not downgraded. `(any-pointer: fine)` would wrongly
+   style Android phones that merely support a stylus. `scrollbar-none` still
+   hides everywhere. */
+@layer base {
+  @media not (pointer: coarse) {
+    *::-webkit-scrollbar {
+      width: var(--scrollbar-width);
+      height: var(--scrollbar-width);
+    }
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    *::-webkit-scrollbar-thumb {
+      border-radius: var(--scrollbar-radius);
+      background: var(--color-scrollbar);
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background: var(--color-scrollbar-hover);
+    }
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-scrollbar) transparent;
+    }
   }
-  *::-webkit-scrollbar-track {
-    background: transparent;
+}
+
+/* Line breaking (#164). `pretty` avoids a lone last word in running text;
+   headings `balance`; form fields keep plain `wrap`. Firefox lacks `pretty`,
+   and `balance` on ALL text would narrow every paragraph, so short-text slots
+   opt in to `text-wrap-prose` (below) instead. */
+@layer base {
+  @supports (text-wrap: pretty) {
+    html {
+      text-wrap: pretty;
+    }
   }
-  *::-webkit-scrollbar-thumb {
-    border-radius: var(--scrollbar-radius);
-    background: var(--color-scrollbar);
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
   }
-  *::-webkit-scrollbar-thumb:hover {
-    background: var(--color-scrollbar-hover);
-  }
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-scrollbar) transparent;
+  input,
+  textarea,
+  select,
+  [contenteditable] {
+    text-wrap: wrap;
   }
 }
 

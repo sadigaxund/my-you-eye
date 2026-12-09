@@ -18,7 +18,7 @@ const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
     >
       {icon && <div className="mb-4 text-muted">{icon}</div>}
       <h3 className="text-lg font-semibold">{title}</h3>
-      {description && <p className="mt-1 text-sm text-muted max-w-sm">{description}</p>}
+      {description && <p className="mt-1 text-sm text-muted max-w-sm text-wrap-prose">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   ),

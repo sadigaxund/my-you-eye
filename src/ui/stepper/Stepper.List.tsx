@@ -103,7 +103,7 @@ const StepperList = forwardRef<HTMLOListElement, StepperListProps>(
               {step.error ? (
                 <span className="text-xs text-danger wrap-anywhere">{step.error}</span>
               ) : step.description ? (
-                <span className="text-xs text-muted wrap-anywhere">{step.description}</span>
+                <span className="text-xs text-muted wrap-anywhere text-wrap-prose">{step.description}</span>
               ) : null}
             </span>
           );
