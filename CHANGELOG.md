@@ -18,6 +18,9 @@ All notable changes to this project are documented here.
 - **Tooltip** reading-width cap (`--width-tooltip-max`, 18rem, within the viewport) with `text-wrap: pretty`; also applied to ChartFrame's hover tooltip (#154).
 - Utilities `text-trim-cap` (exact cap-height centring) and `text-wrap-prose` (no lone last word; balance where `pretty` is unsupported).
 
+- **Selection mode** for MediaRow and MediaCard: `selectable` (a cover checkbox on hover/focus), `selecting` (the end slot becomes a same-width tick, a tap toggles), `selected`, `onSelectedChange`, `selectLabel`; picked tint distinct from `active`. **`useRowSelection`** adds Shift/Ctrl/Cmd-click, touch long-press with drag-to-pick, and Esc (#174).
+- **SelectionBar** (new pattern) — contextual bar for picked items: count with a polite live region, clear (×, Esc), icon actions with tooltips that fold into a menu when narrow, Select all, extra menu items, roving keyboard focus; `bar` / `plain` variants (#175).
+
 ### Changed
 - **Bundle size**: `dist` now imports each external module once per file, and module-level presets (TexturedSurface SVGs, Slider, LevelMeter, connection-line arrowheads) are tree-shakeable. A `{ Button, Input }` bundle went from 59.8 kB to 38.0 kB.
 - Base styles: running text uses `text-wrap: pretty`, headings `balance`, form fields `wrap`; short-text slots (Toast, Dialog/Drawer descriptions, EmptyState, SettingsRow/Section, Alert, Stepper, ChoiceCard, StatCard) avoid a lone last word in Firefox too (#164).
