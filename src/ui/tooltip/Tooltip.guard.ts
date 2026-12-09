@@ -1,0 +1,52 @@
+import { useEffect, useRef } from "react";
+import type { FocusEvent, PointerEvent } from "react";
+
+/**
+ * Keeps a Tooltip shut when its trigger's own press (or an overlay the press opened) hands
+ * control back (#156, #171). Radix opens on focus and on the first pointer move after a
+ * pointerleave; both fire spuriously after a menu/popover closes (focus returns to the trigger,
+ * and the modal layer's pointer-events lock made the browser "leave" a trigger the pointer never
+ * left). Handlers call `preventDefault()`, which Radix's composed handlers respect.
+ *
+ * - focus opens only for keyboard focus (`:focus-visible`), never on `(hover: none)` devices;
+ * - after a pointerdown on the trigger, pointer moves stay shut until the pointer is geometrically
+ *   outside the trigger (document pointermove vs its rect), and focus stays shut until a key is
+ *   pressed (so focus returned after an outside click never opens it).
+ */
+const useTooltipGuard = () => {
+  const shut = useRef(false); // pointermove must not open (until the pointer leaves the trigger rect)
+  const pointerMode = useRef(false); // focus must not open (until a key is pressed)
+  const release = useRef<() => void>(() => {});
+  useEffect(() => () => release.current(), []);
+  return {
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      const el = e.currentTarget;
+      release.current();
+      shut.current = pointerMode.current = true;
+      const move = (ev: globalThis.PointerEvent) => {
+        const r = el.getBoundingClientRect();
+        if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) {
+          shut.current = false;
+          document.removeEventListener("pointermove", move);
+        }
+      };
+      const done = () => {
+        shut.current = pointerMode.current = false;
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("keydown", done, true);
+        release.current = () => {};
+      };
+      release.current = done;
+      document.addEventListener("pointermove", move);
+      document.addEventListener("keydown", done, true);
+    },
+    onPointerMove: (e: PointerEvent<HTMLElement>) => {
+      if (shut.current) e.preventDefault();
+    },
+    onFocus: (e: FocusEvent<HTMLElement>) => {
+      if (pointerMode.current || matchMedia("(hover: none)").matches || !e.currentTarget.matches(":focus-visible")) e.preventDefault();
+    },
+  };
+};
+
+export { useTooltipGuard };
