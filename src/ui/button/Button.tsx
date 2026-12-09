@@ -126,7 +126,11 @@ function trimLabel(children: ReactNode): ReactNode {
     if (!isText(children[i])) { out.push(<Fragment key={i}>{children[i]}</Fragment>); continue; }
     const run = [children[i]];
     while (isText(children[i + 1])) run.push(children[++i]);
-    out.push(<span key={i} className="text-trim-cap">{run}</span>);
+    // A whitespace-only run (`<Icon /> <span>Label</span>`) stays a bare text node, which a flex
+    // container drops, as it did before the label wrapping: wrapped in a span it became a
+    // space-wide flex item and widened the icon-to-label gap.
+    if (run.every((t) => typeof t === "string" && t.trim() === "")) out.push(<Fragment key={i}>{run}</Fragment>);
+    else out.push(<span key={i} className="text-trim-cap">{run}</span>);
   }
   return out;
 }
