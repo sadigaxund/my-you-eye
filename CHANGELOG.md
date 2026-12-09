@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 ### Fixed
+- Tabs triggers no longer jump when activated: they transitioned `all` properties, so the filing tab's padding/border swap animated and the label bobbed; only colours, shadow and opacity transition now.
 - DropdownMenu, ContextMenu, Select, Combobox, CommandPalette, MultiSelect, AutocompleteInput suggestions and FindWidget text buttons centre plain-text labels on cap height (they read ~1px high); row heights unchanged. ContextMenu and MultiSelect labels truncate with a `title`.
 - Full-width filing Tabs share one 1px edge between tabs and end flush with the panel.
 - FindWidget fits containers narrower than its 20rem width: capped to the container, the query field keeps a minimum width, and the zero state shortens to a red "0".

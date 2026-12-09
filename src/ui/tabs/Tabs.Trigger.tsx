@@ -6,7 +6,7 @@ import { cn } from "../../lib/cn";
 import { TabsFullWidthContext, TabsSlideContext, TabsMaxWidthContext, TabsScrollableContext, TabsVariantContext } from "./Tabs.context";
 
 const tabsTriggerVariants = cva(
-  "relative inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-bg transition-all focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+  "relative inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-bg transition-[color,background-color,border-color,box-shadow,opacity] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
