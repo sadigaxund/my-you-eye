@@ -1,47 +1,28 @@
 import { forwardRef } from "react";
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../lib/cn";
-import { Image } from "../../image";
 import { TitleText, titleHint } from "./MediaRow.Title";
+import { RowCover } from "./MediaRow.Cover";
+import { CoverCheckbox, SelectTick } from "./MediaRow.Select";
 
 const mediaRowVariants = cva(
-  "flex min-w-0 items-center rounded-ui border border-transparent pe-1 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)]",
+  "group/row relative flex min-w-0 items-center rounded-ui border border-transparent pe-1 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)]",
   {
     variants: {
       size: { sm: "", md: "" },
       active: { true: "border-primary bg-primary-soft", false: "" },
       interactive: { true: "hover:bg-surface-hover", false: "" },
+      // Picked (selection mode): the tint WITHOUT `active`'s primary border; the filled tick is the other cue.
+      selected: { true: "bg-primary-soft", false: "" },
     },
-    compoundVariants: [{ active: true, interactive: true, class: "hover:bg-primary-soft" }],
-    defaultVariants: { size: "md", active: false, interactive: false },
+    compoundVariants: [
+      { active: true, interactive: true, class: "hover:bg-primary-soft" },
+      { selected: true, interactive: true, class: "hover:bg-primary-soft" },
+    ],
+    defaultVariants: { size: "md", active: false, interactive: false, selected: false },
   },
 );
-
-const NoteIcon = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-1/2" aria-hidden="true">
-    <path d="M9 18V5l12-2v13" />
-    <circle cx="6" cy="18" r="3" />
-    <circle cx="18" cy="16" r="3" />
-  </svg>
-);
-
-/**
- * Equaliser bars (decorative): equal-width bars centred on one centre line, so the glyph is
- * optically centred on the cover. `animated` scales them (slow, staggered; none under reduced
- * motion); otherwise they rest at fixed, different heights ("paused").
- */
-function PlayingGlyph({ animated }: { animated: boolean }) {
-  const bar = (rest: string, reduced: string, delay: string) =>
-    cn("origin-center [transform-box:fill-box]", animated ? `animate-eq-bar motion-reduce:animate-none ${reduced} ${delay}` : rest);
-  return (
-    <svg viewBox="0 0 16 16" fill="currentColor" className="size-1/2" aria-hidden="true">
-      <rect x="2" y="2" width="3" height="12" rx="1" className={bar("scale-y-50", "motion-reduce:scale-y-50", "[animation-delay:calc(var(--duration-eq)*-0.1)]")} />
-      <rect x="6.5" y="2" width="3" height="12" rx="1" className={bar("scale-y-100", "motion-reduce:scale-y-100", "[animation-delay:calc(var(--duration-eq)*-0.45)]")} />
-      <rect x="11" y="2" width="3" height="12" rx="1" className={bar("scale-y-75", "motion-reduce:scale-y-75", "[animation-delay:calc(var(--duration-eq)*-0.75)]")} />
-    </svg>
-  );
-}
 
 export interface MediaRowProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "onSelect">,
@@ -84,6 +65,27 @@ export interface MediaRowProps
    * why this is `aria-disabled` and not a native `disabled` button.
    */
   disabled?: boolean;
+  /**
+   * Selection mode, part 1: show a checkbox over the cover on hover / keyboard focus that starts
+   * selecting (not drawn on touch devices; use long-press via `useRowSelection`). Needs `onSelectedChange`.
+   */
+  selectable?: boolean;
+  /**
+   * Selection mode, part 2: the LIST is selecting. The end slot (meta, actions) is replaced by a
+   * round tick in a box of the SAME width (the real content stays in the layout, invisible), so
+   * nothing moves; a click or tap toggles the row (`onSelectedChange`) instead of calling
+   * `onSelect`. The main control becomes `role="checkbox"` with `aria-checked`: a row holds
+   * nested buttons, which a listbox `option` may not, so a checkbox is the honest pattern.
+   * A `disabled` row can still be picked (it is dimmed, `aria-disabled` is dropped): an
+   * unavailable track can still be removed or added to a playlist.
+   */
+  selecting?: boolean;
+  /** Picked: tinted (distinct from `active`), filled tick, `aria-checked`. */
+  selected?: boolean;
+  /** Fires on a tap/click while `selecting` and on the cover checkbox. The event carries Shift / Ctrl / Meta. */
+  onSelectedChange?: (selected: boolean, event: MouseEvent<HTMLElement>) => void;
+  /** Accessible name of the cover checkbox. Default `Select <title>`. */
+  selectLabel?: string;
   /** Without it the row is static (the main area is a div). */
   onSelect?: () => void;
   /** `title` attribute of the main area. */
@@ -92,37 +94,16 @@ export interface MediaRowProps
 
 const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
   (
-    { title, titleSuffix, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", disabled, onSelect, hint, className, ...props },
+    { title, titleSuffix, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", disabled, selectable, selecting, selected, onSelectedChange, selectLabel, onSelect, hint, onClick, className, ...props },
     ref,
   ) => {
     const coverSize = size === "sm" ? "size-9" : "size-12";
+    const picked = !!selecting && !!selected;
+    const metaEl = meta != null && <span className="shrink-0 text-xs tabular-nums text-muted">{meta}</span>;
     const body = (
       <>
         {index != null && <span className="w-6 shrink-0 text-center text-sm tabular-nums text-muted">{index}</span>}
-        <span className={cn("relative block shrink-0", coverSize)}>
-          <Image
-            src={cover ?? ""}
-            alt=""
-            aspect="square"
-            radius={coverShape === "circle" ? "full" : "sm"}
-            className="size-full"
-            // While playing, the activity bars replace the fallback glyph (never stacked on it).
-            fallback={playing ? <span /> : (fallbackIcon ?? NoteIcon)}
-          />
-          {playing && (
-            <span
-              aria-hidden="true"
-              className={cn(
-                // Scrim under the bars: opaque with no cover; with a cover, dims it.
-                "absolute inset-0 flex items-center justify-center text-primary",
-                cover ? "bg-surface-elevated/70" : "bg-surface-elevated",
-                coverShape === "circle" ? "rounded-full" : "rounded-ui-sm",
-              )}
-            >
-              <PlayingGlyph animated={playing === true} />
-            </span>
-          )}
-        </span>
+        <RowCover src={cover} shape={coverShape} sizeClass={coverSize} playing={playing} fallbackIcon={fallbackIcon} />
         {/* Text strategy: truncate (+ title with the full string). */}
         <span className="flex min-w-0 flex-1 flex-col text-start">
           <span className="truncate text-sm font-medium text-fg" title={titleHint(title, titleSuffix)}><TitleText title={title} suffix={titleSuffix} /></span>
@@ -135,19 +116,35 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
             subtitle && <span className="truncate text-xs text-muted" title={subtitle}>{subtitle}</span>
           )}
         </span>
-        {meta != null && <span className="shrink-0 text-xs tabular-nums text-muted">{meta}</span>}
+        {!selecting && metaEl}
       </>
     );
     // `data-row-main` marks the main area as a row-drag start inside SortableList dragFrom="row".
     const mainClass = cn("flex min-w-0 flex-1 items-center gap-3 p-1.5", disabled && "opacity-50");
+    const ring = "rounded-ui focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset";
     return (
       <div
         ref={ref}
         data-active={active || undefined}
-        className={cn(mediaRowVariants({ size, active: !!active, interactive: !!onSelect && !disabled }), className)}
+        data-selected={picked || undefined}
+        className={cn(mediaRowVariants({ size, active: !!active, interactive: (!!onSelect && !disabled) || !!selecting, selected: picked }), className)}
+        // While selecting a click ANYWHERE on the row toggles it (the main button's own click bubbles here).
+        onClick={selecting ? (e) => { onClick?.(e); if (!e.defaultPrevented) onSelectedChange?.(!selected, e); } : onClick}
         {...props}
       >
-        {onSelect ? (
+        {selecting ? (
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={!!selected}
+            title={hint}
+            aria-current={active ? "true" : undefined}
+            data-row-main=""
+            className={cn(mainClass, "cursor-pointer", ring)}
+          >
+            {body}
+          </button>
+        ) : onSelect ? (
           <button
             type="button"
             title={hint}
@@ -155,7 +152,7 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
             aria-disabled={disabled ? "true" : undefined}
             data-row-main=""
             onClick={onSelect}
-            className={cn(mainClass, disabled ? "cursor-not-allowed" : "cursor-pointer", "rounded-ui focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset")}
+            className={cn(mainClass, disabled ? "cursor-not-allowed" : "cursor-pointer", ring)}
           >
             {body}
           </button>
@@ -164,7 +161,22 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
             {body}
           </div>
         )}
-        {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
+        {selecting ? (
+          // The real end content stays in the layout (invisible, inert) so the tick's box is exactly its width.
+          <div className="grid shrink-0 place-items-center">
+            <div aria-hidden="true" inert className="invisible col-start-1 row-start-1 flex items-center">
+              {metaEl && <span className="mx-1.5 flex">{metaEl}</span>}
+              {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
+            </div>
+            <SelectTick selected={!!selected} />
+          </div>
+        ) : (
+          actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>
+        )}
+        {selectable && !selecting && (
+          <CoverCheckbox selected={!!selected} label={selectLabel ?? `Select ${title}`} onChange={onSelectedChange}
+            className={cn("top-1.5 group-hover/row:opacity-100", index != null ? "start-10.5" : "start-1.5", coverSize)} />
+        )}
       </div>
     );
   },

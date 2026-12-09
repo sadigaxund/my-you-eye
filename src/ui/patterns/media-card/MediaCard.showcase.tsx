@@ -2,6 +2,7 @@ import type { ShowcaseEntry } from "../../../showcase/types";
 import { Badge } from "../../badge";
 import { Button } from "../../button";
 import { MediaCard } from ".";
+import { SelectionDemo } from "./MediaCard.SelectionDemo";
 
 const cover = (a: string, b: string): string =>
   `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -183,6 +184,26 @@ const entry: ShowcaseEntry = {
           <MediaCard title="xx" subtitle="Available" cover={COVER_B} onSelect={() => {}} />
           <MediaCard title="Drukqs" subtitle="Unavailable, with action" cover={COVER_C} disabled onSelect={() => {}}
             overlayAction={<Button size="icon" variant="primary" aria-label="Play Drukqs">{PlayIcon}</Button>} />
+        </div>
+      ),
+    },
+    {
+      name: "Selection mode",
+      description: "Cover checkbox on hover starts it; a tick on the cover while selecting. Same gestures as MediaRow.",
+      render: () => <SelectionDemo />,
+    },
+    {
+      name: "Selection states",
+      description: "Static: selectable at rest, picked, not picked, picked + current, circle.",
+      render: () => (
+        <div className="mx-auto grid w-fit grid-cols-3 gap-x-2 [&>*]:w-36">
+          <MediaCard title="Selectable" subtitle="Hover for the checkbox" cover={COVER_A} selectable onSelectedChange={() => {}} onSelect={() => {}} />
+          <MediaCard title="Picked" subtitle="Tint plus filled tick" cover={COVER_B} selecting selected onSelectedChange={() => {}} />
+          <MediaCard title="Not picked" subtitle="Empty ring" cover={COVER_C} selecting onSelectedChange={() => {}}
+            overlayAction={<Button size="icon-sm" aria-label="Play">{PlayIcon}</Button>} />
+          <MediaCard title="Picked and current" subtitle="Border from active" cover={COVER_A} active selecting selected onSelectedChange={() => {}} />
+          <MediaCard shape="circle" title="Circle" subtitle="Picked" cover={COVER_B} selecting selected onSelectedChange={() => {}} />
+          <MediaCard title={LONG} subtitle={LONG} cover="covers/missing-404.png" selecting selected onSelectedChange={() => {}} />
         </div>
       ),
     },
