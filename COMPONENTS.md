@@ -1805,7 +1805,7 @@ Also accepts everything from `Timing`.
 | `Pagination` | `my-you-eye` | — | Default (10 pages), Few pages |
 | `StatusBar` | `my-you-eye` | tone: danger / **default** / primary / success / warning | Left and right slots, Stress |
 | `Stepper` | `my-you-eye` | — | Horizontal, Vertical, Error & optional, Terminal step, Segmented, Stress |
-| `Tabs` | `my-you-eye` | variant: filing / pills / **underline** | Underline, Sliding underline, Pills, Filing, Trailing slot, Full width, Scrollable, Abbreviated labels, Stress |
+| `Tabs` | `my-you-eye` | variant: filing / pills / **underline** | Underline, Sliding underline, Pills, Filing, Panel join, Trailing slot, Full width, Scrollable, Abbreviated labels, Stress |
 | `TitleBar` | `my-you-eye` | — | Identity, breadcrumb, actions |
 
 ### navigation — props
