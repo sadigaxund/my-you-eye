@@ -15,6 +15,12 @@ const isSpacingToken = (v: string) => /^[a-z][a-z-]*$/.test(v);
 const twMerge = createTailwindMerge(() => {
   const config = getDefaultConfig();
   (config.theme.spacing as unknown as unknown[]).push(isSpacingToken);
+  // Our own `text-*` utilities (globals.css) are not colours. Without these groups tailwind-merge
+  // filed them under text-color and dropped the real colour: cn("text-muted text-wrap-prose")
+  // lost `text-muted` (SettingsRow descriptions turned foreground-coloured in 2026.12.2).
+  const groups = config.classGroups as unknown as Record<string, unknown[]>;
+  groups["text-wrap"].push("text-wrap-prose");
+  groups["text-trim"] = ["text-trim", "text-trim-cap", "text-trim-line"];
   return config;
 });
 
