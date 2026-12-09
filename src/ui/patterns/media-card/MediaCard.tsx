@@ -3,6 +3,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../lib/cn";
 import { Image } from "../../image";
+import { TitleText, titleHint } from "../media-row/MediaRow.Title";
 import { CoverBadge } from "./MediaCard.CoverBadge";
 
 const mediaCardVariants = cva(
@@ -29,6 +30,8 @@ export interface MediaCardProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "onSelect">,
     Pick<VariantProps<typeof mediaCardVariants>, "active"> {
   title: string;
+  /** Secondary part of the title, drawn after it in the subtitle style; one shared truncation. See `MediaRow.titleSuffix`. */
+  titleSuffix?: string;
   subtitle?: string;
   cover?: string | null;
   /** Shown when there is no cover or it fails to load. Default: a music note. */
@@ -63,6 +66,12 @@ export interface MediaCardProps
   coverBadgePlacement?: "inset" | "edge" | "tab" | "scrim";
   /** Alignment of title and subtitle under the cover. Default `start`; `center` suits cover grids with a `tab` badge. Truncation is unchanged. */
   align?: "start" | "center";
+  /**
+   * Unavailable item: cover and text are dimmed (the library's disabled opacity), no hover fill,
+   * `aria-disabled="true"` on the select button; `overlayAction` and `coverBadge` stay at full
+   * strength. `onSelect` STILL fires so the app can say why. See `MediaRow.disabled`.
+   */
+  disabled?: boolean;
   /** Without it the card is static (no button). */
   onSelect?: () => void;
 }
@@ -72,16 +81,18 @@ export interface MediaCardProps
  * covers the card, so no interactive element is nested. `overlayAction` sits above it (`z-10`).
  */
 const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
-  ({ title, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", align = "start", active, onSelect, className, ...props }, ref) => {
+  ({ title, titleSuffix, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", align = "start", active, disabled, onSelect, className, ...props }, ref) => {
     const subId = useId();
     const textAlign = align === "center" ? "text-center" : "text-start";
     const titleCls = cn("block w-full truncate text-sm font-medium text-fg", textAlign);
+    const dim = disabled && "opacity-50";
+    const hint = titleHint(title, titleSuffix);
     return (
       <div
         ref={ref}
         role="listitem"
         data-active={active || undefined}
-        className={cn(mediaCardVariants({ active: !!active, interactive: !!onSelect }), className)}
+        className={cn(mediaCardVariants({ active: !!active, interactive: !!onSelect && !disabled }), className)}
         {...props}
       >
         <div
@@ -97,7 +108,7 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
             alt=""
             aspect="square"
             radius={shape === "circle" ? "full" : "md"}
-            className="w-full"
+            className={cn("w-full", dim)}
             fallback={fallbackIcon ?? NoteIcon}
           />
           {coverBadge && <CoverBadge placement={coverBadgePlacement} shape={shape} top={!!overlayAction}>{coverBadge}</CoverBadge>}
@@ -107,24 +118,26 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
             </div>
           )}
         </div>
-        <div className="flex min-w-0 flex-col">
+        <div className={cn("flex min-w-0 flex-col", dim)}>
           {/* Text strategy: truncate (+ title with the full string). */}
           {onSelect ? (
             <button
               type="button"
-              title={title}
+              title={hint}
               aria-current={active ? "true" : undefined}
+              aria-disabled={disabled ? "true" : undefined}
               aria-describedby={subtitle ? subId : undefined}
               onClick={onSelect}
               className={cn(
                 titleCls,
-                "cursor-pointer focus-ring after:absolute after:inset-0 after:rounded-ui after:content-[''] focus-visible:after:ring-[length:var(--focus-ring-width)] focus-visible:after:ring-ring",
+                disabled ? "cursor-not-allowed" : "cursor-pointer",
+                "focus-ring after:absolute after:inset-0 after:rounded-ui after:content-[''] focus-visible:after:ring-[length:var(--focus-ring-width)] focus-visible:after:ring-ring",
               )}
             >
-              {title}
+              <TitleText title={title} suffix={titleSuffix} />
             </button>
           ) : (
-            <span title={title} className={titleCls}>{title}</span>
+            <span title={hint} className={titleCls}><TitleText title={title} suffix={titleSuffix} /></span>
           )}
           {subtitle && <span id={subId} title={subtitle} className={cn("truncate text-xs text-muted", align === "center" && "text-center")}>{subtitle}</span>}
         </div>

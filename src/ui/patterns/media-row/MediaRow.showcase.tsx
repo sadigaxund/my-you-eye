@@ -96,9 +96,35 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Title suffix",
+      description: "A movement, version or featured artist after the title in the subtitle style; one ellipsis for the pair.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-1">
+          <MediaRow title="I. Allegro" titleSuffix="Violin Sonata No. 1" subtitle="Itzhak Perlman" cover={COVER_A} meta="8:12" onSelect={() => {}} />
+          <MediaRow title="Midnight City" titleSuffix="Remastered" subtitle="M83" cover={COVER_B} meta="4:03" onSelect={() => {}} />
+          <MediaRow size="sm" title="Windowlicker" titleSuffix="feat. Squarepusher and a long list of collaborators" subtitle="Aphex Twin" cover={COVER_C} meta="6:07" onSelect={() => {}} />
+        </div>
+      ),
+    },
+    {
+      name: "Disabled",
+      description: "Dimmed, aria-disabled, no hover fill; onSelect still fires so the app can explain. Actions stay live.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-1">
+          <MediaRow title="Midnight City" subtitle="M83 · Offline" cover={COVER_A} meta="4:03" disabled onSelect={() => {}}
+            actions={<Button size="icon-sm" variant="ghost" aria-label="Remove">{MoreIcon}</Button>} />
+          <MediaRow title="Intro" subtitle="The xx" cover={COVER_B} meta="2:07" onSelect={() => {}} />
+          <MediaRow title="Windowlicker" subtitle="Aphex Twin · Active but unavailable" cover={COVER_C} meta="6:07" active disabled onSelect={() => {}} />
+          <MediaRow size="sm" title="Static and disabled" subtitle="No onSelect" cover={COVER_C} meta="3:11" disabled />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       render: () => (
         <div className="mx-auto flex w-80 flex-col gap-1">
+          <MediaRow title={LONG} titleSuffix={LONG} subtitle="Unbroken title and suffix" meta="0:42" onSelect={() => {}} />
+          <MediaRow title="An exceptionally long movement title" titleSuffix="Violin Sonata No. 1 in G minor, BWV 1001" subtitle={SENTENCE} cover={COVER_A} meta="8:12" disabled onSelect={() => {}} />
           <MediaRow index={10} title={LONG} subtitle={LONG} meta="1:23:45" onSelect={() => {}}
             actions={<><Button size="icon-sm" variant="ghost" aria-label="Play">{PlayIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="Like">{HeartIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button></>} />
           <MediaRow title={LONG} subtitle={LONG} subtitleLeading={<ProgressRing size="xs" value={65} aria-label="Downloading, 65%" />} cover="covers/missing-404.png" meta="4:03" onSelect={() => {}} />
