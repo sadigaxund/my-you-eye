@@ -13,6 +13,9 @@ const SWALLOW_MS = 400;
 // Elements that keep their own press behaviour. A row that is itself role="button"
 // would match everywhere, so mark such a row's own element with nothing special and put
 // the role on an inner control instead, or opt a child out with data-no-row-drag.
+// Opt-in the other way: a row's own main button (MediaRow, NavList item...) carries
+// `data-row-main`, so a press that STARTS on it may start a row drag; a plain click still
+// activates it (the click that ends a drag is swallowed). Controls nested inside it still win.
 const INTERACTIVE = 'button, a, input, select, textarea, [role="button"], [role="menuitem"], [data-no-row-drag]';
 
 type Phase = "idle" | "pending" | "armed" | "drag";
@@ -52,7 +55,7 @@ export function useRowDrag({ enabled, rootRef, startDrag, moveDrag, endPointer }
         const row = e.currentTarget;
         if (disabled || e.button !== 0 || s.phase !== "idle") return;
         const hit = (e.target as Element).closest(INTERACTIVE);
-        if (hit && hit !== row && row.contains(hit)) return;
+        if (hit && hit !== row && row.contains(hit) && !hit.hasAttribute("data-row-main")) return;
         Object.assign(s, { phase: "pending", id: e.pointerId, x: e.clientX, y: e.clientY, touch: e.pointerType === "touch", swallowUntil: 0 });
 
         const stop = () => {

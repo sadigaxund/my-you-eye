@@ -3,6 +3,7 @@ import type { ShowcaseEntry } from "../../showcase/types";
 import { SortableList, SortableHandle } from ".";
 import { Badge } from "../badge";
 import { Button } from "../button";
+import { MediaRow } from "../patterns/media-row";
 
 interface Playlist {
   id: string;
@@ -78,6 +79,52 @@ function WholeRowDemo() {
         Selected: {items.find((p) => p.id === selected)?.name}. Menu clicks: {menuClicks}. Press and move to reorder, click to select; on touch, hold then drag. Tab to a row to reveal its keyboard handle.
       </p>
     </div>
+  );
+}
+
+function MediaRowsDemo() {
+  const [items, setItems] = useState(PLAYLISTS);
+  const [selected, setSelected] = useState("p1");
+  return (
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-2">
+      <SortableList
+        label="Clickable playlists"
+        className="gap-1"
+        dragFrom="row"
+        items={items}
+        getKey={(p) => p.id}
+        getLabel={(p) => p.name}
+        onReorder={(from, to) => setItems((l) => move(l, from, to))}
+        renderItem={(p) => (
+          <div className="rounded-ui bg-surface-opaque">
+            <MediaRow title={p.name} subtitle={`${p.tracks} tracks`} active={selected === p.id} onSelect={() => setSelected(p.id)} />
+          </div>
+        )}
+      />
+      <p className="text-xs text-muted">Selected: {items.find((p) => p.id === selected)?.name}. The row's own button starts the drag; a plain click still selects.</p>
+    </div>
+  );
+}
+
+function CustomIndicatorDemo() {
+  const [items, setItems] = useState(PLAYLISTS);
+  return (
+    <SortableList
+      className="mx-auto max-w-sm gap-1"
+      label="Playlists with a custom indicator"
+      dropIndicator={false}
+      items={items}
+      getKey={(p) => p.id}
+      getLabel={(p) => p.name}
+      onReorder={(from, to) => setItems((l) => move(l, from, to))}
+      renderItem={(p, s) => (
+        <div className={`flex items-center gap-2 rounded-ui border bg-surface-opaque p-1 ${s.dropBefore ? "border-t-4 border-t-success" : ""} ${s.dropAfter ? "border-b-4 border-b-success" : ""} ${s.dragging ? "opacity-60" : "border-border"}`}>
+          <SortableHandle handleProps={s.handleProps} />
+          <span className="min-w-0 flex-1 truncate text-sm text-fg" title={p.name}>{p.name}</span>
+          <Badge variant="neutral">{p.tracks}</Badge>
+        </div>
+      )}
+    />
   );
 }
 
@@ -162,13 +209,23 @@ const entry: ShowcaseEntry = {
   demos: [
     {
       name: "Playlists",
-      description: "Drag a grip, or focus it and press Space, then the arrow keys. Alt+Arrow moves directly.",
+      description: "Drag a grip: an accent line shows the drop point. Or focus it, press Space, then the arrows.",
       render: () => <PlaylistsDemo />,
     },
     {
       name: "Whole-row drag",
       description: "dragFrom=\"row\": grab anywhere. Clicks still select; the trailing button never drags.",
       render: () => <WholeRowDemo />,
+    },
+    {
+      name: "Clickable media rows",
+      description: "dragFrom=\"row\" with MediaRow onSelect: a click opens the row, a drag reorders it (mouse and touch).",
+      render: () => <MediaRowsDemo />,
+    },
+    {
+      name: "Custom indicator",
+      description: "dropIndicator={false} with dropBefore / dropAfter from the item state: the app draws its own marker.",
+      render: () => <CustomIndicatorDemo />,
     },
     { name: "Disabled", render: () => <PlaylistsDemo disabled /> },
     { name: "Empty", render: () => <EmptyDemo /> },
