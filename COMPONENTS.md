@@ -14,7 +14,7 @@ import { VideoRoot } from "my-you-eye/video";
 import "my-you-eye/styles.css";
 ```
 
-**155 components** across 13 groups and 4 tiers (`ui` / `motion` / `scenes` / `present`).
+**156 components** across 13 groups and 4 tiers (`ui` / `motion` / `scenes` / `present`).
 
 ## Video schema
 
@@ -795,7 +795,7 @@ Also accepts everything from `VariantProps<typeof texturedSurfaceVariants>`, `Om
 
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
-| `ActionBar` | `my-you-eye` | variant: **elevated** / flat | In a scrolling container, With progress, With offset, Flat, Stress |
+| `ActionBar` | `my-you-eye` | position: static / **sticky**<br>variant: **elevated** / flat | In a scrolling container, With progress, With offset, In flow, Flat, Stress |
 | `Avatar` | `my-you-eye` | size: lg / **md** / sm | Sizes, Fallback variants, With image, With ring, With status dot |
 | `Badge` | `my-you-eye` | variant: danger / **neutral** / primary / success / warning<br>tone: soft / **solid**<br>size: control / count / **md** / sm | Variants (solid), Variants (soft), Sizes, Control height, Counts, Corner count, Long label, Removable, Stress |
 | `Card` | `my-you-eye` | variant: **default** / elevated / outlined | Variants, Content only, With footer actions, Size |
@@ -830,6 +830,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "aria-label">
 |---|---|---|
 | `aria-label` | `string` | Accessible name of the region (required: the bar is a landmark). |
 | `offset?` | `string` | Extra distance from the bottom edge: any CSS length or var(). |
+| `position?` | `"sticky" \| "static"` | `"sticky"` (default) pins the bar to the bottom of its scroll container. `"static"` leaves it in the document flow: it scrolls with the page and `offset` is ignored; the progress slot stays on its top edge. |
 | `progress?` | `ReactNode` | Slot drawn flush on the top edge (e.g. a thin progress line). |
 
 #### `Avatar`
@@ -1188,19 +1189,20 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `Combobox` | `my-you-eye` | — | Basic, Groups, Groups with actions, In a Dialog, Stress, Uncontrolled, Disabled |
 | `FieldTrigger` | `my-you-eye` | — | Next to a Select, Sizes and states, Stress |
 | `FileDrop` | `my-you-eye` | state: **default** / dragging / error / success<br>size: lg / **md** / sm | Default, Sizes, States, Disabled, Single image only, Custom strings, Audio by extension, Busy, Controlled state, Stress |
-| `Input` | `my-you-eye` | variant: bare / **default** / filled<br>size: **md** / sm<br>invalid: true | Variants, Sizes, Leading & trailing, Trailing menu trigger, Stress, States, Inset label, Inset label states |
+| `Input` | `my-you-eye` | variant: bare / **default** / filled<br>size: **md** / sm<br>invalid: true | Variants, Sizes, Leading & trailing, Trailing menu trigger, Conditional trailing, Stress, States, Inset label, Inset label states |
+| `InputGroup` | `my-you-eye` | variant: **default** / filled<br>size: **md** / sm<br>invalid: true | Text addons, Menu and button addons, Both sides, Sizes, Filled, States, Stress |
 | `Label` | `my-you-eye` | — | Default |
 | `MultiSelect` | `my-you-eye` | — | Basic, Uncontrolled, Empty, Disabled |
 | `RadioGroup` | `my-you-eye` | — | Default |
 | `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Progress layers, Categorical overlays, Commit event, Seek bar, Live marker, Disabled, Stress |
 | `SeekBar` | `my-you-eye` | — | Player, Media keys, Sizes, Disabled, Stress |
-| `SegmentedControl` | `my-you-eye` | size: lg / md / **sm** / xs | Sizes, Disabled segment, Icon only, Full width, Narrow container, Stress, Controlled, Scrollable |
+| `SegmentedControl` | `my-you-eye` | size: lg / md / **sm** / xs | Sizes, Disabled segment, Icon only, Full width, Narrow container, Full width, tight, Stress, Controlled, Scrollable |
 | `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Groups, Empty value (Off), Aligned with trigger, List width, Icon + label, Sizes, States, No indicator, Stress |
-| `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target |
+| `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target, Wide control, Align, Phone layout (controlSize), Phone layout (section default), Stress |
 | `SettingsSection` | `my-you-eye` | — | Appearance, Shared control width, Actions, Stress |
 | `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes, Snap on release, Value bubble, Formatted value, Reset, Form rows, Stress |
 | `Switch` | `my-you-eye` | size: **md** / sm | Sizes, States, On a surface |
-| `TagInput` | `my-you-eye` | — | Basic, Separators & paste, Not creatable, Sizes & tones, Disabled, Inset label, Inset label states, Stress |
+| `TagInput` | `my-you-eye` | — | Basic, Separators & paste, Not creatable, Sizes & tones, Disabled, Inset label, Inset label states, Enter hint, Trailing slot, Stress |
 | `Textarea` | `my-you-eye` | variant: **default** / filled<br>invalid: true | Variants, States |
 
 ### inputs — props
@@ -1310,9 +1312,20 @@ Also accepts everything from `Omit<InputHTMLAttributes<HTMLInputElement>, "size"
 | Prop | Type | Description |
 |---|---|---|
 | `leading?` | `ReactNode` | Slot rendered inside the field's left edge (icon, unit prefix). |
-| `trailing?` | `ReactNode` | Slot rendered inside the field's right edge — shortcut hints via Kbd, unit suffixes. |
+| `trailing?` | `ReactNode` | Slot rendered inside the field's right edge (same null-vs-undefined rule as `leading`, #161) — shortcut hints via Kbd, unit suffixes. |
 | `label?` | `string` | Inset label (#96): the field becomes a two-line box with this text as a small muted line above the value. |
 | `labelPlacement?` | `LabelPlacement` | Only "inset" exists; `label` alone implies it. |
+
+#### `InputGroup`
+
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`, `VariantProps<typeof inputGroupVariants>`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `children` | `ReactNode` | The field: an `<Input variant="bare" />` (or any control that fills the height). |
+| `leading?` | `ReactNode` | Addon before the field: text ("https://"), a unit, a Button, a menu trigger. |
+| `trailing?` | `ReactNode` | Addon after the field, same rules as `leading`. |
+| `disabled?` | `boolean` | Dims and inerts the whole group; also pass `disabled` to the field. |
 
 #### `Label`
 
@@ -1406,7 +1419,7 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`.
 
 #### `SettingsRow`
 
-Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`, `VariantProps<typeof settingsRowVariants>`.
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 
 | Prop | Type | Description |
 |---|---|---|
@@ -1415,6 +1428,8 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`,
 | `htmlFor?` | `string` | Associates the left column's `<Label>` with the control (a Switch's `id`, say) so the whole label+description column becomes its click target. |
 | `controlWidth?` | `SettingsControlWidth` | Overrides the width the row inherits from its `SettingsSection` (`"auto"` when there is no enclosing section and this is unset). |
 | `stackAt?` | `"sm" \| "md"` | Container-query breakpoint (the row's own width, not the viewport) at which it switches from stacked (label above control) to a single row (label left, control right). `"sm"` (default) or `"md"`. |
+| `align?` | `SettingsRowAlign` | Vertical alignment of the control against the label block in the one-line layout: `"start"` (default) pins it to the name's top, `"center"` centres it on the name + description pair. |
+| `controlSize?` | `SettingsControlSize` | Phone layout hint. |
 | `children` | `ReactNode` | The control (Switch, Input, Select, ...). |
 
 #### `SettingsSection`
@@ -1427,6 +1442,8 @@ Also accepts everything from `HTMLAttributes<HTMLElement>`.
 | `description?` | `ReactNode` | Short blurb under the heading. |
 | `actions?` | `ReactNode` | One action for the whole section ("Remove all", "Reset to defaults"), at the end of the title row, centred on the title's line. |
 | `controlWidth?` | `SettingsControlWidth` | Shared default `controlWidth` for every `SettingsRow` inside, so their control columns line up. |
+| `align?` | `SettingsRowAlign` | Shared default `align` for every row (a row's own prop wins). |
+| `controlSize?` | `SettingsControlSize` | Shared default `controlSize` (phone layout hint) for every row; a row's own prop wins. |
 | `children` | `ReactNode` | `SettingsRow`s, rendered with a rule between each. |
 
 #### `Slider`
@@ -1474,6 +1491,8 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`, `Var
 | `id?` | `string` | — |
 | `label?` | `string` | Inset label (#96): the box becomes two lines, this small muted label above the chips + text input. |
 | `labelPlacement?` | `LabelPlacement` | Only "inset" exists; `label` alone implies it. |
+| `trailing?` | `ReactNode` | Slot at the field's trailing edge (a button, unit, status). |
+| `enterHint?` | `boolean` | Shows a small Enter key cap in the trailing position only while the draft text is non-empty and Enter would add it; adding the chip hides it (#153). |
 | `aria-label?` | `string` | — |
 | `aria-labelledby?` | `string` | — |
 | `aria-describedby?` | `string` | — |
@@ -1883,12 +1902,12 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLElement>, "title">`.
 |---|---|---|---|
 | `CommandPalette` | `my-you-eye` | — | Basic, With groups |
 | `ContextMenu` | `my-you-eye` | — | Row menu |
-| `Dialog` | `my-you-eye` | size: lg / **md** / sm | Sizes, Form example |
+| `Dialog` | `my-you-eye` | size: lg / **md** / sm | Sizes, Form example, Scrolling body, Without DialogBody, Without close button, Stress |
 | `Drawer` | `my-you-eye` | side: bottom / left / **right**<br>size: auto / full / lg / **md** / sm | Left & Right, Sizes, Bottom sheet, Full-height sheet, Full-bleed player, Close label, Stress |
 | `DropdownMenu` | `my-you-eye` | — | Default, With submenu, Submenu with icons, Checkbox items, Radio items, Trailing slot, Media and description, Stress |
 | `FindWidget` | `my-you-eye` | — | Live demo over sample text |
 | `Popover` | `my-you-eye` | — | Anchored to a field, Default, Positioning, With close button |
-| `Tooltip` | `my-you-eye` | — | Directions |
+| `Tooltip` | `my-you-eye` | — | Directions, On a menu trigger, Long help text, Stress |
 
 ### overlay — props
 
@@ -1939,7 +1958,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onClose">`.
 |---|---|---|---|
 | `ChoiceCard` | `my-you-eye` | — | Basic, With leading action, Disabled, Stress |
 | `Comparison` | `my-you-eye` | — | Side-by-side, Wipe (draggable), Wipe — progress-driven |
-| `ConfirmDialog` | `my-you-eye` | — | Variants, Custom labels, Body slot, Stress |
+| `ConfirmDialog` | `my-you-eye` | — | Variants, Custom labels, Body slot, Without close button, Stress |
 | `FileTree` | `my-you-eye` | — | Project tree with git status, Compact density |
 | `FormField` | `my-you-eye` | — | Default, With hint, Required with error, Inline layout, Inset layout, Stress |
 | `FormGrid` | `my-you-eye` | — | Label widths, Stress |
@@ -1997,6 +2016,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onChange">`.
 | `onCancel?` | `() => void` | Called when the cancel button is clicked. |
 | `children?` | `ReactNode` | Extra content rendered between the header and the action buttons. |
 | `trigger?` | `ReactNode` | Element that opens the dialog (rendered via `asChild`). |
+| `showClose?` | `boolean` | Render the corner close (×) button. |
 | `open?` | `boolean` | Controlled open state. |
 | `onOpenChange?` | `(open: boolean) => void` | Called whenever the open state changes (confirm, cancel, Escape, overlay). |
 

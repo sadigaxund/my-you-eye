@@ -1,7 +1,7 @@
 {
   "package": "my-you-eye",
   "generated": "auto — do not edit by hand; run `npm run manifest`",
-  "count": 155,
+  "count": 156,
   "components": [
     {
       "name": "Beat",
@@ -3113,6 +3113,10 @@
       "entry": "my-you-eye",
       "folder": "ui/action-bar",
       "variants": {
+        "position": [
+          "static",
+          "sticky"
+        ],
         "variant": [
           "elevated",
           "flat"
@@ -3129,6 +3133,11 @@
           "optional": true,
           "doc": "Extra distance from the bottom edge: any CSS length or var()."
         },
+        "position": {
+          "type": "\"sticky\" | \"static\"",
+          "optional": true,
+          "doc": "`\"sticky\"` (default) pins the bar to the bottom of its scroll container. `\"static\"` leaves it in the document flow: it scrolls with the page and `offset` is ignored; the progress slot stays on its top edge."
+        },
         "progress": {
           "type": "ReactNode",
           "optional": true,
@@ -3139,11 +3148,13 @@
         "In a scrolling container",
         "With progress",
         "With offset",
+        "In flow",
         "Flat",
         "Stress"
       ],
       "description": "A bar pinned to the bottom of its scroll container, with an optional progress line.",
       "variantDefaults": {
+        "position": "sticky",
         "variant": "elevated"
       },
       "extends": [
@@ -5223,7 +5234,7 @@
         "trailing": {
           "type": "ReactNode",
           "optional": true,
-          "doc": "Slot rendered inside the field's right edge — shortcut hints via Kbd, unit suffixes."
+          "doc": "Slot rendered inside the field's right edge (same null-vs-undefined rule as `leading`, #161) — shortcut hints via Kbd, unit suffixes."
         },
         "label": {
           "type": "string",
@@ -5241,12 +5252,14 @@
         "Sizes",
         "Leading & trailing",
         "Trailing menu trigger",
+        "Conditional trailing",
         "Stress",
         "States",
         "Inset label",
         "Inset label states"
       ],
       "description": "A single-line text field with default and filled variants, two sizes, an invalid state for validation errors, and leading/trailing slots.",
+      "parent": "Input",
       "variantDefaults": {
         "variant": "default",
         "size": "md"
@@ -5254,6 +5267,67 @@
       "extends": [
         "Omit<InputHTMLAttributes<HTMLInputElement>, \"size\">",
         "VariantProps<typeof inputVariants>"
+      ]
+    },
+    {
+      "name": "InputGroup",
+      "group": "inputs",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/input-group",
+      "variants": {
+        "variant": [
+          "default",
+          "filled"
+        ],
+        "size": [
+          "md",
+          "sm"
+        ],
+        "invalid": [
+          "true"
+        ]
+      },
+      "props": {
+        "children": {
+          "type": "ReactNode",
+          "optional": false,
+          "doc": "The field: an `<Input variant=\"bare\" />` (or any control that fills the height)."
+        },
+        "leading": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Addon before the field: text (\"https://\"), a unit, a Button, a menu trigger."
+        },
+        "trailing": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Addon after the field, same rules as `leading`."
+        },
+        "disabled": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Dims and inerts the whole group; also pass `disabled` to the field."
+        }
+      },
+      "demos": [
+        "Text addons",
+        "Menu and button addons",
+        "Both sides",
+        "Sizes",
+        "Filled",
+        "States",
+        "Stress"
+      ],
+      "description": "One bordered box with one focus ring: a field plus leading/trailing addons sized to their content.",
+      "parent": "Input",
+      "variantDefaults": {
+        "variant": "default",
+        "size": "md"
+      },
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"children\">",
+        "VariantProps<typeof inputGroupVariants>"
       ]
     },
     {
@@ -5613,6 +5687,7 @@
         "Icon only",
         "Full width",
         "Narrow container",
+        "Full width, tight",
         "Stress",
         "Controlled",
         "Scrollable"
@@ -5704,6 +5779,16 @@
           "optional": true,
           "doc": "Container-query breakpoint (the row's own width, not the viewport) at which it switches from stacked (label above control) to a single row (label left, control right). `\"sm\"` (default) or `\"md\"`."
         },
+        "align": {
+          "type": "SettingsRowAlign",
+          "optional": true,
+          "doc": "Vertical alignment of the control against the label block in the one-line layout: `\"start\"` (default) pins it to the name's top, `\"center\"` centres it on the name + description pair."
+        },
+        "controlSize": {
+          "type": "SettingsControlSize",
+          "optional": true,
+          "doc": "Phone layout hint."
+        },
         "children": {
           "type": "ReactNode",
           "optional": false,
@@ -5713,7 +5798,12 @@
       "demos": [
         "Control widths",
         "Stacked (narrow container)",
-        "Label as click target"
+        "Label as click target",
+        "Wide control",
+        "Align",
+        "Phone layout (controlSize)",
+        "Phone layout (section default)",
+        "Stress"
       ],
       "description": "Label and description on the left, a right-aligned control that stacks below on narrow widths.",
       "parent": "Settings",
@@ -5721,8 +5811,7 @@
         "stackAt": "sm"
       },
       "extends": [
-        "Omit<HTMLAttributes<HTMLDivElement>, \"children\">",
-        "VariantProps<typeof settingsRowVariants>"
+        "Omit<HTMLAttributes<HTMLDivElement>, \"children\">"
       ]
     },
     {
@@ -5752,6 +5841,16 @@
           "type": "SettingsControlWidth",
           "optional": true,
           "doc": "Shared default `controlWidth` for every `SettingsRow` inside, so their control columns line up."
+        },
+        "align": {
+          "type": "SettingsRowAlign",
+          "optional": true,
+          "doc": "Shared default `align` for every row (a row's own prop wins)."
+        },
+        "controlSize": {
+          "type": "SettingsControlSize",
+          "optional": true,
+          "doc": "Shared default `controlSize` (phone layout hint) for every row; a row's own prop wins."
         },
         "children": {
           "type": "ReactNode",
@@ -5975,6 +6074,16 @@
           "optional": true,
           "doc": "Only \"inset\" exists; `label` alone implies it."
         },
+        "trailing": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Slot at the field's trailing edge (a button, unit, status)."
+        },
+        "enterHint": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Shows a small Enter key cap in the trailing position only while the draft text is non-empty and Enter would add it; adding the chip hides it (#153)."
+        },
         "aria-label": {
           "type": "string",
           "optional": true
@@ -6000,6 +6109,8 @@
         "Disabled",
         "Inset label",
         "Inset label states",
+        "Enter hint",
+        "Trailing slot",
         "Stress"
       ],
       "description": "Chip input with async suggestions, creation, paste splitting and edit-on-click."
@@ -6509,7 +6620,11 @@
       "props": {},
       "demos": [
         "Sizes",
-        "Form example"
+        "Form example",
+        "Scrolling body",
+        "Without DialogBody",
+        "Without close button",
+        "Stress"
       ],
       "description": "A modal overlay for focused tasks like forms and confirmations, in small, medium, and large sizes.",
       "variantDefaults": {
@@ -6686,7 +6801,10 @@
         }
       },
       "demos": [
-        "Directions"
+        "Directions",
+        "On a menu trigger",
+        "Long help text",
+        "Stress"
       ]
     },
     {
@@ -6860,6 +6978,11 @@
           "optional": true,
           "doc": "Element that opens the dialog (rendered via `asChild`)."
         },
+        "showClose": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Render the corner close (×) button."
+        },
         "open": {
           "type": "boolean",
           "optional": true,
@@ -6875,6 +6998,7 @@
         "Variants",
         "Custom labels",
         "Body slot",
+        "Without close button",
         "Stress"
       ]
     },
