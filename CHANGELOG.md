@@ -22,12 +22,16 @@ All notable changes to this project are documented here.
 - **SelectionBar** (new pattern) — contextual bar for picked items: count with a polite live region, clear (×, Esc), icon actions with tooltips that fold into a menu when narrow, Select all, extra menu items, roving keyboard focus; `bar` / `plain` variants (#175).
 
 ### Changed
+- Tabs triggers, NavList items and EditorTabBar tabs centre plain-text labels on cap height at unchanged box sizes (new `text-trim-line` utility for labels that may wrap).
+- MediaRow/MediaCard "start selecting" affordance is a scrim over the cover with a centred checkbox (`--cover-select-scrim-strength`).
 - **Bundle size**: `dist` now imports each external module once per file, and module-level presets (TexturedSurface SVGs, Slider, LevelMeter, connection-line arrowheads) are tree-shakeable. A `{ Button, Input }` bundle went from 59.8 kB to 38.0 kB.
 - Base styles: running text uses `text-wrap: pretty`, headings `balance`, form fields `wrap`; short-text slots (Toast, Dialog/Drawer descriptions, EmptyState, SettingsRow/Section, Alert, Stepper, ChoiceCard, StatCard) avoid a lone last word in Firefox too (#164).
 - DialogContent is capped at the viewport height; DropdownMenu and ContextMenu content scroll within the available height instead of running off screen (#162 sweep).
 - Tooltip with empty `content` renders only its trigger.
 
 ### Fixed
+- Input and InputGroup text prefixes/suffixes share the field's baseline in every font (were 1px apart in serif and Plus Jakarta).
+- Filing Tabs: the active tab joins the panel with no notch or corner gap (also with a trailing slot and in translucent themes); adjacent tabs share one edge; a full-width list squares the panel's top-end corner.
 - Button labels, Select/FieldTrigger values, the Avatar initial and the Collapsible title sat ~1px high at 40px and above; now centred on the capitals in Chromium/Safari (#157, #158, #167).
 - Tooltip no longer opens on touch- or pointer-originated focus, and stays shut after its trigger's menu or popover closes until the pointer leaves and returns; keyboard focus still shows it (#156, #171).
 - Input keeps one element tree when `leading`/`trailing` flips between a node and `null`/`false`, so focus and caret survive (#161).
