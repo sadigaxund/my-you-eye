@@ -1,4 +1,4 @@
-import { forwardRef, useId } from "react";
+import { forwardRef, isValidElement, useId } from "react";
 import type { CSSProperties, InputHTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
@@ -53,6 +53,18 @@ export interface InputProps
   /** Only "inset" exists; `label` alone implies it. */
   labelPlacement?: LabelPlacement;
 }
+
+// A plain-text slot: a string/number, or a host element holding only that (`<span>px</span>`).
+// Chromium lays the field's own text out on the font's `normal` line box, while a slot's text sits
+// on whatever line-height its class sets, so in some fonts (serif, Plus Jakarta) the two baselines
+// land 1px apart. Text slots therefore take `line-height: normal` too (the slot box and its direct
+// child, which a `text-xs` span would otherwise override) and share the field's baseline in every
+// font. Icons, Kbd and buttons keep their own metrics: they are centred, not baseline-bound.
+const isText = (n: ReactNode): boolean =>
+  typeof n === "string" || typeof n === "number" ||
+  (isValidElement<{ children?: ReactNode }>(n) && typeof n.type === "string" &&
+    (typeof n.props.children === "string" || typeof n.props.children === "number"));
+const TEXT_SLOT = "leading-[normal] [&>*]:leading-[normal]";
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, variant, size, invalid, leading, trailing, label, labelPlacement, ...props }, ref) => {
@@ -119,13 +131,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <span className="relative inline-flex w-full items-center" style={slotVars}>
         {leading && (
-          <span ref={leadRef} className="pointer-events-none absolute left-3 z-10 inline-flex items-center">
+          <span ref={leadRef} className={cn("pointer-events-none absolute left-3 z-10 inline-flex items-center", isText(leading) && TEXT_SLOT)}>
             {leading}
           </span>
         )}
         {control}
         {trailing && (
-          <span ref={trailRef} className="absolute right-2.5 z-10 inline-flex items-center">
+          <span ref={trailRef} className={cn("absolute right-2.5 z-10 inline-flex items-center", isText(trailing) && TEXT_SLOT)}>
             {trailing}
           </span>
         )}

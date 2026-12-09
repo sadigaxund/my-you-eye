@@ -106,7 +106,7 @@ const EditorTabBar = forwardRef<HTMLDivElement, EditorTabBarProps>(
                     {tab.icon}
                   </span>
                 )}
-                <span className={cn("truncate", tab.preview && "italic")}>{tab.label}</span>
+                <span className={cn("truncate text-trim-cap", tab.preview && "italic")}>{tab.label}</span>
                 {/* The dirty dot never replaces the close button — it sits
                     beside it so closing stays discoverable while dirty. */}
                 {tab.dirty && (

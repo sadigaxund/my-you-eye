@@ -29,7 +29,9 @@ const tabsContentVariants = cva(
         underline: "mt-2",
         pills: "mt-2",
         filing:
-          "bg-surface-elevated border border-border rounded-b-ui-lg rounded-tr-ui-lg -mt-px z-0 p-4",
+          // A full-width list ends flush with the panel, so the panel's top-end corner is square there
+          // (the last tab's edge runs straight into the panel's edge): see TabsList `data-full-width`.
+          "bg-surface-elevated border border-border rounded-b-ui-lg rounded-tr-ui-lg -mt-px z-0 p-4 peer-data-[full-width]/tabs-list:rounded-tr-none",
       },
     },
     defaultVariants: {
@@ -107,6 +109,7 @@ const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
         <List
           ref={setRefs}
           className={cn(
+            "peer/tabs-list",
             tabsListVariants({ variant }),
             // Scrollable underline: the 1px bottom rule is an inset shadow (not a border) so the
             // trigger's -mb-px underline stays inside the scroll box and is not clipped, and
@@ -115,12 +118,18 @@ const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
             // with different padding (a `trailing` reserve) come out unequal. `minmax(auto, 1fr)` columns are
             // exactly equal until a tab's natural width (nowrap) no longer fits.
             slide && "relative",
+            // Filing: the panel's top-end corner is rounded, so keep one radius of room after the last tab; the
+            // strip then never ends exactly where that corner starts to curve. (fullWidth squares the corner instead.)
+            variant === "filing" && !fullWidth && "pe-[var(--radius-ui-lg)]",
+            // Neighbouring tabs share one 1px edge instead of drawing two side by side.
+            variant === "filing" && !fullWidth && "[&>:not(:first-child)]:-ms-px",
             fullWidth && "grid w-full auto-cols-[minmax(auto,1fr)] grid-flow-col",
             scrollable && "max-w-full overflow-x-auto overflow-y-hidden scrollbar-none",
             scrollable && fade && "edge-fade-x",
             scrollable && variant === "underline" && "border-b-0 pb-px shadow-[inset_0_-1px_0_0_var(--color-border)]",
             className,
           )}
+          data-full-width={fullWidth ? "" : undefined}
           {...props}
         >
           {children}

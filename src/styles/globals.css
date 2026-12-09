@@ -291,6 +291,16 @@ html {
   --text-trim-lift: 0px;
 }
 
+/* `text-trim-line` — `text-trim-cap` that keeps the slot's box exactly as tall as the untrimmed text
+   (lines x line-height): the symmetric pad is (1lh - 1cap) / 2, so the trimmed cap-to-baseline block plus its
+   padding refills every line box. Labels that are padding-sized and may wrap (NavList) stay pixel-identical
+   in height, one line or many, while the glyphs sit on the cap-height centre of that box. Same
+   progressive-enhancement fallback as `text-trim`. */
+@utility text-trim-line {
+  @apply text-trim-cap;
+  --text-trim-pad: calc((1lh - 1cap) / 2);
+}
+
 @utility focus-ring {
   outline-color: var(--focus-outline-color);
   &:focus-visible {
