@@ -3,6 +3,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../lib/cn";
 import { Image } from "../../image";
+import { TitleText, titleHint } from "./MediaRow.Title";
 
 const mediaRowVariants = cva(
   "flex min-w-0 items-center rounded-ui border border-transparent pe-1 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)]",
@@ -46,6 +47,13 @@ export interface MediaRowProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "onSelect">,
     Pick<VariantProps<typeof mediaRowVariants>, "size"> {
   title: string;
+  /**
+   * A part that belongs to the title but reads secondary (movement, version, featured artist),
+   * drawn after it on the same line in the subtitle style. Title and suffix truncate together
+   * (one ellipsis, at the end); the `title` attribute carries "Title · Suffix"; both are part
+   * of the accessible name.
+   */
+  titleSuffix?: string;
   subtitle?: string;
   /**
    * Inline mark before the subtitle text (a status ring, an "explicit" glyph, a verified badge),
@@ -69,6 +77,13 @@ export interface MediaRowProps
    * (a loaded but paused track is still marked); static under reduced motion.
    */
   playing?: boolean | "paused";
+  /**
+   * Unavailable item (offline, region-locked, removed): the main area is dimmed (the library's
+   * disabled opacity), has no hover fill and gets `aria-disabled="true"`; `actions` stay at
+   * full strength. `onSelect` STILL fires so the app can say why it cannot be used, which is
+   * why this is `aria-disabled` and not a native `disabled` button.
+   */
+  disabled?: boolean;
   /** Without it the row is static (the main area is a div). */
   onSelect?: () => void;
   /** `title` attribute of the main area. */
@@ -77,7 +92,7 @@ export interface MediaRowProps
 
 const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
   (
-    { title, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", onSelect, hint, className, ...props },
+    { title, titleSuffix, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", disabled, onSelect, hint, className, ...props },
     ref,
   ) => {
     const coverSize = size === "sm" ? "size-9" : "size-12";
@@ -110,7 +125,7 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
         </span>
         {/* Text strategy: truncate (+ title with the full string). */}
         <span className="flex min-w-0 flex-1 flex-col text-start">
-          <span className="truncate text-sm font-medium text-fg" title={title}>{title}</span>
+          <span className="truncate text-sm font-medium text-fg" title={titleHint(title, titleSuffix)}><TitleText title={title} suffix={titleSuffix} /></span>
           {subtitleLeading != null ? (
             <span className="flex min-w-0 items-center gap-1 text-xs text-muted">
               <span className="inline-flex shrink-0 items-center">{subtitleLeading}</span>
@@ -123,12 +138,13 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
         {meta != null && <span className="shrink-0 text-xs tabular-nums text-muted">{meta}</span>}
       </>
     );
-    const mainClass = "flex min-w-0 flex-1 items-center gap-3 p-1.5";
+    // `data-row-main` marks the main area as a row-drag start inside SortableList dragFrom="row".
+    const mainClass = cn("flex min-w-0 flex-1 items-center gap-3 p-1.5", disabled && "opacity-50");
     return (
       <div
         ref={ref}
         data-active={active || undefined}
-        className={cn(mediaRowVariants({ size, active: !!active, interactive: !!onSelect }), className)}
+        className={cn(mediaRowVariants({ size, active: !!active, interactive: !!onSelect && !disabled }), className)}
         {...props}
       >
         {onSelect ? (
@@ -136,13 +152,15 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
             type="button"
             title={hint}
             aria-current={active ? "true" : undefined}
+            aria-disabled={disabled ? "true" : undefined}
+            data-row-main=""
             onClick={onSelect}
-            className={cn(mainClass, "cursor-pointer rounded-ui focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset")}
+            className={cn(mainClass, disabled ? "cursor-not-allowed" : "cursor-pointer", "rounded-ui focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset")}
           >
             {body}
           </button>
         ) : (
-          <div title={hint} aria-current={active ? "true" : undefined} className={mainClass}>
+          <div title={hint} aria-current={active ? "true" : undefined} data-row-main="" className={mainClass}>
             {body}
           </div>
         )}

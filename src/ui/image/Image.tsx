@@ -1,4 +1,4 @@
-import { forwardRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ImgHTMLAttributes, ReactNode, SyntheticEvent } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
@@ -40,6 +40,9 @@ const imageVariants = cva("inline-block object-cover bg-secondary", {
   },
 });
 
+// useLayoutEffect warns on the server; the check below must run before paint on the client.
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export interface ImageProps
   extends ImgHTMLAttributes<HTMLImageElement>,
     VariantProps<typeof imageVariants> {
@@ -50,6 +53,10 @@ export interface ImageProps
    * The failing `src` is remembered, so a new `src` is tried again. Without
    * `alt` the fallback is aria-hidden; with `alt` it is `role="img"` + `aria-label`.
    * The fallback is a `<span>`, so `ref` points at the `<img>` only while it renders.
+   *
+   * The `<img>` stays invisible (`visibility: hidden`, layout kept) until it has loaded, so a
+   * missing picture never flashes the browser's broken-image icon, with or without a fallback.
+   * Already-cached images are detected on mount and show immediately.
    */
   fallback?: ReactNode;
   /** Called when the fallback is shown because the image failed to load (not for an empty `src`). */
@@ -58,11 +65,22 @@ export interface ImageProps
 
 const Image = forwardRef<HTMLImageElement, ImageProps>(
   (
-    { className, fit, radius, aspect, bordered, shadowed, caption, alt = "", fallback, onFallback, onError, src, loading = "lazy", ...props },
+    { className, fit, radius, aspect, bordered, shadowed, caption, alt = "", fallback, onFallback, onError, onLoad, src, loading = "lazy", ...props },
     ref,
   ) => {
     // Remember WHICH src failed (not a boolean) so a new src is retried.
     const [failed, setFailed] = useState<string | null>(null);
+    // Same idea for load: remember WHICH src has loaded; a new src is hidden again until it does.
+    const [loaded, setLoaded] = useState<string | null>(null);
+    const imgRef = useRef<HTMLImageElement | null>(null);
+    const setRefs = useCallback(
+      (el: HTMLImageElement | null) => {
+        imgRef.current = el;
+        if (typeof ref === "function") ref(el);
+        else if (ref) ref.current = el;
+      },
+      [ref],
+    );
     const showFallback = fallback != null && (!src || failed === src);
     const handleError = (e: SyntheticEvent<HTMLImageElement, Event>) => {
       onError?.(e);
@@ -71,6 +89,14 @@ const Image = forwardRef<HTMLImageElement, ImageProps>(
         onFallback?.();
       }
     };
+    // An image that finished before React attached its handlers (cache, SSR hydration) never
+    // fires load/error again: read its state directly.
+    useIsoLayoutEffect(() => {
+      const el = imgRef.current;
+      if (!el || !src || !el.complete) return;
+      if (el.naturalWidth > 0) setLoaded(src);
+      else if (fallback != null) setFailed(src);
+    }, [src, fallback]);
     const box = cn(imageVariants({ fit, radius, aspect, bordered, shadowed }), className);
     const img = showFallback ? (
       <span
@@ -80,7 +106,19 @@ const Image = forwardRef<HTMLImageElement, ImageProps>(
         {fallback}
       </span>
     ) : (
-      <img ref={ref} alt={alt} src={src} loading={loading} onError={handleError} className={box} {...props} />
+      <img
+        ref={setRefs}
+        alt={alt}
+        src={src}
+        loading={loading}
+        onLoad={(e) => {
+          if (src) setLoaded(src);
+          onLoad?.(e);
+        }}
+        onError={handleError}
+        className={cn(box, src && loaded !== src && "invisible")}
+        {...props}
+      />
     );
     if (caption) {
       return (

@@ -164,6 +164,29 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Title suffix",
+      description: "A version or edition after the title in the subtitle style; one ellipsis for the pair.",
+      render: () => (
+        <div className="mx-auto grid w-fit grid-cols-3 gap-x-2 [&>*]:w-36">
+          <MediaCard title="Hurry Up, We're Dreaming" titleSuffix="Deluxe" subtitle="M83 · 2011" cover={COVER_A} onSelect={() => {}} />
+          <MediaCard title="xx" titleSuffix="Remastered" subtitle="The xx · 2009" cover={COVER_B} onSelect={() => {}} />
+          <MediaCard title="Static" titleSuffix="Edition" subtitle="No onSelect" cover={COVER_C} align="center" />
+        </div>
+      ),
+    },
+    {
+      name: "Disabled",
+      description: "Cover and text dimmed, aria-disabled, no hover fill; onSelect still fires. The overlay action and badge stay at full strength.",
+      render: () => (
+        <div className="mx-auto grid w-fit grid-cols-3 gap-x-2 [&>*]:w-36">
+          <MediaCard title="Hurry Up, We're Dreaming" subtitle="Offline" cover={COVER_A} disabled onSelect={() => {}} />
+          <MediaCard title="xx" subtitle="Available" cover={COVER_B} onSelect={() => {}} />
+          <MediaCard title="Drukqs" subtitle="Unavailable, with action" cover={COVER_C} disabled onSelect={() => {}}
+            overlayAction={<Button size="icon" variant="primary" aria-label="Play Drukqs">{PlayIcon}</Button>} />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "220-character badges truncate within the cover in every placement.",
       render: () => (
@@ -180,6 +203,8 @@ const entry: ShowcaseEntry = {
           <MediaCard shape="circle" title="Scrim label" subtitle="Circle" cover={COVER_A} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge={LONG} />
           <MediaCard align="center" title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
             coverBadge={<Badge variant="primary" tone="solid">New</Badge>} />
+          <MediaCard title={LONG} titleSuffix={LONG} subtitle="Unbroken title and suffix" cover={COVER_B} disabled onSelect={() => {}} />
+          <MediaCard title="A long album title" titleSuffix="Deluxe Edition with bonus tracks" subtitle={LONG} cover={COVER_C} onSelect={() => {}} />
           <MediaCard title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
             overlayAction={<Button size="icon" variant="primary" aria-label="Play">{PlayIcon}</Button>} />
         </div>

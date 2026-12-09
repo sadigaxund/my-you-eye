@@ -117,6 +117,26 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "No broken icon",
+      description: "The img stays invisible until it loads: a 404 shows nothing (no browser icon), then the fallback if there is one.",
+      render: () => (
+        <div className="flex flex-wrap items-start justify-center gap-4">
+          <div className="flex flex-col items-center gap-1.5">
+            <Image src={SRC} aspect="square" className="size-20" />
+            <span className="text-xs text-muted">Loads</span>
+          </div>
+          <div className="flex flex-col items-center gap-1.5">
+            <Image src="covers/missing-404.png" aspect="square" className="size-20" />
+            <span className="text-xs text-muted">404, no fallback</span>
+          </div>
+          <div className="flex flex-col items-center gap-1.5">
+            <Image src="covers/missing-404.png" aspect="square" className="size-20" fallback={NOTE} />
+            <span className="text-xs text-muted">404, fallback</span>
+          </div>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       render: () => (
         <div className="flex w-80 flex-col gap-3">
@@ -128,6 +148,7 @@ const entry: ShowcaseEntry = {
           />
           <Image src="" aspect="square" caption={"A very long caption without any break opportunity " + LONG} className="size-24" fallback={NOTE} />
           <Image src="covers/missing-404.png" aspect="square" className="size-12" fallback={NOTE} />
+          <Image src="covers/missing-404.png" aspect="square" className="size-12" />
         </div>
       ),
     },
