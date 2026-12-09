@@ -73,6 +73,46 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Panel join",
+      description: "The active filing tab joins the panel with no gap or nick, first, middle or last; a full-width list squares the panel's corner.",
+      render: () => (
+        <div className="mx-auto flex w-96 max-w-full flex-col gap-6">
+          <Tabs defaultValue="a" variant="filing">
+            <TabsList>
+              <TabsTrigger value="a">Mix</TabsTrigger>
+              <TabsTrigger value="b">Master</TabsTrigger>
+              <TabsTrigger value="c">Notes</TabsTrigger>
+            </TabsList>
+            <TabsContent value="a"><p className="text-sm text-muted">First tab active.</p></TabsContent>
+          </Tabs>
+          <Tabs defaultValue="b" variant="filing">
+            <TabsList>
+              <TabsTrigger value="a">Mix</TabsTrigger>
+              <TabsTrigger value="b">Master</TabsTrigger>
+              <TabsTrigger value="c">Notes</TabsTrigger>
+            </TabsList>
+            <TabsContent value="b"><p className="text-sm text-muted">Middle tab active.</p></TabsContent>
+          </Tabs>
+          <Tabs defaultValue="c" variant="filing">
+            <TabsList>
+              <TabsTrigger value="a">Mix</TabsTrigger>
+              <TabsTrigger value="b">Master</TabsTrigger>
+              <TabsTrigger value="c" trailing={<Badge size="sm" variant="warning" tone="soft">2</Badge>}>Notes</TabsTrigger>
+            </TabsList>
+            <TabsContent value="c"><p className="text-sm text-muted">Last tab active, with a trailing slot.</p></TabsContent>
+          </Tabs>
+          <Tabs defaultValue="c" variant="filing">
+            <TabsList fullWidth>
+              <TabsTrigger value="a">Mix</TabsTrigger>
+              <TabsTrigger value="b">Master</TabsTrigger>
+              <TabsTrigger value="c">Notes</TabsTrigger>
+            </TabsList>
+            <TabsContent value="c"><p className="text-sm text-muted">Full width, last tab active.</p></TabsContent>
+          </Tabs>
+        </div>
+      ),
+    },
+    {
       name: "Trailing slot",
       description: "A sibling after the label: a count, an unsaved mark, a toggle or a close button, never nested in the trigger.",
       render: () => (

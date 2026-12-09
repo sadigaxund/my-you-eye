@@ -17,7 +17,12 @@ const tabsTriggerVariants = cva(
         filing:
           "rounded-t-ui-lg px-4 py-2 flex-shrink-0 border border-border " +
           "data-[state=active]:bg-surface-elevated data-[state=active]:text-fg " +
-          "data-[state=active]:border-b-surface-elevated data-[state=active]:z-20 " +
+          // Active tab: no bottom border (its sides run on to the panel's top rule) and +1px bottom padding to keep the
+          // height, so no mitred corner nicks the panel's border; its fill covers the rule under it (#fb).
+          "data-[state=active]:border-b-0 data-[state=active]:pb-[calc(var(--spacing)*2+1px)] data-[state=active]:z-20 " +
+          // A translucent --color-surface-elevated (glass, frosted) lets the panel's top rule show through the
+          // tab: one more fill layer on the last row (the row that overlaps that rule) buries it.
+          "data-[state=active]:bg-[linear-gradient(var(--color-surface-elevated),var(--color-surface-elevated))] data-[state=active]:bg-[length:100%_1px] data-[state=active]:bg-bottom data-[state=active]:bg-no-repeat " +
           "data-[state=inactive]:bg-surface data-[state=inactive]:text-muted data-[state=inactive]:z-10",
       },
     },
