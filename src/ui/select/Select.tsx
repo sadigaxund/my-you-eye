@@ -115,7 +115,7 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
       {/* Value slot: shrinks inside the trigger so a long value truncates (ellipsis, full text on
           hover) and the chevron stays visible. */}
       <span
-        className="flex min-w-0 flex-1 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full"
+        className="flex min-w-0 flex-1 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full [&>span]:text-trim-cap"
         onMouseEnter={(e) => {
           e.currentTarget.title = e.currentTarget.textContent ?? "";
         }}

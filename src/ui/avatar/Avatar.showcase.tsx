@@ -77,6 +77,17 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    {
+      name: "Stress",
+      description: "Fallback text is cut to two capitals; empty and 220-character strings stay inside the circle.",
+      render: () => (
+        <div className="mx-auto flex w-80 items-center justify-center gap-4">
+          <Avatar size="md" fallback="" />
+          <Avatar size="md" fallback="WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" />
+          <Avatar size="sm" fallback="Mia Longname-Lastname" />
+        </div>
+      ),
+    },
   ],
 };
 export default entry;

@@ -242,6 +242,15 @@ html {
   }
 }
 
+/* `text-trim-cap` — `text-trim` without the optical lift, for labels that must sit on the exact
+   cap-height centre of a fixed-height control (Button, Select/FieldTrigger value, Avatar initial,
+   Collapsible title): equal space above the capitals and below the baseline. Same mechanism and
+   fallback as `text-trim`; `text-trim` keeps its lift for chips, where lowercase mass dominates. */
+@utility text-trim-cap {
+  @apply text-trim;
+  --text-trim-lift: 0px;
+}
+
 @utility focus-ring {
   outline-color: var(--focus-outline-color);
   &:focus-visible {
