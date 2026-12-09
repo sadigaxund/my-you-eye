@@ -2740,6 +2740,11 @@
           "optional": true,
           "doc": "Where a pointer drag starts. \"handle\" (default): the `handleProps` element only. \"row\": anywhere on the row (mouse after a ~5px move, touch after a ~400ms hold; a quick swipe still scrolls)."
         },
+        "dropIndicator": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Show where a pointer drag will land: an accent-colour insertion line at the drop point (updating as the pointer moves) and a raised dragged row."
+        },
         "empty": {
           "type": "ReactNode",
           "optional": true,
@@ -2749,6 +2754,8 @@
       "demos": [
         "Playlists",
         "Whole-row drag",
+        "Clickable media rows",
+        "Custom indicator",
         "Disabled",
         "Empty",
         "Stress"
@@ -3194,7 +3201,8 @@
         "Fallback variants",
         "With image",
         "With ring",
-        "With status dot"
+        "With status dot",
+        "Stress"
       ],
       "variantDefaults": {
         "size": "md"
@@ -3440,12 +3448,18 @@
         "disabled": {
           "type": "boolean",
           "optional": true
+        },
+        "size": {
+          "type": "\"sm\" | \"md\"",
+          "optional": true,
+          "doc": "Header size, matching the Button tiers: \"sm\" (default, 32px, text-xs) or \"md\" (40px, text-sm, the size of md list labels)."
         }
       },
       "demos": [
         "Advanced options",
         "Controlled",
         "Default open",
+        "Sizes",
         "Disabled",
         "Stress"
       ],
@@ -3725,6 +3739,7 @@
         "Styles",
         "With caption",
         "Fallback",
+        "No broken icon",
         "Stress"
       ],
       "parent": "Media",
@@ -3852,6 +3867,11 @@
           "type": "string",
           "optional": false
         },
+        "titleSuffix": {
+          "type": "string",
+          "optional": true,
+          "doc": "Secondary part of the title, drawn after it in the subtitle style; one shared truncation."
+        },
         "subtitle": {
           "type": "string",
           "optional": true
@@ -3889,6 +3909,11 @@
           "optional": true,
           "doc": "Alignment of title and subtitle under the cover."
         },
+        "disabled": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Unavailable item: cover and text are dimmed (the library's disabled opacity), no hover fill, `aria-disabled=\"true\"` on the select button; `overlayAction` and `coverBadge` stay at full strength. `onSelect` STILL fires so the app can say why."
+        },
         "onSelect": {
           "type": "() => void",
           "optional": true,
@@ -3906,6 +3931,8 @@
         "Cover badge: inset",
         "Duration on a video card",
         "Badge with overlay action",
+        "Title suffix",
+        "Disabled",
         "Stress"
       ],
       "description": "Cover-first tile with a single click target and an optional action over the cover.",
@@ -3978,6 +4005,11 @@
           "type": "string",
           "optional": false
         },
+        "titleSuffix": {
+          "type": "string",
+          "optional": true,
+          "doc": "A part that belongs to the title but reads secondary (movement, version, featured artist), drawn after it on the same line in the subtitle style."
+        },
         "subtitle": {
           "type": "string",
           "optional": true
@@ -4025,6 +4057,11 @@
           "optional": true,
           "doc": "Decorative activity glyph over the cover: `true` animates the bars, `\"paused\"` freezes them (a loaded but paused track is still marked); static under reduced motion."
         },
+        "disabled": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Unavailable item (offline, region-locked, removed): the main area is dimmed (the library's disabled opacity), has no hover fill and gets `aria-disabled=\"true\"`; `actions` stay at full strength. `onSelect` STILL fires so the app can say why it cannot be used, which is why this is `aria-disabled` and…"
+        },
         "onSelect": {
           "type": "() => void",
           "optional": true,
@@ -4042,6 +4079,8 @@
         "Subtitle leading",
         "Static rows",
         "Circle covers",
+        "Title suffix",
+        "Disabled",
         "Stress"
       ],
       "description": "List row with cover, two-line text, meta and trailing actions that never trigger the row select.",
@@ -5041,6 +5080,11 @@
           "optional": true,
           "doc": "Custom trigger (e.g. a Button), rendered through Popover's `asChild`: it must be a single element that forwards its ref and props."
         },
+        "fitOptions": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Built-in trigger only: keep the width of the widest option label (and the placeholder), so neighbours do not move when the selection changes."
+        },
         "popupClassName": {
           "type": "string",
           "optional": true,
@@ -5052,6 +5096,7 @@
         "Groups",
         "Groups with actions",
         "In a Dialog",
+        "Fit to longest option",
         "Stress",
         "Uncontrolled",
         "Disabled"
@@ -5073,11 +5118,17 @@
         "placeholder": {
           "type": "string",
           "optional": true
+        },
+        "fitOptions": {
+          "type": "string[]",
+          "optional": true,
+          "doc": "Labels of every value this field can show; the trigger keeps the width of the widest (same recipe as `SelectTrigger`'s `fitOptions`, invisible `aria-hidden` copies in one grid cell)."
         }
       },
       "demos": [
         "Next to a Select",
         "Sizes and states",
+        "Fit to longest value",
         "Stress"
       ],
       "description": "A closed Select's look on a plain button, for pickers that open a Combobox or Popover instead of a Select list.",
@@ -5731,6 +5782,7 @@
         "Sizes",
         "States",
         "No indicator",
+        "Fit to longest option",
         "Stress"
       ],
       "parent": "Select",
@@ -6329,6 +6381,11 @@
           "optional": true,
           "doc": "Optional cap on every item's label width (any CSS length, e.g. \"10rem\")."
         },
+        "indicator": {
+          "type": "NavListIndicator",
+          "optional": true,
+          "doc": "Where the current item's accent bar lives. `\"item\"` (default): inside each item, so it jumps. `\"slide\"`: the list owns one bar, measured from the current item and moved with a transform (compositor-only; honours `prefers-reduced-motion` by moving without animation)."
+        },
         "aria-label": {
           "type": "string",
           "optional": true,
@@ -6338,6 +6395,8 @@
       "demos": [
         "Settings rail",
         "Horizontal",
+        "Sliding indicator",
+        "Sliding indicator, vertical",
         "With groups",
         "Links",
         "Disabled & states",
@@ -6492,6 +6551,7 @@
       "props": {},
       "demos": [
         "Underline",
+        "Sliding underline",
         "Pills",
         "Filing",
         "Trailing slot",

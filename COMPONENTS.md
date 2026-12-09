@@ -621,7 +621,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 | `CheckboxTree` | `my-you-eye` | — | Publish-style picker |
 | `DataList` | `my-you-eye` | striped: **false** / true | Density (normal vs compact), Striped, Label width, Alignment, Scrolling |
 | `DataTable` | `my-you-eye` | variant: **default** / striped<br>density: compact / **normal** | Default, Striped, Scrolling + sticky header, Alignment, Truncation, Row click & actions, Empty state |
-| `SortableList` | `my-you-eye` | — | Playlists, Whole-row drag, Disabled, Empty, Stress |
+| `SortableList` | `my-you-eye` | — | Playlists, Whole-row drag, Clickable media rows, Custom indicator, Disabled, Empty, Stress |
 | `Table` | `my-you-eye` | variant: **default** / striped | Composition, Variants, Density, Truncation & expand, Sticky header |
 | `Timeline` | `my-you-eye` | — | Horizontal — single lane, Horizontal — lanes, Spans — events with a duration, Shared scale across lanes, Label placement, Density, Progress (playhead reveal), Vertical — single lane, Vertical — lanes |
 | `TreeList` | `my-you-eye` | density: compact / **normal** | Vault browser |
@@ -702,6 +702,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLUListElement>, "children" 
 | `label` | `string` | Accessible name of the list. |
 | `disabled?` | `boolean` | — |
 | `dragFrom?` | `"handle" \| "row"` | Where a pointer drag starts. "handle" (default): the `handleProps` element only. "row": anywhere on the row (mouse after a ~5px move, touch after a ~400ms hold; a quick swipe still scrolls). |
+| `dropIndicator?` | `boolean` | Show where a pointer drag will land: an accent-colour insertion line at the drop point (updating as the pointer moves) and a raised dragged row. |
 | `empty?` | `ReactNode` | Rendered instead of the list when `items` is empty. |
 
 #### `Table`
@@ -796,23 +797,23 @@ Also accepts everything from `VariantProps<typeof texturedSurfaceVariants>`, `Om
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
 | `ActionBar` | `my-you-eye` | position: static / **sticky**<br>variant: **elevated** / flat | In a scrolling container, With progress, With offset, In flow, Flat, Stress |
-| `Avatar` | `my-you-eye` | size: lg / **md** / sm | Sizes, Fallback variants, With image, With ring, With status dot |
+| `Avatar` | `my-you-eye` | size: lg / **md** / sm | Sizes, Fallback variants, With image, With ring, With status dot, Stress |
 | `Badge` | `my-you-eye` | variant: danger / **neutral** / primary / success / warning<br>tone: soft / **solid**<br>size: control / count / **md** / sm | Variants (solid), Variants (soft), Sizes, Control height, Counts, Corner count, Long label, Removable, Stress |
 | `Card` | `my-you-eye` | variant: **default** / elevated / outlined | Variants, Content only, With footer actions, Size |
 | `CodeBlock` | `my-you-eye` | variant: **default** / elevated<br>size: inherit / sm / **xs** | Bare (no header, no language), Language-only (badge overlay, no header bar), With header + language, Elevated, Line numbers, No wrap (horizontal scroll), Syntax highlighting (TS), Line highlights, Line highlights (implicit gutter), Multi-color highlights, Substring highlights, Substring highlights on a long line (wrap forced off), Merged highlights, Focus range (dims everything outside it), Bare (embedded in another surface), Syntax highlighting (CSS / HTML / SQL / YAML / Python), Sizes, Stress, Pre-tokenised lines, Extending the built-in tokenizer |
-| `Collapsible` | `my-you-eye` | — | Advanced options, Controlled, Default open, Disabled, Stress |
+| `Collapsible` | `my-you-eye` | — | Advanced options, Controlled, Default open, Sizes, Disabled, Stress |
 | `DeviceFrame` | `my-you-eye` | variant: **browser** / phone / window | Browser, Window, Phone |
 | `DiffBlock` | `my-you-eye` | variant: **default** / elevated | Unified, Unified — word diff, Unified — word diff, heavily rewritten lines, Split, Split — word diff, Elevated |
 | `DiffStatChip` | `my-you-eye` | size: md / **sm** | Sizes, In context |
 | `EmptyState` | `my-you-eye` | — | Default, With icon and action |
 | `FileIcon` | `my-you-eye` | — | Neutral defaults, Custom resolver |
-| `Image` | `my-you-eye` | fit: contain / **cover** / fill / none / scaleDown<br>radius: full / lg / **md** / none / sm<br>aspect: **auto** / square / tall / video / wide<br>bordered: true<br>shadowed: true | Fit modes, Border radius, Aspect ratio, Styles, With caption, Fallback, Stress |
+| `Image` | `my-you-eye` | fit: contain / **cover** / fill / none / scaleDown<br>radius: full / lg / **md** / none / sm<br>aspect: **auto** / square / tall / video / wide<br>bordered: true<br>shadowed: true | Fit modes, Border radius, Aspect ratio, Styles, With caption, Fallback, No broken icon, Stress |
 | `Kbd` | `my-you-eye` | — | Default, Combinations |
 | `Markdown` | `my-you-eye` | — | Rendered markdown |
 | `Marquee` | `my-you-eye` | — | Fits, Clipped, Speed, mode="loop", Resizable container, Stress |
-| `MediaCard` | `my-you-eye` | active: **false** / true<br>interactive: **false** / true | Albums grid, Artists, Centred, With play overlay, Cover badge: tab, Cover badge: edge, Cover badge: scrim, Cover badge: inset, Duration on a video card, Badge with overlay action, Stress |
+| `MediaCard` | `my-you-eye` | active: **false** / true<br>interactive: **false** / true | Albums grid, Artists, Centred, With play overlay, Cover badge: tab, Cover badge: edge, Cover badge: scrim, Cover badge: inset, Duration on a video card, Badge with overlay action, Title suffix, Disabled, Stress |
 | `MediaGrid` | `my-you-eye` | — | Min card width, Empty, Stress |
-| `MediaRow` | `my-you-eye` | size: **md** / sm<br>active: **false** / true<br>interactive: **false** / true | Track list, Active & playing, Subtitle leading, Static rows, Circle covers, Stress |
+| `MediaRow` | `my-you-eye` | size: **md** / sm<br>active: **false** / true<br>interactive: **false** / true | Track list, Active & playing, Subtitle leading, Static rows, Circle covers, Title suffix, Disabled, Stress |
 | `ScrollArea` | `my-you-eye` | orientation: **both** / horizontal / vertical | Vertical scroll, Horizontal scroll, Both axes, Rounded corners (radius on ScrollArea itself, not a wrapper), Edge fade, Card row |
 | `Separator` | `my-you-eye` | orientation: **horizontal** / vertical | Horizontal, Vertical, Border tiers |
 | `StatusDot` | `my-you-eye` | variant: danger / info / **neutral** / success / warning<br>size: **md** / sm | Variants, Sizes, Pulsing |
@@ -889,6 +890,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "c
 | `defaultOpen?` | `boolean` | — |
 | `onOpenChange?` | `(open: boolean) => void` | — |
 | `disabled?` | `boolean` | — |
+| `size?` | `"sm" \| "md"` | Header size, matching the Button tiers: "sm" (default, 32px, text-xs) or "md" (40px, text-sm, the size of md list labels). |
 
 #### `DeviceFrame`
 
@@ -988,6 +990,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "o
 | Prop | Type | Description |
 |---|---|---|
 | `title` | `string` | — |
+| `titleSuffix?` | `string` | Secondary part of the title, drawn after it in the subtitle style; one shared truncation. |
 | `subtitle?` | `string` | — |
 | `cover?` | `string \| null` | — |
 | `fallbackIcon?` | `ReactNode` | Shown when there is no cover or it fails to load. |
@@ -996,6 +999,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "o
 | `coverBadge?` | `ReactNode` | Always-visible marker on the cover (a count, "New", a duration). |
 | `coverBadgePlacement?` | `"inset" \| "edge" \| "tab" \| "scrim"` | Where `coverBadge` sits. |
 | `align?` | `"start" \| "center"` | Alignment of title and subtitle under the cover. |
+| `disabled?` | `boolean` | Unavailable item: cover and text are dimmed (the library's disabled opacity), no hover fill, `aria-disabled="true"` on the select button; `overlayAction` and `coverBadge` stay at full strength. `onSelect` STILL fires so the app can say why. |
 | `onSelect?` | `() => void` | Without it the card is static (no button). |
 
 #### `MediaGrid`
@@ -1015,6 +1019,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "o
 | Prop | Type | Description |
 |---|---|---|
 | `title` | `string` | — |
+| `titleSuffix?` | `string` | A part that belongs to the title but reads secondary (movement, version, featured artist), drawn after it on the same line in the subtitle style. |
 | `subtitle?` | `string` | — |
 | `subtitleLeading?` | `ReactNode` | Inline mark before the subtitle text (a status ring, an "explicit" glyph, a verified badge), vertically centred on it. |
 | `cover?` | `string \| null` | — |
@@ -1025,6 +1030,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "o
 | `actions?` | `ReactNode` | Rendered as siblings of the main button: clicking them never triggers `onSelect`. |
 | `active?` | `boolean` | Current item: `aria-current`, primary border and tinted background. |
 | `playing?` | `boolean \| "paused"` | Decorative activity glyph over the cover: `true` animates the bars, `"paused"` freezes them (a loaded but paused track is still marked); static under reduced motion. |
+| `disabled?` | `boolean` | Unavailable item (offline, region-locked, removed): the main area is dimmed (the library's disabled opacity), has no hover fill and gets `aria-disabled="true"`; `actions` stay at full strength. `onSelect` STILL fires so the app can say why it cannot be used, which is why this is `aria-disabled` and… |
 | `onSelect?` | `() => void` | Without it the row is static (the main area is a div). |
 | `hint?` | `string` | `title` attribute of the main area. |
 
@@ -1186,8 +1192,8 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `ButtonGroup` | `my-you-eye` | size: **md** / sm | Icon actions, Text items, On a tinted surface, Stable width, Stress |
 | `Checkbox` | `my-you-eye` | size: **md** / sm | Sizes, States |
 | `ColorField` | `my-you-eye` | — | Accent color |
-| `Combobox` | `my-you-eye` | — | Basic, Groups, Groups with actions, In a Dialog, Stress, Uncontrolled, Disabled |
-| `FieldTrigger` | `my-you-eye` | — | Next to a Select, Sizes and states, Stress |
+| `Combobox` | `my-you-eye` | — | Basic, Groups, Groups with actions, In a Dialog, Fit to longest option, Stress, Uncontrolled, Disabled |
+| `FieldTrigger` | `my-you-eye` | — | Next to a Select, Sizes and states, Fit to longest value, Stress |
 | `FileDrop` | `my-you-eye` | state: **default** / dragging / error / success<br>size: lg / **md** / sm | Default, Sizes, States, Disabled, Single image only, Custom strings, Audio by extension, Busy, Controlled state, Stress |
 | `Input` | `my-you-eye` | variant: bare / **default** / filled<br>size: **md** / sm<br>invalid: true | Variants, Sizes, Leading & trailing, Trailing menu trigger, Conditional trailing, Stress, States, Inset label, Inset label states |
 | `InputGroup` | `my-you-eye` | variant: **default** / filled<br>size: **md** / sm<br>invalid: true | Text addons, Menu and button addons, Both sides, Sizes, Filled, States, Stress |
@@ -1197,7 +1203,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Progress layers, Categorical overlays, Commit event, Seek bar, Live marker, Disabled, Stress |
 | `SeekBar` | `my-you-eye` | — | Player, Media keys, Sizes, Disabled, Stress |
 | `SegmentedControl` | `my-you-eye` | size: lg / md / **sm** / xs | Sizes, Disabled segment, Icon only, Full width, Narrow container, Full width, tight, Stress, Controlled, Scrollable |
-| `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Groups, Empty value (Off), Aligned with trigger, List width, Icon + label, Sizes, States, No indicator, Stress |
+| `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Groups, Empty value (Off), Aligned with trigger, List width, Icon + label, Sizes, States, No indicator, Fit to longest option, Stress |
 | `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target, Wide control, Align, Phone layout (controlSize), Phone layout (section default), Stress |
 | `SettingsSection` | `my-you-eye` | — | Appearance, Shared control width, Actions, Stress |
 | `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes, Snap on release, Value bubble, Formatted value, Reset, Form rows, Stress |
@@ -1271,6 +1277,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \|
 | `className?` | `string` | — |
 | `disabled?` | `boolean` | — |
 | `trigger?` | `ReactNode` | Custom trigger (e.g. a Button), rendered through Popover's `asChild`: it must be a single element that forwards its ref and props. |
+| `fitOptions?` | `boolean` | Built-in trigger only: keep the width of the widest option label (and the placeholder), so neighbours do not move when the selection changes. |
 | `popupClassName?` | `string` | Extra classes for the popup (e.g. a width). |
 
 #### `FieldTrigger`
@@ -1281,6 +1288,7 @@ Also accepts everything from `Omit<React.ComponentPropsWithoutRef<"button">, "va
 |---|---|---|
 | `value?` | `ReactNode` | The chosen value to show. |
 | `placeholder?` | `string` | — |
+| `fitOptions?` | `string[]` | Labels of every value this field can show; the trigger keeps the width of the widest (same recipe as `SelectTrigger`'s `fitOptions`, invisible `aria-hidden` copies in one grid cell). |
 
 #### `FileDrop`
 
@@ -1783,11 +1791,11 @@ Also accepts everything from `Timing`.
 | `Breadcrumbs` | `my-you-eye` | — | Default, Custom separator, Stress |
 | `EditorTabBar` | `my-you-eye` | — | Open documents |
 | `Link` | `my-you-eye` | variant: muted / **primary**<br>underline: false / **true**<br>size: **inline** / target | Variants, underline={false}, In a sentence, Sizes, Stress |
-| `NavList` | `my-you-eye` | — | Settings rail, Horizontal, With groups, Links, Disabled & states, Stress |
+| `NavList` | `my-you-eye` | — | Settings rail, Horizontal, Sliding indicator, Sliding indicator, vertical, With groups, Links, Disabled & states, Stress |
 | `Pagination` | `my-you-eye` | — | Default (10 pages), Few pages |
 | `StatusBar` | `my-you-eye` | tone: danger / **default** / primary / success / warning | Left and right slots, Stress |
 | `Stepper` | `my-you-eye` | — | Horizontal, Vertical, Error & optional, Terminal step, Segmented, Stress |
-| `Tabs` | `my-you-eye` | variant: filing / pills / **underline** | Underline, Pills, Filing, Trailing slot, Full width, Scrollable, Abbreviated labels, Stress |
+| `Tabs` | `my-you-eye` | variant: filing / pills / **underline** | Underline, Sliding underline, Pills, Filing, Trailing slot, Full width, Scrollable, Abbreviated labels, Stress |
 | `TitleBar` | `my-you-eye` | — | Identity, breadcrumb, actions |
 
 ### navigation — props
@@ -1844,6 +1852,7 @@ Also accepts everything from `HTMLAttributes<HTMLElement>`.
 |---|---|---|
 | `orientation?` | `NavListOrientation` | Vertical (default) or horizontal row of items. |
 | `itemMaxWidth?` | `string` | Optional cap on every item's label width (any CSS length, e.g. "10rem"). |
+| `indicator?` | `NavListIndicator` | Where the current item's accent bar lives. `"item"` (default): inside each item, so it jumps. `"slide"`: the list owns one bar, measured from the current item and moved with a transform (compositor-only; honours `prefers-reduced-motion` by moving without animation). |
 | `aria-label?` | `string` | Encouraged: identifies the landmark, e.g. "Settings" or "Table of contents", since a bare `<nav>` is otherwise indistinguishable to assistive tech from any other nav region on the page. |
 
 #### `Pagination`
