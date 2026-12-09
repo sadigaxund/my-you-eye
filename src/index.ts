@@ -57,6 +57,8 @@ export type { FindWidgetProps, FindOptions } from "./ui/find-widget";
 export type { FileDropProps, FileDropRejection, FileDropRejectReason, FileDropState } from "./ui/file-drop";
 export { Input, inputVariants } from "./ui/input";
 export type { InputProps } from "./ui/input";
+export { InputGroup, inputGroupVariants } from "./ui/input-group";
+export type { InputGroupProps } from "./ui/input-group";
 export { Label, labelVariants } from "./ui/label";
 export type { LabelProps } from "./ui/label";
 export { MultiSelect } from "./ui/multi-select";
