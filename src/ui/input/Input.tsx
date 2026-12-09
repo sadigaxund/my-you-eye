@@ -35,12 +35,12 @@ const inputVariants = cva(
 export interface InputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "size">,
     VariantProps<typeof inputVariants> {
-  /** Slot rendered inside the field's left edge (icon, unit prefix). Passing the prop at all
-   * (even `null`/`false`) keeps the wrapped element tree, so a slot that appears later
+  /** Slot rendered inside the field's left edge (icon, unit prefix). Any defined value
+   * (`null`/`false` included) keeps the wrapped element tree, so a slot that appears later
    * (`leading={text ? <Icon/> : null}`) never remounts the `<input>` or drops focus (#161).
-   * Omit the prop entirely to get the bare `<input>`. */
+   * `undefined` (or omitting the prop) gives the bare `<input>`. */
   leading?: ReactNode;
-  /** Slot rendered inside the field's right edge (same present-key rule as `leading`, #161) — shortcut hints via Kbd,
+  /** Slot rendered inside the field's right edge (same null-vs-undefined rule as `leading`, #161) — shortcut hints via Kbd,
    * unit suffixes. Decorative slot content should be aria-hidden by the
    * caller when it repeats the input's accessible label (#29 rule). */
   trailing?: ReactNode;
@@ -55,11 +55,12 @@ export interface InputProps
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  (all, ref) => {
-    const { className, variant, size, invalid, leading, trailing, label, labelPlacement, ...props } = all;
-    // #161: the wrapper is chosen by whether the slot KEY is passed, not by its value, so
-    // `trailing={text ? <Go/> : null}` keeps one element tree (and focus) as the value flips.
-    const wrapped = "leading" in all || "trailing" in all;
+  ({ className, variant, size, invalid, leading, trailing, label, labelPlacement, ...props }, ref) => {
+    // #161: any defined slot value (null and false included) keeps the wrapper, so
+    // `trailing={text ? <Go/> : null}` / `trailing={text && <Go/>}` keep one element tree (and
+    // focus) as the value flips. `undefined` means "no slot", so a wrapper component that
+    // forwards an unset prop still renders the bare <input> it always did.
+    const wrapped = leading !== undefined || trailing !== undefined;
     const autoId = useId();
     // #88: the slots stay absolutely positioned, but the input's padding follows
     // the measured slot width. Padding = max(today's fixed value, slot width +
