@@ -59,7 +59,7 @@ const FindWidget = forwardRef<HTMLDivElement, FindWidgetProps>(
         ref={ref}
         role="search"
         className={cn(
-          "absolute right-2 top-2 z-20 flex w-80 flex-col gap-1 rounded-ui border border-border bg-surface-opaque p-1 shadow-elevated",
+          "@container/find absolute right-2 top-2 z-20 flex w-80 max-w-[calc(100%-1rem)] flex-col gap-1 rounded-ui border border-border bg-surface-opaque p-1 shadow-elevated",
           className,
         )}
         onKeyDown={(e) => {
@@ -97,7 +97,7 @@ const FindWidget = forwardRef<HTMLDivElement, FindWidgetProps>(
             }}
             placeholder="Find"
             aria-label="Find"
-            className="h-7 min-w-0 flex-1"
+            className="h-7 min-w-16 flex-1"
           />
           <FindToggle pressed={Boolean(options.caseSensitive)} onPress={toggle("caseSensitive")} label="Match case">
             <path d="M3 11L6.5 3l3.5 8M4.4 8h4.2M12.5 5v4a1.5 1.5 0 003 0V5" />
@@ -110,7 +110,16 @@ const FindWidget = forwardRef<HTMLDivElement, FindWidgetProps>(
           </FindToggle>
           {typeof matchCount === "number" && (
             <span aria-live="polite" className={cn("shrink-0 whitespace-nowrap px-1 font-mono text-xs", matchCount === 0 && "text-danger")}>
-              {matchCount === 0 ? "No results" : `${matchCount > 0 ? (activeMatch ?? 0) + 1 : 0} of ${matchCount}`}
+              {/* Zero state: "No results" while the widget has room, a bare "0" when it is squeezed below
+                  its 20rem design width (the other state is display:none, so it is never announced). */}
+              {matchCount === 0 ? (
+                <>
+                  <span className="@max-[19rem]/find:hidden">No results</span>
+                  <span className="hidden @max-[19rem]/find:inline">0</span>
+                </>
+              ) : (
+                `${(activeMatch ?? 0) + 1} of ${matchCount}`
+              )}
             </span>
           )}
           <FindIconButton label="Previous match" onClick={onPrevious}>
