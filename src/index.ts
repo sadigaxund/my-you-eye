@@ -72,7 +72,7 @@ export type { SeekBarProps } from "./ui/seek-bar";
 export { SegmentedControl, segmentedControlVariants } from "./ui/segmented-control";
 export type { SegmentedControlProps, SegmentedOption } from "./ui/segmented-control";
 export { SettingsRow, settingsRowVariants } from "./ui/settings-row";
-export type { SettingsRowProps, SettingsControlWidth } from "./ui/settings-row";
+export type { SettingsRowProps, SettingsControlWidth, SettingsControlSize, SettingsRowAlign } from "./ui/settings-row";
 export { SettingsSection } from "./ui/settings-section";
 export type { SettingsSectionProps } from "./ui/settings-section";
 export { Slider, sliderTrackVariants } from "./ui/slider";

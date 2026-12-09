@@ -3,6 +3,10 @@ import { SettingsRow } from ".";
 import { SettingsSection } from "../settings-section";
 import { Switch } from "../switch";
 import { Input } from "../input";
+import { Button } from "../button";
+import { SegmentedControl } from "../segmented-control";
+
+const LONG = "SettingsRowStressTokenWithoutAnyBreakOpportunity".repeat(5).slice(0, 220);
 
 const entry: ShowcaseEntry = {
   title: "SettingsRow",
@@ -78,6 +82,109 @@ const entry: ShowcaseEntry = {
             <Switch id="weekly-digest" defaultChecked />
           </SettingsRow>
         </SettingsSection>
+      ),
+    },
+    {
+      name: "Wide control",
+      description: "A control too wide to sit beside a readable label wraps below it instead of squeezing the text.",
+      render: () => (
+        <div className="mx-auto w-[540px] max-w-full">
+          <SettingsSection title="Webhook" controlWidth="auto">
+            <SettingsRow label="Endpoint" description="Where events are delivered, with the signing secret and a test button.">
+              <div className="flex w-[400px] max-w-full gap-2">
+                <Input defaultValue="https://example.com/hook" aria-label="Endpoint" />
+                <Input defaultValue="whsec_3f9a" aria-label="Secret" />
+                <Button size="sm" variant="secondary">Test</Button>
+              </div>
+            </SettingsRow>
+            <SettingsRow label="Retries" description="Narrow controls stay beside the label, as before.">
+              <Switch aria-label="Retries" defaultChecked />
+            </SettingsRow>
+          </SettingsSection>
+        </div>
+      ),
+    },
+    {
+      name: "Align",
+      description: "align=\"center\" centres the control on the name and description pair; start is the default.",
+      render: () => (
+        <div className="mx-auto w-[540px] max-w-full">
+          <SettingsSection title="Alignment" controlWidth="auto">
+            <SettingsRow label="Start (default)" description="The control sits at the top of the label block, however tall it grows.">
+              <Switch aria-label="Start aligned" />
+            </SettingsRow>
+            <SettingsRow align="center" label="Center" description="The control sits on the centre line of the label block, however tall it grows.">
+              <Switch aria-label="Centre aligned" defaultChecked />
+            </SettingsRow>
+          </SettingsSection>
+        </div>
+      ),
+    },
+    {
+      name: "Phone layout (controlSize)",
+      description: "At 390px a short control stays on the name's line; a wide one takes its own line.",
+      render: () => (
+        <div className="mx-auto w-[390px] max-w-full">
+          <SettingsSection title="Display" controlWidth="auto">
+            <SettingsRow controlSize="short" htmlFor="phone-dark" label="Dark mode" description="Follow the system setting unless you switch it here, on every device you sign in on.">
+              <Switch id="phone-dark" defaultChecked />
+            </SettingsRow>
+            <SettingsRow controlSize="wide" label="Text size" description="Applies to the whole interface.">
+              <SegmentedControl
+                fullWidth
+                aria-label="Text size"
+                value="100%"
+                options={[
+                  { value: "Auto", label: "Auto" },
+                  { value: "100%", label: "100%" },
+                  { value: "125%", label: "125%" },
+                  { value: "150%", label: "150%" },
+                  { value: "200%", label: "200%" },
+                ]}
+              />
+            </SettingsRow>
+          </SettingsSection>
+        </div>
+      ),
+    },
+    {
+      name: "Phone layout (section default)",
+      description: "SettingsSection passes controlSize down; a row's own prop overrides it.",
+      render: () => (
+        <div className="mx-auto w-[390px] max-w-full">
+          <SettingsSection title="Playback" controlSize="short" controlWidth="auto">
+            <SettingsRow label="Autoplay" description="Start the next track automatically.">
+              <Switch aria-label="Autoplay" />
+            </SettingsRow>
+            <SettingsRow controlSize="wide" label="Server" description="Hostname of your library server.">
+              <Input defaultValue="music.example.com" aria-label="Server" />
+            </SettingsRow>
+          </SettingsSection>
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      description: "220-character unbroken label and description, a wide control, and the phone layout in w-80.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-4">
+          <SettingsSection title="Stress" controlWidth="auto">
+            <SettingsRow label={LONG} description={LONG}>
+              <Input defaultValue={LONG} aria-label="Long value" className="w-64" />
+            </SettingsRow>
+          </SettingsSection>
+          <SettingsSection title="Phone" controlWidth="auto" controlSize="short">
+            <SettingsRow label={LONG} description={LONG}>
+              <Switch aria-label="Long switch" />
+            </SettingsRow>
+            <SettingsRow controlSize="wide" label="Longest realistic label for a setting name" description="Wide control on its own line.">
+              <Input defaultValue={LONG} aria-label="Wide value" />
+            </SettingsRow>
+          </SettingsSection>
+          <SettingsSection title="Empty" controlWidth="auto">
+            <SettingsRow label="No control">{null}</SettingsRow>
+          </SettingsSection>
+        </div>
       ),
     },
   ],
