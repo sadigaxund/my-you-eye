@@ -135,7 +135,7 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
           {coverBadge && <CoverBadge placement={coverBadgePlacement} shape={shape} top={!!overlayAction}>{coverBadge}</CoverBadge>}
           {selecting && <SelectTick selected={!!selected} className="absolute start-2 top-2 z-10" unpickedClass="border-fg/80 bg-bg/70" />}
           {selectable && !selecting && (
-            <CoverCheckbox selected={!!selected} label={selectLabel ?? `Select ${title}`} onChange={onSelectedChange} className="start-2 top-2 z-10 group-hover:opacity-100 group-focus-within:opacity-100" />
+            <CoverCheckbox selected={!!selected} label={selectLabel ?? `Select ${title}`} onChange={onSelectedChange} shape={shape} radiusClass="rounded-ui" size="md" className="inset-0 z-10 group-hover:opacity-100 group-focus-within:opacity-100" />
           )}
           {overlayAction && !selecting && (
             <div className="absolute bottom-2 end-2 z-10 opacity-0 transition-opacity duration-[var(--duration-fast)] group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
