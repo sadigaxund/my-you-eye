@@ -1,9 +1,10 @@
 import { forwardRef, useId } from "react";
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../lib/cn";
 import { Image } from "../../image";
 import { TitleText, titleHint } from "../media-row/MediaRow.Title";
+import { CoverCheckbox, SelectTick } from "../media-row/MediaRow.Select";
 import { CoverBadge } from "./MediaCard.CoverBadge";
 
 const mediaCardVariants = cva(
@@ -12,9 +13,14 @@ const mediaCardVariants = cva(
     variants: {
       active: { true: "border-primary bg-primary-soft", false: "" },
       interactive: { true: "hover:bg-surface-hover", false: "" },
+      // Picked (selection mode): tint without `active`'s border; the filled tick on the cover is the other cue.
+      selected: { true: "bg-primary-soft", false: "" },
     },
-    compoundVariants: [{ active: true, interactive: true, class: "hover:bg-primary-soft" }],
-    defaultVariants: { active: false, interactive: false },
+    compoundVariants: [
+      { active: true, interactive: true, class: "hover:bg-primary-soft" },
+      { selected: true, interactive: true, class: "hover:bg-primary-soft" },
+    ],
+    defaultVariants: { active: false, interactive: false, selected: false },
   },
 );
 
@@ -72,6 +78,20 @@ export interface MediaCardProps
    * strength. `onSelect` STILL fires so the app can say why. See `MediaRow.disabled`.
    */
   disabled?: boolean;
+  /** Selection mode, part 1: a checkbox on the cover (top-start) on hover / focus starts selecting; not drawn on touch (long-press via `useRowSelection`). See `MediaRow.selectable`. */
+  selectable?: boolean;
+  /**
+   * Selection mode, part 2: the grid is selecting. A round tick sits on the cover (top-start),
+   * `overlayAction` is hidden, and a click anywhere on the card toggles it (`onSelectedChange`)
+   * instead of calling `onSelect`; the title button becomes `role="checkbox"` with `aria-checked`.
+   * A `disabled` card can still be picked. See `MediaRow.selecting`.
+   */
+  selecting?: boolean;
+  /** Picked: tinted (distinct from `active`), filled tick, `aria-checked`. */
+  selected?: boolean;
+  onSelectedChange?: (selected: boolean, event: MouseEvent<HTMLElement>) => void;
+  /** Accessible name of the cover checkbox. Default `Select <title>`. */
+  selectLabel?: string;
   /** Without it the card is static (no button). */
   onSelect?: () => void;
 }
@@ -81,7 +101,7 @@ export interface MediaCardProps
  * covers the card, so no interactive element is nested. `overlayAction` sits above it (`z-10`).
  */
 const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
-  ({ title, titleSuffix, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", align = "start", active, disabled, onSelect, className, ...props }, ref) => {
+  ({ title, titleSuffix, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", align = "start", active, disabled, selectable, selecting, selected, onSelectedChange, selectLabel, onSelect, className, ...props }, ref) => {
     const subId = useId();
     const textAlign = align === "center" ? "text-center" : "text-start";
     const titleCls = cn("block w-full truncate text-sm font-medium text-fg", textAlign);
@@ -92,7 +112,8 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
         ref={ref}
         role="listitem"
         data-active={active || undefined}
-        className={cn(mediaCardVariants({ active: !!active, interactive: !!onSelect && !disabled }), className)}
+        className={cn(mediaCardVariants({ active: !!active, interactive: (!!onSelect && !disabled) || !!selecting, selected: !!selecting && !!selected }), className)}
+        data-selected={(selecting && selected) || undefined}
         {...props}
       >
         <div
@@ -112,7 +133,11 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
             fallback={fallbackIcon ?? NoteIcon}
           />
           {coverBadge && <CoverBadge placement={coverBadgePlacement} shape={shape} top={!!overlayAction}>{coverBadge}</CoverBadge>}
-          {overlayAction && (
+          {selecting && <SelectTick selected={!!selected} className="absolute start-2 top-2 z-10" unpickedClass="border-fg/80 bg-bg/70" />}
+          {selectable && !selecting && (
+            <CoverCheckbox selected={!!selected} label={selectLabel ?? `Select ${title}`} onChange={onSelectedChange} className="start-2 top-2 z-10 group-hover:opacity-100 group-focus-within:opacity-100" />
+          )}
+          {overlayAction && !selecting && (
             <div className="absolute bottom-2 end-2 z-10 opacity-0 transition-opacity duration-[var(--duration-fast)] group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
               {overlayAction}
             </div>
@@ -120,17 +145,20 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
         </div>
         <div className={cn("flex min-w-0 flex-col", dim)}>
           {/* Text strategy: truncate (+ title with the full string). */}
-          {onSelect ? (
+          {onSelect || selecting ? (
             <button
               type="button"
+              role={selecting ? "checkbox" : undefined}
+              aria-checked={selecting ? !!selected : undefined}
               title={hint}
               aria-current={active ? "true" : undefined}
-              aria-disabled={disabled ? "true" : undefined}
+              aria-disabled={disabled && !selecting ? "true" : undefined}
               aria-describedby={subtitle ? subId : undefined}
-              onClick={onSelect}
+              data-row-main=""
+              onClick={selecting ? (e) => onSelectedChange?.(!selected, e) : onSelect}
               className={cn(
                 titleCls,
-                disabled ? "cursor-not-allowed" : "cursor-pointer",
+                disabled && !selecting ? "cursor-not-allowed" : "cursor-pointer",
                 "focus-ring after:absolute after:inset-0 after:rounded-ui after:content-[''] focus-visible:after:ring-[length:var(--focus-ring-width)] focus-visible:after:ring-ring",
               )}
             >
