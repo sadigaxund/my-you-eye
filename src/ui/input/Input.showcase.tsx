@@ -1,11 +1,29 @@
+import { useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
 import { Input } from ".";
 import { Kbd } from "../kbd";
 import { Button } from "../button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../dropdown-menu";
 
+function ConditionalTrailingDemo() {
+  const [url, setUrl] = useState("");
+  return (
+    <div className="mx-auto w-80 max-w-full">
+      {/* The trailing slot is passed with a null value while empty: the input is never remounted, so typing the first letter keeps focus and caret. */}
+      <Input
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        placeholder="Paste a link, then Find"
+        aria-label="Link"
+        trailing={url ? <Button size="compact">Find</Button> : null}
+      />
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "Input",
+  parent: "Input",
   group: "inputs",
   description: "A single-line text field with default and filled variants, two sizes, an invalid state for validation errors, and leading/trailing slots.",
   demos: [
@@ -87,6 +105,11 @@ const entry: ShowcaseEntry = {
           />
         </div>
       ),
+    },
+    {
+      name: "Conditional trailing",
+      description: "Pass the slot key even while empty (null) and the field keeps focus when the slot appears.",
+      render: () => <ConditionalTrailingDemo />,
     },
     {
       name: "Stress",

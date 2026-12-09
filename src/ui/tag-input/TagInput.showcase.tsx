@@ -83,6 +83,27 @@ function StressDemo() {
       {/* Inset label (#96): 220-char unbroken label truncates with a title; long chips truncate. */}
       <TagInput label="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" value={a} onChange={setA} />
       <TagInput label="Genres" value={[]} onChange={setC} />
+      <TagInput value={a} onChange={setA} enterHint trailing={<span className="text-xs text-muted">12 / 20</span>} aria-label="Hint and trailing" />
+    </div>
+  );
+}
+
+function EnterHintDemo() {
+  const [a, setA] = useState<string[]>([]);
+  const [b, setB] = useState<string[]>([]);
+  return (
+    <div className="mx-auto w-96 max-w-full space-y-3">
+      <TagInput value={a} onChange={setA} enterHint placeholder="Type an artist, then Enter" aria-label="Artists" />
+      <TagInput label="Genres" value={b} onChange={setB} enterHint aria-label="Genres" />
+    </div>
+  );
+}
+
+function TrailingDemo() {
+  const [a, setA] = useState<string[]>(["Ambient"]);
+  return (
+    <div className="mx-auto w-96 max-w-full">
+      <TagInput value={a} onChange={setA} aria-label="Genres with count" trailing={<span className="text-xs text-muted">{a.length}/5</span>} max={5} />
     </div>
   );
 }
@@ -130,6 +151,8 @@ const entry: ShowcaseEntry = {
     },
     { name: "Inset label", description: "label puts a small muted line above the chips; one chip row keeps the same height as Input.", render: () => <InsetDemo /> },
     { name: "Inset label states", render: () => <InsetStatesDemo /> },
+    { name: "Enter hint", description: "enterHint shows an Enter key cap only while there is draft text.", render: () => <EnterHintDemo /> },
+    { name: "Trailing slot", render: () => <TrailingDemo /> },
     { name: "Stress", render: () => <StressDemo /> },
   ],
 };

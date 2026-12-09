@@ -1,5 +1,5 @@
 import { forwardRef, useId, useMemo, useRef, useState } from "react";
-import type { ClipboardEvent, KeyboardEvent, MouseEvent } from "react";
+import type { ClipboardEvent, CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import type { BadgeProps } from "../badge";
 import { inputVariants } from "../input";
 import { InsetField, isInset } from "../input/Input.Inset";
@@ -7,7 +7,9 @@ import type { LabelPlacement } from "../input/Input.Inset";
 import { TagChip } from "./TagInput.Chip";
 import { SuggestList } from "../autocomplete-input/SuggestList";
 import { suggestOptionId, useSuggest } from "../autocomplete-input/useSuggest";
+import { Kbd } from "../kbd";
 import { cn } from "../../lib/cn";
+import { useSlotWidth } from "../../lib/useSlotWidth";
 
 export interface TagInputProps {
   value: string[];
@@ -41,6 +43,16 @@ export interface TagInputProps {
   label?: string;
   /** Only "inset" exists; `label` alone implies it. */
   labelPlacement?: LabelPlacement;
+  /** Slot at the field's trailing edge (a button, unit, status). Same semantics as Input's
+   * `trailing`: the field pads itself by the slot's measured width so chips and text never run
+   * under it, and a slot that appears later (`trailing={x ? <Go/> : null}`) never remounts
+   * the input or drops focus (#161). */
+  trailing?: ReactNode;
+  /** Shows a small Enter key cap in the trailing position only while the draft text is
+   * non-empty and Enter would add it; adding the chip hides it (#153). The cap is
+   * aria-hidden; the instruction ("Press Enter to add") reaches screen readers once, on
+   * focus, through an always-present sr-only `aria-describedby` target. */
+  enterHint?: boolean;
   "aria-label"?: string;
   "aria-labelledby"?: string;
   "aria-describedby"?: string;
@@ -63,7 +75,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
   (
     {
       value, onChange, suggest, separators = [","], normalize, creatable = true, commitOnBlur = true,
-      tone, size = "md", placeholder, disabled, debounceMs, maxSuggestions, max, onCreate, className, id, label, labelPlacement,
+      tone, size = "md", placeholder, disabled, debounceMs, maxSuggestions, max, onCreate, className, id, label, labelPlacement, trailing, enterHint,
       "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid,
     },
     ref,
@@ -197,6 +209,19 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     const inset = isInset(label, labelPlacement);
     const autoId = useId();
     const controlId = id ?? autoId;
+    const hintId = useId();
+    const hintShown = Boolean(enterHint) && creatable && !atMax && !disabled && draft.trim() !== "";
+    const trailingNode: ReactNode = (hintShown || trailing) ? (
+      <span className="inline-flex items-center gap-1.5">
+        {hintShown && <Kbd aria-hidden="true">↵</Kbd>}
+        {trailing}
+      </span>
+    ) : null;
+    // Padding follows the measured slot (same recipe as Input, #88): the plain box only; the
+    // inset box lays the slot out as a flex sibling, so it needs no padding.
+    const [trailRef, trailW] = useSlotWidth(trailingNode !== null && !inset);
+    const trailVars = (trailW !== null ? { "--input-trail-w": `${trailW}px` } : undefined) as CSSProperties | undefined;
+    const describedBy = [ariaDescribedBy, enterHint ? hintId : undefined].filter(Boolean).join(" ") || undefined;
     const fieldRow = (
       <>
         {value.map((v, i) => (
@@ -228,7 +253,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
           aria-activedescendant={sg.open && sg.activeIndex >= 0 ? suggestOptionId(listId, sg.activeIndex) : undefined}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
-          aria-describedby={ariaDescribedBy}
+          aria-describedby={describedBy}
           aria-invalid={ariaInvalid}
           // Inset: a narrower minimum so one chip + the input still fit one row in a narrow grid column.
           className={cn("flex-1 bg-transparent p-0 outline-none placeholder:text-muted disabled:cursor-not-allowed", inset ? "min-w-12" : "min-w-24")}
@@ -264,6 +289,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
               grow
               invalid={Boolean(ariaInvalid)}
               disabled={disabled}
+              trailing={trailingNode}
             >
               <div className={cn("flex min-h-field-inset-line min-w-0 flex-wrap items-center gap-1", value.length > 0 && "pt-1")}>{fieldRow}</div>
             </InsetField>
@@ -271,16 +297,24 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
             <div
               className={cn(
                 inputVariants({ size, invalid: ariaInvalid ? true : undefined }),
-                "h-auto cursor-text flex-wrap items-center gap-1 py-1 focus-ring-within focus-within:ring-[length:var(--focus-ring-width)] focus-within:ring-ring",
+                "relative h-auto cursor-text flex-wrap items-center gap-1 py-1 focus-ring-within focus-within:ring-[length:var(--focus-ring-width)] focus-within:ring-ring",
                 size === "sm" ? "min-h-8" : "min-h-10",
+                trailingNode && "pe-[max(2.75rem,calc(var(--input-trail-w,0px)+0.875rem))]",
                 disabled && "cursor-not-allowed opacity-50",
               )}
+              style={trailVars}
               onClick={(e) => { if (e.target === e.currentTarget) inputRef.current?.focus(); }}
             >
               {fieldRow}
+              {trailingNode && (
+                <span ref={trailRef} className="absolute end-2.5 top-1/2 z-10 inline-flex -translate-y-1/2 items-center">
+                  {trailingNode}
+                </span>
+              )}
             </div>
           )}
         </SuggestList>
+        {enterHint && <span id={hintId} className="sr-only">Press Enter to add</span>}
         <span role="status" aria-live="polite" className="sr-only">{status}</span>
       </div>
     );
