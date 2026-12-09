@@ -197,13 +197,14 @@ export {
   Dialog,
   DialogTrigger,
   DialogClose,
+  DialogBody,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
   DialogFooter,
 } from "./ui/dialog";
-export type { DialogContentProps } from "./ui/dialog";
+export type { DialogBodyProps, DialogContentProps } from "./ui/dialog";
 export {
   Drawer,
   DrawerTrigger,

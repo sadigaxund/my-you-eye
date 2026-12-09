@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
+  DialogBody,
   DialogFooter,
   DialogClose,
 } from "../../dialog";
@@ -41,6 +42,11 @@ export interface ConfirmDialogProps {
   children?: ReactNode;
   /** Element that opens the dialog (rendered via `asChild`). */
   trigger?: ReactNode;
+  /**
+   * Render the corner close (×) button. Default true. Set false when Cancel is enough: Escape and an
+   * outside click still close the dialog (reported through `onOpenChange`), and initial focus stays on Cancel.
+   */
+  showClose?: boolean;
   /** Controlled open state. */
   open?: boolean;
   /** Called whenever the open state changes (confirm, cancel, Escape, overlay). */
@@ -58,6 +64,7 @@ export function ConfirmDialog({
   onCancel,
   children,
   trigger,
+  showClose,
   open,
   onOpenChange,
 }: ConfirmDialogProps) {
@@ -68,7 +75,7 @@ export function ConfirmDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent size="sm" {...(descriptionAsTitle ? { "aria-describedby": undefined } : {})}>
+      <DialogContent size="sm" showClose={showClose} {...(descriptionAsTitle ? { "aria-describedby": undefined } : {})}>
         <DialogHeader>
           {/* text slots wrap (`wrap-anywhere`) so long tokens stay inside the dialog */}
           {title && <DialogTitle className="wrap-anywhere">{title}</DialogTitle>}
@@ -77,7 +84,7 @@ export function ConfirmDialog({
           )}
           {title && description && <DialogDescription className="wrap-anywhere">{description}</DialogDescription>}
         </DialogHeader>
-        {children}
+        {children != null && <DialogBody>{children}</DialogBody>}
         <DialogFooter>
           <DialogClose asChild>
             <Button variant={cancelVariant} onClick={onCancel}>

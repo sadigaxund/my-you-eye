@@ -1,5 +1,5 @@
 import type { ShowcaseEntry } from "../../showcase/types";
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from ".";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogBody } from ".";
 import { Button } from "../button";
 import { Input } from "../input";
 
@@ -61,6 +61,129 @@ const entry: ShowcaseEntry = {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        </div>
+      ),
+    },
+    {
+      name: "Scrolling body",
+      description: "Content taller than the window: header and footer stay put, DialogBody scrolls.",
+      render: () => (
+        <div className="flex justify-center">
+          <Dialog>
+            <DialogTrigger asChild><Button>Open settings</Button></DialogTrigger>
+            <DialogContent size="lg">
+              <DialogHeader>
+                <DialogTitle>Settings</DialogTitle>
+                <DialogDescription>Everything here is saved when you press Save.</DialogDescription>
+              </DialogHeader>
+              <DialogBody fade className="space-y-3">
+                <section className="rounded-ui border border-border-subtle p-panel-sm">
+                  <h3 className="text-sm font-medium">Library location</h3>
+                  <p className="mt-1 h-40 text-sm text-muted">Choose how library location behaves across every device signed in to this account. Changes apply the next time a session starts.</p>
+                </section>
+                <section className="rounded-ui border border-border-subtle p-panel-sm">
+                  <h3 className="text-sm font-medium">Audio quality</h3>
+                  <p className="mt-1 h-40 text-sm text-muted">Choose how audio quality behaves across every device signed in to this account. Changes apply the next time a session starts.</p>
+                </section>
+                <section className="rounded-ui border border-border-subtle p-panel-sm">
+                  <h3 className="text-sm font-medium">Playback gap</h3>
+                  <p className="mt-1 h-40 text-sm text-muted">Choose how playback gap behaves across every device signed in to this account. Changes apply the next time a session starts.</p>
+                </section>
+                <section className="rounded-ui border border-border-subtle p-panel-sm">
+                  <h3 className="text-sm font-medium">Crossfade length</h3>
+                  <p className="mt-1 h-40 text-sm text-muted">Choose how crossfade length behaves across every device signed in to this account. Changes apply the next time a session starts.</p>
+                </section>
+                <section className="rounded-ui border border-border-subtle p-panel-sm">
+                  <h3 className="text-sm font-medium">Normalise volume</h3>
+                  <p className="mt-1 h-40 text-sm text-muted">Choose how normalise volume behaves across every device signed in to this account. Changes apply the next time a session starts.</p>
+                </section>
+                <section className="rounded-ui border border-border-subtle p-panel-sm">
+                  <h3 className="text-sm font-medium">Download folder</h3>
+                  <p className="mt-1 h-40 text-sm text-muted">Choose how download folder behaves across every device signed in to this account. Changes apply the next time a session starts.</p>
+                </section>
+                <section className="rounded-ui border border-border-subtle p-panel-sm">
+                  <h3 className="text-sm font-medium">File naming</h3>
+                  <p className="mt-1 h-40 text-sm text-muted">Choose how file naming behaves across every device signed in to this account. Changes apply the next time a session starts.</p>
+                </section>
+                <section className="rounded-ui border border-border-subtle p-panel-sm">
+                  <h3 className="text-sm font-medium">Cover art size</h3>
+                  <p className="mt-1 h-40 text-sm text-muted">Choose how cover art size behaves across every device signed in to this account. Changes apply the next time a session starts.</p>
+                </section>
+                <section className="rounded-ui border border-border-subtle p-panel-sm">
+                  <h3 className="text-sm font-medium">Language</h3>
+                  <p className="mt-1 h-40 text-sm text-muted">Choose how language behaves across every device signed in to this account. Changes apply the next time a session starts.</p>
+                </section>
+                <section className="rounded-ui border border-border-subtle p-panel-sm">
+                  <h3 className="text-sm font-medium">Time zone</h3>
+                  <p className="mt-1 h-40 text-sm text-muted">Choose how time zone behaves across every device signed in to this account. Changes apply the next time a session starts.</p>
+                </section>
+              </DialogBody>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose>
+                <Button>Save</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      ),
+    },
+    {
+      name: "Without DialogBody",
+      description: "Long content with no body wrapper: the whole dialog scrolls, so the footer stays reachable.",
+      render: () => (
+        <div className="flex justify-center">
+          <Dialog>
+            <DialogTrigger asChild><Button variant="secondary">Open long dialog</Button></DialogTrigger>
+            <DialogContent>
+              <DialogHeader><DialogTitle>Release notes</DialogTitle></DialogHeader>
+              <div className="h-[1500px] rounded-ui border border-border-subtle p-panel-sm text-sm text-muted">Scroll down to find the buttons.</div>
+              <DialogFooter>
+                <DialogClose asChild><Button>Done</Button></DialogClose>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      ),
+    },
+    {
+      name: "Without close button",
+      description: "showClose={false} drops the corner ×; Escape and outside click still close.",
+      render: () => (
+        <div className="flex justify-center">
+          <Dialog>
+            <DialogTrigger asChild><Button variant="secondary">No close button</Button></DialogTrigger>
+            <DialogContent size="sm" showClose={false}>
+              <DialogHeader><DialogTitle>Sign out?</DialogTitle></DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="ghost">Stay</Button></DialogClose>
+                <Button>Sign out</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      description: "Long title, unbroken token and the dialog in a narrow container.",
+      render: () => (
+        <div className="mx-auto w-80">
+          <Dialog>
+            <DialogTrigger asChild><Button className="w-full">Open stress dialog</Button></DialogTrigger>
+            <DialogContent size="sm">
+              <DialogHeader>
+                <DialogTitle className="wrap-anywhere">Reconfigure the quarterly planning workspace and every attached revision history</DialogTitle>
+              </DialogHeader>
+              <DialogBody>
+                <p className="wrap-anywhere text-sm text-muted">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</p>
+                <div className="mt-3 h-[1200px] rounded-ui border border-border-subtle" />
+              </DialogBody>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose>
+                <Button>Apply to all workspaces</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       ),
     },

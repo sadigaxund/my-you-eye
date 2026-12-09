@@ -73,6 +73,20 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "In flow",
+      description: "position=\"static\": the bar ends the content and scrolls with it; the progress line stays on its top edge.",
+      render: () => (
+        <div className="h-72 overflow-auto rounded-ui border border-border bg-bg">
+          <Filler rows={14} />
+          <ActionBar aria-label="Form actions" position="static" progress={<div className="h-0.5 w-2/3 bg-primary" />}>
+            <span className="min-w-0 flex-1 truncate text-sm text-muted">Saving 2 of 3 changes</span>
+            <Button variant="ghost" size="sm">Cancel</Button>
+            <Button size="sm">Save</Button>
+          </ActionBar>
+        </div>
+      ),
+    },
+    {
       name: "Flat",
       render: () => (
         <div className="h-56 overflow-auto rounded-ui border border-border bg-bg">
@@ -95,6 +109,13 @@ const entry: ShowcaseEntry = {
               <Input aria-label="Long file name" size="sm" defaultValue="A very long exported file name for the extended director's cut.flac" className="w-full" />
               <Button variant="ghost" size="sm">Advanced options</Button>
               <Button variant="secondary" size="sm">Start a new export</Button>
+              <Button size="sm">Download everything</Button>
+            </ActionBar>
+          </div>
+          <div className="h-48 w-80 overflow-auto rounded-ui border border-border bg-bg">
+            <Filler rows={6} />
+            <ActionBar aria-label="In-flow stress" position="static">
+              <span className="min-w-0 flex-1 truncate text-sm text-fg" title={long}>{long}</span>
               <Button size="sm">Download everything</Button>
             </ActionBar>
           </div>
