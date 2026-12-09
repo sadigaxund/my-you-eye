@@ -174,7 +174,7 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
           actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>
         )}
         {selectable && !selecting && (
-          <CoverCheckbox selected={!!selected} label={selectLabel ?? `Select ${title}`} onChange={onSelectedChange}
+          <CoverCheckbox selected={!!selected} label={selectLabel ?? `Select ${title}`} onChange={onSelectedChange} shape={coverShape} size={size === "sm" ? "sm" : "md"}
             className={cn("top-1.5 group-hover/row:opacity-100", index != null ? "start-10.5" : "start-1.5", coverSize)} />
         )}
       </div>

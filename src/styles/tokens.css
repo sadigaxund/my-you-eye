@@ -274,6 +274,8 @@
      over a themed surface. Not "color-" prefixed, so themes need not redefine it. */
   --cover-scrim-fg: oklch(0.985 0 0);
   --cover-scrim-strength: 85%;
+  /* Hover/focus "start selecting" scrim over a MediaRow/MediaCard cover (same fixed dark --shadow-scrim). */
+  --cover-select-scrim-strength: 82%;
   --spacing-progress-halo-outset: 0.1875rem;
   --progress-ring-thin-stroke: 1.5px;
   /* CellType thumbnail size for `compact` contexts — sized to fit inside a
