@@ -6,7 +6,7 @@ import { Link } from "../link";
 import { useNavListContext } from "./NavList";
 
 const navListItemVariants = cva(
-  "relative flex w-full items-center gap-inline rounded-ui-sm px-3 py-1.5 text-sm text-muted transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-surface-hover hover:text-fg focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset data-[current]:text-fg data-[current]:font-medium aria-disabled:pointer-events-none aria-disabled:opacity-50 no-underline",
+  "relative flex min-h-8 w-full items-center gap-inline rounded-ui-sm px-3 py-1.5 text-sm text-muted transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-surface-hover hover:text-fg focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset data-[current]:text-fg data-[current]:font-medium aria-disabled:pointer-events-none aria-disabled:opacity-50 no-underline",
   {
     variants: {
       orientation: {
@@ -80,8 +80,14 @@ const NavListItem = forwardRef<HTMLElement, NavListItemProps>(
     const { orientation, itemMaxWidth, indicator } = useNavListContext();
     const maxWidth = labelMaxWidth ?? itemMaxWidth;
     // Capped label: truncate inside the caller's max width; full text in title.
+    // A plain-text label is centred on its cap height (`text-trim-line`), not its line box, so it does
+    // not read ~1px high/low in fonts whose ascent/descent split differs. The row keeps the height it
+    // always had via `min-h-8`, which also lets a wrapped label grow to two lines.
+    const plain = typeof rawChildren === "string" || typeof rawChildren === "number";
     const capped = maxWidth ? (
-      <span className="min-w-0 truncate" style={{ maxWidth }} title={typeof rawChildren === "string" ? rawChildren : undefined}>{rawChildren}</span>
+      <span className="min-w-0 truncate text-trim-line" style={{ maxWidth }} title={typeof rawChildren === "string" ? rawChildren : undefined}>{rawChildren}</span>
+    ) : plain ? (
+      <span className="text-trim-line">{rawChildren}</span>
     ) : rawChildren;
     // Collapsible label: the grid column animates 0fr <-> 1fr; the gap to the icon lives inside the
     // clipped cell (ps-inline) so it collapses with the label instead of leaving a stub.

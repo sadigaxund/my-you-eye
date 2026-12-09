@@ -11,11 +11,11 @@ const tabsTriggerVariants = cva(
     variants: {
       variant: {
         underline:
-          "border-b-2 border-transparent px-3 py-2 -mb-px data-[state=active]:border-primary data-[state=active]:text-primary",
+          "min-h-9.5 border-b-2 border-transparent px-3 py-2 -mb-px data-[state=active]:border-primary data-[state=active]:text-primary",
         pills:
-          "rounded-ui-sm px-3 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-fg",
+          "min-h-8 rounded-ui-sm px-3 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-fg",
         filing:
-          "rounded-t-ui-lg px-4 py-2 flex-shrink-0 border border-border " +
+          "min-h-9.5 rounded-t-ui-lg px-4 py-2 flex-shrink-0 border border-border " +
           "data-[state=active]:bg-surface-elevated data-[state=active]:text-fg " +
           // Active tab: no bottom border (its sides run on to the panel's top rule) and +1px bottom padding to keep the
           // height, so no mitred corner nicks the panel's border; its fill covers the rule under it (#fb).
@@ -45,6 +45,11 @@ export interface TabsTriggerProps
    *  Default: no cap. */
   labelMaxWidth?: string;
 }
+
+// Optical centring: a plain-text label is centred on its cap height, not its line box (whose ascent/descent
+// split differs per font, so the text reads ~1px high or low). The trigger's height is a fixed `min-h-*`
+// (the size it always rendered at), so trimming the label never shrinks the tab. Rich children keep their layout.
+const LABEL = "text-trim-cap";
 
 // Keyboard focus keeps the tab visible by moving the list's own scrollLeft (never an ancestor).
 function revealInList(el: HTMLElement) {
@@ -118,12 +123,14 @@ const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerPr
         {...props}
       >
         {fullWidth && hasTrailing && !maxWidth ? (
-          <span ref={labelRef}>{children}</span>
+          <span ref={labelRef} className={LABEL}>{children}</span>
         ) : maxWidth ? (
           // Capped label: truncate inside the caller's max width; full text in title.
-          <span ref={labelRef} className="min-w-0 truncate" style={{ maxWidth }} title={typeof children === "string" ? children : undefined}>
+          <span ref={labelRef} className={cn("min-w-0 truncate", LABEL)} style={{ maxWidth }} title={typeof children === "string" ? children : undefined}>
             {children}
           </span>
+        ) : typeof children === "string" || typeof children === "number" ? (
+          <span className={LABEL}>{children}</span>
         ) : (
           children
         )}
