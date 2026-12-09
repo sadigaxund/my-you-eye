@@ -179,7 +179,7 @@ function ChartFrame({
               </svg>
               {tooltip && hover && (
                 <div
-                  className="pointer-events-none absolute z-[var(--z-overlay)] rounded-ui-sm border border-border bg-surface-elevated px-2 py-1.5 text-xs shadow-elevated"
+                  className="pointer-events-none absolute z-[var(--z-overlay)] w-max max-w-[min(var(--width-tooltip-max),calc(100vw-2rem))] rounded-ui-sm border border-border bg-surface-elevated px-2 py-1.5 text-xs shadow-elevated"
                   style={{
                     left: Math.min(Math.max(hover.x, 4), width - 4),
                     top: Math.max(hover.y - 8, 4),

@@ -226,6 +226,11 @@
      to zero (#42). */
   --width-tree-view-key-max: 50%;
 
+  /* Tooltip / TooltipContent reading-width cap (#154): a help sentence wraps
+     here instead of running across the screen. Callers cap it at the
+     viewport minus a margin; override per tooltip via className. */
+  --width-tooltip-max: 18rem;
+
   /* Compact icon-only control size (Button size="icon-sm"; matches the
      previous hand-rolled 24px play/pause button in CellType's AudioDisplay
      before it was composed from Button — see AGENTS.md TODO A3). */

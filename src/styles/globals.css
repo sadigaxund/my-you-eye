@@ -232,6 +232,16 @@ html {
   }
 }
 
+/* `text-wrap-prose` — no lone word on a paragraph's last line. `pretty` where
+   supported (Chromium), `balance` as the fallback (Firefox lacks `pretty`).
+   For short running-text slots such as tooltips, not headings or inputs. */
+@utility text-wrap-prose {
+  text-wrap: balance;
+  @supports (text-wrap: pretty) {
+    text-wrap: pretty;
+  }
+}
+
 @utility focus-ring {
   outline-color: var(--focus-outline-color);
   &:focus-visible {

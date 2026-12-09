@@ -1,6 +1,7 @@
 import type { ShowcaseEntry } from "../../showcase/types";
 import { TooltipProvider, Tooltip } from ".";
 import { Button } from "../button";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "../dropdown-menu";
 
 const entry: ShowcaseEntry = {
   title: "Tooltip",
@@ -22,6 +23,57 @@ const entry: ShowcaseEntry = {
             </Tooltip>
             <Tooltip content="Right tooltip" side="right">
               <Button variant="secondary">Right</Button>
+            </Tooltip>
+          </div>
+        </TooltipProvider>
+      ),
+    },
+    {
+      name: "On a menu trigger",
+      description: "Stays shut after the menu closes, until the pointer leaves and returns; keyboard focus still shows it.",
+      render: () => (
+        <TooltipProvider>
+          <div className="flex justify-center">
+            <DropdownMenu>
+              <Tooltip content="More actions">
+                <DropdownMenuTrigger asChild>
+                  <Button variant="secondary">Actions</Button>
+                </DropdownMenuTrigger>
+              </Tooltip>
+              <DropdownMenuContent>
+                <DropdownMenuItem>Rename playlist</DropdownMenuItem>
+                <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                <DropdownMenuItem>Export as M3U</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </TooltipProvider>
+      ),
+    },
+    {
+      name: "Long help text",
+      description: "Wraps at a reading width, never wider than the viewport minus a margin.",
+      render: () => (
+        <TooltipProvider>
+          <div className="flex justify-center">
+            <Tooltip content="Normalisation lowers loud tracks and raises quiet ones so every song plays at a similar perceived volume. It never changes your files; it only adjusts playback gain, and it is skipped for lossless exports.">
+              <Button variant="secondary">Normalise volume</Button>
+            </Tooltip>
+          </div>
+        </TooltipProvider>
+      ),
+    },
+    {
+      name: "Stress",
+      description: "Unbroken 220-character token, a long label and a w-80 container.",
+      render: () => (
+        <TooltipProvider>
+          <div className="mx-auto flex w-80 flex-col items-center gap-3">
+            <Tooltip content="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA">
+              <Button variant="secondary">Unbroken token</Button>
+            </Tooltip>
+            <Tooltip content="">
+              <Button variant="secondary">Empty content</Button>
             </Tooltip>
           </div>
         </TooltipProvider>
