@@ -130,6 +130,15 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Full width, tight",
+      description: "Five short options in an 18rem control: cells give up padding before any label is cut.",
+      render: () => (
+        <div className="mx-auto w-72 max-w-full">
+          <SegmentedControl fullWidth options={[{ value: "auto", label: "Auto" }, { value: "100", label: "100%" }, { value: "125", label: "125%" }, { value: "150", label: "150%" }, { value: "200", label: "200%" }]} value="100" aria-label="Text size" />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "Long labels scroll (scrollable) or truncate (segmentMaxWidth); empty list; icon-only stays square.",
       render: () => (
