@@ -67,6 +67,23 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Without close button",
+      description: "showClose={false}: Cancel is the only dismiss control; Escape and outside click still cancel.",
+      render: () => (
+        <div className="flex justify-center">
+          <ConfirmDialog
+            title="Delete this playlist?"
+            description="The tracks stay in your library."
+            confirmLabel="Delete"
+            destructive
+            showClose={false}
+            onConfirm={() => alert("Deleted")}
+            trigger={<Button variant="danger">Delete playlist</Button>}
+          />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "Long title, unbroken token, in a narrow container.",
       render: () => (
@@ -77,8 +94,11 @@ const entry: ShowcaseEntry = {
             confirmLabel="Delete everything"
             destructive
             onConfirm={() => alert("Deleted")}
+            showClose={false}
             trigger={<Button variant="danger" className="w-full">Delete workspace</Button>}
-          />
+          >
+            <div className="h-[1200px] rounded-ui border border-border-subtle p-panel-sm text-sm text-muted">Affected items, listed in full.</div>
+          </ConfirmDialog>
         </div>
       ),
     },

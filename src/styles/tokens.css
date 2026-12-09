@@ -135,6 +135,8 @@
   --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
   --spacing-safe-left: env(safe-area-inset-left, 0px);
   --spacing-safe-right: env(safe-area-inset-right, 0px);
+  /* Gap kept between a viewport-capped overlay (Dialog) and the window edge, per side. */
+  --spacing-viewport-margin: 2rem;
   /* Extra Toaster distance from the top/bottom edge, ADDED to --spacing-panel
      and the safe-area inset (do not include the inset). Apps set these from
      CSS, e.g. to clear a fixed bottom bar. */

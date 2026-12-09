@@ -37,7 +37,8 @@ const DropdownMenuContent = forwardRef<React.ComponentRef<typeof Content>, React
         sideOffset={4}
         className={cn(
           MENU_SURFACE,
-          "min-w-[8rem]",
+          // Capped at the space Radix measured between the trigger and the viewport edge, so a long menu scrolls.
+          "max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem]",
           className,
         )}
         {...props}
@@ -216,7 +217,8 @@ const DropdownSubmenuContent = forwardRef<React.ComponentRef<typeof SubContent>,
         alignOffset={-4}
         className={cn(
           MENU_SURFACE,
-          "min-w-[8rem]",
+          // Capped at the space Radix measured between the trigger and the viewport edge, so a long menu scrolls.
+          "max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem]",
           className,
         )}
         {...props}

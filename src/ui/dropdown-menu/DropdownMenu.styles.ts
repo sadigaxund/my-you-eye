@@ -6,7 +6,7 @@ import { cn } from "../../lib/cn";
  * Each menu keeps its own min-width and Radix wiring.
  */
 export const MENU_SURFACE =
-  "backdrop-blur-ui z-[var(--z-overlay)] overflow-hidden rounded-ui border border-border bg-bg p-1 shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out";
+  "backdrop-blur-ui z-[var(--z-overlay)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-ui border border-border bg-bg p-1 shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out";
 
 /** Item / CheckboxItem / RadioItem row. `gap-inline` separates the indicator, label and trailing slot. */
 export const menuItemClass = (destructive?: boolean) =>

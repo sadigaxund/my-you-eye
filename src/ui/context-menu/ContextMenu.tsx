@@ -30,7 +30,7 @@ const ContextMenuContent = forwardRef<React.ComponentRef<typeof Content>, React.
         ref={ref}
         className={cn(
           MENU_SURFACE,
-          "min-w-[10rem]",
+          "max-h-[var(--radix-context-menu-content-available-height)] min-w-[10rem]",
           className,
         )}
         {...props}

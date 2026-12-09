@@ -6,6 +6,7 @@ export {
   DialogHeader,
   DialogTitle,
   DialogDescription,
+  DialogBody,
   DialogFooter,
 } from "./Dialog";
-export type { DialogContentProps } from "./Dialog";
+export type { DialogBodyProps, DialogContentProps } from "./Dialog";
