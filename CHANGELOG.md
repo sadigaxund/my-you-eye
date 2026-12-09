@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.12.2] - 2026-12-09
+
 ### Added
 - **InputGroup** (new) — one bordered box joining a field with content-sized leading/trailing addons (text, a unit, a Button or a menu trigger) behind a divider, one focus ring, sizes sm/md, default/filled, invalid, disabled (#173).
 - **Dialog** — `DialogBody`, the scrolling middle between a fixed header and footer (optional `fade`); `DialogContent` `showClose` / `closeLabel` (same names as Drawer). ConfirmDialog passes `showClose` through and scrolls a tall body (#162, #170).
