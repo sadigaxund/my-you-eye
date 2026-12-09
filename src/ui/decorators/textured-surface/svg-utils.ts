@@ -170,11 +170,11 @@ function fAssets(freq: number, octaves: number, stretch: number, tile: number, s
     Comma-separated list of 3 URIs at different seeds for layered page overlay.
     Use `background-image: var(--texture-paper)` with 3-entry
     `background-size` and `background-position`. */
-export const PAGE_MEDIUM_FROSTED_LAYERS = [1, 7, 13]
+export const PAGE_MEDIUM_FROSTED_LAYERS = /* @__PURE__ */ (() => [1, 7, 13]
   .map(s => `url("${dataUri(frostedBlurSvg({ freq: 0.003, octaves: 2, stretch: 2.6, tile: 3334, opacity: 0, seed: s }))}")`)
-  .join(", ");
+  .join(", "))();
 
-const layerPaper: LayerMap = {
+const layerPaper: LayerMap = /* @__PURE__ */ (() => ({
   page: {
     subtle:  pAssets(0.16, 4, 1.8, 110, 72),
     medium:  pAssets(0.14, 3, 2.0, 130, 85),
@@ -190,7 +190,7 @@ const layerPaper: LayerMap = {
     medium:  pAssets(0.20, 4, 1.5, 80, 52),
     strong:  pAssets(0.18, 4, 1.6, 100, 65),
   },
-};
+}))();
 
 /** Pre-generated page-level paper-grain SVG data URI — single source of truth
     for the `html::before` page overlay (Comic theme). Themes that want a page
@@ -202,9 +202,9 @@ const layerPaper: LayerMap = {
     now sources directly from `surface.medium` (byte-identical output) instead
     of re-declaring the copied numbers — the drift is fixed, the render is not.
     Flagged here for the owner to decide whether to rename or restyle later. */
-export const PAGE_MEDIUM_URI = layerPaper.surface.medium.primary;
+export const PAGE_MEDIUM_URI = /* @__PURE__ */ (() => layerPaper.surface.medium.primary)();
 
-const layerMetallic: LayerMap = {
+const layerMetallic: LayerMap = /* @__PURE__ */ (() => ({
   page: {
     subtle:  mAssets(1.80, 0.0096, 2, 2.0, 168, 109),
     medium:  mAssets(1.68, 0.0060, 2, 2.2, 204, 133),
@@ -220,11 +220,11 @@ const layerMetallic: LayerMap = {
     medium:  mAssets(1.92, 0.0096, 2, 2.0, 132, 86),
     strong:  mAssets(1.80, 0.0060, 2, 2.2, 156, 102),
   },
-};
+}))();
 
-export const FROSTED_DITHER = dataUri(ditherSvg());
+export const FROSTED_DITHER = /* @__PURE__ */ dataUri(/* @__PURE__ */ ditherSvg());
 
-const layerFrosted: LayerMap = {
+const layerFrosted: LayerMap = /* @__PURE__ */ (() => ({
   page: {
     subtle:  fAssets(0.015, 2, 2.0, 667, 434),
     medium:  fAssets(0.010, 2, 2.2, 1000, 650),
@@ -240,7 +240,7 @@ const layerFrosted: LayerMap = {
     medium:  fAssets(0.030, 3, 1.8, 334, 217),
     strong:  fAssets(0.020, 3, 2.0, 500, 325),
   },
-};
+}))();
 
 export type TextureLayer = keyof typeof layerPaper;
 

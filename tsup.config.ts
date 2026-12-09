@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { defineConfig } from "tsup";
 import type { Plugin } from "esbuild";
 import ts from "typescript";
+import { mergeDistImports } from "./scripts/merge-imports.mjs";
 
 // Tree-shakeability (#77). Two things keep a consumer's bundler from dropping
 // unused components out of dist, and both are fixed here at build time so the
@@ -110,5 +111,7 @@ export default defineConfig({
     "@remotion/transitions/*",
   ],
   esbuildPlugins: [markPure],
+  // One import statement per external specifier per file (see scripts/merge-imports.mjs).
+  onSuccess: async () => mergeDistImports("dist"),
   clean: true,
 });

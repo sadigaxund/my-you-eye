@@ -138,7 +138,7 @@ export const ARROWHEADS: Record<ArrowheadShape, ArrowheadDef> = {
   },
 };
 
-export const ARROWHEAD_SHAPES = Object.keys(ARROWHEADS) as ArrowheadShape[];
+export const ARROWHEAD_SHAPES = /* @__PURE__ */ Object.keys(ARROWHEADS) as ArrowheadShape[];
 
 /** `true` keeps the historical default; a name selects a shape. */
 export type ArrowheadProp = boolean | ArrowheadShape;
