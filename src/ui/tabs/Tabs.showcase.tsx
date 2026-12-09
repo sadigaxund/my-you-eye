@@ -26,6 +26,21 @@ const entry: ShowcaseEntry = {
 ),
     },
     {
+      name: "Sliding underline",
+      description: "indicator=\"slide\": one underline glides between tabs; moves instantly under reduced motion.",
+      render: () => (
+        <div className="flex justify-center">
+          <Tabs defaultValue="tab1">
+            <TabsList variant="underline" indicator="slide">
+              <TabsTrigger value="tab1">Account</TabsTrigger>
+              <TabsTrigger value="tab2">Settings</TabsTrigger>
+              <TabsTrigger value="tab3">Billing information</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+      ),
+    },
+    {
       name: "Pills",
       render: () => (
 <div className="flex justify-center">
@@ -220,6 +235,12 @@ const entry: ShowcaseEntry = {
             <TabsList triggerMaxWidth="5.5rem">
               <TabsTrigger value="a" trailing={<Switch size="sm" aria-label="Enabled" />}>A very long realistic tab label for the stress demo</TabsTrigger>
               <TabsTrigger value="b">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Tabs defaultValue="a">
+            <TabsList scrollable indicator="slide">
+              <TabsTrigger value="a">A very long realistic tab label for the stress demo</TabsTrigger>
+              <TabsTrigger value="b">Short</TabsTrigger>
             </TabsList>
           </Tabs>
           <Tabs>

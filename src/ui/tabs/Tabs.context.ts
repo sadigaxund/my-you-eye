@@ -13,3 +13,6 @@ export const TabsFullWidthContext = createContext(false);
 
 // TabsList `triggerMaxWidth`: the default label cap for every trigger in the list.
 export const TabsMaxWidthContext = createContext<string | undefined>(undefined);
+
+// TabsList `indicator="slide"`: the list draws the active underline, so triggers must not.
+export const TabsSlideContext = createContext(false);

@@ -117,6 +117,32 @@ function GroupedNav() {
   );
 }
 
+function SlidingNav() {
+  const [page, setPage] = useState("appearance");
+  return (
+    <div className="flex justify-center">
+      <NavList aria-label="Sliding sections" orientation="horizontal" indicator="slide">
+        <NavListItem icon={AppearanceIcon} current={page === "appearance"} collapsed={page !== "appearance"} onSelect={() => setPage("appearance")}>Appearance</NavListItem>
+        <NavListItem icon={EditorIcon} current={page === "editor"} collapsed={page !== "editor"} onSelect={() => setPage("editor")}>Editor</NavListItem>
+        <NavListItem icon={RenderedIcon} current={page === "rendered"} collapsed={page !== "rendered"} onSelect={() => setPage("rendered")}>Rendered view</NavListItem>
+      </NavList>
+    </div>
+  );
+}
+
+function SlidingRail() {
+  const [page, setPage] = useState("overview");
+  return (
+    <div className="mx-auto w-48">
+      <NavList aria-label="Sliding rail" indicator="slide">
+        <NavListItem current={page === "overview"} onSelect={() => setPage("overview")}>Overview</NavListItem>
+        <NavListItem current={page === "members"} onSelect={() => setPage("members")}>Members</NavListItem>
+        <NavListItem current={page === "billing"} onSelect={() => setPage("billing")}>Billing</NavListItem>
+      </NavList>
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "NavList",
   group: "navigation",
@@ -132,6 +158,15 @@ const entry: ShowcaseEntry = {
       name: "Horizontal",
       description: "orientation=\"horizontal\" lays items out as a row with a bottom accent bar.",
       render: () => <div className="flex justify-center"><HorizontalNav /></div>,
+    },
+    {
+      name: "Sliding indicator",
+      description: "indicator=\"slide\": one bar glides to the current item; collapsed items animate their label open and shut.",
+      render: () => <SlidingNav />,
+    },
+    {
+      name: "Sliding indicator, vertical",
+      render: () => <SlidingRail />,
     },
     {
       name: "With groups",
@@ -186,7 +221,11 @@ const entry: ShowcaseEntry = {
             <NavListItem current>A very long realistic section name</NavListItem>
             <NavListItem>Files</NavListItem>
           </NavList>
-          <NavList aria-label="Empty" />
+          <NavList aria-label="Capped sliding row" orientation="horizontal" indicator="slide" itemMaxWidth="6rem">
+            <NavListItem current>A very long realistic section name</NavListItem>
+            <NavListItem>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</NavListItem>
+          </NavList>
+          <NavList aria-label="Empty" indicator="slide" />
         </div>
       ),
     },

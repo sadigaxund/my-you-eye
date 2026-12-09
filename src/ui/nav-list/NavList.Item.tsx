@@ -43,6 +43,12 @@ export interface NavListItemProps extends Omit<HTMLAttributes<HTMLElement>, "onS
   /** Cap this item's label width (any CSS length). Truncates with an ellipsis; the full text goes
    *  in `title` when the label is a plain string. Overrides the list's `itemMaxWidth`. Default: no cap. */
   labelMaxWidth?: string;
+  /** Opt-in label collapse: `true` hides the label (icon-only), `false` shows it; changing it animates
+   *  the item's width (a `grid-template-columns` 0fr/1fr transition on the label, no layout JS;
+   *  instant under `prefers-reduced-motion`). The label stays in the DOM, so the accessible name is
+   *  kept, and a plain-string label becomes the `title` while hidden. Leave undefined for a label that
+   *  is simply always shown (today's markup). */
+  collapsed?: boolean;
   children?: ReactNode;
 }
 
@@ -64,20 +70,32 @@ const NavListItem = forwardRef<HTMLElement, NavListItemProps>(
       onSelect,
       disabled,
       labelMaxWidth,
+      collapsed,
       children: rawChildren,
       onClick,
       ...props
     },
     ref,
   ) => {
-    const { orientation, itemMaxWidth } = useNavListContext();
+    const { orientation, itemMaxWidth, indicator } = useNavListContext();
     const maxWidth = labelMaxWidth ?? itemMaxWidth;
     // Capped label: truncate inside the caller's max width; full text in title.
-    const children = maxWidth ? (
+    const capped = maxWidth ? (
       <span className="min-w-0 truncate" style={{ maxWidth }} title={typeof rawChildren === "string" ? rawChildren : undefined}>{rawChildren}</span>
     ) : rawChildren;
+    // Collapsible label: the grid column animates 0fr <-> 1fr; the gap to the icon lives inside the
+    // clipped cell (ps-inline) so it collapses with the label instead of leaving a stub.
+    const children = collapsed === undefined ? capped : (
+      <span
+        data-collapsed={collapsed ? "" : undefined}
+        className="grid min-w-0 grid-cols-[1fr] transition-[grid-template-columns] duration-[var(--duration-normal)] ease-[var(--ease-standard)] data-[collapsed]:grid-cols-[0fr] motion-reduce:transition-none"
+      >
+        <span className="min-w-0 overflow-hidden whitespace-nowrap ps-inline">{capped}</span>
+      </span>
+    );
+    const collapsedTitle = collapsed && typeof rawChildren === "string" ? rawChildren : undefined;
 
-    const accentBar = current && (
+    const accentBar = current && indicator === "item" && (
       <span
         aria-hidden="true"
         className={cn(
@@ -95,7 +113,7 @@ const NavListItem = forwardRef<HTMLElement, NavListItemProps>(
       </span>
     );
 
-    const itemClassName = cn(navListItemVariants({ orientation }), maxWidth && "min-w-0", className);
+    const itemClassName = cn(navListItemVariants({ orientation }), maxWidth && "min-w-0", collapsed !== undefined && "gap-0", className);
 
     if (href !== undefined) {
       return (
@@ -111,6 +129,7 @@ const NavListItem = forwardRef<HTMLElement, NavListItemProps>(
             aria-disabled={disabled ? "true" : undefined}
             tabIndex={disabled ? -1 : current ? 0 : -1}
             className={itemClassName}
+            title={collapsedTitle}
             onClick={(event) => {
               if (disabled) {
                 event.preventDefault();
@@ -140,6 +159,7 @@ const NavListItem = forwardRef<HTMLElement, NavListItemProps>(
           aria-current={current ? currentType : undefined}
           tabIndex={current ? 0 : -1}
           className={itemClassName}
+          title={collapsedTitle}
           onClick={(event) => {
             onClick?.(event);
             onSelect?.();
