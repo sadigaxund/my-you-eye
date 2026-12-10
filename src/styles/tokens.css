@@ -315,6 +315,9 @@
      read as too heavy. */
   --shadow-subtle: var(--elevation-subtle);
   --shadow-card: var(--elevation-card);
+  /* Control tier: knobs, thumbs and keycaps (Switch, Slider, RangeSlider/SeekBar, Kbd). Tight and low-offset by
+     construction; themes with a big diffuse card shadow must not leak it onto a 16-20px control. */
+  --shadow-control: var(--elevation-control);
   --shadow-elevated: var(--elevation-elevated);
   /* Fixed, theme-invariant dimming tone for Spotlight's box-shadow cut-out
      (src/motion/spotlight). Deliberately NOT --color-fg: fg is themed and
@@ -529,6 +532,7 @@
    these plain variables, and themes override `--elevation-*` instead. */
 :root {
   --elevation-subtle: 0 1px 2px 0 oklch(0 0 0 / 0.05);
+  --elevation-control: 0 1px 2px 0 oklch(0 0 0 / 0.18), 0 0 0 0.5px oklch(0 0 0 / 0.06);
   --elevation-card: 0 1px 2px 0 oklch(0 0 0 / 0.06), 0 2px 6px -2px oklch(0 0 0 / 0.05);
   --elevation-elevated: 0 4px 10px -2px oklch(0 0 0 / 0.08), 0 12px 28px -6px oklch(0 0 0 / 0.10);
 }

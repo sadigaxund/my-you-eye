@@ -25,7 +25,7 @@ const switchVariants = cva(
 );
 
 const thumbVariants = cva(
-  "pointer-events-none block rounded-full bg-bg shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-full",
+  "pointer-events-none block rounded-full bg-bg shadow-control ring-0 transition-transform data-[state=checked]:translate-x-full",
   {
     variants: {
       size: {

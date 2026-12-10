@@ -13,7 +13,7 @@ export interface WidestValueProps extends HTMLAttributes<HTMLSpanElement> {
  * (`fitOptions`): the visible value and an `aria-hidden`, `invisible` copy of every label share ONE grid
  * cell, so the cell sizes to the widest while the reader still gets only the current value. The slot is
  * `min-w-0` and the copies truncate, so in a container narrower than the widest label the slot still
- * shrinks and the visible value truncates (§3a.1). The copies are `text-trim-cap` like the visible value
+ * shrinks and the visible value truncates (§3a.1). The copies are `text-trim-line` like the visible value
  * (#158), so they never make the cell taller than the cap-centred label. `className` and rest props go on the visible span.
  */
 export function WidestValue({ labels, className, children, ...rest }: WidestValueProps) {
@@ -26,7 +26,7 @@ export function WidestValue({ labels, className, children, ...rest }: WidestValu
         <span
           key={`${i}:${label}`}
           aria-hidden="true"
-          className="pointer-events-none invisible col-start-1 row-start-1 min-w-0 truncate text-start text-trim-cap select-none"
+          className="pointer-events-none invisible col-start-1 row-start-1 min-w-0 truncate text-start text-trim-line select-none"
         >
           {label}
         </span>

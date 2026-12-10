@@ -222,7 +222,7 @@ const Comparison = forwardRef<HTMLDivElement, ComparisonProps>(
             onKeyDown={onKeyDown}
           >
             <span className="absolute inset-y-0 w-0.5 bg-surface shadow-elevated" aria-hidden />
-            <span className="relative flex size-thumb items-center justify-center rounded-full border border-border bg-surface text-fg shadow-card">
+            <span className="relative flex size-thumb items-center justify-center rounded-full border border-border bg-surface text-fg shadow-control">
               <GripIcon />
             </span>
           </div>
