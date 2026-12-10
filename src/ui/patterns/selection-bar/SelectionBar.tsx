@@ -5,8 +5,11 @@ import { cn } from "../../../lib/cn";
 import { Button } from "../../button";
 import { Tooltip, TooltipProvider } from "../../tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../../dropdown-menu";
+import { BarAction, FoldedAction, type SelectionBarAction } from "./SelectionBar.Action";
 import { useOverflowCount } from "./SelectionBar.useOverflow";
 import { useToolbarKeys } from "./SelectionBar.useToolbarKeys";
+
+export type { SelectionBarAction };
 
 const selectionBarVariants = cva("relative flex w-full min-w-0 items-center gap-inline", {
   variants: {
@@ -16,17 +19,6 @@ const selectionBarVariants = cva("relative flex w-full min-w-0 items-center gap-
   },
   defaultVariants: { variant: "bar", size: "md" },
 });
-
-export interface SelectionBarAction {
-  /** Stable key; defaults to the label. */
-  key?: string;
-  /** Icon shown on the button (and in the overflow menu). */
-  icon: ReactNode;
-  /** Tooltip, accessible name and overflow-menu text. */
-  label: string;
-  onSelect: () => void;
-  disabled?: boolean;
-}
 
 export interface SelectionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">, VariantProps<typeof selectionBarVariants> {
   /** How many items are picked. 0 is a real state: "Nothing selected", actions disabled. */
@@ -52,6 +44,18 @@ export interface SelectionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 
    * with other Esc meanings should opt in deliberately.
    */
   escToClear?: boolean;
+  /**
+   * Shows "Select all" as a visible icon action (this icon, tooltip `selectAllLabel`) while
+   * `count < total`, instead of folding it into the overflow menu. It stays enabled at 0 picked and
+   * is the first action, so it folds like any other when the bar is narrow. Needs `onSelectAll`.
+   */
+  selectAllIcon?: ReactNode;
+  /** Weight of the count text. Default `medium`. */
+  countWeight?: "medium" | "semibold";
+  /** Replaces the close (x) icon. Sized like a Button's own icon children, so a lucide icon matches. */
+  closeIcon?: ReactNode;
+  /** Replaces the overflow (...) icon. Same sizing as `closeIcon`. */
+  moreIcon?: ReactNode;
 }
 
 const defaultLabel = (n: number): string => (n === 0 ? "Nothing selected" : `${n.toLocaleString()} selected`);
@@ -64,7 +68,7 @@ const MoreIcon = (
 
 const SelectionBar = forwardRef<HTMLDivElement, SelectionBarProps>(
   (
-    { count, total, onClear, actions = [], menu, onSelectAll, label = defaultLabel, clearLabel = "Clear selection", selectAllLabel = "Select all", moreLabel = "More actions", escToClear = false, variant, size = "md", className, onKeyDown, ...props },
+    { count, total, onClear, actions = [], menu, onSelectAll, label = defaultLabel, clearLabel = "Clear selection", selectAllLabel = "Select all", moreLabel = "More actions", escToClear = false, selectAllIcon, countWeight = "medium", closeIcon, moreIcon, variant, size = "md", className, onKeyDown, ...props },
     ref,
   ) => {
     const rootRef = useRef<HTMLDivElement | null>(null);
@@ -87,10 +91,15 @@ const SelectionBar = forwardRef<HTMLDivElement, SelectionBarProps>(
     }, [escToClear, onClear]);
 
     const showSelectAll = !!onSelectAll && (total == null || count < total);
-    const hasExtra = showSelectAll || menu != null;
-    const fit = useOverflowCount(regionRef, actions.length, hasExtra);
-    const shown = actions.slice(0, fit);
-    const folded = actions.slice(fit);
+    const selectAllVisible = showSelectAll && selectAllIcon != null;
+    const inMenu = showSelectAll && !selectAllVisible;
+    const hasExtra = inMenu || menu != null;
+    const all: SelectionBarAction[] = selectAllVisible
+      ? [{ key: "select-all", icon: selectAllIcon, label: selectAllLabel, onSelect: onSelectAll, enabledWhenEmpty: true }, ...actions]
+      : actions;
+    const fit = useOverflowCount(regionRef, all.length, hasExtra);
+    const shown = all.slice(0, fit);
+    const folded = all.slice(fit);
     const keys = useToolbarKeys(rootRef);
     const empty = count === 0;
     const btnSize = size === "sm" ? "icon-sm" : "icon";
@@ -115,34 +124,25 @@ const SelectionBar = forwardRef<HTMLDivElement, SelectionBarProps>(
           {/* Text strategy: truncate (+ title with the full string); the group is capped so the actions keep room. */}
           <div className="flex min-w-0 max-w-[60%] shrink-0 items-center gap-inline">
             <Tooltip content={clearLabel}>
-              <Button type="button" variant="ghost" size={btnSize} aria-label={clearLabel} data-selection-bar-item="" className="shrink-0" onClick={onClear}>{CloseIcon}</Button>
+              <Button type="button" variant="ghost" size={btnSize} aria-label={clearLabel} data-selection-bar-item="" className="shrink-0" onClick={onClear}>{closeIcon ?? CloseIcon}</Button>
             </Tooltip>
-            <span aria-hidden="true" title={text} className="min-w-0 truncate text-sm font-medium tabular-nums text-fg">{text}</span>
+            <span aria-hidden="true" title={text} className={cn("min-w-0 truncate text-sm tabular-nums text-fg", countWeight === "semibold" ? "font-semibold" : "font-medium")}>{text}</span>
           </div>
           <span role="status" aria-live="polite" className="sr-only">{announce}</span>
           <div ref={regionRef} className="flex min-w-0 flex-1 items-center justify-end gap-1 overflow-hidden">
-            {shown.map((a) => (
-              <Tooltip key={a.key ?? a.label} content={a.label}>
-                <Button type="button" variant="ghost" size={btnSize} aria-label={a.label} data-selection-bar-action="" data-selection-bar-item="" className="shrink-0" disabled={a.disabled || empty} onClick={a.onSelect}>{a.icon}</Button>
-              </Tooltip>
-            ))}
+            {shown.map((a) => <BarAction key={a.key ?? a.label} action={a} btnSize={btnSize} empty={empty} />)}
             {(folded.length > 0 || hasExtra) && (
               <DropdownMenu>
                 <Tooltip content={moreLabel}>
                   <DropdownMenuTrigger asChild>
-                    <Button type="button" variant="ghost" size={btnSize} aria-label={moreLabel} data-selection-bar-item="" className="shrink-0">{MoreIcon}</Button>
+                    <Button type="button" variant="ghost" size={btnSize} aria-label={moreLabel} data-selection-bar-item="" className="shrink-0">{moreIcon ?? MoreIcon}</Button>
                   </DropdownMenuTrigger>
                 </Tooltip>
                 <DropdownMenuContent align="end">
-                  {folded.map((a) => (
-                    <DropdownMenuItem key={a.key ?? a.label} disabled={a.disabled || empty} onSelect={a.onSelect}>
-                      <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden="true">{a.icon}</span>
-                      <span className="min-w-0 flex-1 truncate" title={a.label}>{a.label}</span>
-                    </DropdownMenuItem>
-                  ))}
-                  {folded.length > 0 && (showSelectAll || menu != null) && <DropdownMenuSeparator />}
-                  {showSelectAll && <DropdownMenuItem onSelect={onSelectAll}>{selectAllLabel}</DropdownMenuItem>}
-                  {showSelectAll && menu != null && <DropdownMenuSeparator />}
+                  {folded.map((a) => <FoldedAction key={a.key ?? a.label} action={a} empty={empty} />)}
+                  {folded.length > 0 && (inMenu || menu != null) && <DropdownMenuSeparator />}
+                  {inMenu && <DropdownMenuItem onSelect={onSelectAll}>{selectAllLabel}</DropdownMenuItem>}
+                  {inMenu && menu != null && <DropdownMenuSeparator />}
                   {menu}
                 </DropdownMenuContent>
               </DropdownMenu>
