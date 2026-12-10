@@ -44,6 +44,15 @@ const entry: ShowcaseEntry = {
       render: () => <BasicDemo />,
     },
     {
+      name: "Boxed search",
+      description: "searchVariant=\"boxed\" insets a bordered input in the popup's search row.",
+      render: () => (
+        <div className="mx-auto w-full max-w-xs">
+          <MultiSelect options={fruits} defaultValue={["apple", "fig"]} searchVariant="boxed" placeholder="Pick fruits..." />
+        </div>
+      ),
+    },
+    {
       name: "Uncontrolled",
       description:
         "With no `value` or `onChange`, `defaultValue` seeds the selection and the component keeps it internally. Open it and use ArrowUp/ArrowDown, Home/End, Enter to toggle and Escape to close.",

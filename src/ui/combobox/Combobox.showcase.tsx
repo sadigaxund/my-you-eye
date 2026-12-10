@@ -112,6 +112,39 @@ function PresetsDemo() {
   );
 }
 
+function PickerLookDemo() {
+  const [field, setField] = useState("added");
+  const label = [...builtIn, ...customTags].find((o) => o.value === field)?.label;
+  return (
+    <div className="mx-auto w-72">
+      <Combobox
+        groups={fieldGroups}
+        value={field}
+        onChange={setField}
+        searchVariant="boxed"
+        selectedStyle="plain"
+        matchTriggerWidth
+        searchPlaceholder="Find a field…"
+        trigger={<FieldTrigger value={label} placeholder="Choose a field" aria-label="Field" />}
+      />
+    </div>
+  );
+}
+
+function TallListDemo() {
+  return (
+    <div className="mx-auto w-72">
+      <Combobox
+        groups={[{ label: "Tags", options: customTags.slice(0, 14) }]}
+        defaultValue="tag-bpm"
+        listHeight="available"
+        searchVariant="boxed"
+        placeholder="Pick a tag…"
+      />
+    </div>
+  );
+}
+
 const longLabel = "Remastered deluxe anniversary edition with bonus live recordings and previously unreleased studio outtakes";
 const unbroken = "x".repeat(220);
 
@@ -184,6 +217,16 @@ const entry: ShowcaseEntry = {
       name: "Groups with actions",
       description: "A per-option action beside the row: deleting does not pick the preset or close the list. FieldTrigger opens it.",
       render: () => <PresetsDemo />,
+    },
+    {
+      name: "Boxed search, plain selection, trigger width",
+      description: "searchVariant=\"boxed\", selectedStyle=\"plain\" (accent check, no fill until you point) and matchTriggerWidth on a custom trigger.",
+      render: () => <PickerLookDemo />,
+    },
+    {
+      name: "List height available",
+      description: "listHeight=\"available\" grows the list to the room the viewport leaves instead of stopping at 22rem.",
+      render: () => <TallListDemo />,
     },
     {
       name: "In a Dialog",

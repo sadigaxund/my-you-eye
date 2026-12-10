@@ -1,58 +1,30 @@
 import { forwardRef, useState, useMemo, useRef, useEffect, useId } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent } from "react";
 import { WidestValue } from "../select/Select.Widest";
 import { Popover, PopoverTrigger, PopoverContent } from "../popover";
-import { Input } from "../input";
 import { cn } from "../../lib/cn";
 import { ComboboxList } from "./Combobox.List";
+import { ComboboxSearch } from "./Combobox.Search";
+import type { ComboboxProps } from "./Combobox.props";
 import { buildSections, optionKey, toggleKey } from "./Combobox.model";
-import type { ComboboxGroup, ComboboxOption, ComboboxOptionAction, NavItem } from "./Combobox.model";
+import type { ComboboxGroup, ComboboxOptionAction, NavItem } from "./Combobox.model";
 
 export type { ComboboxGroup, ComboboxOption, ComboboxOptionAction } from "./Combobox.model";
-
-export interface ComboboxProps {
-  /** Flat option list. Ignored when `groups` is given. */
-  options?: ComboboxOption[];
-  /** Grouped options: optional labels, and groups that collapse to one row
-   * until opened (or until a search matches inside them). */
-  groups?: ComboboxGroup[];
-  /** Controlled selection. Pass `onChange` with it. Omit for uncontrolled use. */
-  value?: string;
-  /** Initial selection for uncontrolled use. Ignored when `value` is provided. */
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  /** Shown on the built-in trigger when nothing is selected. */
-  placeholder?: string;
-  /** Placeholder of the search field inside the popup. Defaults to `placeholder`. */
-  searchPlaceholder?: string;
-  /** Zero state when nothing matches. */
-  emptyText?: string;
-  className?: string;
-  disabled?: boolean;
-  /** Custom trigger (e.g. a Button), rendered through Popover's `asChild`: it
-   * must be a single element that forwards its ref and props. When set the
-   * built-in field is not rendered and the popup is `w-64` unless overridden
-   * via `popupClassName`. Focus returns to it when the popup closes. */
-  trigger?: ReactNode;
-  /** Built-in trigger only: keep the width of the widest option label (and the placeholder), so
-   *  neighbours do not move when the selection changes. Uses the combobox's own option labels
-   *  (same recipe as `SelectTrigger`'s `fitOptions`). Give the trigger an intrinsic width
-   *  (`className="w-auto"`). Default false. */
-  fitOptions?: boolean;
-  /** Extra classes for the popup (e.g. a width). */
-  popupClassName?: string;
-}
+export type { ComboboxProps } from "./Combobox.props";
 
 export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Combobox(
   {
     options, groups, value, defaultValue, onChange, placeholder = "Search...", searchPlaceholder,
     emptyText = "No results found", className, disabled, trigger, popupClassName, fitOptions,
+    searchVariant, selectedStyle = "check", matchTriggerWidth, listHeight = "picker",
   },
   ref,
 ) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeKey, setActiveKey] = useState<string | undefined>();
+  // "plain" selected style: the active fill only shows once the user has pointed or arrowed.
+  const [touched, setTouched] = useState(false);
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   // Key of the option whose action button is the active descendant (null = the option itself).
   const [actionKey, setActionKey] = useState<string | undefined>();
@@ -77,7 +49,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   const activeAction = actionOf(activeNav);
   const onAction = activeAction && actionKey === activeNav?.key;
   // Any other way of moving the highlight leaves the action.
-  const activate = (key: string | undefined) => { setActiveKey(key); setActionKey(undefined); };
+  const activate = (key: string | undefined) => { setTouched(true); setActiveKey(key); setActionKey(undefined); };
   const selectedLabel = allGroups.flatMap((g) => g.options).find((o) => o.value === selected)?.label ?? "";
 
   useEffect(() => {
@@ -88,6 +60,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   const changeOpen = (next: boolean) => {
     setOpen(next);
     setActionKey(undefined);
+    setTouched(false);
     if (next) {
       const gi = allGroups.findIndex((g) => g.options.some((o) => o.value === selected));
       setActiveKey(gi >= 0 ? optionKey(gi, selected) : undefined);
@@ -201,36 +174,34 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
         side="bottom"
         align="start"
         className={cn(
-          trigger ? "w-64" : "w-[var(--radix-popover-trigger-width)]",
+          trigger && !matchTriggerWidth ? "w-64" : "w-[var(--radix-popover-trigger-width)]",
           "p-0 overflow-hidden",
+          listHeight === "available" && "flex max-h-[var(--radix-popover-content-available-height)] flex-col",
           popupClassName,
         )}
         onOpenAutoFocus={(e) => { e.preventDefault(); inputRef.current?.focus(); }}
       >
-        {/* No side inset, like the list below (and Select's viewport): the search icon lines up with the item text. */}
-        <div className="border-b border-border-subtle">
-          <Input
-            ref={inputRef}
-            value={query}
-            onChange={(e) => { setQuery(e.target.value); activate(undefined); }}
-            onKeyDown={onKeyDown}
-            placeholder={searchPlaceholder ?? placeholder}
-            variant="bare"
-            leading={<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className="size-4 text-muted"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>}
-            role="combobox"
-            data-owns-layer=""
-            aria-expanded
-            aria-autocomplete="list"
-            aria-controls={listId}
-            aria-activedescendant={onAction ? `${activeNav!.id}-action` : activeNav?.id}
-          />
-        </div>
-        <div ref={listRef} className="max-h-picker-list overflow-auto rounded-b-[inherit]">
+        <ComboboxSearch
+          ref={inputRef}
+          searchVariant={searchVariant}
+          value={query}
+          onChange={(e) => { setQuery(e.target.value); activate(undefined); }}
+          onKeyDown={onKeyDown}
+          placeholder={searchPlaceholder ?? placeholder}
+          role="combobox"
+          data-owns-layer=""
+          aria-expanded
+          aria-autocomplete="list"
+          aria-controls={listId}
+          aria-activedescendant={onAction ? `${activeNav!.id}-action` : activeNav?.id}
+        />
+        <div ref={listRef} className={cn("overflow-auto rounded-b-[inherit]", listHeight === "available" ? "min-h-0 flex-1" : "max-h-picker-list")}>
           <ComboboxList
             id={listId}
             sections={sections}
             selected={selected}
-            activeKey={activeNav?.key}
+            activeKey={selectedStyle === "plain" && !touched ? undefined : activeNav?.key}
+            accentMark={selectedStyle === "plain"}
             actionKey={onAction ? activeNav?.key : undefined}
             emptyText={emptyText}
             onActivate={activate}
