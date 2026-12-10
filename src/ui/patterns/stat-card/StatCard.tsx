@@ -30,6 +30,18 @@ export interface StatCardDelta {
    * no sign to read — `direction` already says everything this would).
    */
   positiveIsGood?: boolean;
+  /**
+   * `wrap` (default) = today's wrapping chip row. `truncate` keeps the delta on ONE line: the
+   * chip text and the `label` each truncate with an ellipsis (full text in `title`), so a long
+   * delta never widens a grid column on a phone.
+   */
+  wrap?: "wrap" | "truncate";
+  /**
+   * `signed` (default) = down reads danger, up reads success. `muted` = a decrease and a flat
+   * delta read neutral (a dashboard where "down" is not an alarm); an increase keeps its colour.
+   * Applies to both the numeric and the string+direction shapes.
+   */
+  tone?: "signed" | "muted";
 }
 
 export interface StatCardSparklineProps {
@@ -75,6 +87,23 @@ export interface StatCardProps extends HTMLAttributes<HTMLDivElement> {
    * Logical (RTL-aware) — start/end follow the writing direction.
    */
   align?: "start" | "center" | "end";
+  /**
+   * `default` (24 px, the icon's own size) or `sm` (an `svg` child is sized to 16 px, the way
+   * Button sizes its icons). A non-svg child (emoji span) is left alone.
+   */
+  iconSize?: "default" | "sm";
+  /** `default` = the font's own digits. `tabular` = tabular-nums on the value, so figures line up down a column of tiles. */
+  numerals?: "default" | "tabular";
+  /**
+   * `wrap` (default) = `detail` wraps. `truncate` = one line with an ellipsis (full text in
+   * `title` when `detail` is a plain string); `<b>` inside then reads foreground + semibold.
+   */
+  detailWrap?: "wrap" | "truncate";
+  /**
+   * What to show when both `delta` and `detail` are given. `both` (default) = both lines.
+   * `delta` / `detail` = only that one. No effect when only one is given.
+   */
+  prefer?: "both" | "delta" | "detail";
 }
 
 const ALIGN = {
@@ -112,26 +141,50 @@ function resolveDelta(delta: StatCardDelta): ResolvedDelta {
   };
 }
 
+function resolveTone(r: ResolvedDelta, tone: StatCardDelta["tone"]): ResolvedDelta["variant"] {
+  return tone === "muted" && r.variant === "danger" ? "neutral" : r.variant;
+}
+
 const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
-  ({ label, value, delta, detail, footer, icon, size = "md", sparkline, align = "start", className, ...props }, ref) => {
+  (
+    { label, value, delta, detail, footer, icon, size = "md", sparkline, align = "start", iconSize = "default", numerals = "default", detailWrap = "wrap", prefer = "both", className, ...props },
+    ref,
+  ) => {
     const resolved = delta ? resolveDelta(delta) : null;
+    const hasDetail = detail != null && detail !== false && detail !== "";
+    // min-w-0 on the root: a grid track is minmax(auto, 1fr), so without it a long value widens the column.
+    const showDelta = !!resolved && !(prefer === "detail" && hasDetail);
+    const showDetail = hasDetail && !(prefer === "delta" && !!resolved);
+    const trunc = delta?.wrap === "truncate";
+    const deltaText = resolved ? `${resolved.glyph} ${resolved.text}` : "";
     return (
-      <Card ref={ref} className={cn(footer != null && "flex flex-col", className)} {...props}>
+      <Card ref={ref} className={cn("min-w-0", footer != null && "flex flex-col", className)} {...props}>
         <CardContent size={size} className={cn(PT_BY_SIZE[size], footer != null && "flex flex-1 flex-col")}>
           <div className={cn("flex", ALIGN[align].row)}>
             <div className={cn("flex min-w-0 flex-col gap-tight", ALIGN[align].col)}>
               <p className="text-sm text-muted wrap-anywhere">{label}</p>
-              <p className="text-2xl font-bold wrap-anywhere">{value}</p>
-              {resolved && (
-                <p className={cn("flex items-center gap-tight text-sm", ALIGN[align].inline)}>
-                  <Badge variant={resolved.variant} tone="soft">
-                    {resolved.glyph} {resolved.text}
+              <p className={cn("text-2xl font-bold wrap-anywhere", numerals === "tabular" && "tabular-nums")}>{value}</p>
+              {showDelta && resolved && (
+                <p className={cn("flex items-center gap-tight text-sm", trunc && "min-w-0 max-w-full", ALIGN[align].inline)}>
+                  <Badge variant={resolveTone(resolved, delta?.tone)} tone="soft" className={cn(trunc && "shrink-0 max-w-3/4")}>
+                    {/* trunc: ONE line; the chip text truncates (title = full text). Otherwise today's wrapping. */}
+                    {trunc ? <span className="block min-w-0 truncate" title={deltaText}>{deltaText}</span> : <>{resolved.glyph} {resolved.text}</>}
                   </Badge>
-                  {delta?.label && <span className="text-muted">{delta.label}</span>}
+                  {delta?.label && (
+                    <span className={cn("text-muted", trunc && "min-w-0 truncate")} title={trunc ? delta.label : undefined}>{delta.label}</span>
+                  )}
                 </p>
               )}
-              {detail != null && detail !== false && detail !== "" && (
-                <p className="min-w-0 text-sm text-muted wrap-anywhere text-wrap-prose [&_b]:text-fg">{detail}</p>
+              {showDetail && (
+                <p
+                  className={cn(
+                    "min-w-0 text-sm text-muted [&_b]:text-fg",
+                    detailWrap === "truncate" ? "max-w-full truncate [&_b]:font-semibold" : "wrap-anywhere text-wrap-prose",
+                  )}
+                  title={detailWrap === "truncate" && typeof detail === "string" ? detail : undefined}
+                >
+                  {detail}
+                </p>
               )}
               {sparkline && (
                 <Sparkline
@@ -143,7 +196,7 @@ const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
                 />
               )}
             </div>
-            {icon && <div className="text-muted">{icon}</div>}
+            {icon && <div className={cn("text-muted", iconSize === "sm" && "[&_svg]:size-4")}>{icon}</div>}
           </div>
           {footer != null && <div className="mt-auto min-w-0 pt-stack">{footer}</div>}
         </CardContent>

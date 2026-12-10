@@ -1,6 +1,14 @@
 import type { ShowcaseEntry } from "../../../showcase/types";
 import { Progress } from "../../progress";
+import { StatGrid } from "../stat-grid";
 import { StatCard } from ".";
+
+const ClockIcon = (
+  <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+);
 
 const LONG = "x".repeat(220);
 
@@ -63,12 +71,82 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Icon size sm",
+      description: 'iconSize="sm" sizes an svg icon to 16 px; the default keeps the icon at its own 24 px.',
+      render: () => (
+        <div className="flex w-full max-w-xs mx-auto flex-col gap-4">
+          <StatCard label="Listening time" value="14 h" icon={ClockIcon} iconSize="sm" />
+          <StatCard label="Listening time" value="14 h" icon={ClockIcon} />
+        </div>
+      ),
+    },
+    {
+      name: "Detail truncate",
+      description: 'detailWrap="truncate" keeps the detail on one line with an ellipsis; <b> reads foreground and semibold.',
+      render: () => (
+        <div className="flex w-full max-w-xs mx-auto flex-col gap-4">
+          <StatCard label="Library" value="136" detailWrap="truncate" detail={<>Added <b>12 albums</b> and 48 singles since the last full library scan</>} />
+          <StatCard label="Library" value="136" detail={<>Added <b>12 albums</b> and 48 singles since the last full library scan</>} />
+        </div>
+      ),
+    },
+    {
+      name: "Delta truncate and muted",
+      description: 'delta.wrap="truncate" holds the delta to one line; delta.tone="muted" makes a decrease or flat delta neutral.',
+      render: () => (
+        <div className="flex w-full max-w-[12rem] mx-auto flex-col gap-4">
+          <StatCard label="Listening" value="14 h" delta={{ value: "3 h 47 m", direction: "down", label: "vs last month", wrap: "truncate", tone: "muted" }} />
+          <StatCard label="Sessions" value="42" delta={{ value: 0, label: "vs last month", wrap: "truncate", tone: "muted" }} />
+          <StatCard label="Plays" value="1,204" delta={{ value: 12.4, label: "vs last month", wrap: "truncate", tone: "muted" }} />
+        </div>
+      ),
+    },
+    {
+      name: "Prefer",
+      description: 'prefer="delta" or "detail" shows only that line when both are given; "both" (default) shows both.',
+      render: () => (
+        <div className="flex w-full max-w-xs mx-auto flex-col gap-4">
+          <StatCard label="Library" value="136" prefer="delta" delta={{ value: 4.2, label: "this week" }} detail="of 412 in the library" />
+          <StatCard label="Library" value="136" prefer="detail" delta={{ value: 4.2, label: "this week" }} detail="of 412 in the library" />
+        </div>
+      ),
+    },
+    {
+      name: "Phone grid",
+      description: "Four tiles in a 390 px container using the grid-safe options; nothing widens a column.",
+      render: () => (
+        <div className="w-[390px] max-w-full mx-auto">
+          <StatGrid
+            responsive="container"
+            columns={2}
+            size="sm"
+            iconSize="sm"
+            numerals="tabular"
+            detailWrap="truncate"
+            prefer="detail"
+            items={[
+              { label: "Listening", value: "14 h 22 m", icon: ClockIcon, delta: { value: "3 h 47 m", direction: "down", label: "vs last month", wrap: "truncate", tone: "muted" }, detail: <>Best day <b>3 h 10 m</b></> },
+              { label: "Tracks", value: "1,204,882", icon: ClockIcon, delta: { value: 12.4, label: "vs last month", wrap: "truncate", tone: "muted" }, detail: <>of <b>4,120</b> in the library</> },
+              { label: "Streak", value: "14 days", icon: ClockIcon, delta: { value: 0, label: "vs last week", wrap: "truncate", tone: "muted" } },
+              { label: "On disk", value: "38.6 GB", icon: ClockIcon, delta: { value: -2.1, label: "vs last month", wrap: "truncate", tone: "muted" } },
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       render: () => (
         <div className="flex w-80 flex-col gap-4 mx-auto">
           <StatCard label={LONG} value="14 days" detail={LONG} footer={<Progress size="xs" value={40} label="Share" />} />
           <StatCard align="center" label="Streak" value="14 days" detail={<>Best: <b>{LONG}</b></>} />
           <StatCard label="Empty detail" value="0" detail="" />
+          <StatCard label={LONG} value={LONG} icon={ClockIcon} iconSize="sm" numerals="tabular" detailWrap="truncate" detail={LONG} delta={{ value: LONG, direction: "down", label: LONG, wrap: "truncate", tone: "muted" }} />
+          <StatCard label="Prefer" value="0" prefer="detail" delta={{ value: LONG, direction: "up" }} detail={<>Best: <b>{LONG}</b></>} detailWrap="truncate" />
+          <div className="grid grid-cols-2 gap-4">
+            <StatCard label="Plays" value={LONG} numerals="tabular" />
+            <StatCard label="Streak" value="14 days" />
+          </div>
         </div>
       ),
     },

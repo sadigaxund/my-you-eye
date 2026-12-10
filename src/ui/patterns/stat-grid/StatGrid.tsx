@@ -2,7 +2,7 @@ import { forwardRef } from "react";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../../lib/cn";
 import { StatCard } from "../stat-card";
-import type { StatCardDelta, StatCardSparklineProps } from "../stat-card";
+import type { StatCardDelta, StatCardProps, StatCardSparklineProps } from "../stat-card";
 
 export interface StatGridItem {
   label: string;
@@ -50,6 +50,11 @@ export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {
   responsive?: "viewport" | "container";
   /** Inline alignment of every tile's content (default, compact and StatCard). `start` (default), `center` or `end`; logical, so RTL-aware. */
   align?: "start" | "center" | "end";
+  /** Forwarded to every StatCard (default density only). See StatCard: `iconSize`, `numerals`, `detailWrap`, `prefer`. */
+  iconSize?: StatCardProps["iconSize"];
+  numerals?: StatCardProps["numerals"];
+  detailWrap?: StatCardProps["detailWrap"];
+  prefer?: StatCardProps["prefer"];
 }
 
 const COMPACT_ALIGN = { start: "items-start text-start", center: "items-center text-center", end: "items-end text-end" } as const;
@@ -79,7 +84,7 @@ const STAT_GRID_CONTAINER_COLUMNS_CLASS: Record<NonNullable<StatGridProps["colum
 };
 
 const StatGrid = forwardRef<HTMLDivElement, StatGridProps>(
-  ({ className, items, columns = 4, size = "md", density = "default", responsive = "viewport", align = "start", ...props }, ref) => {
+  ({ className, items, columns = 4, size = "md", density = "default", responsive = "viewport", align = "start", iconSize, numerals, detailWrap, prefer, ...props }, ref) => {
     const compact = density === "compact";
     const columnsClass = (responsive === "container" ? STAT_GRID_CONTAINER_COLUMNS_CLASS : STAT_GRID_COLUMNS_CLASS)[columns];
     const grid = (
@@ -113,6 +118,10 @@ const StatGrid = forwardRef<HTMLDivElement, StatGridProps>(
               sparkline={item.sparkline}
               size={size}
               align={align}
+              iconSize={iconSize}
+              numerals={numerals}
+              detailWrap={detailWrap}
+              prefer={prefer}
               style={item.style}
             />
           ),
