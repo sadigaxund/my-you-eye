@@ -4,6 +4,29 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- StatCard/StatGrid grid-fit options: `iconSize="sm"` (16px icon), `numerals="tabular"`, `detailWrap="truncate"` (one-line detail with `title`; `<b>` foreground semibold), `prefer="delta"|"detail"` (show one of the two lines); `StatCardDelta.wrap="truncate"` (one-line delta) and `StatCardDelta.tone="muted"` (down/flat neutral instead of danger).
+- MediaRow/MediaCard selection options `selectedBorder` (keep the primary border on picked items), `tickSize="lg"` (24px tick, 2px border) and `tickShape="round"`; Checkbox `shape="round"`.
+- SelectionBar: action `menu` (opens a DropdownMenu; a submenu when folded into overflow), `enabledWhenEmpty`, `selectAllIcon` (Select all as a visible icon action), `countWeight="semibold"`, `closeIcon` / `moreIcon` overrides.
+- ChoiceCard: standalone toggle mode (`selected` + `onSelectedChange`, `aria-pressed`, click again to un-select), `media` slot with `mediaAspect`, and `radius`, `padding`, `hover="surface"`, `titleWeight="semibold"` options.
+- Combobox: `searchVariant="boxed"`, `selectedStyle="plain"` (accent check, no fill), `matchTriggerWidth` for custom triggers, `listHeight="available"`. MultiSelect: `searchVariant="boxed"` (shared `MENU_SEARCH_ROW` / `MENU_MARK_ACCENT` in DropdownMenu.styles).
+- Badge `removeIcon` and `removeHover` (`tint` | `danger` | `soft`); Slider `bubblePadding="compact"`, `bubbleOffset` and `resetPlacement="end"`; ButtonGroup `size="36"` and `variant="tint"`; Button `variant="dashed-row"`, `size="row"` and `blur={false}`.
+- Token `--text-trim-lift-numeric` for digit-only slots (0.9px under Plus Jakarta Sans).
+- LevelMeter: `height`, `restLevel`, `restTone="faint"`, `intensity="soft"`, `mapping="linear"` (one FFT bin per bar).
+- Meter and RangePlot: `primary` and `muted` tones via a shared `ChartToneToken` / `chartToneBg` (Legend swatches too). Meter: `height`, `shape="square"`. RangePlot: `guides`, `rowHeight`, `valueWeight`, `valueTone`, `halo`.
+- CalendarHeatmap: `fluid` mode (square cells filling the width, weeks fitted to `minCell`, capped by `maxCell`), `weekdays` label options, `levels` up to 8.
+- NavList and Tabs sliding indicator: `indicatorRounded` (rounded ends via translate + width/height, no scale distortion) and `indicatorThickness` (`thin` | `default` | `thick`).
+- Collapsible `textSize`; SettingsSection `actionsInline`; SettingsRow `descriptionBeside` and `phoneControlWidth`.
+- DropdownMenuItem and ContextMenuItem `sizeIcons` (16px non-shrinking svgs) via the shared `menuItemClass`.
+
+### Changed
+- StatCard root is `min-w-0`, so a long value no longer widens a StatGrid column (no visual change in isolation).
+- `ChoiceCardProps.value` is optional (only used in radio mode).
+
+### Fixed
+- ButtonGroup no longer clips a corner count badge on an item.
+- Badge `size="count"` digits are optically centred in Plus Jakarta Sans (they sat ~0.9px low).
+
 ## [2026.12.3] - 2026-12-10
 
 ### Fixed

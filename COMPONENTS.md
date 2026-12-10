@@ -420,7 +420,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
 | `BarChart` | `my-you-eye` | — | Single series (vertical), Grouped, multi-series, Stacked, Horizontal, Horizontal, grouped, Long category label, Empty, Draw-on progress (50%), Focus a category |
-| `CalendarHeatmap` | `my-you-eye` | — | Year of activity, Sunday start, 26 weeks, Three levels, Pairs input, Empty, Stress |
+| `CalendarHeatmap` | `my-you-eye` | — | Year of activity, Sunday start, 26 weeks, Three levels, Fluid, Fluid, phone width, Weekday labels, Pairs input, Empty, Stress |
 | `ChartFrame` | `my-you-eye` | — | Axes, gridlines & a custom plot, Loading, Empty |
 | `Funnel` | `my-you-eye` | — | Four stages, Two stages, Long stage labels, Empty, Draw-on progress (50%) |
 | `Gauge` | `my-you-eye` | — | Basic, Threshold bands — healthy, Threshold bands — critical, Custom range, Long label, Draw-on progress (50%) |
@@ -428,7 +428,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `Legend` | `my-you-eye` | — | Rect swatches (bar / area fills), Line swatches, Dot swatches (scatter / points), Vertical orientation, Stress |
 | `LineChart` | `my-you-eye` | — | Single series, Multi-series, Area fill, No point markers, Long category label, Empty, Draw-on progress (50%), Focus a category |
 | `PieChart` | `my-you-eye` | — | Pie, Donut with center label, Single category (no legend), Long labels, Empty, Draw-on progress (50%) |
-| `RangePlot` | `my-you-eye` | — | Log axis, Linear axis, Given domain, no axis, Empty, Stress |
+| `RangePlot` | `my-you-eye` | — | Log axis, Linear axis, Primary tone, no guides, halo, Muted tone, compact rows, Given domain, no axis, Empty, Stress |
 | `ScatterPlot` | `my-you-eye` | — | Single series, With trend line, Multi-series (3, all-pairs cap), Long point label (tooltip), Loading, Empty, Draw-on progress (50%) |
 | `Sparkline` | `my-you-eye` | — | Basic, Area fill, Downward trend, danger token, Inside StatCard, Empty, Draw-on progress (50%) |
 
@@ -461,6 +461,10 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 | `weeks?` | `number` | Columns (Monday/Sunday-based weeks), the last one containing `end`. |
 | `weekStart?` | `WeekStart` | — |
 | `levels?` | `number` | Colour steps INCLUDING the empty one (so 5 = empty + 4 steps of the primary colour at rising opacity). |
+| `fluid?` | `boolean` | Square cells that fill the container's width instead of fixed cells that scroll. `weeks` becomes the MAXIMUM: as many of the most recent weeks as fit at `minCell` are shown (53 on a wide column, ~26 on a phone). |
+| `minCell?` | `number` | Fluid mode only: the smallest cell edge, in rem, before older weeks are dropped. |
+| `maxCell?` | `number` | Fluid mode only: the largest cell edge, in rem, so few weeks do not blow up into giant squares. |
+| `weekdays?` | `WeekdayLabels` | Weekday names at the start of each row: "alternate" (default), "all", "none", or the weekdays to name (0 = Sunday). |
 | `max?` | `number` | Value that maps to the strongest step. |
 | `valueFormat?` | `(value: number) => string` | Formats the tooltip / accessible value. |
 | `legend?` | `boolean` | Show the "Less ■■■■■ More" key. |
@@ -580,7 +584,12 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 | `ticks?` | `number[]` | Explicit tick values. |
 | `tickFormat?` | `(value: number) => string` | Tick text. |
 | `showAxis?` | `boolean` | Draw the ticks and faint guide lines. |
-| `tone?` | `ChartColorToken` | — |
+| `tone?` | `ChartToneToken` | `chart-1..8`, or `primary` / `muted`. |
+| `guides?` | `boolean` | Faint vertical guide lines behind the rows (the tick labels stay). |
+| `rowHeight?` | `"sm" \| "md" \| "lg"` | Plot-row height: "sm" 1.25rem (stacked layout) / 1.75rem (wide), "md" the default, "lg" taller. |
+| `valueWeight?` | `"normal" \| "medium" \| "semibold"` | Value-column weight. |
+| `valueTone?` | `"default" \| "muted" \| "primary"` | Value-column ink. |
+| `halo?` | `boolean` | A soft ring around the filled (median) dot, in the plot's tone. |
 | `fromLabel?` | `string` | Names of the two dots, shown as a key and used in the accessible text ("Median", "p95"). |
 | `toLabel?` | `string` | — |
 | `label?` | `string` | Accessible name of the whole plot. |
@@ -798,10 +807,10 @@ Also accepts everything from `VariantProps<typeof texturedSurfaceVariants>`, `Om
 |---|---|---|---|
 | `ActionBar` | `my-you-eye` | position: static / **sticky**<br>variant: **elevated** / flat | In a scrolling container, With progress, With offset, In flow, Flat, Stress |
 | `Avatar` | `my-you-eye` | size: lg / **md** / sm | Sizes, Fallback variants, With image, With ring, With status dot, Stress |
-| `Badge` | `my-you-eye` | variant: danger / **neutral** / primary / success / warning<br>tone: soft / **solid**<br>size: control / count / **md** / sm | Variants (solid), Variants (soft), Sizes, Control height, Counts, Corner count, Long label, Removable, Stress |
+| `Badge` | `my-you-eye` | variant: danger / **neutral** / primary / success / warning<br>tone: soft / **solid**<br>size: control / count / **md** / sm | Variants (solid), Variants (soft), Sizes, Control height, Counts, Corner count, Long label, Removable, removeIcon and removeHover, Stress |
 | `Card` | `my-you-eye` | variant: **default** / elevated / outlined | Variants, Content only, With footer actions, Size |
 | `CodeBlock` | `my-you-eye` | variant: **default** / elevated<br>size: inherit / sm / **xs** | Bare (no header, no language), Language-only (badge overlay, no header bar), With header + language, Elevated, Line numbers, No wrap (horizontal scroll), Syntax highlighting (TS), Line highlights, Line highlights (implicit gutter), Multi-color highlights, Substring highlights, Substring highlights on a long line (wrap forced off), Merged highlights, Focus range (dims everything outside it), Bare (embedded in another surface), Syntax highlighting (CSS / HTML / SQL / YAML / Python), Sizes, Stress, Pre-tokenised lines, Extending the built-in tokenizer |
-| `Collapsible` | `my-you-eye` | — | Advanced options, Controlled, Default open, Sizes, Disabled, Stress |
+| `Collapsible` | `my-you-eye` | — | Advanced options, Controlled, Default open, Sizes, textSize="sm", Disabled, Stress |
 | `DeviceFrame` | `my-you-eye` | variant: **browser** / phone / window | Browser, Window, Phone |
 | `DiffBlock` | `my-you-eye` | variant: **default** / elevated | Unified, Unified — word diff, Unified — word diff, heavily rewritten lines, Split, Split — word diff, Elevated |
 | `DiffStatChip` | `my-you-eye` | size: md / **sm** | Sizes, In context |
@@ -811,9 +820,9 @@ Also accepts everything from `VariantProps<typeof texturedSurfaceVariants>`, `Om
 | `Kbd` | `my-you-eye` | — | Default, Combinations |
 | `Markdown` | `my-you-eye` | — | Rendered markdown |
 | `Marquee` | `my-you-eye` | — | Fits, Clipped, Speed, mode="loop", Resizable container, Stress |
-| `MediaCard` | `my-you-eye` | active: **false** / true<br>interactive: **false** / true<br>selected: **false** / true | Albums grid, Artists, Centred, With play overlay, Cover badge: tab, Cover badge: edge, Cover badge: scrim, Cover badge: inset, Duration on a video card, Badge with overlay action, Title suffix, Disabled, Selection mode, Selection states, Stress |
+| `MediaCard` | `my-you-eye` | active: **false** / true<br>interactive: **false** / true<br>selected: **false** / true | Albums grid, Artists, Centred, With play overlay, Cover badge: tab, Cover badge: edge, Cover badge: scrim, Cover badge: inset, Duration on a video card, Badge with overlay action, Title suffix, Disabled, Selection mode, Selection states, Selection: border and large tick, Stress |
 | `MediaGrid` | `my-you-eye` | — | Min card width, Empty, Stress |
-| `MediaRow` | `my-you-eye` | size: **md** / sm<br>active: **false** / true<br>interactive: **false** / true<br>selected: **false** / true | Track list, Active & playing, Subtitle leading, Static rows, Circle covers, Title suffix, Disabled, Selection mode, Selection states, Stress |
+| `MediaRow` | `my-you-eye` | size: **md** / sm<br>active: **false** / true<br>interactive: **false** / true<br>selected: **false** / true | Track list, Active & playing, Subtitle leading, Static rows, Circle covers, Title suffix, Disabled, Selection mode, Selection states, Selection: border and large tick, Stress |
 | `ScrollArea` | `my-you-eye` | orientation: **both** / horizontal / vertical | Vertical scroll, Horizontal scroll, Both axes, Rounded corners (radius on ScrollArea itself, not a wrapper), Edge fade, Card row |
 | `Separator` | `my-you-eye` | orientation: **horizontal** / vertical | Horizontal, Vertical, Border tiers |
 | `StatusDot` | `my-you-eye` | variant: danger / info / **neutral** / success / warning<br>size: **md** / sm | Variants, Sizes, Pulsing |
@@ -852,6 +861,8 @@ Also accepts everything from `HTMLAttributes<HTMLSpanElement>`, `VariantProps<ty
 |---|---|---|
 | `onRemove?` | `() => void` | Makes the badge a removable chip: the label plus a small x button with a 24px hit area (the badge's visual size is unchanged). |
 | `removeLabel?` | `string` | Accessible name of the x button. |
+| `removeIcon?` | `ReactNode` | Custom glyph for the x button, e.g. a lucide `<X className="size-3.5" />` (give it its own size class, otherwise it takes the xs icon size). |
+| `removeHover?` | `RemoveHover` | Hover colour of the x button: "tint" (default, the chip's colour at 15%), "danger" or "soft". |
 
 #### `Card`
 
@@ -891,6 +902,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "c
 | `onOpenChange?` | `(open: boolean) => void` | — |
 | `disabled?` | `boolean` | — |
 | `size?` | `"sm" \| "md"` | Header size, matching the Button tiers: "sm" (default, 32px, text-xs) or "md" (40px, text-sm, the size of md list labels). |
+| `textSize?` | `"xs" \| "sm"` | Header text size. |
 
 #### `DeviceFrame`
 
@@ -985,7 +997,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 
 #### `MediaCard`
 
-Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "onSelect">`, `Pick<VariantProps<typeof mediaCardVariants>, "active">`.
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "onSelect">`, `Pick<VariantProps<typeof mediaCardVariants>, "active">`, `SelectionLook`.
 
 | Prop | Type | Description |
 |---|---|---|
@@ -1019,7 +1031,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
 
 #### `MediaRow`
 
-Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "onSelect">`, `Pick<VariantProps<typeof mediaRowVariants>, "size">`.
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "onSelect">`, `Pick<VariantProps<typeof mediaRowVariants>, "size">`, `SelectionLook`.
 
 | Prop | Type | Description |
 |---|---|---|
@@ -1102,8 +1114,8 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
 | `Alert` | `my-you-eye` | variant: danger / **info** / note / success / tip / warning<br>size: lg / **md** / sm / xl | Variants, With title, With icon, Size, Note & tip, Presentation size (xl) |
-| `LevelMeter` | `my-you-eye` | size: **md** / sm<br>tone: neutral / **primary** | Live, Sizes and tones, At rest, Stress |
-| `Meter` | `my-you-eye` | size: **md** / sm / xs | With remainder, Whole = sum of parts, Sizes, Tones and value format, Empty, Stress |
+| `LevelMeter` | `my-you-eye` | size: **md** / sm | Live, Sizes and tones, Faint rest, soft live, Rest and heights, Linear bins, At rest, Stress |
+| `Meter` | `my-you-eye` | size: **md** / sm / xs<br>shape: **round** / square | With remainder, Whole = sum of parts, Sizes, Custom heights, Square segments, Primary and muted tones, Tones and value format, Empty, Stress |
 | `Progress` | `my-you-eye` | variant: danger / **default** / success / warning<br>rounded: false / **true**<br>size: **md** / sm / xs | Variants, No label, Sizes, Segments, Flush on a card edge, Stress |
 | `ProgressRing` | `my-you-eye` | thickness: **regular** / thin<br>size: md / sm / **xs**<br>variant: danger / **default** / muted / success / warning | Values, Sizes, Variants, Halo around a control, Thin vs regular, In a list row, Stress |
 | `Skeleton` | `my-you-eye` | shape: circle / rect / **text** | Shapes |
@@ -1123,10 +1135,16 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 
 #### `LevelMeter`
 
-Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`, `VariantProps<typeof levelMeterVariants>`, `VariantProps<typeof barVariants>`.
+Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`, `VariantProps<typeof levelMeterVariants>`.
 
 | Prop | Type | Description |
 |---|---|---|
+| `tone?` | `LevelMeterTone` | — |
+| `height?` | `string` | Custom row height, any CSS length ("1.25rem", "var(--spacing-5)"); overrides `size`. |
+| `restLevel?` | `number` | Resting bar height as a fraction of the row (0-1; at rest and the floor while live). |
+| `restTone?` | `"tone" \| "faint"` | "faint" draws resting bars in a quiet `fg/10` and only takes the tone while live. |
+| `intensity?` | `"full" \| "soft"` | "soft" draws live bars at 70% opacity of the tone. |
+| `mapping?` | `BinMapping` | Bin-to-bar mapping: "log" groups bins into ~50 Hz-16 kHz bands (default); "linear" gives one FFT bin per bar. |
 | `source?` | `AnalyserNode \| null` | The analyser to read. |
 | `live?` | `boolean` | Run the loop. |
 | `bars?` | `number` | Number of bars, clamped to 1-256 and rounded. |
@@ -1138,6 +1156,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`,
 | Prop | Type | Description |
 |---|---|---|
 | `items` | `MeterItem[]` | — |
+| `height?` | `string` | Custom bar height, any CSS length ("0.375rem", "var(--spacing-3)"); overrides `size`'s height. |
 | `max?` | `number` | Whole = `max`; what the parts don't use is drawn as the track. |
 | `legend?` | `boolean` | Render "■ label value" keys under the bar (plus the remainder when `max` leaves one). |
 | `valueFormat?` | `(value: number) => string` | Formats legend values and the accessible text. |
@@ -1198,25 +1217,25 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
 | `AutocompleteInput` | `my-you-eye` | — | Basic, Dense row, Inset label, In a Dialog, In a Popover, Stress |
-| `Button` | `my-you-eye` | variant: danger / dashed / ghost / ghost-danger / ghost-soft / **primary** / secondary<br>size: compact / icon / icon-lg / icon-sm / lg / **md** / sm / xs<br>shape: **default** / round | Variants, Ghost danger, Dashed, Sizes, Icon at edge, Edge icon, tight widths, Stress, Icon-only tiers, Round transport, Icon-only (compact), Icon sizing, Touch target, Outline focus, On a tinted surface, Toggle (pressed), Disabled & loading |
-| `ButtonGroup` | `my-you-eye` | size: **md** / sm | Icon actions, Text items, On a tinted surface, Stable width, Stress |
-| `Checkbox` | `my-you-eye` | size: **md** / sm | Sizes, States |
+| `Button` | `my-you-eye` | variant: danger / dashed / dashed-row / ghost / ghost-danger / ghost-soft / **primary** / secondary<br>size: compact / icon / icon-lg / icon-sm / lg / **md** / row / sm / xs<br>shape: **default** / round | Variants, Ghost danger, Dashed, Add row, Sizes, Icon at edge, Edge icon, tight widths, Stress, Icon-only tiers, Round transport, Icon-only (compact), Icon sizing, Touch target, Outline focus, On a tinted surface, blur={false}, Toggle (pressed), Disabled & loading |
+| `ButtonGroup` | `my-you-eye` | size: 36 / **md** / sm<br>variant: **default** / tint | Icon actions, Text items, On a tinted surface, size="36", variant="tint" with corner count, Stable width, Stress |
+| `Checkbox` | `my-you-eye` | size: **md** / sm<br>shape: round / **square** | Sizes, Shape round, States |
 | `ColorField` | `my-you-eye` | — | Accent color |
-| `Combobox` | `my-you-eye` | — | Basic, Groups, Groups with actions, In a Dialog, Fit to longest option, Stress, Uncontrolled, Disabled |
+| `Combobox` | `my-you-eye` | — | Basic, Groups, Groups with actions, Boxed search, plain selection, trigger width, List height available, In a Dialog, Fit to longest option, Stress, Uncontrolled, Disabled |
 | `FieldTrigger` | `my-you-eye` | — | Next to a Select, Sizes and states, Fit to longest value, Stress |
 | `FileDrop` | `my-you-eye` | state: **default** / dragging / error / success<br>size: lg / **md** / sm | Default, Sizes, States, Disabled, Single image only, Custom strings, Audio by extension, Busy, Controlled state, Stress |
 | `Input` | `my-you-eye` | variant: bare / **default** / filled<br>size: **md** / sm<br>invalid: true | Variants, Sizes, Leading & trailing, Trailing menu trigger, Conditional trailing, Stress, States, Inset label, Inset label states |
 | `InputGroup` | `my-you-eye` | variant: **default** / filled<br>size: **md** / sm<br>invalid: true | Text addons, Menu and button addons, Both sides, Sizes, Filled, States, Stress |
 | `Label` | `my-you-eye` | — | Default |
-| `MultiSelect` | `my-you-eye` | — | Basic, Uncontrolled, Empty, Disabled, Stress |
+| `MultiSelect` | `my-you-eye` | — | Basic, Boxed search, Uncontrolled, Empty, Disabled, Stress |
 | `RadioGroup` | `my-you-eye` | — | Default |
 | `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Progress layers, Categorical overlays, Commit event, Seek bar, Live marker, Disabled, Stress |
 | `SeekBar` | `my-you-eye` | — | Player, Media keys, Sizes, Disabled, Stress |
 | `SegmentedControl` | `my-you-eye` | size: lg / md / **sm** / xs | Sizes, Disabled segment, Icon only, Full width, Narrow container, Full width, tight, Stress, Controlled, Scrollable |
 | `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Groups, Empty value (Off), Aligned with trigger, List width, Icon + label, Sizes, States, No indicator, Fit to longest option, Stress |
-| `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target, Wide control, Align, Phone layout (controlSize), Phone layout (section default), Stress |
-| `SettingsSection` | `my-you-eye` | — | Appearance, Shared control width, Actions, Stress |
-| `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes, Snap on release, Value bubble, Formatted value, Reset, Form rows, Stress |
+| `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target, Wide control, Align, Phone layout (controlSize), Phone layout (section default), descriptionBeside, phoneControlWidth, Stress |
+| `SettingsSection` | `my-you-eye` | — | Appearance, Shared control width, Actions, actionsInline, Stress |
+| `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes, Snap on release, Value bubble, bubblePadding and bubbleOffset, resetPlacement="end", Formatted value, Reset, Form rows, Stress |
 | `Switch` | `my-you-eye` | size: **md** / sm | Sizes, States, On a surface |
 | `TagInput` | `my-you-eye` | — | Basic, Separators & paste, Not creatable, Sizes & tones, Disabled, Inset label, Inset label states, Enter hint, Trailing slot, Stress |
 | `Textarea` | `my-you-eye` | variant: **default** / filled<br>invalid: true | Variants, States |
@@ -1248,6 +1267,7 @@ Also accepts everything from `ButtonHTMLAttributes<HTMLButtonElement>`, `Variant
 | `pressedVariant?` | `ButtonProps["variant"]` | Variant used while pressed. |
 | `icon?` | `ReactNode` | Leading icon. |
 | `iconPlacement?` | `"inline" \| "edge"` | Where the leading `icon` goes. "inline" (default): icon and label are centred together. "edge": the icon is pinned to the start padding edge and the label is centred on the whole button, so equal-width buttons share one label centre line. |
+| `blur?` | `boolean` | Set `false` to drop the backdrop blur primary, secondary and danger draw at rest, for use on glass or tinted surfaces where the blur shows as a dark square. |
 
 #### `ButtonGroup`
 
@@ -1289,6 +1309,10 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \|
 | `trigger?` | `ReactNode` | Custom trigger (e.g. a Button), rendered through Popover's `asChild`: it must be a single element that forwards its ref and props. |
 | `fitOptions?` | `boolean` | Built-in trigger only: keep the width of the widest option label (and the placeholder), so neighbours do not move when the selection changes. |
 | `popupClassName?` | `string` | Extra classes for the popup (e.g. a width). |
+| `searchVariant?` | `MenuSearchVariant` | Search row inside the popup: "bare" (default, no box) or "boxed" (a bordered input inset in the row). |
+| `selectedStyle?` | `"check" \| "plain"` | Selected row: "check" (default, trailing check, and the selected row starts highlighted) or "plain" (no fill until you point at or arrow to a row; the check is in the accent colour). |
+| `matchTriggerWidth?` | `boolean` | Custom `trigger` only: make the popup exactly as wide as the trigger (the built-in trigger always is). |
+| `listHeight?` | `"picker" \| "available"` | List height: "picker" (default) caps it at `--spacing-picker-list` (22rem); "available" lets it grow to the room the viewport leaves, so a long list scrolls only when it must. |
 
 #### `FieldTrigger`
 
@@ -1359,6 +1383,7 @@ Also accepts everything from `ComponentPropsWithoutRef<typeof Root>`, `VariantPr
 | `onChange?` | `(value: string[]) => void` | — |
 | `placeholder?` | `string` | — |
 | `emptyText?` | `string` | — |
+| `searchVariant?` | `MenuSearchVariant` | Search row in the popup: "bare" (default) or "boxed" (a bordered input inset in the row). |
 | `className?` | `string` | — |
 | `disabled?` | `boolean` | — |
 
@@ -1448,6 +1473,8 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 | `stackAt?` | `"sm" \| "md"` | Container-query breakpoint (the row's own width, not the viewport) at which it switches from stacked (label above control) to a single row (label left, control right). `"sm"` (default) or `"md"`. |
 | `align?` | `SettingsRowAlign` | Vertical alignment of the control against the label block in the one-line layout: `"start"` (default) pins it to the name's top, `"center"` centres it on the name + description pair. |
 | `controlSize?` | `SettingsControlSize` | Phone layout hint. |
+| `descriptionBeside?` | `boolean` | Phone layout, `controlSize="short"` only: the description stays in the name's column (under the name) and the control sits beside both lines at the end, instead of the description running full width below the control. |
+| `phoneControlWidth?` | `Exclude<SettingsControlWidth, "auto" \| "full"> \| (string & {})` | Control width that applies ONLY in the phone layout (below 36rem, needs `controlSize`): `"xs" \| "sm" \| "md" \| "lg"` (the `controlWidth` steps) or any CSS length. |
 | `children` | `ReactNode` | The control (Switch, Input, Select, ...). |
 
 #### `SettingsSection`
@@ -1459,6 +1486,7 @@ Also accepts everything from `HTMLAttributes<HTMLElement>`.
 | `title` | `string` | Section heading; also labels the `<section>` landmark. |
 | `description?` | `ReactNode` | Short blurb under the heading. |
 | `actions?` | `ReactNode` | One action for the whole section ("Remove all", "Reset to defaults"), at the end of the title row, centred on the title's line. |
+| `actionsInline?` | `boolean` | With `actions`: keep the action on the title's line at every width (the title wraps instead), rather than dropping below the description under `@md`. |
 | `controlWidth?` | `SettingsControlWidth` | Shared default `controlWidth` for every `SettingsRow` inside, so their control columns line up. |
 | `align?` | `SettingsRowAlign` | Shared default `align` for every row (a row's own prop wins). |
 | `controlSize?` | `SettingsControlSize` | Shared default `controlSize` (phone layout hint) for every row; a row's own prop wins. |
@@ -1481,6 +1509,9 @@ Also accepts everything from `Omit<InputHTMLAttributes<HTMLInputElement>, "type"
 | `reserveResetSpace?` | `boolean` | Keep the reset button's column even when `resetValue` is not set, so the value readouts and labels of a stack of sliders line up when only some of them are resettable. |
 | `readout?` | `"stacked" \| "inline" \| "bubble"` | `"stacked"` (default): label and value sit in a header row above the track. `"inline"`: one row, `track \| value \| reset`, as a control cell of a label \| control form grid. |
 | `readoutWidth?` | `string` | Inline mode only: CSS length of the value column (default `--spacing-slider-readout`, 4.5rem). |
+| `bubblePadding?` | `"default" \| "compact"` | `readout="bubble"` only. |
+| `bubbleOffset?` | `string` | `readout="bubble"` only. |
+| `resetPlacement?` | `"header" \| "end"` | Where the reset button sits (`resetValue` / `reserveResetSpace`), for the stacked and bubble readouts. "header" (default): end of the label/value row above the track. "end": in a slot after the track, vertically centred on it, so a header-less slider can still be resettable. |
 
 #### `Switch`
 
@@ -1801,7 +1832,7 @@ Also accepts everything from `Timing`.
 | `Breadcrumbs` | `my-you-eye` | — | Default, Custom separator, Stress |
 | `EditorTabBar` | `my-you-eye` | — | Open documents |
 | `Link` | `my-you-eye` | variant: muted / **primary**<br>underline: false / **true**<br>size: **inline** / target | Variants, underline={false}, In a sentence, Sizes, Stress |
-| `NavList` | `my-you-eye` | — | Settings rail, Horizontal, Sliding indicator, Sliding indicator, vertical, With groups, Links, Disabled & states, Stress |
+| `NavList` | `my-you-eye` | — | Settings rail, Horizontal, Sliding indicator, Sliding indicator, vertical, indicatorRounded, indicatorThickness (vertical, rounded), With groups, Links, Disabled & states, Stress |
 | `Pagination` | `my-you-eye` | — | Default (10 pages), Few pages |
 | `StatusBar` | `my-you-eye` | tone: danger / **default** / primary / success / warning | Left and right slots, Stress |
 | `Stepper` | `my-you-eye` | — | Horizontal, Vertical, Error & optional, Terminal step, Segmented, Stress |
@@ -1863,6 +1894,8 @@ Also accepts everything from `HTMLAttributes<HTMLElement>`.
 | `orientation?` | `NavListOrientation` | Vertical (default) or horizontal row of items. |
 | `itemMaxWidth?` | `string` | Optional cap on every item's label width (any CSS length, e.g. "10rem"). |
 | `indicator?` | `NavListIndicator` | Where the current item's accent bar lives. `"item"` (default): inside each item, so it jumps. `"slide"`: the list owns one bar, measured from the current item and moved with a transform (compositor-only; honours `prefers-reduced-motion` by moving without animation). |
+| `indicatorThickness?` | `SlidingIndicatorThickness` | `indicator="slide"` only. |
+| `indicatorRounded?` | `boolean` | `indicator="slide"` only. |
 | `aria-label?` | `string` | Encouraged: identifies the landmark, e.g. "Settings" or "Table of contents", since a bare `<nav>` is otherwise indistinguishable to assistive tech from any other nav region on the page. |
 
 #### `Pagination`
@@ -1920,10 +1953,10 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLElement>, "title">`.
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
 | `CommandPalette` | `my-you-eye` | — | Basic, With groups, Stress |
-| `ContextMenu` | `my-you-eye` | — | Row menu, Stress |
+| `ContextMenu` | `my-you-eye` | — | Row menu, sizeIcons, Stress |
 | `Dialog` | `my-you-eye` | size: lg / **md** / sm | Sizes, Form example, Scrolling body, Without DialogBody, Without close button, Stress |
 | `Drawer` | `my-you-eye` | side: bottom / left / **right**<br>size: auto / full / lg / **md** / sm | Left & Right, Sizes, Bottom sheet, Full-height sheet, Full-bleed player, Close label, Stress |
-| `DropdownMenu` | `my-you-eye` | — | Default, With submenu, Submenu with icons, Checkbox items, Radio items, Trailing slot, Media and description, Stress |
+| `DropdownMenu` | `my-you-eye` | — | Default, With submenu, Submenu with icons, sizeIcons, Checkbox items, Radio items, Trailing slot, Media and description, Stress |
 | `FindWidget` | `my-you-eye` | — | Live demo over sample text, Stress |
 | `Popover` | `my-you-eye` | — | Anchored to a field, Default, Positioning, With close button |
 | `Tooltip` | `my-you-eye` | — | Directions, On a menu trigger, Long help text, Stress |
@@ -1975,18 +2008,18 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onClose">`.
 
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
-| `ChoiceCard` | `my-you-eye` | — | Basic, With leading action, Disabled, Stress |
+| `ChoiceCard` | `my-you-eye` | radius: lg / sm / **ui**<br>padding: lg / **md** / sm<br>aspect: **auto** / square / video / wide<br>hover: **secondary** / surface | Basic, With leading action, Toggle, Media, radius, padding and hover, Disabled, Stress |
 | `Comparison` | `my-you-eye` | — | Side-by-side, Wipe (draggable), Wipe — progress-driven |
 | `ConfirmDialog` | `my-you-eye` | — | Variants, Custom labels, Body slot, Without close button, Stress |
 | `FileTree` | `my-you-eye` | — | Project tree with git status, Compact density |
 | `FormField` | `my-you-eye` | — | Default, With hint, Required with error, Inline layout, Inset layout, Stress |
 | `FormGrid` | `my-you-eye` | — | Label widths, Stress |
 | `PageShell` | `my-you-eye` | — | Default, With actions |
-| `SelectionBar` | `my-you-eye` | variant: **bar** / plain<br>size: **md** / sm | Top bar, Inline above a list, With a table, Overflow, Custom label, Stress |
+| `SelectionBar` | `my-you-eye` | variant: **bar** / plain<br>size: **md** / sm | Top bar, Inline above a list, With a table, Overflow, Custom label, Menu action, Select all icon, semibold count, Stress |
 | `SequenceDiagram` | `my-you-eye` | — | Request flow, Self-messages, spanning note, error path, Progress reveal |
 | `SidebarContainer` | `my-you-eye` | — | Width + collapse are the region's |
 | `SplitPane` | `my-you-eye` | — | Nested grid |
-| `StatCard` | `my-you-eye` | — | Default, Size, Numeric delta, Detail line, Footer, Stress, Icon + sparkline |
+| `StatCard` | `my-you-eye` | — | Default, Size, Numeric delta, Detail line, Footer, Icon size sm, Detail truncate, Delta truncate and muted, Prefer, Phone grid, Stress, Icon + sparkline |
 | `StatGrid` | `my-you-eye` | — | 4-column KPI row, Detail and footer, 3-column with sparklines, Size, positiveIsGood, Compact, Container responsive, Alignment, Stress |
 | `Toolbar` | `my-you-eye` | — | All slots filled, With leading label, Result count + removable filter chips, Narrow / responsive collapse, Grow + end-aligned meta, Stress |
 
@@ -1994,11 +2027,19 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onClose">`.
 
 #### `ChoiceCard`
 
-Also accepts everything from `Omit<ComponentPropsWithoutRef<typeof Item>, "title" \| "children" \| "asChild">`.
+Also accepts everything from `Omit<ComponentPropsWithoutRef<typeof Item>, "title" \| "children" \| "asChild" \| "value">`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `value` | `string` | Required: identifies the card inside its group. |
+| `value?` | `string` | Identifies the card inside its `ChoiceCardGroup` (radio mode). |
+| `selected?` | `boolean` | Toggle mode: when set the card is a standalone `aria-pressed` button (no group, no radio), and clicking the selected card un-selects it. |
+| `onSelectedChange?` | `(selected: boolean) => void` | — |
+| `media?` | `ReactNode` | Picture bleeding edge to edge above the title; the card's radius clips it and `<img>` fills it (object-cover). |
+| `mediaAspect?` | `"auto" \| "video" \| "square" \| "wide"` | Shape of the media box. |
+| `radius?` | `"ui" \| "lg" \| "sm"` | Card corner radius token. |
+| `padding?` | `"sm" \| "md" \| "lg"` | Card padding token. |
+| `hover?` | `"secondary" \| "surface"` | Hover fill: "secondary" (default, `secondary/50`) or "surface" (`surface-hover`). |
+| `titleWeight?` | `"medium" \| "semibold"` | Title weight. |
 | `leading?` | `ReactNode` | Mark at the start; may hold its own interactive control (it sits above the overlay). |
 | `title` | `ReactNode` | Radio's accessible name. |
 | `badge?` | `ReactNode` | — |
@@ -2096,6 +2137,10 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`,
 | `selectAllLabel?` | `string` | — |
 | `moreLabel?` | `string` | — |
 | `escToClear?` | `boolean` | Also clear on Esc from anywhere in the document (not only with focus in the bar). |
+| `selectAllIcon?` | `ReactNode` | Shows "Select all" as a visible icon action (this icon, tooltip `selectAllLabel`) while `count < total`, instead of folding it into the overflow menu. |
+| `countWeight?` | `"medium" \| "semibold"` | Weight of the count text. |
+| `closeIcon?` | `ReactNode` | Replaces the close (x) icon. |
+| `moreIcon?` | `ReactNode` | Replaces the overflow (...) icon. |
 
 #### `SequenceDiagram`
 
@@ -2149,6 +2194,10 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
 | `size?` | `"sm" \| "md" \| "lg"` | Padding density, forwarded to CardContent. |
 | `sparkline?` | `StatCardSparklineProps` | Inline trend chart under the value/delta, composing Sparkline. |
 | `align?` | `"start" \| "center" \| "end"` | Inline alignment of the content. `start` (default) = today's layout, icon at the end edge. `center` = icon stacked above a centred column. `end` = column aligned to the end edge, icon at the start edge. |
+| `iconSize?` | `"default" \| "sm"` | `default` (24 px, the icon's own size) or `sm` (an `svg` child is sized to 16 px, the way Button sizes its icons). |
+| `numerals?` | `"default" \| "tabular"` | `default` = the font's own digits. `tabular` = tabular-nums on the value, so figures line up down a column of tiles. |
+| `detailWrap?` | `"wrap" \| "truncate"` | `wrap` (default) = `detail` wraps. `truncate` = one line with an ellipsis (full text in `title` when `detail` is a plain string); `<b>` inside then reads foreground + semibold. |
+| `prefer?` | `"both" \| "delta" \| "detail"` | What to show when both `delta` and `detail` are given. `both` (default) = both lines. `delta` / `detail` = only that one. |
 
 #### `StatGrid`
 
@@ -2162,6 +2211,10 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
 | `density?` | `"default" \| "compact"` | `default` = a bordered StatCard per item. `compact` = borderless inline figures (value `text-base font-semibold` over a muted `text-xs` label, tighter gap) for narrow settings rows; `size`, `delta`, `detail`, `footer`, `icon` and `sparkline` are not rendered in compact mode. |
 | `responsive?` | `"viewport" \| "container"` | What `columns` responds to. `viewport` (default) = today's `sm:`/`lg:` breakpoints. `container` = the same steps driven by the grid's own width via container queries (`@sm` and `@2xl` of an `@container` wrapper), so a 3-column grid in a 400px sidebar on a wide screen does not claim three wide cards. |
 | `align?` | `"start" \| "center" \| "end"` | Inline alignment of every tile's content (default, compact and StatCard). `start` (default), `center` or `end`; logical, so RTL-aware. |
+| `iconSize?` | `StatCardProps["iconSize"]` | Forwarded to every StatCard (default density only). |
+| `numerals?` | `StatCardProps["numerals"]` | — |
+| `detailWrap?` | `StatCardProps["detailWrap"]` | — |
+| `prefer?` | `StatCardProps["prefer"]` | — |
 
 #### `Toolbar`
 

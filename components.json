@@ -1812,6 +1812,26 @@
           "optional": true,
           "doc": "Colour steps INCLUDING the empty one (so 5 = empty + 4 steps of the primary colour at rising opacity)."
         },
+        "fluid": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Square cells that fill the container's width instead of fixed cells that scroll. `weeks` becomes the MAXIMUM: as many of the most recent weeks as fit at `minCell` are shown (53 on a wide column, ~26 on a phone)."
+        },
+        "minCell": {
+          "type": "number",
+          "optional": true,
+          "doc": "Fluid mode only: the smallest cell edge, in rem, before older weeks are dropped."
+        },
+        "maxCell": {
+          "type": "number",
+          "optional": true,
+          "doc": "Fluid mode only: the largest cell edge, in rem, so few weeks do not blow up into giant squares."
+        },
+        "weekdays": {
+          "type": "WeekdayLabels",
+          "optional": true,
+          "doc": "Weekday names at the start of each row: \"alternate\" (default), \"all\", \"none\", or the weekdays to name (0 = Sunday)."
+        },
         "max": {
           "type": "number",
           "optional": true,
@@ -1850,6 +1870,9 @@
         "Year of activity",
         "Sunday start, 26 weeks",
         "Three levels",
+        "Fluid",
+        "Fluid, phone width",
+        "Weekday labels",
         "Pairs input",
         "Empty",
         "Stress"
@@ -2301,8 +2324,34 @@
           "doc": "Draw the ticks and faint guide lines."
         },
         "tone": {
-          "type": "ChartColorToken",
-          "optional": true
+          "type": "ChartToneToken",
+          "optional": true,
+          "doc": "`chart-1..8`, or `primary` / `muted`."
+        },
+        "guides": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Faint vertical guide lines behind the rows (the tick labels stay)."
+        },
+        "rowHeight": {
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "optional": true,
+          "doc": "Plot-row height: \"sm\" 1.25rem (stacked layout) / 1.75rem (wide), \"md\" the default, \"lg\" taller."
+        },
+        "valueWeight": {
+          "type": "\"normal\" | \"medium\" | \"semibold\"",
+          "optional": true,
+          "doc": "Value-column weight."
+        },
+        "valueTone": {
+          "type": "\"default\" | \"muted\" | \"primary\"",
+          "optional": true,
+          "doc": "Value-column ink."
+        },
+        "halo": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "A soft ring around the filled (median) dot, in the plot's tone."
         },
         "fromLabel": {
           "type": "string",
@@ -2322,6 +2371,8 @@
       "demos": [
         "Log axis",
         "Linear axis",
+        "Primary tone, no guides, halo",
+        "Muted tone, compact rows",
         "Given domain, no axis",
         "Empty",
         "Stress"
@@ -3247,6 +3298,16 @@
           "type": "string",
           "optional": true,
           "doc": "Accessible name of the x button."
+        },
+        "removeIcon": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Custom glyph for the x button, e.g. a lucide `<X className=\"size-3.5\" />` (give it its own size class, otherwise it takes the xs icon size)."
+        },
+        "removeHover": {
+          "type": "RemoveHover",
+          "optional": true,
+          "doc": "Hover colour of the x button: \"tint\" (default, the chip's colour at 15%), \"danger\" or \"soft\"."
         }
       },
       "demos": [
@@ -3258,6 +3319,7 @@
         "Corner count",
         "Long label",
         "Removable",
+        "removeIcon and removeHover",
         "Stress"
       ],
       "variantDefaults": {
@@ -3453,6 +3515,11 @@
           "type": "\"sm\" | \"md\"",
           "optional": true,
           "doc": "Header size, matching the Button tiers: \"sm\" (default, 32px, text-xs) or \"md\" (40px, text-sm, the size of md list labels)."
+        },
+        "textSize": {
+          "type": "\"xs\" | \"sm\"",
+          "optional": true,
+          "doc": "Header text size."
         }
       },
       "demos": [
@@ -3460,6 +3527,7 @@
         "Controlled",
         "Default open",
         "Sizes",
+        "textSize=\"sm\"",
         "Disabled",
         "Stress"
       ],
@@ -3963,6 +4031,7 @@
         "Disabled",
         "Selection mode",
         "Selection states",
+        "Selection: border and large tick",
         "Stress"
       ],
       "description": "Cover-first tile with a single click target and an optional action over the cover.",
@@ -3974,7 +4043,8 @@
       },
       "extends": [
         "Omit<HTMLAttributes<HTMLDivElement>, \"title\" | \"onSelect\">",
-        "Pick<VariantProps<typeof mediaCardVariants>, \"active\">"
+        "Pick<VariantProps<typeof mediaCardVariants>, \"active\">",
+        "SelectionLook"
       ]
     },
     {
@@ -4143,6 +4213,7 @@
         "Disabled",
         "Selection mode",
         "Selection states",
+        "Selection: border and large tick",
         "Stress"
       ],
       "description": "List row with cover, two-line text, meta and trailing actions that never trigger the row select.",
@@ -4155,7 +4226,8 @@
       },
       "extends": [
         "Omit<HTMLAttributes<HTMLDivElement>, \"title\" | \"onSelect\">",
-        "Pick<VariantProps<typeof mediaRowVariants>, \"size\">"
+        "Pick<VariantProps<typeof mediaRowVariants>, \"size\">",
+        "SelectionLook"
       ]
     },
     {
@@ -4480,13 +4552,38 @@
         "size": [
           "md",
           "sm"
-        ],
-        "tone": [
-          "neutral",
-          "primary"
         ]
       },
       "props": {
+        "tone": {
+          "type": "LevelMeterTone",
+          "optional": true
+        },
+        "height": {
+          "type": "string",
+          "optional": true,
+          "doc": "Custom row height, any CSS length (\"1.25rem\", \"var(--spacing-5)\"); overrides `size`."
+        },
+        "restLevel": {
+          "type": "number",
+          "optional": true,
+          "doc": "Resting bar height as a fraction of the row (0-1; at rest and the floor while live)."
+        },
+        "restTone": {
+          "type": "\"tone\" | \"faint\"",
+          "optional": true,
+          "doc": "\"faint\" draws resting bars in a quiet `fg/10` and only takes the tone while live."
+        },
+        "intensity": {
+          "type": "\"full\" | \"soft\"",
+          "optional": true,
+          "doc": "\"soft\" draws live bars at 70% opacity of the tone."
+        },
+        "mapping": {
+          "type": "BinMapping",
+          "optional": true,
+          "doc": "Bin-to-bar mapping: \"log\" groups bins into ~50 Hz-16 kHz bands (default); \"linear\" gives one FFT bin per bar."
+        },
         "source": {
           "type": "AnalyserNode | null",
           "optional": true,
@@ -4506,18 +4603,19 @@
       "demos": [
         "Live",
         "Sizes and tones",
+        "Faint rest, soft live",
+        "Rest and heights",
+        "Linear bins",
         "At rest",
         "Stress"
       ],
       "description": "Live audio bars read from an AnalyserNode, drawn without React renders; flat at rest.",
       "variantDefaults": {
-        "size": "md",
-        "tone": "primary"
+        "size": "md"
       },
       "extends": [
         "Omit<HTMLAttributes<HTMLDivElement>, \"children\">",
-        "VariantProps<typeof levelMeterVariants>",
-        "VariantProps<typeof barVariants>"
+        "VariantProps<typeof levelMeterVariants>"
       ]
     },
     {
@@ -4531,12 +4629,21 @@
           "md",
           "sm",
           "xs"
+        ],
+        "shape": [
+          "round",
+          "square"
         ]
       },
       "props": {
         "items": {
           "type": "MeterItem[]",
           "optional": false
+        },
+        "height": {
+          "type": "string",
+          "optional": true,
+          "doc": "Custom bar height, any CSS length (\"0.375rem\", \"var(--spacing-3)\"); overrides `size`'s height."
         },
         "max": {
           "type": "number",
@@ -4568,13 +4675,17 @@
         "With remainder",
         "Whole = sum of parts",
         "Sizes",
+        "Custom heights",
+        "Square segments",
+        "Primary and muted tones",
         "Tones and value format",
         "Empty",
         "Stress"
       ],
       "description": "Proportional stacked bar: how a whole splits into parts, with an optional legend and a remainder track.",
       "variantDefaults": {
-        "size": "md"
+        "size": "md",
+        "shape": "round"
       },
       "extends": [
         "Omit<HTMLAttributes<HTMLDivElement>, \"children\">",
@@ -4906,6 +5017,7 @@
         "variant": [
           "danger",
           "dashed",
+          "dashed-row",
           "ghost",
           "ghost-danger",
           "ghost-soft",
@@ -4919,6 +5031,7 @@
           "icon-sm",
           "lg",
           "md",
+          "row",
           "sm",
           "xs"
         ],
@@ -4956,12 +5069,18 @@
           "type": "\"inline\" | \"edge\"",
           "optional": true,
           "doc": "Where the leading `icon` goes. \"inline\" (default): icon and label are centred together. \"edge\": the icon is pinned to the start padding edge and the label is centred on the whole button, so equal-width buttons share one label centre line."
+        },
+        "blur": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Set `false` to drop the backdrop blur primary, secondary and danger draw at rest, for use on glass or tinted surfaces where the blur shows as a dark square."
         }
       },
       "demos": [
         "Variants",
         "Ghost danger",
         "Dashed",
+        "Add row",
         "Sizes",
         "Icon at edge",
         "Edge icon, tight widths",
@@ -4973,6 +5092,7 @@
         "Touch target",
         "Outline focus",
         "On a tinted surface",
+        "blur={false}",
         "Toggle (pressed)",
         "Disabled & loading"
       ],
@@ -4995,8 +5115,13 @@
       "folder": "ui/button-group",
       "variants": {
         "size": [
+          "36",
           "md",
           "sm"
+        ],
+        "variant": [
+          "default",
+          "tint"
         ]
       },
       "props": {
@@ -5010,12 +5135,15 @@
         "Icon actions",
         "Text items",
         "On a tinted surface",
+        "size=\"36\"",
+        "variant=\"tint\" with corner count",
         "Stable width",
         "Stress"
       ],
       "description": "A joined, fixed-height bar of Buttons with one border, dividers and outer radius only.",
       "variantDefaults": {
-        "size": "md"
+        "size": "md",
+        "variant": "default"
       },
       "extends": [
         "Omit<HTMLAttributes<HTMLDivElement>, \"aria-label\">",
@@ -5032,15 +5160,21 @@
         "size": [
           "md",
           "sm"
+        ],
+        "shape": [
+          "round",
+          "square"
         ]
       },
       "props": {},
       "demos": [
         "Sizes",
+        "Shape round",
         "States"
       ],
       "variantDefaults": {
-        "size": "md"
+        "size": "md",
+        "shape": "square"
       },
       "extends": [
         "React.ComponentPropsWithoutRef<typeof Root>",
@@ -5152,12 +5286,34 @@
           "type": "string",
           "optional": true,
           "doc": "Extra classes for the popup (e.g. a width)."
+        },
+        "searchVariant": {
+          "type": "MenuSearchVariant",
+          "optional": true,
+          "doc": "Search row inside the popup: \"bare\" (default, no box) or \"boxed\" (a bordered input inset in the row)."
+        },
+        "selectedStyle": {
+          "type": "\"check\" | \"plain\"",
+          "optional": true,
+          "doc": "Selected row: \"check\" (default, trailing check, and the selected row starts highlighted) or \"plain\" (no fill until you point at or arrow to a row; the check is in the accent colour)."
+        },
+        "matchTriggerWidth": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Custom `trigger` only: make the popup exactly as wide as the trigger (the built-in trigger always is)."
+        },
+        "listHeight": {
+          "type": "\"picker\" | \"available\"",
+          "optional": true,
+          "doc": "List height: \"picker\" (default) caps it at `--spacing-picker-list` (22rem); \"available\" lets it grow to the room the viewport leaves, so a long list scrolls only when it must."
         }
       },
       "demos": [
         "Basic",
         "Groups",
         "Groups with actions",
+        "Boxed search, plain selection, trigger width",
+        "List height available",
         "In a Dialog",
         "Fit to longest option",
         "Stress",
@@ -5494,6 +5650,11 @@
           "type": "string",
           "optional": true
         },
+        "searchVariant": {
+          "type": "MenuSearchVariant",
+          "optional": true,
+          "doc": "Search row in the popup: \"bare\" (default) or \"boxed\" (a bordered input inset in the row)."
+        },
         "className": {
           "type": "string",
           "optional": true
@@ -5505,6 +5666,7 @@
       },
       "demos": [
         "Basic",
+        "Boxed search",
         "Uncontrolled",
         "Empty",
         "Disabled",
@@ -5905,6 +6067,16 @@
           "optional": true,
           "doc": "Phone layout hint."
         },
+        "descriptionBeside": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Phone layout, `controlSize=\"short\"` only: the description stays in the name's column (under the name) and the control sits beside both lines at the end, instead of the description running full width below the control."
+        },
+        "phoneControlWidth": {
+          "type": "Exclude<SettingsControlWidth, \"auto\" | \"full\"> | (string & {})",
+          "optional": true,
+          "doc": "Control width that applies ONLY in the phone layout (below 36rem, needs `controlSize`): `\"xs\" | \"sm\" | \"md\" | \"lg\"` (the `controlWidth` steps) or any CSS length."
+        },
         "children": {
           "type": "ReactNode",
           "optional": false,
@@ -5919,6 +6091,8 @@
         "Align",
         "Phone layout (controlSize)",
         "Phone layout (section default)",
+        "descriptionBeside",
+        "phoneControlWidth",
         "Stress"
       ],
       "description": "Label and description on the left, a right-aligned control that stacks below on narrow widths.",
@@ -5953,6 +6127,11 @@
           "optional": true,
           "doc": "One action for the whole section (\"Remove all\", \"Reset to defaults\"), at the end of the title row, centred on the title's line."
         },
+        "actionsInline": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "With `actions`: keep the action on the title's line at every width (the title wraps instead), rather than dropping below the description under `@md`."
+        },
         "controlWidth": {
           "type": "SettingsControlWidth",
           "optional": true,
@@ -5978,6 +6157,7 @@
         "Appearance",
         "Shared control width",
         "Actions",
+        "actionsInline",
         "Stress"
       ],
       "description": "Titled group of settings rows whose controls share one column width so they line up.",
@@ -6050,6 +6230,21 @@
           "type": "string",
           "optional": true,
           "doc": "Inline mode only: CSS length of the value column (default `--spacing-slider-readout`, 4.5rem)."
+        },
+        "bubblePadding": {
+          "type": "\"default\" | \"compact\"",
+          "optional": true,
+          "doc": "`readout=\"bubble\"` only."
+        },
+        "bubbleOffset": {
+          "type": "string",
+          "optional": true,
+          "doc": "`readout=\"bubble\"` only."
+        },
+        "resetPlacement": {
+          "type": "\"header\" | \"end\"",
+          "optional": true,
+          "doc": "Where the reset button sits (`resetValue` / `reserveResetSpace`), for the stacked and bubble readouts. \"header\" (default): end of the label/value row above the track. \"end\": in a slot after the track, vertically centred on it, so a header-less slider can still be resettable."
         }
       },
       "demos": [
@@ -6057,6 +6252,8 @@
         "Sizes",
         "Snap on release",
         "Value bubble",
+        "bubblePadding and bubbleOffset",
+        "resetPlacement=\"end\"",
         "Formatted value",
         "Reset",
         "Form rows",
@@ -6450,6 +6647,16 @@
           "optional": true,
           "doc": "Where the current item's accent bar lives. `\"item\"` (default): inside each item, so it jumps. `\"slide\"`: the list owns one bar, measured from the current item and moved with a transform (compositor-only; honours `prefers-reduced-motion` by moving without animation)."
         },
+        "indicatorThickness": {
+          "type": "SlidingIndicatorThickness",
+          "optional": true,
+          "doc": "`indicator=\"slide\"` only."
+        },
+        "indicatorRounded": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "`indicator=\"slide\"` only."
+        },
         "aria-label": {
           "type": "string",
           "optional": true,
@@ -6461,6 +6668,8 @@
         "Horizontal",
         "Sliding indicator",
         "Sliding indicator, vertical",
+        "indicatorRounded",
+        "indicatorThickness (vertical, rounded)",
         "With groups",
         "Links",
         "Disabled & states",
@@ -6726,6 +6935,7 @@
       "props": {},
       "demos": [
         "Row menu",
+        "sizeIcons",
         "Stress"
       ],
       "description": "Right-click (or long-press) menu at the pointer position — DropdownMenu's sibling with identical styling and keyboard contract.",
@@ -6805,6 +7015,7 @@
         "Default",
         "With submenu",
         "Submenu with icons",
+        "sizeIcons",
         "Checkbox items",
         "Radio items",
         "Trailing slot",
@@ -6941,12 +7152,72 @@
       "tier": "ui",
       "entry": "my-you-eye",
       "folder": "ui/patterns/choice-card",
-      "variants": {},
+      "variants": {
+        "radius": [
+          "lg",
+          "sm",
+          "ui"
+        ],
+        "padding": [
+          "lg",
+          "md",
+          "sm"
+        ],
+        "aspect": [
+          "auto",
+          "square",
+          "video",
+          "wide"
+        ],
+        "hover": [
+          "secondary",
+          "surface"
+        ]
+      },
       "props": {
         "value": {
           "type": "string",
-          "optional": false,
-          "doc": "Required: identifies the card inside its group."
+          "optional": true,
+          "doc": "Identifies the card inside its `ChoiceCardGroup` (radio mode)."
+        },
+        "selected": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Toggle mode: when set the card is a standalone `aria-pressed` button (no group, no radio), and clicking the selected card un-selects it."
+        },
+        "onSelectedChange": {
+          "type": "(selected: boolean) => void",
+          "optional": true
+        },
+        "media": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Picture bleeding edge to edge above the title; the card's radius clips it and `<img>` fills it (object-cover)."
+        },
+        "mediaAspect": {
+          "type": "\"auto\" | \"video\" | \"square\" | \"wide\"",
+          "optional": true,
+          "doc": "Shape of the media box."
+        },
+        "radius": {
+          "type": "\"ui\" | \"lg\" | \"sm\"",
+          "optional": true,
+          "doc": "Card corner radius token."
+        },
+        "padding": {
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "optional": true,
+          "doc": "Card padding token."
+        },
+        "hover": {
+          "type": "\"secondary\" | \"surface\"",
+          "optional": true,
+          "doc": "Hover fill: \"secondary\" (default, `secondary/50`) or \"surface\" (`surface-hover`)."
+        },
+        "titleWeight": {
+          "type": "\"medium\" | \"semibold\"",
+          "optional": true,
+          "doc": "Title weight."
         },
         "leading": {
           "type": "ReactNode",
@@ -6981,12 +7252,20 @@
       "demos": [
         "Basic",
         "With leading action",
+        "Toggle",
+        "Media, radius, padding and hover",
         "Disabled",
         "Stress"
       ],
       "description": "Whole-card single choice on a radio group, with a leading mark, badge and bottom-pinned footer.",
+      "variantDefaults": {
+        "radius": "ui",
+        "padding": "md",
+        "aspect": "auto",
+        "hover": "secondary"
+      },
       "extends": [
-        "Omit<ComponentPropsWithoutRef<typeof Item>, \"title\" | \"children\" | \"asChild\">"
+        "Omit<ComponentPropsWithoutRef<typeof Item>, \"title\" | \"children\" | \"asChild\" | \"value\">"
       ]
     },
     {
@@ -7325,6 +7604,26 @@
           "type": "boolean",
           "optional": true,
           "doc": "Also clear on Esc from anywhere in the document (not only with focus in the bar)."
+        },
+        "selectAllIcon": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Shows \"Select all\" as a visible icon action (this icon, tooltip `selectAllLabel`) while `count < total`, instead of folding it into the overflow menu."
+        },
+        "countWeight": {
+          "type": "\"medium\" | \"semibold\"",
+          "optional": true,
+          "doc": "Weight of the count text."
+        },
+        "closeIcon": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Replaces the close (x) icon."
+        },
+        "moreIcon": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Replaces the overflow (...) icon."
         }
       },
       "demos": [
@@ -7333,6 +7632,7 @@
         "With a table",
         "Overflow",
         "Custom label",
+        "Menu action, Select all icon, semibold count",
         "Stress"
       ],
       "description": "Contextual action bar for picked items: count, close, icon actions that overflow into a menu, Select all.",
@@ -7523,6 +7823,26 @@
           "type": "\"start\" | \"center\" | \"end\"",
           "optional": true,
           "doc": "Inline alignment of the content. `start` (default) = today's layout, icon at the end edge. `center` = icon stacked above a centred column. `end` = column aligned to the end edge, icon at the start edge."
+        },
+        "iconSize": {
+          "type": "\"default\" | \"sm\"",
+          "optional": true,
+          "doc": "`default` (24 px, the icon's own size) or `sm` (an `svg` child is sized to 16 px, the way Button sizes its icons)."
+        },
+        "numerals": {
+          "type": "\"default\" | \"tabular\"",
+          "optional": true,
+          "doc": "`default` = the font's own digits. `tabular` = tabular-nums on the value, so figures line up down a column of tiles."
+        },
+        "detailWrap": {
+          "type": "\"wrap\" | \"truncate\"",
+          "optional": true,
+          "doc": "`wrap` (default) = `detail` wraps. `truncate` = one line with an ellipsis (full text in `title` when `detail` is a plain string); `<b>` inside then reads foreground + semibold."
+        },
+        "prefer": {
+          "type": "\"both\" | \"delta\" | \"detail\"",
+          "optional": true,
+          "doc": "What to show when both `delta` and `detail` are given. `both` (default) = both lines. `delta` / `detail` = only that one."
         }
       },
       "demos": [
@@ -7531,6 +7851,11 @@
         "Numeric delta",
         "Detail line",
         "Footer",
+        "Icon size sm",
+        "Detail truncate",
+        "Delta truncate and muted",
+        "Prefer",
+        "Phone grid",
         "Stress",
         "Icon + sparkline"
       ],
@@ -7574,6 +7899,23 @@
           "type": "\"start\" | \"center\" | \"end\"",
           "optional": true,
           "doc": "Inline alignment of every tile's content (default, compact and StatCard). `start` (default), `center` or `end`; logical, so RTL-aware."
+        },
+        "iconSize": {
+          "type": "StatCardProps[\"iconSize\"]",
+          "optional": true,
+          "doc": "Forwarded to every StatCard (default density only)."
+        },
+        "numerals": {
+          "type": "StatCardProps[\"numerals\"]",
+          "optional": true
+        },
+        "detailWrap": {
+          "type": "StatCardProps[\"detailWrap\"]",
+          "optional": true
+        },
+        "prefer": {
+          "type": "StatCardProps[\"prefer\"]",
+          "optional": true
         }
       },
       "demos": [
