@@ -224,6 +224,29 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "sizeIcons",
+      description: "Bare svg icons in an item are sized to 16px and never shrink, with no class on the icon.",
+      render: () => (
+        <div className="flex justify-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="secondary">Track actions</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem sizeIcons>
+                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M8 3v10M3 8h10" /></svg>
+                Add to queue
+              </DropdownMenuItem>
+              <DropdownMenuItem sizeIcons>
+                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 8h10" /></svg>
+                Remove from queue
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      ),
+    },
+    {
       name: "Checkbox items",
       description: "Toggle several keys independently; the indicator column keeps its width when unchecked.",
       render: () => <PinKeysDemo />,

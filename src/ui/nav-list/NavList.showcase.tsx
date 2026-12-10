@@ -143,6 +143,32 @@ function SlidingRail() {
   );
 }
 
+function RoundedNav() {
+  const [page, setPage] = useState("appearance");
+  return (
+    <div className="flex justify-center">
+      <NavList aria-label="Rounded sliding sections" orientation="horizontal" indicator="slide" indicatorRounded>
+        <NavListItem current={page === "appearance"} onSelect={() => setPage("appearance")}>Appearance</NavListItem>
+        <NavListItem current={page === "editor"} onSelect={() => setPage("editor")}>Editor</NavListItem>
+        <NavListItem current={page === "rendered"} onSelect={() => setPage("rendered")}>Rendered view</NavListItem>
+      </NavList>
+    </div>
+  );
+}
+
+function RoundedRail() {
+  const [page, setPage] = useState("overview");
+  return (
+    <div className="mx-auto w-48">
+      <NavList aria-label="Thick rounded rail" indicator="slide" indicatorRounded indicatorThickness="thick">
+        <NavListItem current={page === "overview"} onSelect={() => setPage("overview")}>Overview</NavListItem>
+        <NavListItem current={page === "members"} onSelect={() => setPage("members")}>Members</NavListItem>
+        <NavListItem current={page === "billing"} onSelect={() => setPage("billing")}>Billing</NavListItem>
+      </NavList>
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "NavList",
   group: "navigation",
@@ -167,6 +193,16 @@ const entry: ShowcaseEntry = {
     {
       name: "Sliding indicator, vertical",
       render: () => <SlidingRail />,
+    },
+    {
+      name: "indicatorRounded",
+      description: "Fully rounded bar ends; the bar animates position and length, so the radius never distorts.",
+      render: () => <RoundedNav />,
+    },
+    {
+      name: "indicatorThickness (vertical, rounded)",
+      description: "thin 1px, default 2px, thick 4px.",
+      render: () => <RoundedRail />,
     },
     {
       name: "With groups",

@@ -62,6 +62,12 @@ const PHONE_ROW =
 const PHONE_LABEL = "@max-xl/settings-row:contents";
 const PHONE_TITLE = "@max-xl/settings-row:col-start-1 @max-xl/settings-row:row-start-1 @max-xl/settings-row:min-w-0";
 const PHONE_DESC = "@max-xl/settings-row:col-span-2 @max-xl/settings-row:row-start-2 @max-xl/settings-row:mt-tight";
+// `descriptionBeside` (short only): the description stays in the name's column, under the name, and the control spans both
+// lines at the end, so the description shares its line(s) with the control instead of running full width below.
+const PHONE_DESC_BESIDE = "@max-xl/settings-row:col-span-1 @max-xl/settings-row:row-start-2 @max-xl/settings-row:mt-tight";
+const PHONE_CONTROL_BESIDE = "@max-xl/settings-row:row-span-2";
+/** Width of the control in the phone layout only (`phoneControlWidth`), through `--settings-control-w-phone`. */
+export const PHONE_CONTROL_W = "@max-xl/settings-row:w-[var(--settings-control-w-phone)] @max-xl/settings-row:[&>*]:w-full";
 const PHONE_CONTROL = {
   short: "@max-xl/settings-row:col-start-2 @max-xl/settings-row:row-start-1 @max-xl/settings-row:self-center",
   wide: "@max-xl/settings-row:col-span-2 @max-xl/settings-row:row-start-3 @max-xl/settings-row:mt-inline",
@@ -75,12 +81,15 @@ interface Layout {
   align: SettingsRowAlign;
   controlSize?: SettingsControlSize;
   width: SettingsControlWidth;
+  descriptionBeside?: boolean;
+  phoneWidth?: boolean;
 }
 
-export function settingsRowLayout({ stackAt, align, controlSize, width }: Layout) {
+export function settingsRowLayout({ stackAt, align, controlSize, width, descriptionBeside, phoneWidth }: Layout) {
   const bp: SettingsRowBreakpoint = controlSize ? "xl" : stackAt;
   const sized = width !== "auto" && width !== "full";
   const wide = controlSize === "wide";
+  const beside = descriptionBeside && controlSize === "short";
   return {
     row: cn(
       "flex flex-col gap-inline",
@@ -95,7 +104,7 @@ export function settingsRowLayout({ stackAt, align, controlSize, width }: Layout
       controlSize && PHONE_LABEL,
     ),
     title: controlSize && PHONE_TITLE,
-    description: controlSize && PHONE_DESC,
+    description: controlSize && (beside ? PHONE_DESC_BESIDE : PHONE_DESC),
     control: cn(
       "flex max-w-full shrink-0 items-center justify-start",
       JUSTIFY_END[bp],
@@ -106,6 +115,8 @@ export function settingsRowLayout({ stackAt, align, controlSize, width }: Layout
       (width === "full" || sized) && "[&>*]:w-full",
       controlSize && PHONE_CONTROL[controlSize],
       wide && "@max-xl/settings-row:w-full @max-xl/settings-row:[&>*]:w-full",
+      beside && PHONE_CONTROL_BESIDE,
+      controlSize && phoneWidth && PHONE_CONTROL_W,
     ),
   };
 }

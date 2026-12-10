@@ -25,6 +25,9 @@ export interface CollapsibleProps extends Omit<HTMLAttributes<HTMLDivElement>, "
    * the size of md list labels).
    */
   size?: "sm" | "md";
+  /** Header text size. Unset follows `size` (`sm` is text-xs, `md` is text-sm). `"sm"` gives a 32px header
+   *  with text-sm text (the size of list rows), i.e. `size="sm"` height with the larger type. */
+  textSize?: "xs" | "sm";
 }
 
 /**
@@ -32,7 +35,7 @@ export interface CollapsibleProps extends Omit<HTMLAttributes<HTMLDivElement>, "
  * order and the accessibility tree), so form fields keep their values.
  */
 const Collapsible = forwardRef<HTMLDivElement, CollapsibleProps>(
-  ({ title, children, open: openProp, defaultOpen = false, onOpenChange, disabled = false, size = "sm", className, ...props }, ref) => {
+  ({ title, children, open: openProp, defaultOpen = false, onOpenChange, disabled = false, size = "sm", textSize, className, ...props }, ref) => {
     const uid = useId();
     const [inner, setInner] = useState(defaultOpen);
     const open = openProp ?? inner;
@@ -52,7 +55,7 @@ const Collapsible = forwardRef<HTMLDivElement, CollapsibleProps>(
           aria-expanded={open}
           aria-controls={`${uid}-r`}
           onClick={toggle}
-          className="w-full min-w-0 justify-start"
+          className={cn("w-full min-w-0 justify-start", textSize === "sm" && "text-sm", textSize === "xs" && "text-xs")}
         >
           <svg
             viewBox="0 0 16 16"

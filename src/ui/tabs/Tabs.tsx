@@ -3,7 +3,8 @@ import { Root, List, Content } from "@radix-ui/react-tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { useEdgeFade } from "../../lib/use-edge-fade";
-import { useSlidingIndicator } from "../../lib/use-sliding-indicator";
+import { SLIDING_INDICATOR_THICKNESS, useSlidingIndicator } from "../../lib/use-sliding-indicator";
+import type { SlidingIndicatorThickness } from "../../lib/use-sliding-indicator";
 import { TabsFullWidthContext, TabsSlideContext, TabsMaxWidthContext, TabsScrollableContext, TabsVariantContext } from "./Tabs.context";
 import { TabsTrigger } from "./Tabs.Trigger";
 
@@ -68,6 +69,11 @@ export interface TabsListProps
    *  moves without animation under `prefers-reduced-motion`) and triggers draw no border of their own.
    *  Ignored by `pills` (its fill is the trigger's own background) and `filing`. */
   indicator?: "item" | "slide";
+  /** `indicator="slide"` only. Thickness of the underline: `"thin"` 1px, `"default"` 2px, `"thick"` 4px. */
+  indicatorThickness?: SlidingIndicatorThickness;
+  /** `indicator="slide"` only. Fully rounded underline ends; the bar animates translate + width instead of
+   *  stretching a 1px element, so the radius never distorts. Default false. */
+  indicatorRounded?: boolean;
 }
 export type TabsContentProps = React.ComponentPropsWithoutRef<typeof Content> &
   VariantProps<typeof tabsContentVariants>;
@@ -82,7 +88,7 @@ const Tabs = forwardRef<React.ComponentRef<typeof Root>, TabsProps>(
 Tabs.displayName = "Tabs";
 
 const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
-  ({ className, variant: explicitVariant, scrollable = false, fullWidth = false, fade = true, triggerMaxWidth, indicator = "item", children, ...props }, ref) => {
+  ({ className, variant: explicitVariant, scrollable = false, fullWidth = false, fade = true, triggerMaxWidth, indicator = "item", indicatorThickness = "default", indicatorRounded = false, children, ...props }, ref) => {
     const ctxVariant = useContext(TabsVariantContext);
     const variant = explicitVariant ?? ctxVariant;
     const fadeRef = useEdgeFade<HTMLDivElement>(scrollable && fade);
@@ -91,6 +97,7 @@ const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
       enabled: slide,
       axis: "x",
       currentSelector: '[role="tab"][data-state="active"]',
+      resize: indicatorRounded ? "size" : "scale",
     });
     const setRefs = useCallback(
       (node: HTMLDivElement | null) => {
@@ -142,7 +149,9 @@ const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
               aria-hidden="true"
               data-tabs-indicator=""
               className={cn(
-                "pointer-events-none absolute left-0 h-0.5 w-px origin-left bg-primary opacity-0",
+                "pointer-events-none absolute left-0 origin-left bg-primary opacity-0",
+                SLIDING_INDICATOR_THICKNESS.horizontal[indicatorThickness],
+                indicatorRounded ? "rounded-full" : "w-px",
                 scrollable ? "bottom-0" : "-bottom-px",
               )}
             />

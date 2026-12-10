@@ -9,7 +9,22 @@ export interface SlidingIndicatorOptions {
   currentSelector: string;
   /** Px trimmed from each end of the current item's extent along `axis`. Default 0. */
   inset?: number;
+  /**
+   * How the indicator takes its length along `axis`. `"scale"` (default): a 1px element stretched with
+   * `scaleX/scaleY`, compositor-only, but the stretch distorts any border radius. `"size"`: translate only
+   * for position, and the element's `width`/`height` is set (and transitioned) to the length, so a radius
+   * stays round. Used by the `indicatorRounded` option.
+   */
+  resize?: "scale" | "size";
 }
+
+/** Thickness steps of a sliding indicator (its cross-axis extent), shared by NavList and Tabs. */
+export type SlidingIndicatorThickness = "thin" | "default" | "thick";
+/** Literal class strings (Tailwind only emits what it can read): `horizontal` bars set a height, vertical ones a width. */
+export const SLIDING_INDICATOR_THICKNESS = {
+  horizontal: { thin: "h-px", default: "h-0.5", thick: "h-1" },
+  vertical: { thin: "w-px", default: "w-0.5", thick: "w-1" },
+} as const;
 
 /**
  * One shared indicator that glides between a list's items (NavList `indicator="slide"`, TabsList
@@ -29,6 +44,7 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
   axis,
   currentSelector,
   inset = 0,
+  resize = "scale",
 }: SlidingIndicatorOptions): { containerRef: (node: C | null) => void; indicatorRef: (node: I | null) => void } {
   const container = useRef<C | null>(null);
   const indicator = useRef<I | null>(null);
@@ -59,13 +75,19 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
       }
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const run = animate && settled.current && !reduce;
-      bar.style.transition = run ? "transform var(--duration-slow) var(--ease-standard)" : "none";
+      const t = "var(--duration-slow) var(--ease-standard)";
+      bar.style.transition = run ? (resize === "size" ? `transform ${t}, width ${t}, height ${t}` : `transform ${t}`) : "none";
       const r = root.getBoundingClientRect();
       const i = item.getBoundingClientRect();
       const horizontal = axis === "x";
       const start = (horizontal ? i.left - r.left + root.scrollLeft : i.top - r.top + root.scrollTop) + inset;
       const size = Math.max(0, (horizontal ? i.width : i.height) - inset * 2);
-      bar.style.transform = horizontal ? `translateX(${start}px) scaleX(${size})` : `translateY(${start}px) scaleY(${size})`;
+      if (resize === "size") {
+        bar.style.transform = horizontal ? `translateX(${start}px)` : `translateY(${start}px)`;
+        bar.style[horizontal ? "width" : "height"] = `${size}px`;
+      } else {
+        bar.style.transform = horizontal ? `translateX(${start}px) scaleX(${size})` : `translateY(${start}px) scaleY(${size})`;
+      }
       bar.style.opacity = "1";
       settled.current = true;
       lastSize = sizeKey();
@@ -84,7 +106,7 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
       ro.disconnect();
       mo.disconnect();
     };
-  }, [enabled, axis, currentSelector, inset]);
+  }, [enabled, axis, currentSelector, inset, resize]);
 
   const containerRef = useCallback(
     (node: C | null) => {
