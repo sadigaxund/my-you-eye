@@ -5,6 +5,8 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 ### Fixed
+- Switch, Slider, RangeSlider/SeekBar thumbs, Kbd and the Comparison handle draw a tight control-tier shadow (new `--shadow-control` / `--elevation-control`, themed in dark, brutal, comic, metallic, neon, contrast) instead of a large diffuse halo (the Switch used Tailwind's stock `shadow-lg` since its first version).
+- Select and FieldTrigger values are cap-centred once (the trigger no longer trims the Radix value span around an already-trimmed item label); icon-plus-text Select rows are trimmed and top-aligned, so they are 32px like other rows instead of 34–35px; Combobox's built-in trigger is cap-centred.
 - Tabs triggers no longer jump when activated: they transitioned `all` properties, so the filing tab's padding/border swap animated and the label bobbed; only colours, shadow and opacity transition now.
 - DropdownMenu, ContextMenu, Select, Combobox, CommandPalette, MultiSelect, AutocompleteInput suggestions and FindWidget text buttons centre plain-text labels on cap height (they read ~1px high); row heights unchanged. ContextMenu and MultiSelect labels truncate with a `title`.
 - Full-width filing Tabs share one 1px edge between tabs and end flush with the panel.
