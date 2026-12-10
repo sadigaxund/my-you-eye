@@ -7,10 +7,10 @@ import { toPercent } from "./RangeSlider.utils";
 // Keys, track clicks and the post-drag settle glide; the dragged thumb tracks the pointer 1:1.
 const GLIDE_THUMB = "transition-[left] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none";
 
-// Thumb look = Slider's native thumb (primary fill, bg-colored ring, card shadow).
+// Thumb look = Slider's native thumb (primary fill, bg-colored ring, control shadow).
 // `before:-inset-1.5` grows the hit area to >= 24px without changing the visual size.
 const thumbVariants = cva(
-  "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary border-2 border-bg shadow-card touch-none before:absolute before:-inset-1.5 before:content-[''] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
+  "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary border-2 border-bg shadow-control touch-none before:absolute before:-inset-1.5 before:content-[''] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
   {
     variants: {
       size: { sm: "size-3", md: "size-4" },

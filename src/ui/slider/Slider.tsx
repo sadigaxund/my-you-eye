@@ -11,8 +11,8 @@ import type { SliderSnap } from "./Slider.useValue";
 // Gecko needs `box-border` (it otherwise adds the border to the thumb size)
 // and a transparent `::-moz-range-track` (the input itself paints the track,
 // as in Chromium). No `::-moz-range-progress`: Chromium shows no played fill.
-const THUMB_WEBKIT = "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-bg [&::-webkit-slider-thumb]:shadow-card";
-const THUMB_MOZ = "[&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-bg [&::-moz-range-thumb]:shadow-card [&::-moz-range-track]:bg-transparent";
+const THUMB_WEBKIT = "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-bg [&::-webkit-slider-thumb]:shadow-control";
+const THUMB_MOZ = "[&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-bg [&::-moz-range-thumb]:shadow-control [&::-moz-range-track]:bg-transparent";
 
 // Pure IIFE: the template literal interpolates module constants, which bundlers cannot prove
 // side-effect free, so a bare `cva(...)` would stay in a consumer bundle that never imports Slider.
