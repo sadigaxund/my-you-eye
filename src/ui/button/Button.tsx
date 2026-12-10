@@ -29,6 +29,9 @@ const buttonVariants = cva(
         // "Add another" slot (#141): dashed edge, muted text, secondary fill on hover. The border
         // sits inside the fixed h-* of the size tier, so heights match every other variant.
         dashed: "border border-dashed border-border text-muted hover:bg-secondary hover:text-secondary-fg hover:backdrop-blur-ui data-[pressed]:backdrop-blur-ui",
+        // Add-row (list footer "+ Add ..."): same dashed edge, quiet surface-hover fill, no blur and a
+        // plain outline focus (no inset ring). Pair with size="row" for the 32px text-sm row height.
+        "dashed-row": "border border-dashed border-border text-muted hover:bg-surface-hover hover:text-fg focus-visible:ring-0",
         danger: "backdrop-blur-ui bg-danger text-danger-fg hover:bg-danger/90",
       },
       // Text tiers: compact 24px, sm 32px, md 40px, lg 48px.
@@ -42,6 +45,8 @@ const buttonVariants = cva(
         // expanded hit area would overlap neighbouring controls.
         compact: "h-6 px-2 text-xs touch-target",
         sm: "h-8 px-3 text-xs touch-target",
+        // 32px like sm but text-sm: list rows and add-row footers.
+        row: "h-8 px-3 text-sm touch-target",
         md: "h-10 px-4 text-sm touch-target",
         lg: "h-12 px-6 text-base [--button-icon:var(--icon-size-lg)]",
         // Compact icon-only control (no text label) — for inline, dense
@@ -97,12 +102,16 @@ export interface ButtonProps
    * from `--button-icon`; an icon with its own size class wider than that is not accounted for.
    */
   iconPlacement?: "inline" | "edge";
+  /** Set `false` to drop the backdrop blur primary, secondary and danger draw at rest, for use on
+   *  glass or tinted surfaces where the blur shows as a dark square. Default `true` (unchanged). */
+  blur?: boolean;
 }
 
 // Start offset of the pinned icon = that size tier's horizontal padding (logical, so RTL mirrors).
 const EDGE_INSET: Record<string, string> = {
   compact: "start-2",
   sm: "start-3",
+  row: "start-3",
   md: "start-4",
   lg: "start-6",
 };
@@ -137,7 +146,7 @@ function trimLabel(children: ReactNode): ReactNode {
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, icon, iconPlacement = "inline", ...props },
+    { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, icon, iconPlacement = "inline", blur = true, ...props },
     ref,
   ) => {
     const isToggle = pressed !== undefined;
@@ -152,6 +161,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           buttonVariants({ variant: resolved, size, shape }),
           isToggle && pressed && quiet && PRESSED_CUE,
+          !blur && "backdrop-blur-none",
           className,
         )}
         disabled={disabled || loading}

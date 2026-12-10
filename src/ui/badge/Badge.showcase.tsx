@@ -18,6 +18,13 @@ function FilterPillsDemo() {
   );
 }
 
+// A 14px, 24-grid x with a 2px stroke: the shape and size of a lucide `X`.
+const GlyphX = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 6 6 18M6 6l12 12" />
+  </svg>
+);
+
 const entry: ShowcaseEntry = {
   title: "Badge",
   group: "display",
@@ -162,6 +169,23 @@ const entry: ShowcaseEntry = {
             <Badge variant="primary" tone="soft" onRemove={() => {}} removeLabel="Remove Bass boost">
               <em>Bass</em> +3 dB
             </Badge>
+          </div>
+        </div>
+      ),
+    },
+    {
+      name: "removeIcon and removeHover",
+      description: "removeIcon swaps the glyph (here a 14px lucide-style x); removeHover sets the hover tint of the x button.",
+      render: () => (
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Badge variant="neutral" size="control" removeIcon={<GlyphX />} onRemove={() => {}}>Jazz</Badge>
+            <Badge variant="neutral" size="control" removeIcon={<GlyphX />} onRemove={() => {}}>Blues</Badge>
+            <Badge variant="neutral" size="control" removeIcon={<GlyphX />} onRemove={() => {}}>Soul</Badge>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Badge variant="neutral" size="control" removeHover="danger" removeIcon={<GlyphX />} onRemove={() => {}}>Danger hover</Badge>
+            <Badge variant="neutral" size="control" removeHover="soft" removeIcon={<GlyphX />} onRemove={() => {}}>Soft hover</Badge>
           </div>
         </div>
       ),

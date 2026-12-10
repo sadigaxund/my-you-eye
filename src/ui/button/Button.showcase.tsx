@@ -72,6 +72,19 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Add row",
+      description: "variant=\"dashed-row\" with size=\"row\": a 32px text-sm list footer that hovers to surface-hover, takes no blur and focuses with a plain outline.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-3">
+          <Button variant="dashed-row" size="row" className="w-full">
+            <svg viewBox="0 0 12 12" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M6 2v8M2 6h8" /></svg>
+            Add playlist
+          </Button>
+          <Button variant="dashed-row" size="row" className="w-full">Add another equaliser preset</Button>
+        </div>
+      ),
+    },
+    {
       name: "Sizes",
       render: () => (
         <div className="flex items-center justify-center gap-3">
@@ -245,6 +258,17 @@ const entry: ShowcaseEntry = {
               <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg>
             </Button>
           </span>
+        </div>
+      ),
+    },
+    {
+      name: "blur={false}",
+      description: "blur={false} drops the backdrop blur primary, secondary and danger draw at rest, so they sit cleanly on glass or tinted surfaces.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-4 rounded-ui bg-primary/15 p-6">
+          <Button blur={false} variant="primary">Primary</Button>
+          <Button blur={false} variant="secondary">Secondary</Button>
+          <Button blur={false} variant="danger">Danger</Button>
         </div>
       ),
     },

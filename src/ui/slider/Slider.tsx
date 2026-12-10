@@ -1,9 +1,10 @@
 import { forwardRef } from "react";
-import type { CSSProperties, InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { SliderBubble } from "./Slider.Bubble";
 import { SliderReset } from "./Slider.Reset";
-import { resolveStep, stepPrecision, useSliderValue } from "./Slider.useValue";
+import { decimalsForStep, resolveStep, useSliderValue } from "./Slider.useValue";
 import type { SliderSnap } from "./Slider.useValue";
 
 // Thumb/track rules are written twice, once per engine (`-webkit-` and `-moz-`),
@@ -89,6 +90,19 @@ export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
    * equal track lengths; longer values truncate (full text in `title`).
    */
   readoutWidth?: string;
+  /** `readout="bubble"` only. Bubble padding: "default" matches Tooltip (px-2.5 py-1); "compact" is
+   *  px-2 py-0.5 for dense, tight-set bubbles. */
+  bubblePadding?: "default" | "compact";
+  /** `readout="bubble"` only. CSS length between the thumb's top edge and the bubble's bottom edge
+   *  (default `--spacing-tight`, 0.25rem). Use a smaller length to hug the thumb. */
+  bubbleOffset?: string;
+  /**
+   * Where the reset button sits (`resetValue` / `reserveResetSpace`), for the stacked and bubble
+   * readouts. "header" (default): end of the label/value row above the track. "end": in a slot after
+   * the track, vertically centred on it, so a header-less slider can still be resettable. Inline
+   * readout always puts it after the value.
+   */
+  resetPlacement?: "header" | "end";
 }
 
 // A `step` of 1 over the default 0–100 range means the thumb can only land
@@ -100,26 +114,6 @@ export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
 // track width. Callers wanting coarse, meaningful steps pass `step`
 // explicitly; `step="any"` is passed through to the native input untouched.
 
-/**
- * How many decimals to show for a given step. The fine default step above
- * makes the raw value a long float (`33.400000000000006`) — displaying
- * `String(value)` printed all of it, which both read as noise and pushed
- * the readout past the right edge of the row. The displayed precision is
- * derived from the step, so an explicit `step={1}` still reads "42", while
- * the derived fine step rounds to something a human can take in.
- *
- * This is display only: the input's own `value`/`step` are untouched, so
- * dragging stays as smooth as the step allows and the value a caller
- * receives in `onChange` is unchanged.
- */
-function decimalsForStep(step: number): number {
-  if (step < 0.001) return stepPrecision(step);
-  if (step >= 1) return 0;
-  if (step >= 0.1) return 1;
-  if (step >= 0.01) return 2;
-  return 3;
-}
-
 // Thumb diameter variable per size (token-backed) for the bubble's position.
 const BUBBLE_THUMB = {
   sm: "[--slider-thumb:var(--spacing-slider-thumb-sm)]",
@@ -130,7 +124,7 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
   (
     { className, label, showValue, size, value, defaultValue, min = 0, max = 100, step, snap = "step",
       onChange, onKeyDown, onPointerDown, onValueChange, onValueCommit, formatValue, resetValue, onReset,
-      reserveResetSpace, readout = "stacked", readoutWidth, ...props },
+      reserveResetSpace, readout = "stacked", readoutWidth, bubblePadding, bubbleOffset, resetPlacement = "header", ...props },
     ref,
   ) => {
     const lo = Number(min);
@@ -208,9 +202,27 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
         {...v.handlers}
       />
     );
+    const resetEnd = resetPlacement === "end";
+    const resetNode = hasReset ? (
+      <SliderReset
+        label={resetName}
+        atDefault={v.current === resetValue}
+        onReset={() => { v.setValue(resetValue); onReset?.(); }}
+        className={resetEnd ? "ms-0" : undefined}
+      />
+    ) : reserveResetSpace ? (
+      <span aria-hidden="true" className={cn("size-5 shrink-0", !resetEnd && "ms-auto")} />
+    ) : null;
+    const track = bubble ? (
+      // `relative` is the bubble's containing block (it is absolutely positioned: no layout shift).
+      <div className={cn("group/slider relative flex", BUBBLE_THUMB[size ?? "md"])}>
+        {input}
+        <SliderBubble pct={pct} padding={bubblePadding} offset={bubbleOffset}>{shown}</SliderBubble>
+      </div>
+    ) : input;
     return (
       <div className={cn("flex flex-col gap-1", className)}>
-        {(label || showValue || hasReset || reserveResetSpace) && (
+        {(label || showValue || (!resetEnd && resetNode)) && (
           <div className="flex items-center gap-inline">
             {/* Text slots: label truncates (title carries it in full); the
                 readout is capped at half the row and truncates too. */}
@@ -223,37 +235,15 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
                 {shown}
               </span>
             )}
-            {hasReset ? (
-              <SliderReset
-                label={resetName}
-                atDefault={v.current === resetValue}
-                onReset={() => { v.setValue(resetValue); onReset?.(); }}
-              />
-            ) : reserveResetSpace ? (
-              <span aria-hidden="true" className="ms-auto size-5 shrink-0" />
-            ) : null}
+            {!resetEnd && resetNode}
           </div>
         )}
-        {bubble ? (
-          // `relative` is the bubble's containing block (it is absolutely positioned: no layout shift).
-          <div className={cn("group/slider relative flex", BUBBLE_THUMB[size ?? "md"])}>
-            {input}
-            <span
-              aria-hidden="true"
-              style={{ "--slider-pct": pct } as CSSProperties}
-              className={cn(
-                // Tooltip's surface. Centre = thumb/2 + (100% - thumb) * pct; sits just above the thumb.
-                "pointer-events-none absolute z-[var(--z-overlay)] -translate-x-1/2 whitespace-nowrap tabular-nums rtl:translate-x-1/2",
-                "start-[calc(var(--slider-thumb)/2+(100%-var(--slider-thumb))*var(--slider-pct))] bottom-[calc(50%+var(--slider-thumb)/2+var(--spacing-tight))]",
-                "backdrop-blur-ui overflow-hidden rounded-ui-sm border border-border bg-bg px-2.5 py-1 text-xs text-fg shadow-lg",
-                "opacity-0 transition-opacity duration-[var(--duration-fast)] motion-reduce:transition-none",
-                "group-hover/slider:opacity-100 group-has-[:focus-visible]/slider:opacity-100 group-has-[:active]/slider:opacity-100",
-              )}
-            >
-              {shown}
-            </span>
+        {resetEnd ? (
+          <div className="flex items-center gap-inline">
+            <div className="min-w-0 flex-1">{track}</div>
+            {resetNode}
           </div>
-        ) : input}
+        ) : track}
       </div>
     );
   },

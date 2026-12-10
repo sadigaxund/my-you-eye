@@ -480,6 +480,9 @@
      purely cap-centred label reads low. Lifting by half a pixel splits the error between
      capitals and lowercase. Applied as a paint-only `translate` (no layout snapping). */
   --text-trim-lift: 0.5px;
+  /* Lift for digit-only slots (Badge counts): cap-centred is already right for most fonts, so 0;
+     a font whose digits sit off its declared cap height overrides it in globals.css. */
+  --text-trim-lift-numeric: 0px;
 
   /* ---- Border / Backdrop ---- */
   --border-width: 1px;

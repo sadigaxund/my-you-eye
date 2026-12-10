@@ -3,6 +3,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { REMOVABLE_ROOT, RemoveButton } from "./Badge.RemoveButton";
+import type { RemoveHover } from "./Badge.RemoveButton";
 
 const badgeVariants = cva(
   // Density tokens (AGENTS.md §7 / Phase 3): min-height + vertical padding
@@ -106,6 +107,11 @@ export interface BadgeProps
    *  or number; pass it explicitly whenever `children` is any other node (it falls back to a
    *  bare "Remove" and warns in development). Only used with `onRemove`. */
   removeLabel?: string;
+  /** Custom glyph for the x button, e.g. a lucide `<X className="size-3.5" />` (give it its own size
+   *  class, otherwise it takes the xs icon size). Default: the 8px stroke x. Only with `onRemove`. */
+  removeIcon?: ReactNode;
+  /** Hover colour of the x button: "tint" (default, the chip's colour at 15%), "danger" or "soft". */
+  removeHover?: RemoveHover;
 }
 
 // text-trim lifts trimmed text by --text-trim-lift because lowercase mass sits below the cap
@@ -115,11 +121,11 @@ const NUMERIC = /^[^\p{L}]*\p{N}[^\p{L}]*$/u;
 const isNumeric = (children: ReactNode) =>
   typeof children === "number" || (typeof children === "string" && NUMERIC.test(children));
 const labelClass = (children: ReactNode, size?: BadgeProps["size"]) =>
-  cn("min-w-0 text-trim", size === "control" ? "truncate" : "wrap-anywhere", isNumeric(children) && "[--text-trim-lift:0px]");
+  cn("min-w-0 text-trim", size === "control" ? "truncate" : "wrap-anywhere", isNumeric(children) && "[--text-trim-lift:var(--text-trim-lift-numeric,0px)]");
 const titleOf = (children: ReactNode) => (typeof children === "string" ? children : undefined);
 
 const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ className, variant, tone, size, onRemove, removeLabel, children, ...props }, ref) => {
+  ({ className, variant, tone, size, onRemove, removeLabel, removeIcon, removeHover, children, ...props }, ref) => {
     if (!onRemove) {
       return (
         <span ref={ref} className={cn(badgeVariants({ variant, tone, size }), className)} {...props}>
@@ -137,7 +143,7 @@ const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       <span ref={ref} className={cn(badgeVariants({ variant, tone, size }), REMOVABLE_ROOT, className)} {...props}>
         {/* Text slot strategy: wrap-anywhere inside the capped label; min-w-0 lets it shrink. */}
         <span className={labelClass(children, size)} title={size === "control" ? titleOf(children) : undefined}>{children}</span>
-        <RemoveButton label={name} onClick={onRemove} />
+        <RemoveButton label={name} onClick={onRemove} icon={removeIcon} hover={removeHover} />
       </span>
     );
   },

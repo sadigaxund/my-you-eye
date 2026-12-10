@@ -122,6 +122,8 @@ body:has([data-slot="select-content"]) {
 }
 
 [data-font="plus-jakarta"] {
+  /* Its digits sit ~0.9px below the cap-centre the text-box trim computes (measured at DPR 4). */
+  --text-trim-lift-numeric: 0.9px;
   --font-sans: var(--font-plus-jakarta);
   --font-mono: "Courier New", monospace;
 }
