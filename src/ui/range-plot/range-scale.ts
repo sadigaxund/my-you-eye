@@ -56,10 +56,18 @@ export function buildAxis(scale: RangeScale, values: number[], domain?: [number,
 export const DOT_BG = {
   "chart-1": "bg-chart-1", "chart-2": "bg-chart-2", "chart-3": "bg-chart-3", "chart-4": "bg-chart-4",
   "chart-5": "bg-chart-5", "chart-6": "bg-chart-6", "chart-7": "bg-chart-7", "chart-8": "bg-chart-8",
+  primary: "bg-primary", muted: "bg-muted",
 } as const;
 export const RING_BORDER = {
   "chart-1": "border-chart-1", "chart-2": "border-chart-2", "chart-3": "border-chart-3", "chart-4": "border-chart-4",
   "chart-5": "border-chart-5", "chart-6": "border-chart-6", "chart-7": "border-chart-7", "chart-8": "border-chart-8",
+  primary: "border-primary", muted: "border-muted",
+} as const;
+
+export const HALO_RING = {
+  "chart-1": "ring-4 ring-chart-1/20", "chart-2": "ring-4 ring-chart-2/20", "chart-3": "ring-4 ring-chart-3/20", "chart-4": "ring-4 ring-chart-4/20",
+  "chart-5": "ring-4 ring-chart-5/20", "chart-6": "ring-4 ring-chart-6/20", "chart-7": "ring-4 ring-chart-7/20", "chart-8": "ring-4 ring-chart-8/20",
+  primary: "ring-4 ring-primary/20", muted: "ring-4 ring-muted/20",
 } as const;
 
 /** Drops ticks whose labels would touch (greedy from the left; the last tick always survives). */

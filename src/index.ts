@@ -350,6 +350,7 @@ export {
   chartFill,
   chartStroke,
   chartBg,
+  chartToneBg,
   formatCompactNumber,
   formatTickNumber,
   formatTickPercentage,
@@ -364,6 +365,7 @@ export type {
   ChartGhostProps,
   ChartColorToken,
   ChartSequentialToken,
+  ChartToneToken,
 } from "./ui/patterns/chart-frame";
 export { Funnel } from "./ui/funnel";
 export type { FunnelProps, FunnelStage } from "./ui/funnel";

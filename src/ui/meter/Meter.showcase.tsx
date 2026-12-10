@@ -40,6 +40,41 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Custom heights",
+      description: "`height` takes any CSS length, here 0.375rem and 0.875rem.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-stack">
+          <Meter height="0.375rem" label="Thin" max={50} items={[{ label: "Music", value: 18 }, { label: "Podcasts", value: 9 }]} />
+          <Meter height="0.875rem" label="Thick" max={50} items={[{ label: "Music", value: 18 }, { label: "Podcasts", value: 9 }]} />
+        </div>
+      ),
+    },
+    {
+      name: "Square segments",
+      description: "`shape=\"square\"` drops the pill ends at every size.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-stack">
+          <Meter shape="square" size="sm" label="Small" max={50} items={[{ label: "Music", value: 18 }, { label: "Podcasts", value: 9 }]} />
+          <Meter shape="square" height="0.875rem" label="Thick" max={50} items={[{ label: "Music", value: 18 }, { label: "Podcasts", value: 9 }]} />
+        </div>
+      ),
+    },
+    {
+      name: "Primary and muted tones",
+      description: "A highlighted series in `primary`, the rest in `muted`.",
+      render: () => (
+        <div className="mx-auto w-full max-w-md">
+          <Meter
+            label="Storage"
+            max={128}
+            legend
+            height="0.5rem"
+            items={[{ label: "Music", value: 42, tone: "primary" }, { label: "Podcasts", value: 18, tone: "muted" }, { label: "Cache", value: 9, tone: "chart-2" }]}
+          />
+        </div>
+      ),
+    },
+    {
       name: "Tones and value format",
       render: () => (
         <div className="mx-auto w-full max-w-md">

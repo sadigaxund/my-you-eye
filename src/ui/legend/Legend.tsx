@@ -1,13 +1,13 @@
 import { forwardRef } from "react";
 import type { HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
-import { chartBg } from "../patterns/chart-frame/chart-tokens";
-import type { ChartColorToken } from "../patterns/chart-frame/chart-tokens";
+import { chartToneBg } from "../patterns/chart-frame/chart-tokens";
+import type { ChartToneToken } from "../patterns/chart-frame/chart-tokens";
 
 export interface LegendItem {
   label: string;
   /** Swatch colour. Omit for an empty-track swatch (secondary fill + border), e.g. a "Free" remainder. */
-  token?: ChartColorToken;
+  token?: ChartToneToken;
   /** Optional value shown after the label in tabular, medium-weight text ("Kept 19"). */
   value?: string;
 }
@@ -42,7 +42,7 @@ const Legend = forwardRef<HTMLUListElement, LegendProps>(
           <span
             aria-hidden
             className={cn(
-              item.token ? chartBg(item.token) : "border border-muted bg-secondary",
+              item.token ? chartToneBg(item.token) : "border border-muted bg-secondary",
               "shrink-0",
               swatch === "dot" && "size-2 rounded-full",
               swatch === "rect" && "size-2.5 rounded-ui-sm",

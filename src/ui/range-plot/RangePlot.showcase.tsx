@@ -47,6 +47,45 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Primary tone, no guides, halo",
+      description: "`tone=\"primary\"`, `guides={false}`, `halo`, a taller row and semibold muted-primary values.",
+      render: () => (
+        <div className="mx-auto w-full max-w-lg">
+          <RangePlot
+            label="Latency per region"
+            tone="primary"
+            guides={false}
+            halo
+            rowHeight="lg"
+            valueWeight="semibold"
+            valueTone="primary"
+            tickFormat={(v) => `${v} ms`}
+            rows={[
+              { label: "Frankfurt", from: 40, to: 120, value: "40 / 120 ms" },
+              { label: "Virginia", from: 90, to: 260, value: "90 / 260 ms" },
+              { label: "Sydney", from: 180, to: 420, value: "180 / 420 ms" },
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
+      name: "Muted tone, compact rows",
+      render: () => (
+        <div className="mx-auto w-full max-w-lg">
+          <RangePlot
+            label="Build time"
+            tone="muted"
+            rowHeight="sm"
+            valueWeight="normal"
+            valueTone="muted"
+            tickFormat={(v) => `${v} s`}
+            rows={[{ label: "lint", from: 20, to: 45, value: "20 / 45 s" }, { label: "test", from: 80, to: 190, value: "80 / 190 s" }]}
+          />
+        </div>
+      ),
+    },
+    {
       name: "Given domain, no axis",
       render: () => (
         <div className="mx-auto w-full max-w-lg">
@@ -66,6 +105,8 @@ const entry: ShowcaseEntry = {
           <RangePlot
             scale="log"
             tickFormat={ms}
+            halo
+            rowHeight="lg"
             rows={[
               { label: "A very long endpoint name: GET /api/v2/library/albums/by-artist", from: 12, to: 4800, value: "12 ms / 4.8 s median-p95" },
               { label: "A".repeat(220), from: 30, to: 90, value: "30 / 90 ms" },
