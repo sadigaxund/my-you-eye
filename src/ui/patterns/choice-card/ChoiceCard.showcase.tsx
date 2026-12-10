@@ -63,6 +63,31 @@ function LeadingDemo() {
   );
 }
 
+function ToggleDemo() {
+  const [playing, setPlaying] = useState("");
+  const toggle = (id: string) => (on: boolean) => setPlaying(on ? id : "");
+  return (
+    <div className="mx-auto grid max-w-3xl grid-cols-3 gap-stack">
+      <ChoiceCard selected={playing === "rain"} onSelectedChange={toggle("rain")} title="Rain on glass" description="Click again to pause." leading={playing === "rain" ? PauseIcon : PlayIcon} />
+      <ChoiceCard selected={playing === "forest"} onSelectedChange={toggle("forest")} title="Forest morning" description="Birdsong and a distant stream." leading={playing === "forest" ? PauseIcon : PlayIcon} />
+      <ChoiceCard selected={playing === "cafe"} onSelectedChange={toggle("cafe")} title="Corner cafe" description="Low chatter and cups." leading={playing === "cafe" ? PauseIcon : PlayIcon} />
+    </div>
+  );
+}
+
+const Cover = <div className="size-full min-h-16 bg-linear-to-br from-primary to-secondary" />;
+
+function MediaDemo() {
+  const [pick, setPick] = useState("");
+  return (
+    <div className="mx-auto grid max-w-3xl grid-cols-3 gap-stack">
+      <ChoiceCard selected={pick === "a"} onSelectedChange={(on) => setPick(on ? "a" : "")} radius="lg" padding="sm" hover="surface" titleWeight="semibold" mediaAspect="video" media={Cover} title="Night drive" description="Synthwave, 48 minutes." />
+      <ChoiceCard selected={pick === "b"} onSelectedChange={(on) => setPick(on ? "b" : "")} radius="lg" padding="sm" hover="surface" titleWeight="semibold" mediaAspect="video" media={Cover} title="Morning run" description="Upbeat, 32 minutes." />
+      <ChoiceCard selected={pick === "c"} onSelectedChange={(on) => setPick(on ? "c" : "")} radius="lg" padding="sm" hover="surface" titleWeight="semibold" mediaAspect="video" media={Cover} title="Slow Sunday" description="Acoustic, 55 minutes." />
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "ChoiceCard",
   group: "patterns",
@@ -70,6 +95,8 @@ const entry: ShowcaseEntry = {
   demos: [
     { name: "Basic", description: "Arrow keys move and select; footers share one line.", render: () => <BasicDemo /> },
     { name: "With leading action", description: "The play button sits above the overlay and never selects the card.", render: () => <LeadingDemo /> },
+    { name: "Toggle", description: "Standalone: selected + onSelectedChange; clicking the selected card un-selects it (aria-pressed).", render: () => <ToggleDemo /> },
+    { name: "Media, radius, padding and hover", description: "media (an img would object-cover) bleeds to the edge; radius=\"lg\", padding=\"sm\", hover=\"surface\", titleWeight=\"semibold\".", render: () => <MediaDemo /> },
     {
       name: "Disabled",
       render: () => (
