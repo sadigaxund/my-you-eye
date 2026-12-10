@@ -2,8 +2,8 @@ import { forwardRef, useEffect, useRef, useState } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { formatTickNumber } from "../patterns/chart-frame";
-import type { ChartColorToken } from "../patterns/chart-frame";
-import { buildAxis, DOT_BG, RING_BORDER, thinTicks } from "./range-scale";
+import type { ChartToneToken } from "../patterns/chart-frame";
+import { buildAxis, DOT_BG, HALO_RING, RING_BORDER, thinTicks } from "./range-scale";
 import type { RangeScale } from "./range-scale";
 
 export interface RangePlotRow {
@@ -28,7 +28,18 @@ export interface RangePlotProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   tickFormat?: (value: number) => string;
   /** Draw the ticks and faint guide lines. Default true. */
   showAxis?: boolean;
-  tone?: ChartColorToken;
+  /** `chart-1..8`, or `primary` / `muted`. Default "chart-1". */
+  tone?: ChartToneToken;
+  /** Faint vertical guide lines behind the rows (the tick labels stay). Default true. */
+  guides?: boolean;
+  /** Plot-row height: "sm" 1.25rem (stacked layout) / 1.75rem (wide), "md" the default, "lg" taller. */
+  rowHeight?: "sm" | "md" | "lg";
+  /** Value-column weight. Default "medium". */
+  valueWeight?: "normal" | "medium" | "semibold";
+  /** Value-column ink. Default "default" (fg). */
+  valueTone?: "default" | "muted" | "primary";
+  /** A soft ring around the filled (median) dot, in the plot's tone. Default false. */
+  halo?: boolean;
   /** Names of the two dots, shown as a key and used in the accessible text ("Median", "p95"). */
   fromLabel?: string;
   toLabel?: string;
@@ -38,6 +49,9 @@ export interface RangePlotProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
 
 const DASH = "–";
 const DOT = "size-2.5 rounded-full";
+const ROW_H = { sm: "h-4 @md:h-5", md: "h-5 @md:h-7", lg: "h-7 @md:h-9" } as const;
+const VALUE_W = { normal: "font-normal", medium: "font-medium", semibold: "font-semibold" } as const;
+const VALUE_C = { default: "text-fg", muted: "text-muted", primary: "text-primary" } as const;
 
 /**
  * Dumbbell plot. Layout: one CSS grid (label | plot | value) with `grid-cols-subgrid` rows so every
@@ -47,7 +61,7 @@ const DOT = "size-2.5 rounded-full";
  * The plot track keeps a floor width, so at very large text the label column yields first.
  */
 const RangePlot = forwardRef<HTMLDivElement, RangePlotProps>(
-  ({ rows, scale = "linear", domain, ticks, tickFormat = formatTickNumber, showAxis = true, tone = "chart-1", fromLabel, toLabel, label, className, ...props }, ref) => {
+  ({ rows, scale = "linear", domain, ticks, tickFormat = formatTickNumber, showAxis = true, tone = "chart-1", guides = true, rowHeight = "md", valueWeight = "medium", valueTone = "default", halo = false, fromLabel, toLabel, label, className, ...props }, ref) => {
     const axis = buildAxis(scale, rows.flatMap((r) => [r.from, r.to]), domain, ticks);
     const keyed = Boolean(fromLabel || toLabel);
     // Tick labels are thinned to what fits the measured track (large text / narrow screens).
@@ -82,8 +96,8 @@ const RangePlot = forwardRef<HTMLDivElement, RangePlotProps>(
             return (
               <div key={`${row.label}-${i}`} role="group" aria-label={text} className="col-span-2 grid grid-cols-subgrid items-center gap-y-0.5 @md:col-span-3">
                 <span className="col-start-1 row-start-1 min-w-0 truncate text-sm text-secondary-fg" title={row.label}>{row.label}</span>
-                <div aria-hidden className="relative col-span-2 row-start-2 mx-1.5 h-5 @md:col-span-1 @md:col-start-2 @md:row-start-1 @md:h-7">
-                  {showAxis && shownTicks.map((t) => (
+                <div aria-hidden className={cn("relative col-span-2 row-start-2 mx-1.5 @md:col-span-1 @md:col-start-2 @md:row-start-1", ROW_H[rowHeight])}>
+                  {showAxis && guides && shownTicks.map((t) => (
                     <span key={t} className="absolute inset-y-0 w-px -translate-x-1/2 bg-border-subtle" style={{ left: `${(axis.pos(t) ?? 0) * 100}%` }} />
                   ))}
                   {lo !== null && hi !== null && (
@@ -93,10 +107,10 @@ const RangePlot = forwardRef<HTMLDivElement, RangePlotProps>(
                     <span className={cn("absolute top-1/2 -translate-x-1/2 -translate-y-1/2 border-2 bg-surface", DOT, RING_BORDER[tone])} style={{ left: `${b * 100}%` }} />
                   )}
                   {a !== null && (
-                    <span className={cn("absolute top-1/2 -translate-x-1/2 -translate-y-1/2", DOT, DOT_BG[tone])} style={{ left: `${a * 100}%` }} />
+                    <span className={cn("absolute top-1/2 -translate-x-1/2 -translate-y-1/2", DOT, DOT_BG[tone], halo && HALO_RING[tone])} style={{ left: `${a * 100}%` }} />
                   )}
                 </div>
-                <span className="col-start-2 row-start-1 ps-1 text-end @md:col-start-3 text-sm font-medium tabular-nums whitespace-nowrap text-fg">{row.value ?? DASH}</span>
+                <span className={cn("col-start-2 row-start-1 ps-1 text-end @md:col-start-3 text-sm tabular-nums whitespace-nowrap", VALUE_W[valueWeight], VALUE_C[valueTone])}>{row.value ?? DASH}</span>
               </div>
             );
           })}

@@ -4,30 +4,35 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { Legend } from "../legend";
 import type { LegendItem } from "../legend";
-import { chartBg, chartColorToken, formatTickNumber } from "../patterns/chart-frame";
-import type { ChartColorToken } from "../patterns/chart-frame";
+import { chartColorToken, chartToneBg, formatTickNumber } from "../patterns/chart-frame";
+import type { ChartToneToken } from "../patterns/chart-frame";
 
 export interface MeterItem {
   label: string;
   /** Size of this part, in the same unit as `max`. Negative / non-finite values count as 0. */
   value: number;
-  /** Chart colour slot. Default: the item's index through the categorical palette. */
-  tone?: ChartColorToken;
+  /** Chart colour slot, or `primary` / `muted`. Default: the item's index through the categorical palette. */
+  tone?: ChartToneToken;
 }
 
 // Track = the remainder when `max` leaves room. xs is a flush square-ended line
 // (can sit on a card's top edge); sm/md are rounded pills. Heights mirror Progress.
 const meterVariants = cva("flex w-full gap-0.5 overflow-hidden", {
   variants: {
-    size: { xs: "h-0.5", sm: "h-1 rounded-full", md: "h-2 rounded-full" },
+    size: { xs: "h-0.5", sm: "h-1", md: "h-2" },
+    // round = pill ends (xs stays a flush line); square = hard corners at every size.
+    shape: { round: "", square: "rounded-none" },
   },
-  defaultVariants: { size: "md" },
+  compoundVariants: [{ size: ["sm", "md"], shape: "round", class: "rounded-full" }],
+  defaultVariants: { size: "md", shape: "round" },
 });
 
 export interface MeterProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "children">,
     VariantProps<typeof meterVariants> {
   items: MeterItem[];
+  /** Custom bar height, any CSS length ("0.375rem", "var(--spacing-3)"); overrides `size`'s height. Keep it rem-based so it scales with text. */
+  height?: string;
   /** Whole = `max`; what the parts don't use is drawn as the track. Default: the sum of the parts (no track). */
   max?: number;
   /** Render "■ label value" keys under the bar (plus the remainder when `max` leaves one). */
@@ -50,7 +55,7 @@ const clean = (n: number): number => (Number.isFinite(n) && n > 0 ? n : 0);
  * Text slots: legend labels wrap anywhere (see Legend); segment `title` shows "label: value".
  */
 const Meter = forwardRef<HTMLDivElement, MeterProps>(
-  ({ items, max, legend = false, valueFormat = formatTickNumber, remainderLabel = "Free", label, size, className, ...props }, ref) => {
+  ({ items, max, legend = false, valueFormat = formatTickNumber, remainderLabel = "Free", label, size, shape, height, className, ...props }, ref) => {
     const parts = items.map((item, i) => ({ ...item, value: clean(item.value), tone: item.tone ?? chartColorToken(i) }));
     const sum = parts.reduce((total, p) => total + p.value, 0);
     const whole = max !== undefined ? Math.max(clean(max), sum) : sum;
@@ -77,14 +82,15 @@ const Meter = forwardRef<HTMLDivElement, MeterProps>(
           aria-valuemax={whole}
           aria-valuenow={sum}
           aria-valuetext={text}
-          className={meterVariants({ size })}
+          className={meterVariants({ size, shape })}
+          style={height ? { height } : undefined}
         >
           {shown.map((p, i) => (
             <div
               key={`${p.label}-${i}`}
               aria-hidden
               title={`${p.label}: ${valueFormat(p.value)}`}
-              className={cn("h-full min-w-px basis-0", chartBg(p.tone))}
+              className={cn("h-full min-w-px basis-0", chartToneBg(p.tone))}
               style={{ flexGrow: p.value }}
             />
           ))}

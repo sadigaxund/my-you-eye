@@ -112,3 +112,12 @@ export function chartStroke(token: ChartColorToken | ChartSequentialToken): stri
 export function chartBg(token: ChartColorToken | ChartSequentialToken): string {
   return BG[token];
 }
+
+/** A chart slot or one of the two theme tones: `primary` (the accent, for a highlighted series) and
+ *  `muted` (a quiet grey, for "everything else"). Used by the bar-shaped components (Meter, Legend,
+ *  RangePlot) beside `chart-1..8`; the SVG charts keep the closed `ChartColorToken` set. */
+export type ChartToneToken = ChartColorToken | "primary" | "muted";
+
+export function chartToneBg(token: ChartToneToken): string {
+  return token === "primary" ? "bg-primary" : token === "muted" ? "bg-muted" : BG[token];
+}

@@ -15,8 +15,9 @@ export {
   chartFill,
   chartStroke,
   chartBg,
+  chartToneBg,
 } from "./chart-tokens";
-export type { ChartColorToken, ChartSequentialToken } from "./chart-tokens";
+export type { ChartColorToken, ChartSequentialToken, ChartToneToken } from "./chart-tokens";
 export {
   formatCompactNumber,
   formatTickNumber,
