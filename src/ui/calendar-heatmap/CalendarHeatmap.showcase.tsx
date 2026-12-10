@@ -30,6 +30,29 @@ const entry: ShowcaseEntry = {
       render: () => <div className="flex justify-center"><CalendarHeatmap values={minutes} end="2026-03-01" weeks={20} levels={3} valueFormat={fmtMinutes} legend lessLabel="None" moreLabel="Lots" /></div>,
     },
     {
+      name: "Fluid",
+      description: "`fluid`: square cells fill the width; the weeks that fit are shown (most recent).",
+      render: () => (
+        <div className="mx-auto w-full max-w-4xl">
+          <CalendarHeatmap fluid values={minutes} end="2026-12-01" valueFormat={fmtMinutes} legend weekdays="all" levels={6} />
+        </div>
+      ),
+    },
+    {
+      name: "Fluid, phone width",
+      description: "In a 22rem column about 26 weeks fit at the minimum cell; no weekday labels.",
+      render: () => (
+        <div className="mx-auto w-88 max-w-full">
+          <CalendarHeatmap fluid weekdays="none" values={minutes} end="2026-12-01" valueFormat={fmtMinutes} />
+        </div>
+      ),
+    },
+    {
+      name: "Weekday labels",
+      description: "`weekdays={[1, 3, 5]}` names only Monday, Wednesday and Friday; `levels={7}` draws six steps.",
+      render: () => <div className="flex justify-center"><CalendarHeatmap values={minutes} end="2026-03-01" weeks={20} weekdays={[1, 3, 5]} levels={7} valueFormat={fmtMinutes} legend /></div>,
+    },
+    {
       name: "Pairs input",
       description: "`[date, value][]`; repeated dates add up.",
       render: () => (
@@ -55,6 +78,8 @@ const entry: ShowcaseEntry = {
       render: () => (
         <div className="mx-auto flex w-80 max-w-full flex-col gap-stack">
           <CalendarHeatmap values={{ "2026-12-01": 1 }} end="2026-12-01" weeks={1} />
+          <CalendarHeatmap fluid values={{ ...minutes, "2026-11-20": 1e12 }} end="2026-12-01" weeks={120} legend />
+          <CalendarHeatmap fluid weeks={1} values={{}} end="2026-12-01" />
           <CalendarHeatmap values={{ ...minutes, "2026-11-20": 1e12 }} end="2026-12-01" valueFormat={(v) => `${v} minutes of listening ${"x".repeat(220)}`} legend />
         </div>
       ),

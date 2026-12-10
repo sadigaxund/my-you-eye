@@ -5,6 +5,9 @@ import { formatTickNumber } from "../patterns/chart-frame";
 import { Tooltip, TooltipProvider } from "../tooltip";
 import { keyOf, levelFor, localDay, monthStartsByColumn, parseKey, todayDay, weekStarts, weekday } from "./calendar-math";
 import type { WeekStart } from "./calendar-math";
+import { GAP_REM, useFitWeeks } from "./CalendarHeatmap.fluid";
+import { RAMPS, showsWeekday } from "./CalendarHeatmap.ramp";
+import type { WeekdayLabels } from "./CalendarHeatmap.ramp";
 
 export type CalendarHeatmapEntries = Record<string, number> | ReadonlyArray<readonly [string, number]>;
 
@@ -16,8 +19,16 @@ export interface CalendarHeatmapProps extends Omit<HTMLAttributes<HTMLDivElement
   /** Columns (Monday/Sunday-based weeks), the last one containing `end`. Default 53; clamped to 1-120. */
   weeks?: number;
   weekStart?: WeekStart;
-  /** Colour steps INCLUDING the empty one (so 5 = empty + 4 steps of the primary colour at rising opacity). Default 5; clamped to 2-5. */
+  /** Colour steps INCLUDING the empty one (so 5 = empty + 4 steps of the primary colour at rising opacity). Default 5; clamped to 2-8. */
   levels?: number;
+  /** Square cells that fill the container's width instead of fixed cells that scroll. `weeks` becomes the MAXIMUM: as many of the most recent weeks as fit at `minCell` are shown (53 on a wide column, ~26 on a phone). Default false. */
+  fluid?: boolean;
+  /** Fluid mode only: the smallest cell edge, in rem, before older weeks are dropped. Default 0.75 (the fixed cell size). */
+  minCell?: number;
+  /** Fluid mode only: the largest cell edge, in rem, so few weeks do not blow up into giant squares. Default 2; `Infinity` removes the cap. */
+  maxCell?: number;
+  /** Weekday names at the start of each row: "alternate" (default), "all", "none", or the weekdays to name (0 = Sunday). */
+  weekdays?: WeekdayLabels;
   /** Value that maps to the strongest step. Default: the largest value shown. */
   max?: number;
   /** Formats the tooltip / accessible value. Default: locale number. */
@@ -32,16 +43,6 @@ export interface CalendarHeatmapProps extends Omit<HTMLAttributes<HTMLDivElement
   label?: string;
 }
 
-// Intensity = the primary colour at rising opacity, so the top level is always the strongest
-// against the surface in light AND dark, in every theme (a lightness ramp inverts its contrast
-// in dark). Literal classes so the Tailwind scanner sees each one.
-const RAMPS: Record<number, string[]> = {
-  1: ["bg-primary"],
-  2: ["bg-primary/45", "bg-primary"],
-  3: ["bg-primary/35", "bg-primary/65", "bg-primary"],
-  4: ["bg-primary/30", "bg-primary/50", "bg-primary/75", "bg-primary"],
-};
-
 const clampInt = (n: number | undefined, lo: number, hi: number, dflt: number): number =>
   Math.min(hi, Math.max(lo, Number.isFinite(n) ? Math.round(n as number) : dflt));
 
@@ -51,7 +52,9 @@ function toDay(end: string | Date | undefined): number {
   return Number.isNaN(parsed) ? todayDay() : parsed;
 }
 
-const cellBase = "size-3 shrink-0 rounded-cell border";
+const cellBase = "rounded-cell border";
+const CELL_FIXED = "size-3 shrink-0";
+const CELL_FLUID = "aspect-square w-full min-w-0";
 const EMPTY = "border-border bg-secondary";
 
 /**
@@ -60,19 +63,23 @@ const EMPTY = "border-border bg-secondary";
  * Hover/focus tooltips use the library Tooltip (one Radix root per day; the popup only mounts while open). Layout is rem-based (cells scale with text) and scrolls horizontally in a plain `overflow-auto`
  * box, starting at the newest week. Accessibility: an ARIA grid with ONE tab stop (roving
  * tabindex, arrow keys / Home / End); every cell carries "date: value" as its label and shows the
- * same text in a tooltip on hover or focus. Month labels sit over the column containing the 1st.
+ * same text in a tooltip on hover or focus. `fluid` swaps the fixed 12px cells for a CSS grid of square cells that fill the width; a ResizeObserver
+ * (CalendarHeatmap.fluid.ts) picks how many recent weeks fit at `minCell`, capped by `weeks`, with cells capped at `maxCell`. Month labels sit over the column containing the 1st.
  */
 const CalendarHeatmap = forwardRef<HTMLDivElement, CalendarHeatmapProps>(
   (
-    { values, end, weeks: weeksProp = 53, weekStart = "monday", levels: levelsProp = 5, max: maxProp, valueFormat = formatTickNumber, legend = false, locale, lessLabel = "Less", moreLabel = "More", label = "Activity calendar", className, ...props },
+    { values, end, weeks: weeksProp = 53, weekStart = "monday", levels: levelsProp = 5, fluid = false, minCell = 0.75, maxCell = 2, weekdays = "alternate", max: maxProp, valueFormat = formatTickNumber, legend = false, locale, lessLabel = "Less", moreLabel = "More", label = "Activity calendar", className, ...props },
     ref,
   ) => {
-    const weeks = clampInt(weeksProp, 1, 120, 53);
-    const steps = clampInt(levelsProp, 2, 5, 5) - 1;
+    const maxWeeks = clampInt(weeksProp, 1, 120, 53);
+    const steps = clampInt(levelsProp, 2, 8, 5) - 1;
     const ramp = RAMPS[steps];
     const endDay = toDay(end);
     const [active, setActive] = useState<{ col: number; row: number } | null>(null);
-        const cells = useRef(new Map<string, HTMLElement>());
+    const plotRef = useRef<HTMLDivElement>(null);
+    const fit = useFitWeeks(plotRef, fluid, maxWeeks, minCell);
+    const weeks = fluid && fit ? fit : maxWeeks;
+    const cells = useRef(new Map<string, HTMLElement>());
     const scroller = useRef<HTMLDivElement>(null);
 
     const byDay = useMemo(() => {
@@ -89,7 +96,7 @@ const CalendarHeatmap = forwardRef<HTMLDivElement, CalendarHeatmapProps>(
     const months = useMemo(() => monthStartsByColumn(starts), [starts]);
     const first = weekStart === "monday" ? 1 : 0;
     const lastRow = (weekday(endDay) - first + 7) % 7;
-    const cur = active ?? { col: weeks - 1, row: lastRow };
+    const cur = active ? { col: Math.min(active.col, weeks - 1), row: Math.min(active.row, active.col >= weeks - 1 ? lastRow : 6) } : { col: weeks - 1, row: lastRow };
 
     const shownMax = useMemo(() => {
       let m = 0;
@@ -127,32 +134,43 @@ const CalendarHeatmap = forwardRef<HTMLDivElement, CalendarHeatmapProps>(
       cells.current.get(`${col}-${row}`)?.focus();
     }
 
+    const cols = { gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` };
     const keys = [...Array(steps + 1).keys()];
     return (
-      <div ref={ref} className={cn("flex w-fit max-w-full min-w-0 flex-col gap-inline", className)} {...props}>
+      <div ref={ref} className={cn("flex max-w-full min-w-0 flex-col gap-inline", fluid ? "w-full" : "w-fit", className)} {...props}>
         <TooltipProvider delayDuration={100}>
           <div className="flex min-w-0">
             {/* Weekday names live OUTSIDE the scroller so they stay put while the weeks scroll. */}
-            <div aria-hidden className="flex shrink-0 flex-col gap-0.5 pe-1 text-xs leading-none text-muted">
-              <div className="h-4" />
-              {[0, 1, 2, 3, 4, 5, 6].map((row) => (
-                <div key={row} className="flex h-3 w-8 items-center">{(row + first) % 2 === 1 ? fmtWeekday.format(at(starts[0] + row)) : null}</div>
-              ))}
-            </div>
-            <div ref={scroller} className="min-w-0 overflow-auto">
-              <div role="grid" aria-label={label} onKeyDown={move} className="relative flex w-max flex-col gap-0.5 pe-panel">
-                <div aria-hidden className="flex h-4 items-end gap-0.5">
+            {weekdays !== "none" && (
+              <div aria-hidden className="flex shrink-0 flex-col gap-0.5 pe-1 text-xs leading-none text-muted">
+                <div className="h-4" />
+                <div className={fluid ? "grid flex-1 grid-rows-7 gap-0.5" : "contents"}>
+                  {[0, 1, 2, 3, 4, 5, 6].map((row) => (
+                    <div key={row} className={cn("flex w-8 items-center", !fluid && "h-3")}>{showsWeekday(weekdays, row, first) ? fmtWeekday.format(at(starts[0] + row)) : null}</div>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div
+              ref={(el) => {
+                scroller.current = el;
+                plotRef.current = el;
+              }}
+              className={cn("min-w-0", fluid ? "flex-1" : "overflow-auto")}
+            >
+              <div role="grid" aria-label={label} onKeyDown={move} className={cn("relative flex flex-col gap-0.5", fluid ? "w-full" : "w-max pe-panel")} style={fluid && Number.isFinite(maxCell) ? { maxWidth: `${weeks * maxCell + (weeks - 1) * GAP_REM}rem` } : undefined}>
+                <div aria-hidden className={cn("h-4 items-end gap-0.5", fluid ? "grid" : "flex")} style={fluid ? cols : undefined}>
                   {starts.map((s, col) => (
-                    <div key={s} className="relative h-4 w-3 shrink-0">
+                    <div key={s} className={cn("relative h-4", fluid ? "min-w-0" : "w-3 shrink-0")}>
                       {months[col] !== null && <span className="absolute bottom-0 start-0 whitespace-nowrap text-xs leading-none text-muted">{fmtMonth.format(new Date(Date.UTC(2000, months[col] as number, 1)))}</span>}
                     </div>
                   ))}
                 </div>
                 {[0, 1, 2, 3, 4, 5, 6].map((row) => (
-                  <div key={row} role="row" className="flex items-center gap-0.5">
+                  <div key={row} role="row" className={cn("gap-0.5", fluid ? "grid" : "flex items-center")} style={fluid ? cols : undefined}>
                     {starts.map((s, col) => {
                       const day = s + row;
-                      if (day > endDay) return <div key={col} role="gridcell" aria-hidden className="size-3 shrink-0" />;
+                      if (day > endDay) return <div key={col} role="gridcell" aria-hidden className={fluid ? CELL_FLUID : CELL_FIXED} />;
                       const text = `${fmtDate.format(at(day))}: ${valueFormat(byDay.get(day) ?? 0)}`;
                       return (
                         <Tooltip key={col} content={text}>
@@ -166,7 +184,7 @@ const CalendarHeatmap = forwardRef<HTMLDivElement, CalendarHeatmapProps>(
                             aria-label={text}
                             data-date={keyOf(day)}
                             onFocus={() => setActive({ col, row })}
-                            className={cn("focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring", cellBase, levelClass(levelFor(byDay.get(day) ?? 0, scaleMax, steps)))}
+                            className={cn("focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring", cellBase, fluid ? CELL_FLUID : CELL_FIXED, levelClass(levelFor(byDay.get(day) ?? 0, scaleMax, steps)))}
                           />
                         </Tooltip>
                       );
@@ -180,7 +198,7 @@ const CalendarHeatmap = forwardRef<HTMLDivElement, CalendarHeatmapProps>(
         {legend && (
           <div className="flex items-center justify-end gap-tight text-xs text-muted">
             <span>{lessLabel}</span>
-            {keys.map((level) => <span key={level} aria-hidden className={cn(cellBase, levelClass(level))} />)}
+            {keys.map((level) => <span key={level} aria-hidden className={cn(cellBase, CELL_FIXED, levelClass(level))} />)}
             <span>{moreLabel}</span>
           </div>
         )}
