@@ -208,6 +208,17 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Selection: border and large tick",
+      description: "selectedBorder, tickSize=\"lg\" and tickShape=\"round\" on cards; the same options as MediaRow.",
+      render: () => (
+        <div className="mx-auto grid w-fit grid-cols-3 gap-x-2 [&>*]:w-36">
+          <MediaCard selectedBorder tickSize="lg" tickShape="round" title="Picked" subtitle="Border and tick" cover={COVER_B} selecting selected onSelectedChange={() => {}} />
+          <MediaCard selectedBorder tickSize="lg" tickShape="round" title="Not picked" subtitle="Large empty ring" cover={COVER_C} selecting onSelectedChange={() => {}} />
+          <MediaCard selectedBorder tickSize="lg" tickShape="round" title="Selectable" subtitle="Hover for a round box" cover={COVER_A} selectable onSelectedChange={() => {}} onSelect={() => {}} />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "220-character badges truncate within the cover in every placement.",
       render: () => (

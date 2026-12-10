@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../lib/cn";
 import { TitleText, titleHint } from "./MediaRow.Title";
 import { RowCover } from "./MediaRow.Cover";
-import { CoverCheckbox, SelectTick } from "./MediaRow.Select";
+import { CoverCheckbox, SelectTick, SELECTED_BORDER_CLASS, type SelectionLook } from "./MediaRow.Select";
 
 const mediaRowVariants = cva(
   "group/row relative flex min-w-0 items-center rounded-ui border border-transparent pe-1 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)]",
@@ -26,7 +26,8 @@ const mediaRowVariants = cva(
 
 export interface MediaRowProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "onSelect">,
-    Pick<VariantProps<typeof mediaRowVariants>, "size"> {
+    Pick<VariantProps<typeof mediaRowVariants>, "size">,
+    SelectionLook {
   title: string;
   /**
    * A part that belongs to the title but reads secondary (movement, version, featured artist),
@@ -94,7 +95,7 @@ export interface MediaRowProps
 
 const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
   (
-    { title, titleSuffix, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", disabled, selectable, selecting, selected, onSelectedChange, selectLabel, onSelect, hint, onClick, className, ...props },
+    { title, titleSuffix, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", disabled, selectable, selecting, selected, selectedBorder, tickSize, tickShape, onSelectedChange, selectLabel, onSelect, hint, onClick, className, ...props },
     ref,
   ) => {
     const coverSize = size === "sm" ? "size-9" : "size-12";
@@ -127,7 +128,7 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
         ref={ref}
         data-active={active || undefined}
         data-selected={picked || undefined}
-        className={cn(mediaRowVariants({ size, active: !!active, interactive: (!!onSelect && !disabled) || !!selecting, selected: picked }), className)}
+        className={cn(mediaRowVariants({ size, active: !!active, interactive: (!!onSelect && !disabled) || !!selecting, selected: picked }), picked && selectedBorder && SELECTED_BORDER_CLASS, className)}
         // While selecting a click ANYWHERE on the row toggles it (the main button's own click bubbles here).
         onClick={selecting ? (e) => { onClick?.(e); if (!e.defaultPrevented) onSelectedChange?.(!selected, e); } : onClick}
         {...props}
@@ -168,13 +169,13 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
               {metaEl && <span className="mx-1.5 flex">{metaEl}</span>}
               {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
             </div>
-            <SelectTick selected={!!selected} />
+            <SelectTick selected={!!selected} large={tickSize === "lg"} />
           </div>
         ) : (
           actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>
         )}
         {selectable && !selecting && (
-          <CoverCheckbox selected={!!selected} label={selectLabel ?? `Select ${title}`} onChange={onSelectedChange} shape={coverShape} size={size === "sm" ? "sm" : "md"}
+          <CoverCheckbox selected={!!selected} label={selectLabel ?? `Select ${title}`} onChange={onSelectedChange} shape={coverShape} tickShape={tickShape} size={size === "sm" ? "sm" : "md"}
             className={cn("top-1.5 group-hover/row:opacity-100", index != null ? "start-10.5" : "start-1.5", coverSize)} />
         )}
       </div>

@@ -2,6 +2,19 @@ import type { MouseEvent } from "react";
 import { cn } from "../../../lib/cn";
 import { Checkbox } from "../../checkbox";
 
+/** Selection-mode look options shared by MediaRow and MediaCard (one recipe, same prop names). */
+export interface SelectionLook {
+  /** A picked item keeps the primary border as well as the tint. Default off (tint only). */
+  selectedBorder?: boolean;
+  /** Size of the selecting tick: `md` 20px with a 1px border (default), `lg` 24px with a 2px border. */
+  tickSize?: "md" | "lg";
+  /** Shape of the cover checkbox that starts selecting: `square` (default) or `round`. */
+  tickShape?: "square" | "round";
+}
+
+/** Border class a picked item adds when `selectedBorder` is on (the variant already tints it). */
+export const SELECTED_BORDER_CLASS = "border-primary";
+
 export type RowSelectChange = (selected: boolean, event: MouseEvent<HTMLElement>) => void;
 
 /**
@@ -9,18 +22,19 @@ export type RowSelectChange = (selected: boolean, event: MouseEvent<HTMLElement>
  * a filled disc with a check when picked (so the state is shape + fill, not fill alone).
  * Decorative: the row's own control carries `aria-checked`.
  */
-export function SelectTick({ selected, className, unpickedClass = "bg-transparent" }: { selected: boolean; className?: string; unpickedClass?: string }) {
+export function SelectTick({ selected, className, unpickedClass = "bg-transparent", large }: { selected: boolean; className?: string; unpickedClass?: string; large?: boolean }) {
   return (
     <span
       aria-hidden="true"
       data-tick={selected ? "on" : "off"}
       className={cn(
-        "flex size-5 items-center justify-center rounded-full border transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none",
+        "flex items-center justify-center rounded-full transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none",
+        large ? "size-6 border-2" : "size-5 border",
         selected ? "border-primary bg-primary text-primary-fg" : cn("border-muted text-transparent", unpickedClass),
         className ?? "col-start-1 row-start-1",
       )}
     >
-      <svg viewBox="0 0 12 12" className="size-3 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 12 12" className={cn("fill-none stroke-current", large ? "size-4" : "size-3")} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 6l2 2 4-4" />
       </svg>
     </span>
@@ -35,6 +49,8 @@ interface CoverCheckboxProps {
   /** Corner radius class of a square cover (the host's cover radius); ignored for `circle`. */
   radiusClass?: string;
   size?: "sm" | "md";
+  /** Tick shape: `square` (default) or `round`. */
+  tickShape?: "square" | "round";
   /** Position (the cover's box: `inset-0` or an offset + size) and the hover trigger (`group-hover/row:opacity-100`) are the host's: it knows where its cover is. */
   className: string;
   onChange?: RowSelectChange;
@@ -47,7 +63,7 @@ interface CoverCheckboxProps {
  * there). The scrim is click-through; only the checkbox takes clicks. A sibling of the row's main
  * button, never inside it (no nested controls).
  */
-export function CoverCheckbox({ selected, label, shape = "square", radiusClass = "rounded-ui-sm", size = "sm", className, onChange }: CoverCheckboxProps) {
+export function CoverCheckbox({ selected, label, shape = "square", radiusClass = "rounded-ui-sm", size = "sm", tickShape, className, onChange }: CoverCheckboxProps) {
   return (
     <span
       data-cover-select=""
@@ -58,7 +74,7 @@ export function CoverCheckbox({ selected, label, shape = "square", radiusClass =
       )}
     >
       {/* Border in the scrim's fixed light foreground: legible on the always-dark scrim in every theme. */}
-      <Checkbox size={size} checked={selected} aria-label={label} className="pointer-events-auto border-(--cover-scrim-fg)" onClick={(e) => onChange?.(!selected, e)} />
+      <Checkbox size={size} shape={tickShape} checked={selected} aria-label={label} className="pointer-events-auto border-(--cover-scrim-fg)" onClick={(e) => onChange?.(!selected, e)} />
     </span>
   );
 }

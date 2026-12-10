@@ -141,9 +141,23 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Selection: border and large tick",
+      description: "selectedBorder keeps the primary border on picked rows; tickSize=\"lg\" is 24px with a 2px border; tickShape=\"round\" rounds the cover checkbox.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-1">
+          <MediaRow selectedBorder tickSize="lg" tickShape="round" index={1} title="Picked" subtitle="Border, tint and a large tick" meta="2:07" selecting selected onSelectedChange={() => {}} />
+          <MediaRow selectedBorder tickSize="lg" tickShape="round" index={2} title="Not picked" subtitle="Large empty ring" meta="6:07" selecting onSelectedChange={() => {}}
+            actions={<Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button>} />
+          <MediaRow selectedBorder tickSize="lg" tickShape="round" index={3} title="Picked, no end content" subtitle="The tick takes its own box" selecting selected onSelectedChange={() => {}} />
+          <MediaRow selectedBorder tickSize="lg" tickShape="round" index={4} title="Selectable at rest" subtitle="Hover for the round cover checkbox" meta="4:03" selectable onSelectedChange={() => {}} onSelect={() => {}} />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       render: () => (
         <div className="mx-auto flex w-80 flex-col gap-1">
+          <MediaRow selectedBorder tickSize="lg" title={LONG} subtitle={LONG} meta="1:23:45" selecting selected onSelectedChange={() => {}} />
           <MediaRow title={LONG} titleSuffix={LONG} subtitle="Unbroken title and suffix" meta="0:42" onSelect={() => {}} />
           <MediaRow title="An exceptionally long movement title" titleSuffix="Violin Sonata No. 1 in G minor, BWV 1001" subtitle={SENTENCE} cover={COVER_A} meta="8:12" disabled onSelect={() => {}} />
           <MediaRow index={10} title={LONG} subtitle={LONG} meta="1:23:45" onSelect={() => {}}

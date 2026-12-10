@@ -1,7 +1,7 @@
 import type { ShowcaseEntry } from "../../../showcase/types";
 import { SelectionBar } from ".";
 import { DropdownMenuItem } from "../../dropdown-menu";
-import { AddIcon, DownloadIcon, HeartIcon, QueueIcon, ShareIcon, TrashIcon } from "./SelectionBar.icons";
+import { AddIcon, CrossIcon, DownloadIcon, EllipsisIcon, HeartIcon, QueueIcon, SelectAllIcon, ShareIcon, TrashIcon } from "./SelectionBar.icons";
 import { TopBarDemo } from "./SelectionBar.TopBarDemo";
 import { ListDemo } from "./SelectionBar.ListDemo";
 import { TableDemo } from "./SelectionBar.TableDemo";
@@ -48,6 +48,24 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Menu action, Select all icon, semibold count",
+      description: "An action with `menu` opens a DropdownMenu (\"Add to\"); selectAllIcon shows Select all; countWeight, closeIcon, moreIcon restyle the rest.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-3">
+          <SelectionBar count={3} total={12} countWeight="semibold" selectAllIcon={SelectAllIcon} closeIcon={CrossIcon} moreIcon={EllipsisIcon} onClear={() => {}} onSelectAll={() => {}}
+            actions={[
+              { icon: AddIcon, label: "Add to", menu: <><DropdownMenuItem onSelect={() => {}}>Road trip</DropdownMenuItem><DropdownMenuItem onSelect={() => {}}>Focus</DropdownMenuItem><DropdownMenuItem onSelect={() => {}}>New playlist</DropdownMenuItem></> },
+              { icon: DownloadIcon, label: "Download", onSelect: () => {} },
+              { icon: TrashIcon, label: "Remove", onSelect: () => {} },
+            ]}
+            menu={<DropdownMenuItem onSelect={() => {}}>Invert selection</DropdownMenuItem>} />
+          <div className="w-[12rem] max-w-full self-center"><SelectionBar count={3} total={12} countWeight="semibold" selectAllIcon={SelectAllIcon} onClear={() => {}} onSelectAll={() => {}}
+            actions={[{ icon: AddIcon, label: "Add to", menu: <DropdownMenuItem onSelect={() => {}}>Road trip</DropdownMenuItem> }, { icon: TrashIcon, label: "Remove", onSelect: () => {} }]} /></div>
+          <SelectionBar count={0} total={12} selectAllIcon={SelectAllIcon} onClear={() => {}} onSelectAll={() => {}} actions={[{ icon: TrashIcon, label: "Remove", onSelect: () => {} }]} />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       render: () => (
         <div className="mx-auto flex w-80 flex-col gap-3">
@@ -56,6 +74,8 @@ const entry: ShowcaseEntry = {
             actions={[{ icon: AddIcon, label: "Add to playlist", onSelect: () => {} }, { icon: DownloadIcon, label: "Download", onSelect: () => {} }, { icon: TrashIcon, label: "Remove", onSelect: () => {}, disabled: true }]} />
           <SelectionBar count={3} label={() => LONG} onClear={() => {}}
             actions={[{ icon: AddIcon, label: LONG, onSelect: () => {} }, { icon: ShareIcon, label: "An action label that is long enough to need the menu's truncation", onSelect: () => {} }, { icon: TrashIcon, label: "Remove", onSelect: () => {} }, { icon: HeartIcon, label: "Like", onSelect: () => {} }, { icon: QueueIcon, label: "Play next", onSelect: () => {} }, { icon: DownloadIcon, label: "Download", onSelect: () => {} }]} />
+          <SelectionBar count={3} total={12} countWeight="semibold" selectAllIcon={SelectAllIcon} onClear={() => {}} onSelectAll={() => {}}
+            actions={[{ icon: AddIcon, label: LONG, menu: <DropdownMenuItem onSelect={() => {}}>{LONG}</DropdownMenuItem> }, { icon: TrashIcon, label: "Remove", onSelect: () => {} }, { icon: HeartIcon, label: "Like", onSelect: () => {} }]} />
           <SelectionBar variant="plain" count={2} onClear={() => {}} />
         </div>
       ),

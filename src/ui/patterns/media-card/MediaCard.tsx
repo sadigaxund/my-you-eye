@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../lib/cn";
 import { Image } from "../../image";
 import { TitleText, titleHint } from "../media-row/MediaRow.Title";
-import { CoverCheckbox, SelectTick } from "../media-row/MediaRow.Select";
+import { CoverCheckbox, SelectTick, SELECTED_BORDER_CLASS, type SelectionLook } from "../media-row/MediaRow.Select";
 import { CoverBadge } from "./MediaCard.CoverBadge";
 
 const mediaCardVariants = cva(
@@ -34,7 +34,8 @@ const NoteIcon = (
 
 export interface MediaCardProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "onSelect">,
-    Pick<VariantProps<typeof mediaCardVariants>, "active"> {
+    Pick<VariantProps<typeof mediaCardVariants>, "active">,
+    SelectionLook {
   title: string;
   /** Secondary part of the title, drawn after it in the subtitle style; one shared truncation. See `MediaRow.titleSuffix`. */
   titleSuffix?: string;
@@ -101,7 +102,7 @@ export interface MediaCardProps
  * covers the card, so no interactive element is nested. `overlayAction` sits above it (`z-10`).
  */
 const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
-  ({ title, titleSuffix, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", align = "start", active, disabled, selectable, selecting, selected, onSelectedChange, selectLabel, onSelect, className, ...props }, ref) => {
+  ({ title, titleSuffix, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", align = "start", active, disabled, selectable, selecting, selected, selectedBorder, tickSize, tickShape, onSelectedChange, selectLabel, onSelect, className, ...props }, ref) => {
     const subId = useId();
     const textAlign = align === "center" ? "text-center" : "text-start";
     const titleCls = cn("block w-full truncate text-sm font-medium text-fg", textAlign);
@@ -112,7 +113,7 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
         ref={ref}
         role="listitem"
         data-active={active || undefined}
-        className={cn(mediaCardVariants({ active: !!active, interactive: (!!onSelect && !disabled) || !!selecting, selected: !!selecting && !!selected }), className)}
+        className={cn(mediaCardVariants({ active: !!active, interactive: (!!onSelect && !disabled) || !!selecting, selected: !!selecting && !!selected }), selecting && selected && selectedBorder && SELECTED_BORDER_CLASS, className)}
         data-selected={(selecting && selected) || undefined}
         {...props}
       >
@@ -133,9 +134,9 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
             fallback={fallbackIcon ?? NoteIcon}
           />
           {coverBadge && <CoverBadge placement={coverBadgePlacement} shape={shape} top={!!overlayAction}>{coverBadge}</CoverBadge>}
-          {selecting && <SelectTick selected={!!selected} className="absolute start-2 top-2 z-10" unpickedClass="border-fg/80 bg-bg/70" />}
+          {selecting && <SelectTick selected={!!selected} large={tickSize === "lg"} className="absolute start-2 top-2 z-10" unpickedClass="border-fg/80 bg-bg/70" />}
           {selectable && !selecting && (
-            <CoverCheckbox selected={!!selected} label={selectLabel ?? `Select ${title}`} onChange={onSelectedChange} shape={shape} radiusClass="rounded-ui" size="md" className="inset-0 z-10 group-hover:opacity-100 group-focus-within:opacity-100" />
+            <CoverCheckbox selected={!!selected} label={selectLabel ?? `Select ${title}`} onChange={onSelectedChange} shape={shape} tickShape={tickShape} radiusClass="rounded-ui" size="md" className="inset-0 z-10 group-hover:opacity-100 group-focus-within:opacity-100" />
           )}
           {overlayAction && !selecting && (
             <div className="absolute bottom-2 end-2 z-10 opacity-0 transition-opacity duration-[var(--duration-fast)] group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">

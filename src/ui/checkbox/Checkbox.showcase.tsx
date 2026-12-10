@@ -19,6 +19,23 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Shape round",
+      description: "shape=\"round\" for a circular tick; square stays the default.",
+      render: () => (
+        <div className="flex items-center justify-center gap-4">
+          <label className="flex items-center gap-2">
+            <Checkbox shape="round" size="sm" defaultChecked /> <span className="text-sm">Small</span>
+          </label>
+          <label className="flex items-center gap-2">
+            <Checkbox shape="round" defaultChecked /> <span className="text-sm">Medium</span>
+          </label>
+          <label className="flex items-center gap-2">
+            <Checkbox shape="round" /> <span className="text-sm">Unchecked</span>
+          </label>
+        </div>
+      ),
+    },
+    {
       name: "States",
       render: () => (
         <div className="flex flex-col gap-3 items-start w-max mx-auto">
