@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.12.3] - 2026-12-10
+
 ### Fixed
 - Switch, Slider, RangeSlider/SeekBar thumbs, Kbd and the Comparison handle draw a tight control-tier shadow (new `--shadow-control` / `--elevation-control`, themed in dark, brutal, comic, metallic, neon, contrast) instead of a large diffuse halo (the Switch used Tailwind's stock `shadow-lg` since its first version).
 - Select and FieldTrigger values are cap-centred once (the trigger no longer trims the Radix value span around an already-trimmed item label); icon-plus-text Select rows are trimmed and top-aligned, so they are 32px like other rows instead of 34–35px; Combobox's built-in trigger is cap-centred.
