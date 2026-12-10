@@ -10,10 +10,12 @@ export const MENU_SURFACE =
 
 /** Item / CheckboxItem / RadioItem row. `gap-inline` separates the indicator, label and trailing slot. `min-h-8` pins the
  * row to the 32px it always rendered at, so cap-centring its text (`text-trim-line`) can never move the box. */
-export const menuItemClass = (destructive?: boolean) =>
+export const menuItemClass = (destructive?: boolean, sizeIcons?: boolean) =>
   cn(
     "relative flex min-h-8 cursor-default select-none items-center gap-inline rounded-ui-sm px-3 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
     destructive ? "text-danger focus:bg-danger/10" : "text-fg focus:bg-secondary focus:text-secondary-fg",
+    // Opt-in (`sizeIcons` on Item): bare svg icons inside the row are 16px and never shrink, like Button's icons.
+    sizeIcons && "[&_svg]:size-4 [&_svg]:shrink-0",
   );
 
 export const MENU_SEPARATOR = "-mx-1 my-1 h-px bg-border-subtle";

@@ -15,6 +15,9 @@ export interface SettingsSectionProps extends HTMLAttributes<HTMLElement> {
    * wraps below the description instead.
    */
   actions?: ReactNode;
+  /** With `actions`: keep the action on the title's line at every width (the title wraps instead), rather than
+   *  dropping below the description under `@md`. Default false. */
+  actionsInline?: boolean;
   /** Shared default `controlWidth` for every `SettingsRow` inside, so their
    * control columns line up. A row's own `controlWidth` prop overrides this.
    * Default "md". */
@@ -31,7 +34,7 @@ export interface SettingsSectionProps extends HTMLAttributes<HTMLElement> {
 // the section's own width (not just the viewport) — mirrors Toolbar's
 // `@container/toolbar` wrapper idiom.
 const SettingsSection = forwardRef<HTMLElement, SettingsSectionProps>(
-  ({ title, description, actions, controlWidth = "md", align, controlSize, className, children, ...props }, ref) => {
+  ({ title, description, actions, actionsInline = false, controlWidth = "md", align, controlSize, className, children, ...props }, ref) => {
     const headingId = useId();
     return (
       <section
@@ -42,13 +45,18 @@ const SettingsSection = forwardRef<HTMLElement, SettingsSectionProps>(
       >
         {/* With `actions` the header is a grid so the action shares the title's row (DOM order
             keeps it after the description, which is where it lands when the container is narrow). */}
-        <div className={cn("flex flex-col gap-tight", actions && "@md/settings-section:grid @md/settings-section:grid-cols-[minmax(0,1fr)_auto] @md/settings-section:gap-x-stack")}>
+        <div className={cn("flex flex-col gap-tight", actions && !actionsInline && "@md/settings-section:grid @md/settings-section:grid-cols-[minmax(0,1fr)_auto] @md/settings-section:gap-x-stack", actions && actionsInline && "grid grid-cols-[minmax(0,1fr)_auto] gap-x-stack")}>
           <h3 id={headingId} className="min-w-0 wrap-anywhere text-base font-semibold text-fg">
             {title}
           </h3>
-          {description && <p className="min-w-0 text-sm text-muted text-wrap-prose @md/settings-section:col-start-1">{description}</p>}
+          {description && <p className={cn("min-w-0 text-sm text-muted text-wrap-prose @md/settings-section:col-start-1", actionsInline && "col-start-1")}>{description}</p>}
           {actions && (
-            <div className="flex flex-wrap items-center gap-tight text-base @md/settings-section:col-start-2 @md/settings-section:row-span-2 @md/settings-section:row-start-1 @md/settings-section:h-[1lh] @md/settings-section:flex-nowrap @md/settings-section:self-start">
+            <div
+              className={cn(
+                "flex flex-wrap items-center gap-tight text-base @md/settings-section:col-start-2 @md/settings-section:row-span-2 @md/settings-section:row-start-1 @md/settings-section:h-[1lh] @md/settings-section:flex-nowrap @md/settings-section:self-start",
+                actionsInline && "col-start-2 row-span-2 row-start-1 h-[1lh] flex-nowrap self-start",
+              )}
+            >
               {actions}
             </div>
           )}

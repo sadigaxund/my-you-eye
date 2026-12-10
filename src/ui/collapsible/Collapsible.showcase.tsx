@@ -82,6 +82,20 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "textSize=\"sm\"",
+      description: "size=\"sm\" keeps the 32px header; textSize=\"sm\" sets its text to text-sm.",
+      render: () => (
+        <div className="mx-auto flex max-w-md flex-col gap-3">
+          <Collapsible title="Playback quality" size="sm" textSize="sm" defaultOpen>
+            <p className="pt-2 ps-6 text-sm text-fg">Header is 32px with text-sm.</p>
+          </Collapsible>
+          <Collapsible title="Downloads" size="sm" textSize="sm">
+            <p className="pt-2 ps-6 text-sm text-fg">Hidden until opened.</p>
+          </Collapsible>
+        </div>
+      ),
+    },
+    {
       name: "Disabled",
       render: () => (
         <div className="mx-auto max-w-md">

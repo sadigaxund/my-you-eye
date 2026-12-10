@@ -51,12 +51,20 @@ export interface SettingsRowProps
    * under the description. From 36rem the usual side-by-side layout applies. Unset keeps the
    * `stackAt` behaviour. Inherits the section's `controlSize`. */
   controlSize?: SettingsControlSize;
+  /** Phone layout, `controlSize="short"` only: the description stays in the name's column (under the name) and the
+   * control sits beside both lines at the end, instead of the description running full width below the control.
+   * Default false. */
+  descriptionBeside?: boolean;
+  /** Control width that applies ONLY in the phone layout (below 36rem, needs `controlSize`): `"xs" | "sm" | "md" | "lg"`
+   * (the `controlWidth` steps) or any CSS length. Wins over the row's `controlWidth` there; from 36rem on, `controlWidth`
+   * applies as before. The child is stretched to that width. Unset: unchanged. */
+  phoneControlWidth?: Exclude<SettingsControlWidth, "auto" | "full"> | (string & {});
   /** The control (Switch, Input, Select, ...). */
   children: ReactNode;
 }
 
 const SettingsRow = forwardRef<HTMLDivElement, SettingsRowProps>(
-  ({ label, description, htmlFor, controlWidth, stackAt = "sm", align, controlSize, className, children, ...props }, ref) => {
+  ({ label, description, htmlFor, controlWidth, stackAt = "sm", align, controlSize, descriptionBeside, phoneControlWidth, className, children, ...props }, ref) => {
     const section = useSettingsSection();
     const resolvedWidth: SettingsControlWidth = controlWidth ?? section?.controlWidth ?? "auto";
     const sizedWidth = resolvedWidth !== "auto" && resolvedWidth !== "full" ? resolvedWidth : undefined;
@@ -65,10 +73,13 @@ const SettingsRow = forwardRef<HTMLDivElement, SettingsRowProps>(
       align: align ?? section?.align ?? "start",
       controlSize: controlSize ?? section?.controlSize,
       width: resolvedWidth,
+      descriptionBeside,
+      phoneWidth: phoneControlWidth != null,
     });
 
-    const controlStyle = sizedWidth
-      ? ({ "--settings-control-w": CONTROL_WIDTH_VAR[sizedWidth] } as CSSProperties)
+    const phoneVar = phoneControlWidth != null ? (phoneControlWidth in CONTROL_WIDTH_VAR ? CONTROL_WIDTH_VAR[phoneControlWidth as keyof typeof CONTROL_WIDTH_VAR] : phoneControlWidth) : undefined;
+    const controlStyle = sizedWidth || phoneVar
+      ? ({ ...(sizedWidth && { "--settings-control-w": CONTROL_WIDTH_VAR[sizedWidth] }), ...(phoneVar && { "--settings-control-w-phone": phoneVar }) } as CSSProperties)
       : undefined;
 
     const titleSpan = <span className={cn("min-w-0 wrap-anywhere text-sm font-medium text-fg", layout.title)}>{label}</span>;

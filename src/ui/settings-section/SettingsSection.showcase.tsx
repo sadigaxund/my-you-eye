@@ -126,6 +126,24 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "actionsInline",
+      description: "The action stays on the title line even in a narrow container; the title wraps instead.",
+      render: () => (
+        <div className="mx-auto w-64">
+          <SettingsSection
+            title="Storage on this device"
+            description="Downloaded tracks and cached artwork."
+            actionsInline
+            actions={<Button size="sm" variant="danger">Remove all</Button>}
+          >
+            <SettingsRow label="Tracks" controlWidth="auto">
+              <span className="text-sm text-muted">412 MB</span>
+            </SettingsRow>
+          </SettingsSection>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "220-character title and description with actions, inside a w-80 container.",
       render: () => (

@@ -40,11 +40,11 @@ const ContextMenuContent = forwardRef<React.ComponentRef<typeof Content>, React.
 );
 ContextMenuContent.displayName = "ContextMenuContent";
 
-const ContextMenuItem = forwardRef<React.ComponentRef<typeof Item>, React.ComponentPropsWithoutRef<typeof Item> & { destructive?: boolean }>(
-  ({ className, destructive, children, ...props }, ref) => (
+const ContextMenuItem = forwardRef<React.ComponentRef<typeof Item>, React.ComponentPropsWithoutRef<typeof Item> & { destructive?: boolean; /** Size every svg inside the row to 16px (non-shrinking). Off by default. */ sizeIcons?: boolean }>(
+  ({ className, destructive, sizeIcons, children, ...props }, ref) => (
     <Item
       ref={ref}
-      className={cn(menuItemClass(destructive), className)}
+      className={cn(menuItemClass(destructive, sizeIcons), className)}
       {...props}
     >
       {/* Plain text: truncates (full text in `title`) and is centred on its cap height (`text-trim-line`, same height as the

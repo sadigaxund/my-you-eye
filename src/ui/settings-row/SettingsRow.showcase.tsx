@@ -164,6 +164,44 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "descriptionBeside",
+      description: "Phone layout, short control: the description stays under the name with the control beside both lines.",
+      render: () => (
+        <div className="mx-auto w-[390px] max-w-full">
+          <SettingsSection title="Display" controlWidth="auto">
+            <SettingsRow controlSize="short" descriptionBeside htmlFor="phone-beside" label="Dark mode" description="Follow the system setting unless you switch it here, on every device you sign in on.">
+              <Switch id="phone-beside" defaultChecked />
+            </SettingsRow>
+          </SettingsSection>
+        </div>
+      ),
+    },
+    {
+      name: "phoneControlWidth",
+      description: "A control width that applies only below 36rem; from there up, controlWidth applies.",
+      render: () => (
+        <div className="mx-auto w-[390px] max-w-full">
+          <SettingsSection title="Library" controlWidth="auto">
+            <SettingsRow controlSize="wide" phoneControlWidth="md" label="Server" description="Hostname of your library server.">
+              <Input defaultValue="music.example.com" aria-label="Server host" />
+            </SettingsRow>
+            <SettingsRow controlSize="wide" label="Text size" description="Cells share the row's full width (SegmentedControl fullWidth).">
+              <SegmentedControl
+                fullWidth
+                aria-label="Text size full width"
+                value="125%"
+                options={[
+                  { value: "100%", label: "100%" },
+                  { value: "125%", label: "125%" },
+                  { value: "150%", label: "150%" },
+                ]}
+              />
+            </SettingsRow>
+          </SettingsSection>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "220-character unbroken label and description, a wide control, and the phone layout in w-80.",
       render: () => (

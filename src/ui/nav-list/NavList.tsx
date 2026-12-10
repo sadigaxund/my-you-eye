@@ -1,7 +1,8 @@
 import { createContext, forwardRef, useContext, useEffect, useRef } from "react";
 import type { HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
-import { useSlidingIndicator } from "../../lib/use-sliding-indicator";
+import { SLIDING_INDICATOR_THICKNESS, useSlidingIndicator } from "../../lib/use-sliding-indicator";
+import type { SlidingIndicatorThickness } from "../../lib/use-sliding-indicator";
 import { createRovingKeyDownHandler, ensureRovingTabStop } from "./NavList.useRoving";
 
 export type NavListOrientation = "vertical" | "horizontal";
@@ -33,6 +34,11 @@ export interface NavListProps extends HTMLAttributes<HTMLElement> {
    *  (compositor-only; honours `prefers-reduced-motion` by moving without animation). Items draw no
    *  bar of their own, so no consumer CSS has to reach into them. */
   indicator?: NavListIndicator;
+  /** `indicator="slide"` only. Cross-axis thickness of the bar: `"thin"` 1px, `"default"` 2px, `"thick"` 4px. */
+  indicatorThickness?: SlidingIndicatorThickness;
+  /** `indicator="slide"` only. Fully rounded bar ends. The bar then animates its position and length (translate +
+   *  width/height) instead of stretching a 1px element, so the radius never distorts. Default false. */
+  indicatorRounded?: boolean;
   /** Encouraged: identifies the landmark, e.g. "Settings" or "Table of
    * contents", since a bare `<nav>` is otherwise indistinguishable to
    * assistive tech from any other nav region on the page. */
@@ -56,7 +62,7 @@ export interface NavListProps extends HTMLAttributes<HTMLElement> {
  * already current, so the list always has exactly one tab stop.
  */
 const NavList = forwardRef<HTMLElement, NavListProps>(
-  ({ orientation = "vertical", itemMaxWidth, indicator = "item", className, children, onKeyDown, ...props }, ref) => {
+  ({ orientation = "vertical", itemMaxWidth, indicator = "item", indicatorThickness = "default", indicatorRounded = false, className, children, onKeyDown, ...props }, ref) => {
     const listRef = useRef<HTMLUListElement>(null);
     const handleKeyDown = createRovingKeyDownHandler(orientation);
 
@@ -71,6 +77,7 @@ const NavList = forwardRef<HTMLElement, NavListProps>(
       axis: horizontal ? "x" : "y",
       currentSelector: "[data-nav-list-item][data-current]",
       inset: horizontal ? 8 : 4,
+      resize: indicatorRounded ? "size" : "scale",
     });
     const setNav = (node: HTMLElement | null) => {
       containerRef(node);
@@ -104,7 +111,10 @@ const NavList = forwardRef<HTMLElement, NavListProps>(
               data-nav-list-indicator=""
               className={cn(
                 "pointer-events-none absolute left-0 top-0 bg-primary opacity-0",
-                horizontal ? "bottom-0 top-auto h-0.5 w-px origin-left" : "h-px w-0.5 origin-top",
+                horizontal
+                  ? cn("bottom-0 top-auto origin-left", SLIDING_INDICATOR_THICKNESS.horizontal[indicatorThickness], !indicatorRounded && "w-px")
+                  : cn("origin-top", SLIDING_INDICATOR_THICKNESS.vertical[indicatorThickness], !indicatorRounded && "h-px"),
+                indicatorRounded && "rounded-full",
               )}
             />
           )}

@@ -35,6 +35,31 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "sizeIcons",
+      description: "Bare svg icons in an item are sized to 16px and never shrink, with no class on the icon.",
+      render: () => (
+        <div className="flex justify-center">
+          <ContextMenu>
+            <ContextMenuTrigger asChild>
+              <Card className="w-64 cursor-default select-none px-4 py-3 text-sm">
+                <span className="font-mono">notes/roadmap.md</span>
+              </Card>
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem sizeIcons>
+                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M8 3v10M3 8h10" /></svg>
+                New file
+              </ContextMenuItem>
+              <ContextMenuItem sizeIcons>
+                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 8h10" /></svg>
+                Collapse
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "A 220-character token and a long sentence truncate inside a 20rem menu; a menu with no items renders nothing.",
       render: () => (
