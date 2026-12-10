@@ -41,6 +41,11 @@ export interface CalendarHeatmapProps extends Omit<HTMLAttributes<HTMLDivElement
   moreLabel?: string;
   /** Accessible name of the grid. */
   label?: string;
+  /** The cells after `end` in the last column: "blank" (default) leaves them empty; "wrap" treats the grid as a cycle and
+   *  fills them with the same weekdays from the FIRST column (`weeks - 1` weeks earlier; with 53 weeks, the same dates a
+   *  year back), so the grid is a full rectangle. Wrapped cells repeat days already shown: same colour and tooltip,
+   *  but hidden from assistive tech and skipped by the keyboard. */
+  trailing?: "blank" | "wrap";
 }
 
 const clampInt = (n: number | undefined, lo: number, hi: number, dflt: number): number =>
@@ -68,7 +73,7 @@ const EMPTY = "border-border bg-secondary";
  */
 const CalendarHeatmap = forwardRef<HTMLDivElement, CalendarHeatmapProps>(
   (
-    { values, end, weeks: weeksProp = 53, weekStart = "monday", levels: levelsProp = 5, fluid = false, minCell = 0.75, maxCell = 2, weekdays = "alternate", max: maxProp, valueFormat = formatTickNumber, legend = false, locale, lessLabel = "Less", moreLabel = "More", label = "Activity calendar", className, ...props },
+    { values, end, weeks: weeksProp = 53, weekStart = "monday", levels: levelsProp = 5, fluid = false, minCell = 0.75, maxCell = 2, weekdays = "alternate", max: maxProp, valueFormat = formatTickNumber, legend = false, locale, lessLabel = "Less", moreLabel = "More", label = "Activity calendar", trailing = "blank", className, ...props },
     ref,
   ) => {
     const maxWeeks = clampInt(weeksProp, 1, 120, 53);
@@ -170,7 +175,16 @@ const CalendarHeatmap = forwardRef<HTMLDivElement, CalendarHeatmapProps>(
                   <div key={row} role="row" className={cn("gap-0.5", fluid ? "grid" : "flex items-center")} style={fluid ? cols : undefined}>
                     {starts.map((s, col) => {
                       const day = s + row;
-                      if (day > endDay) return <div key={col} role="gridcell" aria-hidden className={fluid ? CELL_FLUID : CELL_FIXED} />;
+                      if (day > endDay) {
+                        if (trailing !== "wrap" || weeks < 2) return <div key={col} role="gridcell" aria-hidden className={fluid ? CELL_FLUID : CELL_FIXED} />;
+                        // Wrap: repeat the same weekday from the first column, a full cycle back.
+                        const twin = day - (weeks - 1) * 7;
+                        return (
+                          <Tooltip key={col} content={`${fmtDate.format(at(twin))}: ${valueFormat(byDay.get(twin) ?? 0)}`}>
+                            <div role="gridcell" aria-hidden data-date={keyOf(twin)} data-wrapped="" className={cn(cellBase, fluid ? CELL_FLUID : CELL_FIXED, levelClass(levelFor(byDay.get(twin) ?? 0, scaleMax, steps)))} />
+                          </Tooltip>
+                        );
+                      }
                       const text = `${fmtDate.format(at(day))}: ${valueFormat(byDay.get(day) ?? 0)}`;
                       return (
                         <Tooltip key={col} content={text}>

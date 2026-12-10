@@ -22,6 +22,11 @@ const entry: ShowcaseEntry = {
       render: () => <div className="flex justify-center"><CalendarHeatmap values={minutes} end="2026-12-01" valueFormat={fmtMinutes} legend label="Listening minutes per day" /></div>,
     },
     {
+      name: 'trailing="wrap"',
+      description: "The cells after end repeat the first column's weekdays a cycle back, so the grid is a full rectangle.",
+      render: () => <div className="flex justify-center"><CalendarHeatmap values={minutes} end="2026-12-01" trailing="wrap" valueFormat={fmtMinutes} legend label="Listening minutes per day" /></div>,
+    },
+    {
       name: "Sunday start, 26 weeks",
       render: () => <div className="flex justify-center"><CalendarHeatmap values={minutes} end="2026-06-15" weeks={26} weekStart="sunday" valueFormat={fmtMinutes} legend /></div>,
     },

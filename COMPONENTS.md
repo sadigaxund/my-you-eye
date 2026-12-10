@@ -420,7 +420,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
 | `BarChart` | `my-you-eye` | — | Single series (vertical), Grouped, multi-series, Stacked, Horizontal, Horizontal, grouped, Long category label, Empty, Draw-on progress (50%), Focus a category |
-| `CalendarHeatmap` | `my-you-eye` | — | Year of activity, Sunday start, 26 weeks, Three levels, Fluid, Fluid, phone width, Weekday labels, Pairs input, Empty, Stress |
+| `CalendarHeatmap` | `my-you-eye` | — | Year of activity, trailing="wrap", Sunday start, 26 weeks, Three levels, Fluid, Fluid, phone width, Weekday labels, Pairs input, Empty, Stress |
 | `ChartFrame` | `my-you-eye` | — | Axes, gridlines & a custom plot, Loading, Empty |
 | `Funnel` | `my-you-eye` | — | Four stages, Two stages, Long stage labels, Empty, Draw-on progress (50%) |
 | `Gauge` | `my-you-eye` | — | Basic, Threshold bands — healthy, Threshold bands — critical, Custom range, Long label, Draw-on progress (50%) |
@@ -472,6 +472,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 | `lessLabel?` | `string` | — |
 | `moreLabel?` | `string` | — |
 | `label?` | `string` | Accessible name of the grid. |
+| `trailing?` | `"blank" \| "wrap"` | The cells after `end` in the last column: "blank" (default) leaves them empty; "wrap" treats the grid as a cycle and fills them with the same weekdays from the FIRST column (`weeks - 1` weeks earlier; with 53 weeks, the same dates a year back), so the grid is a full rectangle. |
 
 #### `ChartFrame`
 

@@ -1864,10 +1864,16 @@
           "type": "string",
           "optional": true,
           "doc": "Accessible name of the grid."
+        },
+        "trailing": {
+          "type": "\"blank\" | \"wrap\"",
+          "optional": true,
+          "doc": "The cells after `end` in the last column: \"blank\" (default) leaves them empty; \"wrap\" treats the grid as a cycle and fills them with the same weekdays from the FIRST column (`weeks - 1` weeks earlier; with 53 weeks, the same dates a year back), so the grid is a full rectangle."
         }
       },
       "demos": [
         "Year of activity",
+        "trailing=\"wrap\"",
         "Sunday start, 26 weeks",
         "Three levels",
         "Fluid",
