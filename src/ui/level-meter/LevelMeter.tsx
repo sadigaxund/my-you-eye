@@ -2,7 +2,8 @@ import { forwardRef, useImperativeHandle, useRef } from "react";
 import type { HTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
-import { clampBars, REST_STYLE, restBars, useMeterLoop } from "./LevelMeter.loop";
+import { clampBars, clampRest, lift, restBars, useMeterLoop } from "./LevelMeter.loop";
+import type { BinMapping } from "./LevelMeter.loop";
 
 const levelMeterVariants = cva("flex w-full items-end gap-level-meter-gap", {
   variants: {
@@ -11,15 +12,29 @@ const levelMeterVariants = cva("flex w-full items-end gap-level-meter-gap", {
   defaultVariants: { size: "md" },
 });
 
-const barVariants = cva("h-full w-full", {
-  variants: { tone: { primary: "bg-primary", neutral: "bg-muted" } },
-  defaultVariants: { tone: "primary" },
-});
+export type LevelMeterTone = "primary" | "neutral";
+
+// Literal classes (the scanner needs whole names). `data-live` is set on the root by the loop while
+// it runs, so a faint rest colour can switch to the tone the moment the bars start moving.
+const BAR = {
+  primary: { full: "bg-primary", soft: "bg-primary/70", faint: "bg-fg/10 group-data-[live]:bg-primary", faintSoft: "bg-fg/10 group-data-[live]:bg-primary/70" },
+  neutral: { full: "bg-muted", soft: "bg-muted/70", faint: "bg-fg/10 group-data-[live]:bg-muted", faintSoft: "bg-fg/10 group-data-[live]:bg-muted/70" },
+} as const;
 
 export interface LevelMeterProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "children">,
-    VariantProps<typeof levelMeterVariants>,
-    VariantProps<typeof barVariants> {
+    VariantProps<typeof levelMeterVariants> {
+  tone?: LevelMeterTone;
+  /** Custom row height, any CSS length ("1.25rem", "var(--spacing-5)"); overrides `size`. Keep it rem-based so it scales with text. */
+  height?: string;
+  /** Resting bar height as a fraction of the row (0-1; at rest and the floor while live). Default 0.3. */
+  restLevel?: number;
+  /** "faint" draws resting bars in a quiet `fg/10` and only takes the tone while live. Default "tone". */
+  restTone?: "tone" | "faint";
+  /** "soft" draws live bars at 70% opacity of the tone. Default "full". */
+  intensity?: "full" | "soft";
+  /** Bin-to-bar mapping: "log" groups bins into ~50 Hz-16 kHz bands (default); "linear" gives one FFT bin per bar. */
+  mapping?: BinMapping;
   /** The analyser to read. Null / undefined = nothing to draw: flat bars. */
   source?: AnalyserNode | null;
   /** Run the loop. False = flat bars and no animation frames are requested. Default false. */
@@ -51,11 +66,13 @@ export interface LevelMeterProps
  * `role="img"` (it does not announce levels, only its presence/name).
  */
 const LevelMeter = forwardRef<HTMLDivElement, LevelMeterProps>(
-  ({ source = null, live = false, bars = 24, size, tone, className, "aria-label": ariaLabel, ...props }, ref) => {
+  ({ source = null, live = false, bars = 24, size, tone = "primary", height, restLevel, restTone = "tone", intensity = "full", mapping = "log", className, style, "aria-label": ariaLabel, ...props }, ref) => {
     const rootRef = useRef<HTMLDivElement>(null);
     useImperativeHandle(ref, () => rootRef.current as HTMLDivElement);
     const count = clampBars(bars);
-    useMeterLoop(rootRef, source, live, count);
+    const rest = clampRest(restLevel ?? 0.3);
+    useMeterLoop(rootRef, source, live, count, rest, mapping);
+    const barKey = restTone === "faint" ? (intensity === "soft" ? "faintSoft" : "faint") : intensity;
 
     return (
       <div
@@ -63,12 +80,13 @@ const LevelMeter = forwardRef<HTMLDivElement, LevelMeterProps>(
         role={ariaLabel ? "img" : undefined}
         aria-label={ariaLabel}
         aria-hidden={ariaLabel ? undefined : true}
-        className={cn(levelMeterVariants({ size }), className)}
+        className={cn(levelMeterVariants({ size }), restTone === "faint" && "group", className)}
+        style={height ? { height, ...style } : style}
         {...props}
       >
         {restBars(count).map((i) => (
           <div key={i} className="h-full min-w-0 flex-1">
-            <div className={barVariants({ tone })} style={REST_STYLE} />
+            <div className={cn("h-full w-full", BAR[tone][barKey])} style={{ clipPath: lift(rest) }} />
           </div>
         ))}
       </div>

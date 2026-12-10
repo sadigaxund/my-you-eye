@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../button";
 import { LevelMeter } from ".";
+import type { LevelMeterProps } from ".";
 
 /** Showcase demo: a silent test tone (analyser -> 0-gain -> destination) driving a LevelMeter. */
-export function LiveToneDemo() {
+export function LiveToneDemo(meter: Omit<LevelMeterProps, "source" | "live" | "aria-label"> = {}) {
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
 
@@ -82,7 +83,7 @@ export function LiveToneDemo() {
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center gap-stack">
-      <LevelMeter aria-label="Test tone level" source={analyser} live={analyser !== null} bars={40} />
+      <LevelMeter bars={40} {...meter} aria-label="Test tone level" source={analyser} live={analyser !== null} />
       <Button variant="secondary" onClick={analyser ? stop : start}>{analyser ? "Stop" : "Play test tone"}</Button>
     </div>
   );
