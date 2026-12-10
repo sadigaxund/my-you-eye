@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.12.4] - 2026-12-10
+
 ### Added
 - StatCard/StatGrid grid-fit options: `iconSize="sm"` (16px icon), `numerals="tabular"`, `detailWrap="truncate"` (one-line detail with `title`; `<b>` foreground semibold), `prefer="delta"|"detail"` (show one of the two lines); `StatCardDelta.wrap="truncate"` (one-line delta) and `StatCardDelta.tone="muted"` (down/flat neutral instead of danger).
 - MediaRow/MediaCard selection options `selectedBorder` (keep the primary border on picked items), `tickSize="lg"` (24px tick, 2px border) and `tickShape="round"`; Checkbox `shape="round"`.
