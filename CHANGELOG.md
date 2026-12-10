@@ -15,6 +15,7 @@ All notable changes to this project are documented here.
 - LevelMeter: `height`, `restLevel`, `restTone="faint"`, `intensity="soft"`, `mapping="linear"` (one FFT bin per bar).
 - Meter and RangePlot: `primary` and `muted` tones via a shared `ChartToneToken` / `chartToneBg` (Legend swatches too). Meter: `height`, `shape="square"`. RangePlot: `guides`, `rowHeight`, `valueWeight`, `valueTone`, `halo`.
 - CalendarHeatmap: `fluid` mode (square cells filling the width, weeks fitted to `minCell`, capped by `maxCell`), `weekdays` label options, `levels` up to 8.
+- CalendarHeatmap `trailing="wrap"`: the cells after `end` repeat the first column's weekdays a cycle back (53 weeks: the same dates a year earlier), so the grid is a full rectangle; repeats are hidden from assistive tech and skipped by the keyboard.
 - NavList and Tabs sliding indicator: `indicatorRounded` (rounded ends via translate + width/height, no scale distortion) and `indicatorThickness` (`thin` | `default` | `thick`).
 - Collapsible `textSize`; SettingsSection `actionsInline`; SettingsRow `descriptionBeside` and `phoneControlWidth`.
 - DropdownMenuItem and ContextMenuItem `sizeIcons` (16px non-shrinking svgs) via the shared `menuItemClass`.
