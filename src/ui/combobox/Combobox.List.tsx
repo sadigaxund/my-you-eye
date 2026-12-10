@@ -12,12 +12,14 @@ interface ListProps {
   /** Key of the option whose action is the active descendant, if any. */
   actionKey: string | undefined;
   emptyText: string;
+  /** Selected row's check in the accent colour. */
+  accentMark?: boolean;
   onActivate: (key: string) => void;
   onPick: (nav: NavItem) => void;
 }
 
 /** Listbox body: sections as role=group, option rows, deliberate zero state. */
-export function ComboboxList({ id, sections, selected, activeKey, actionKey, emptyText, onActivate, onPick }: ListProps) {
+export function ComboboxList({ id, sections, selected, activeKey, actionKey, emptyText, accentMark, onActivate, onPick }: ListProps) {
   if (sections.length === 0) {
     return <p role="status" className="px-compact-x py-panel text-center text-sm text-muted">{emptyText}</p>;
   }
@@ -59,6 +61,7 @@ export function ComboboxList({ id, sections, selected, activeKey, actionKey, emp
                 action={option.action}
                 actionActive={actionKey === nav.key}
                 reserveAction={reserveAction}
+                accentMark={accentMark}
                 onActivate={() => onActivate(nav.key)}
                 onPick={() => onPick(nav)}
               />

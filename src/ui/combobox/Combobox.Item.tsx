@@ -1,5 +1,5 @@
 import { cn } from "../../lib/cn";
-import { MENU_MARK_SLOT, MENU_ROW_ACTIVE, menuItemClass } from "../dropdown-menu/DropdownMenu.styles";
+import { MENU_MARK_ACCENT, MENU_MARK_SLOT, MENU_ROW_ACTIVE, menuItemClass } from "../dropdown-menu/DropdownMenu.styles";
 import type { ReactNode } from "react";
 import type { NavItem, ComboboxOptionAction } from "./Combobox.model";
 
@@ -25,9 +25,10 @@ export function OptionRow({
   action,
   actionActive,
   reserveAction,
+  accentMark,
   onActivate,
   onPick,
-}: RowProps & { label: string; selected: boolean; action?: ComboboxOptionAction; actionActive: boolean; reserveAction: boolean }) {
+}: RowProps & { label: string; selected: boolean; action?: ComboboxOptionAction; actionActive: boolean; reserveAction: boolean; accentMark?: boolean }) {
   const row = (
     <button
       id={nav.id}
@@ -43,7 +44,7 @@ export function OptionRow({
       {/* truncate: a long label ends in an ellipsis; the full text is in `title`. */}
       <span className="min-w-0 flex-1 truncate text-trim-line">{label}</span>
       {/* Trailing check slot is always reserved so labels never shift. */}
-      <span className={MENU_MARK_SLOT} aria-hidden>
+      <span className={cn(MENU_MARK_SLOT, accentMark && MENU_MARK_ACCENT)} aria-hidden>
         {selected && (
           <svg viewBox="0 0 8 8" className="size-3 fill-current">
             <path d="M1 4l2 2 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" />

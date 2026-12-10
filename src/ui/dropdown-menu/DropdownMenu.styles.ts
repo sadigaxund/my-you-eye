@@ -26,3 +26,11 @@ export const MENU_MARK_SLOT = "flex size-4 shrink-0 items-center justify-center"
 
 /** The highlighted row of a list that keeps focus elsewhere (Combobox's aria-activedescendant): same fill as a focused menu item. */
 export const MENU_ROW_ACTIVE = "bg-secondary text-secondary-fg";
+
+/** Search row of a picker popup (Combobox, MultiSelect, CommandPalette). "bare": the input draws no box, only the divider
+ * below it. "boxed": a bordered input inset in the row (pair it with `<Input size="sm">` and the default Input variant). */
+export const MENU_SEARCH_ROW = { bare: "border-b border-border-subtle", boxed: "border-b border-border-subtle p-1.5" } as const;
+export type MenuSearchVariant = keyof typeof MENU_SEARCH_ROW;
+
+/** Selected-row mark in the accent colour (the "plain" selected style: check only, no fill). */
+export const MENU_MARK_ACCENT = "text-primary";

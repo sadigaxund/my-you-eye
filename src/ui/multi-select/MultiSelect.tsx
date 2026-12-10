@@ -6,6 +6,8 @@ import { ScrollArea } from "../scroll-area";
 import { Badge } from "../badge";
 import { Checkbox } from "../checkbox";
 import { cn } from "../../lib/cn";
+import { MENU_SEARCH_ROW } from "../dropdown-menu/DropdownMenu.styles";
+import type { MenuSearchVariant } from "../dropdown-menu/DropdownMenu.styles";
 
 export interface MultiSelectOption {
   value: string;
@@ -21,13 +23,15 @@ export interface MultiSelectProps {
   onChange?: (value: string[]) => void;
   placeholder?: string;
   emptyText?: string;
+  /** Search row in the popup: "bare" (default) or "boxed" (a bordered input inset in the row). */
+  searchVariant?: MenuSearchVariant;
   className?: string;
   disabled?: boolean;
 }
 
 export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
   function MultiSelect(
-    { options, value, defaultValue, onChange, placeholder = "Select...", emptyText = "No results found", className, disabled },
+    { options, value, defaultValue, onChange, placeholder = "Select...", emptyText = "No results found", className, disabled, searchVariant = "bare" },
     ref,
   ) {
   const [open, setOpen] = useState(false);
@@ -148,14 +152,15 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
         align="start"
         className="w-[var(--radix-popover-trigger-width)] p-0 overflow-hidden"
       >
-        <div className="border-b border-border-subtle">
+        <div className={MENU_SEARCH_ROW[searchVariant]}>
           <Input
             ref={inputRef}
             value={query}
             onChange={(e) => { setQuery(e.target.value); setActiveIndex(0); }}
             onKeyDown={onListKeyDown}
             placeholder={placeholder}
-            variant="bare"
+            variant={searchVariant === "boxed" ? "default" : "bare"}
+            size={searchVariant === "boxed" ? "sm" : undefined}
             leading={<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className="size-4 text-muted"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>}
             aria-controls={listId}
             aria-activedescendant={activeId}
