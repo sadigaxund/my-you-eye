@@ -3,6 +3,7 @@ import type { ShowcaseEntry } from "../../showcase/types";
 import { Button } from "../button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../dropdown-menu";
 import { ProgressRing } from "../progress-ring";
+import { Badge } from "../badge";
 import { ButtonGroup } from ".";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const };
@@ -85,6 +86,45 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "size=\"36\"",
+      description: "A 36px bar (h-9), between the sm 32px and md 40px tiers; icon items are 36px squares.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-6">
+          <ButtonGroup size="36" aria-label="Playlist actions (36px)">
+            <Button variant="secondary" size="icon" aria-label="Shuffle"><Shuffle /></Button>
+            <Button variant="secondary" size="icon" aria-label="Download"><Download /></Button>
+            <Button variant="secondary" size="icon" aria-label="More actions"><More /></Button>
+          </ButtonGroup>
+          <ButtonGroup size="36" aria-label="Zoom (36px)">
+            <Button variant="secondary" size="sm">Zoom out</Button>
+            <Button variant="secondary" size="sm">Fit</Button>
+            <Button variant="secondary" size="sm">Zoom in</Button>
+          </ButtonGroup>
+        </div>
+      ),
+    },
+    {
+      name: "variant=\"tint\" with corner count",
+      description: "variant=\"tint\": fg at 5% fill, fg at 10% edge and dividers, no blur, for tinted surfaces. A corner count Badge on the last item is not clipped.",
+      render: () => (
+        <div className="flex items-center justify-center gap-6 rounded-ui bg-primary/15 p-6">
+          <ButtonGroup size="36" variant="tint" aria-label="Queue actions">
+            <Button variant="ghost" size="icon" aria-label="Shuffle"><Shuffle /></Button>
+            <Button variant="ghost" size="icon" aria-label="Download"><Download /></Button>
+            <Button variant="ghost" size="icon" aria-label="Notifications">
+              <More />
+              <Badge size="count" variant="danger" className="absolute -end-2 -top-2" aria-hidden="true">3</Badge>
+            </Button>
+          </ButtonGroup>
+          <ButtonGroup size="sm" variant="tint" aria-label="Zoom (tint)">
+            <Button variant="ghost" size="sm">Zoom out</Button>
+            <Button variant="ghost" size="sm">Fit</Button>
+            <Button variant="ghost" size="sm">Zoom in</Button>
+          </ButtonGroup>
+        </div>
+      ),
+    },
+    {
       name: "Stable width",
       description: "Swapping an icon for a ProgressRing never changes the group's width: icon items are fixed squares.",
       render: () => <DownloadSwap />,
@@ -101,6 +141,10 @@ const entry: ShowcaseEntry = {
           <ButtonGroup size="md" aria-label="Long labels">
             <Button variant="secondary"><span className="min-w-0 truncate">Add every selected track to the queue</span></Button>
             <Button variant="secondary">Share</Button>
+          </ButtonGroup>
+          <ButtonGroup size="36" variant="tint" aria-label="Tint overlong">
+            <Button variant="ghost" size="sm">{long}</Button>
+            <Button variant="ghost" size="icon" aria-label="Download"><Download /></Button>
           </ButtonGroup>
           <ButtonGroup size="sm" aria-label="Single item">
             <Button variant="secondary" size="icon" aria-label="Shuffle"><Shuffle /></Button>

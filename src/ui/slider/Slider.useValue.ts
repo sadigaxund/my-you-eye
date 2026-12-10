@@ -173,3 +173,23 @@ export function useSliderValue(o: Options) {
     setValue,
   };
 }
+
+/**
+ * How many decimals to show for a given step. The fine default step above
+ * makes the raw value a long float (`33.400000000000006`) — displaying
+ * `String(value)` printed all of it, which both read as noise and pushed
+ * the readout past the right edge of the row. The displayed precision is
+ * derived from the step, so an explicit `step={1}` still reads "42", while
+ * the derived fine step rounds to something a human can take in.
+ *
+ * This is display only: the input's own `value`/`step` are untouched, so
+ * dragging stays as smooth as the step allows and the value a caller
+ * receives in `onChange` is unchanged.
+ */
+export function decimalsForStep(step: number): number {
+  if (step < 0.001) return stepPrecision(step);
+  if (step >= 1) return 0;
+  if (step >= 0.1) return 1;
+  if (step >= 0.01) return 2;
+  return 3;
+}
