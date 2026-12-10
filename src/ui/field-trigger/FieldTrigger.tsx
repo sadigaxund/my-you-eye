@@ -40,14 +40,14 @@ const FieldTrigger = forwardRef<HTMLButtonElement, FieldTriggerProps>(
             string (on hover otherwise); the chevron never shrinks. */}
         {(() => {
           const slotProps = {
-            className: "block min-w-0 flex-1 truncate text-start text-trim-cap",
+            className: "block min-w-0 flex-1 truncate text-start text-trim-line",
             title: typeof (empty ? placeholder : shown) === "string" ? ((empty ? placeholder : shown) as string) : undefined,
             onMouseEnter: (e: React.MouseEvent<HTMLSpanElement>) => {
               if (!e.currentTarget.title) e.currentTarget.title = e.currentTarget.textContent ?? "";
             },
           };
           return fitOptions?.length ? (
-            <WidestValue labels={fitOptions} {...slotProps} className="block min-w-0 truncate text-start text-trim-cap">
+            <WidestValue labels={fitOptions} {...slotProps} className="block min-w-0 truncate text-start text-trim-line">
               {empty ? placeholder : shown}
             </WidestValue>
           ) : (

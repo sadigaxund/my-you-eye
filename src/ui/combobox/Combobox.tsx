@@ -179,16 +179,17 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
               if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); changeOpen(true); }
             }}
           >
+            {/* Cap-centred like Select's value (`text-trim-line` keeps the 20px line, so the 38px box is unchanged). */}
             {fitOptions ? (
               <WidestValue
                 labels={[placeholder, ...allGroups.flatMap((g) => g.options.map((o) => o.label))]}
-                className="min-w-0 truncate"
+                className="min-w-0 truncate text-trim-line"
                 title={selectedLabel || undefined}
               >
                 {selectedLabel || placeholder}
               </WidestValue>
             ) : (
-              <span className="min-w-0 truncate" title={selectedLabel || undefined}>{selectedLabel || placeholder}</span>
+              <span className="min-w-0 truncate text-trim-line" title={selectedLabel || undefined}>{selectedLabel || placeholder}</span>
             )}
             <svg viewBox="0 0 8 8" className="size-3 shrink-0 fill-current opacity-dim">
               <path d="M0 2l4 4 4-4" />

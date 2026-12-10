@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef } from "react";
+import { Children, forwardRef, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import {
   Root,
@@ -126,11 +126,14 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
       {...props}
     >
       {/* Value slot: shrinks inside the trigger so a long value truncates (ellipsis, full text on
-          hover) and the chevron stays visible. */}
+          hover) and the chevron stays visible. Cap-centring (#158): Radix's value span is trimmed itself
+          (placeholder text) UNLESS it already holds a trimmed item label (`text-trim-line`, mounted into
+          it from the selected SelectItem) -- trimming both stacks two cap trims and shifts the text by
+          the font's ascent/descent asymmetry (up to ~1px, different per font). */}
       {fitOptions?.length ? (
         <WidestValue
           labels={fitOptions}
-          className="flex min-w-0 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full [&>span]:text-trim-cap"
+          className="flex min-w-0 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full [&>span:not(:has(.text-trim-line))]:text-trim-line [&>span:has(.text-trim-line)]:flex"
           onMouseEnter={(e) => {
             e.currentTarget.title = e.currentTarget.textContent ?? "";
           }}
@@ -139,7 +142,7 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
         </WidestValue>
       ) : (
       <span
-        className="flex min-w-0 flex-1 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full [&>span]:text-trim-cap"
+        className="flex min-w-0 flex-1 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full [&>span:not(:has(.text-trim-line))]:text-trim-line [&>span:has(.text-trim-line)]:flex"
         onMouseEnter={(e) => {
           e.currentTarget.title = e.currentTarget.textContent ?? "";
         }}
@@ -219,12 +222,13 @@ const SelectItem = forwardRef<React.ComponentRef<typeof Item>, SelectItemProps>(
       <ItemText>
         {/* Plain-text labels truncate (ellipsis, full text in title) so a long option never widens the list. */}
         <span
-          // `align-top` only for plain text: its trimmed label would otherwise shift the baseline-aligned box by a
-          // fraction of a pixel; rich children keep the alignment (and row height) they always had.
-          className={cn("inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap", typeof children === "string" && "align-top")}
+          // `align-top`: the trimmed label would otherwise shift the baseline-aligned box by a fraction of a pixel,
+          // and an icon-first row would take the icon's bottom edge as its baseline (taller, sagging row). Bare text
+          // pieces among rich children are trimmed too, so icon rows centre like plain ones.
+          className="inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap align-top"
           title={typeof children === "string" ? children : undefined}
         >
-          {typeof children === "string" ? <span className="min-w-0 truncate text-trim-line">{children}</span> : children}
+          {Children.map(children, (c) => (typeof c === "string" || typeof c === "number" ? <span className="min-w-0 truncate text-trim-line">{c}</span> : c))}
         </span>
       </ItemText>
       {showIndicator && (
