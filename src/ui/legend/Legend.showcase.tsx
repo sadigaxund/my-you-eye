@@ -30,6 +30,15 @@ const entry: ShowcaseEntry = {
       render: () => <div className="flex justify-center"><Legend items={items} orientation="vertical" /></div>,
     },
     {
+      name: "Compact, muted",
+      description: 'size="compact" tightens the key; tone and valueTone="muted" make "Kept 2.1 GB" one muted run.',
+      render: () => (
+        <div className="flex justify-center">
+          <Legend size="compact" tone="muted" valueTone="muted" items={[{ label: "Kept", token: "primary", value: "2.1 GB" }, { label: "Automatic", token: "muted", value: "1.4 GB" }, { label: "Free", value: "6.5 GB" }]} />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "itemMaxWidth truncates long entries (full text on hover); empty list renders nothing; inside w-80.",
       render: () => (
@@ -43,6 +52,7 @@ const entry: ShowcaseEntry = {
             ]}
           />
           <Legend itemMaxWidth="8rem" items={[]} />
+          <Legend size="compact" tone="muted" valueTone="muted" items={[{ label: "A".repeat(220), token: "chart-1", value: "2.1 GB" }, { label: "Direct", token: "chart-2", value: "6%" }]} />
         </div>
       ),
     },

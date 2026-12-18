@@ -30,6 +30,55 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Round segments",
+      description: 'segmentShape="round": every segment is a pill inside the pill track; each is exactly value / max of the bar.',
+      render: () => (
+        <div className="mx-auto w-full max-w-md">
+          <Meter
+            label="Offline storage"
+            max={10}
+            height="0.5rem"
+            segmentShape="round"
+            legend
+            legendSize="compact"
+            legendTone="muted"
+            legendValueTone="muted"
+            valueFormat={(v) => `${v.toFixed(1)} GB`}
+            items={[{ label: "Kept", value: 2.1, tone: "primary" }, { label: "Automatic", value: 1.4, tone: "muted" }]}
+          />
+        </div>
+      ),
+    },
+    {
+      name: "Square segments in a pill track",
+      description: 'segmentShape="square" keeps hard-cornered segments inside the rounded track (shape stays "round").',
+      render: () => (
+        <div className="mx-auto w-full max-w-md">
+          <Meter
+            label="Plays by source"
+            height="0.875rem"
+            segmentShape="square"
+            max={100}
+            legend
+            legendSize="compact"
+            legendTone="muted"
+            legendValueTone="muted"
+            valueFormat={(v) => `${v}%`}
+            items={[{ label: "Device", value: 41, tone: "primary" }, { label: "SSD", value: 31, tone: "chart-7" }, { label: "HDD", value: 4, tone: "muted" }, { label: "Stream", value: 9, tone: "chart-3" }]}
+          />
+        </div>
+      ),
+    },
+    {
+      name: "Single pill fill",
+      description: "One round segment and a max: a pill progress bar that is round at both ends.",
+      render: () => (
+        <div className="mx-auto w-full max-w-md">
+          <Meter label="Library played" height="0.375rem" max={100} segmentShape="round" items={[{ label: "Played", value: 62, tone: "primary" }]} />
+        </div>
+      ),
+    },
+    {
       name: "Sizes",
       render: () => (
         <div className="mx-auto flex w-full max-w-md flex-col gap-stack">
@@ -115,6 +164,16 @@ const entry: ShowcaseEntry = {
             ]}
           />
           <Meter label="Empty" items={[]} legend />
+          <Meter
+            label="Stress round"
+            max={1000}
+            segmentShape="round"
+            legend
+            legendSize="compact"
+            legendValueTone="muted"
+            items={[{ label: longToken, value: 612 }, { label: "Tiny", value: 1 }]}
+          />
+          <Meter label="Empty round" max={0} segmentShape="round" items={[]} />
         </div>
       ),
     },
