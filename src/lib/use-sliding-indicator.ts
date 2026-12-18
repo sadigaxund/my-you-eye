@@ -26,6 +26,42 @@ export const SLIDING_INDICATOR_THICKNESS = {
   vertical: { thin: "w-px", default: "w-0.5", thick: "w-1" },
 } as const;
 
+/** Properties that cannot move or resize an item: an animation made only of these is not a geometry animation. */
+const PAINT_ONLY = new Set([
+  "offset", "computedOffset", "easing", "composite",
+  "opacity", "color", "backgroundColor", "background", "backgroundImage", "borderColor", "borderTopColor",
+  "borderRightColor", "borderBottomColor", "borderLeftColor", "outlineColor", "outline", "boxShadow",
+  "filter", "backdropFilter", "fill", "stroke", "textDecorationColor", "visibility", "caretColor", "accentColor",
+]);
+
+/** Finite, running animations under `root` that may change an item's box (excluding the indicator itself). */
+function geometryAnimations(root: HTMLElement, bar: HTMLElement): Animation[] {
+  if (typeof root.getAnimations !== "function") return [];
+  return root.getAnimations({ subtree: true }).filter((a) => {
+    const fx = a.effect as KeyframeEffect | null;
+    const target = fx?.target;
+    if (!fx || !target || target === bar || bar.contains(target)) return false;
+    if (a.playState === "idle" || a.playState === "finished") return false;
+    const t = fx.getComputedTiming();
+    if (!Number.isFinite(t.endTime as number)) return false;
+    return fx.getKeyframes().some((k) => Object.keys(k).some((p) => !PAINT_ONLY.has(p)));
+  });
+}
+
+/** The timing of the animation that runs on the item itself (longest wins), or null when only siblings animate. */
+function ownTiming(anims: Animation[], item: HTMLElement) {
+  let best: { duration: number; delay: number; easing: string } | null = null;
+  for (const a of anims) {
+    const fx = a.effect as KeyframeEffect;
+    if (!fx.target || !item.contains(fx.target)) continue;
+    const t = fx.getComputedTiming();
+    const d = Number(t.duration);
+    if (!Number.isFinite(d) || (best && d <= best.duration)) continue;
+    best = { duration: d, delay: Number(t.delay) || 0, easing: fx.getTiming().easing ?? "ease" };
+  }
+  return best;
+}
+
 /**
  * One shared indicator that glides between a list's items (NavList `indicator="slide"`, TabsList
  * `indicator="slide"`). Returns callback refs for the positioned container and for the indicator
@@ -61,7 +97,33 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
     // Observing an element fires once straight away; only a real size change may re-measure, or
     // that initial notification would cancel the transition a current-item change just started.
     let lastSize = "";
-    const sizeKey = () => `${root.clientWidth}x${root.clientHeight}|${observed?.getBoundingClientRect().width}x${observed?.getBoundingClientRect().height}`;
+    const rootKey = () => `${root.clientWidth}x${root.clientHeight}`;
+    const sizeKey = () => `${rootKey()}|${observed?.getBoundingClientRect().width}x${observed?.getBoundingClientRect().height}`;
+    // A glide toward the item's END box is running: the item's own animation resizes it every frame,
+    // and those ResizeObserver callbacks must neither cancel the glide nor re-measure.
+    let gliding = 0;
+    let glideToken = 0;
+    let lastRoot = rootKey();
+    let target = { start: 0, size: 0 };
+    const place = (start: number, size: number, horizontal: boolean) => {
+      target = { start, size };
+      if (resize === "size") {
+        bar.style.transform = horizontal ? `translateX(${start}px)` : `translateY(${start}px)`;
+        bar.style[horizontal ? "width" : "height"] = `${size}px`;
+      } else {
+        bar.style.transform = horizontal ? `translateX(${start}px) scaleX(${size})` : `translateY(${start}px) scaleY(${size})`;
+      }
+    };
+    const box = (item: HTMLElement) => {
+      const r = root.getBoundingClientRect();
+      const i = item.getBoundingClientRect();
+      const horizontal = axis === "x";
+      return {
+        horizontal,
+        start: (horizontal ? i.left - r.left + root.scrollLeft : i.top - r.top + root.scrollTop) + inset,
+        size: Math.max(0, (horizontal ? i.width : i.height) - inset * 2),
+      };
+    };
     const measure = (animate: boolean) => {
       const item = root.querySelector<HTMLElement>(currentSelector);
       if (item !== observed) {
@@ -70,31 +132,66 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
         if (item) ro.observe(item);
       }
       if (!item) {
+        gliding = 0;
         bar.style.opacity = "0";
         return;
       }
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const run = animate && settled.current && !reduce;
-      const t = "var(--duration-slow) var(--ease-standard)";
-      bar.style.transition = run ? (resize === "size" ? `transform ${t}, width ${t}, height ${t}` : `transform ${t}`) : "none";
-      const r = root.getBoundingClientRect();
-      const i = item.getBoundingClientRect();
-      const horizontal = axis === "x";
-      const start = (horizontal ? i.left - r.left + root.scrollLeft : i.top - r.top + root.scrollTop) + inset;
-      const size = Math.max(0, (horizontal ? i.width : i.height) - inset * 2);
-      if (resize === "size") {
-        bar.style.transform = horizontal ? `translateX(${start}px)` : `translateY(${start}px)`;
-        bar.style[horizontal ? "width" : "height"] = `${size}px`;
+      const token = ++glideToken;
+      gliding = 0;
+      // Geometry animations running anywhere under the container (the item's or a sibling's): the
+      // item's END box is what the bar must glide to, on the item's own timing when it has one.
+      const anims = animate && settled.current ? geometryAnimations(root, bar) : [];
+      let b: ReturnType<typeof box>;
+      let timing: { duration: number; delay: number; easing: string } | null = null;
+      if (anims.length) {
+        const saved = anims.map((a) => a.currentTime);
+        anims.forEach((a) => {
+          a.currentTime = a.effect?.getComputedTiming().endTime ?? 0;
+        });
+        b = box(item);
+        anims.forEach((a, k) => {
+          a.currentTime = saved[k];
+        });
+        timing = ownTiming(anims, item);
+        gliding = token;
       } else {
-        bar.style.transform = horizontal ? `translateX(${start}px) scaleX(${size})` : `translateY(${start}px) scaleY(${size})`;
+        b = box(item);
       }
+      const dur = timing ? `${timing.duration}ms ${timing.easing} ${timing.delay}ms` : "var(--duration-slow) var(--ease-standard)";
+      bar.style.transition = run ? (resize === "size" ? `transform ${dur}, width ${dur}, height ${dur}` : `transform ${dur}`) : "none";
+      place(b.start, b.size, b.horizontal);
       bar.style.opacity = "1";
       settled.current = true;
       lastSize = sizeKey();
+      lastRoot = rootKey();
+      if (gliding === token) {
+        // When every animation under the container is done, one last check: snap if the item
+        // did not land where the end box said (content changed mid-glide).
+        const done = () => {
+          if (gliding !== token) return;
+          gliding = 0;
+          const cur = root.querySelector<HTMLElement>(currentSelector);
+          if (!cur) return;
+          const n = box(cur);
+          if (Math.abs(n.start - target.start) > 0.5 || Math.abs(n.size - target.size) > 0.5) {
+            bar.style.transition = "none";
+            place(n.start, n.size, n.horizontal);
+          }
+          lastSize = sizeKey();
+          lastRoot = rootKey();
+        };
+        void Promise.allSettled(anims.map((a) => a.finished)).then(done);
+      }
     };
     const ro = new ResizeObserver(() => {
       const key = sizeKey();
       if (key === lastSize) return;
+      // container (or window) resize: leave the glide and snap; the item's own animation: ignore
+      if (gliding && rootKey() !== lastRoot) gliding = 0;
+      if (gliding) return;
+      lastRoot = rootKey();
       lastSize = key;
       measure(false);
     });
@@ -108,20 +205,32 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
     };
   }, [enabled, axis, currentSelector, inset, resize]);
 
-  const containerRef = useCallback(
-    (node: C | null) => {
-      container.current = node;
+  // A caller often passes a fresh ref function every render (NavList's `setNav`), which React answers
+  // with `old(null)` then `new(node)` on the SAME node. Re-attaching then would drop the observers
+  // after the commit's attribute change was already missed and snap the indicator with `measure(false)`.
+  // So a `null` call is ignored (the unmount cleanup below does the detaching) and the same node
+  // coming back is a no-op.
+  const attachedWith = useRef<typeof attach | null>(null);
+  const bind = useCallback(
+    (slot: "container" | "indicator", node: HTMLElement | null) => {
+      const target = slot === "container" ? container : indicator;
+      if (node === null) return;
+      if (target.current === node && attachedWith.current === attach) return;
+      target.current = node as never;
+      attachedWith.current = attach;
       attach();
     },
     [attach],
   );
-  const indicatorRef = useCallback(
-    (node: I | null) => {
-      indicator.current = node;
-      attach();
-    },
-    [attach],
-  );
-  useEffect(() => () => cleanup.current?.(), []);
+  const containerRef = useCallback((node: C | null) => bind("container", node), [bind]);
+  const indicatorRef = useCallback((node: I | null) => bind("indicator", node), [bind]);
+  // Strict Mode runs mount -> cleanup -> mount without re-calling the refs: re-attach on the effect too.
+  useEffect(() => {
+    attach();
+    return () => {
+      cleanup.current?.();
+      cleanup.current = null;
+    };
+  }, [attach]);
   return { containerRef, indicatorRef };
 }
