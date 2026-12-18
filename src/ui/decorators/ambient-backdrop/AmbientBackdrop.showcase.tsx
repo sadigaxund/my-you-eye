@@ -25,6 +25,24 @@ function CrossFade() {
   );
 }
 
+const HUES = ["var(--color-primary)", "oklch(0.62 0.19 25)", "oklch(0.7 0.15 150)", "oklch(0.6 0.2 280)"];
+
+function ColourTint() {
+  const [i, setI] = useState(0);
+  const [pic, setPic] = useState(false);
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex gap-2">
+        <Button variant="secondary" onClick={() => setI((i + 1) % HUES.length)}>Next colour</Button>
+        <Button variant="secondary" onClick={() => setPic(!pic)}>{pic ? "Use colour" : "Use picture"}</Button>
+      </div>
+      <AmbientBackdrop src={pic ? COVER_B : null} color={HUES[i]} className="flex h-40 items-center justify-center rounded-ui-lg">
+        <p className="text-lg font-semibold text-fg">{pic ? "Picture" : `Colour ${i + 1}`}</p>
+      </AmbientBackdrop>
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "AmbientBackdrop",
   group: "decorators",
@@ -42,6 +60,7 @@ const entry: ShowcaseEntry = {
       ),
     },
     { name: "Cross-fade", description: "Changing src fades the new layer in; at most two layers exist.", render: () => <CrossFade /> },
+    { name: "Colour", description: "color tints the panel when src is empty (any CSS colour, var() included); a colour change applies at once, with no fade.", render: () => <ColourTint /> },
     {
       name: "Overrides",
       description: "blur, dim, saturate and overlay override the --ambient-* tokens per instance.",
@@ -89,6 +108,9 @@ const entry: ShowcaseEntry = {
           </AmbientBackdrop>
           <AmbientBackdrop src="" className="rounded-ui-lg border border-border p-4">
             <p className="text-sm text-fg">Empty</p>
+          </AmbientBackdrop>
+          <AmbientBackdrop src="" color="var(--color-primary)" className="rounded-ui-lg p-4">
+            <p className="truncate text-sm text-fg" title={LONG}>{LONG}</p>
           </AmbientBackdrop>
         </div>
       ),
