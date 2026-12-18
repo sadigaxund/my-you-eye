@@ -61,6 +61,14 @@ export const PillToastItem = forwardRef<ComponentRef<typeof Root>, PillToastItem
       pauseOnWindowBlur,
       onExpire: onDismiss,
     });
+    const setRef = useCallback(
+      (node: HTMLLIElement | null) => {
+        timerRef(node);
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [timerRef, ref],
+    );
     const down = useRef<{ x: number; y: number } | null>(null);
     const gone = useRef(onGone);
     gone.current = onGone;
@@ -87,11 +95,7 @@ export const PillToastItem = forwardRef<ComponentRef<typeof Root>, PillToastItem
     };
     return (
       <Root
-        ref={(node) => {
-          timerRef(node);
-          if (typeof ref === "function") ref(node);
-          else if (ref) ref.current = node;
-        }}
+        ref={setRef}
         open
         duration={Infinity}
         type={politeness === "polite" ? "background" : politeness === "assertive" ? "foreground" : undefined}

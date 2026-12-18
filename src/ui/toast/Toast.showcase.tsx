@@ -155,7 +155,7 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Pill",
-      description: "shape=\"pill\": text-sized, centred under a top bar, no close; a 3s timer nothing pauses; tap dismisses.",
+      description: "shape=\"pill\": text-sized, centred under a top bar; a 3s timer nothing pauses; tap dismisses. Stress: 220-char token and a long sentence.",
       render: () => <PillButtons />,
     },
     {

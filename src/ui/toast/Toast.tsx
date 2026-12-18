@@ -133,13 +133,17 @@ const ToastItem = forwardRef<React.ComponentRef<typeof Root>, ToastItemProps>(
       pauseOnWindowBlur: ownTimer?.pauseOnWindowBlur ?? true,
       onExpire: () => onOpenChange?.(false),
     });
-    return (
-    <Root
-      ref={(node) => {
+    const setRef = useCallback(
+      (node: HTMLLIElement | null) => {
         timerRef(node);
         if (typeof ref === "function") ref(node);
         else if (ref) ref.current = node;
-      }}
+      },
+      [timerRef, ref],
+    );
+    return (
+    <Root
+      ref={setRef}
       duration={ownTimer ? Infinity : duration}
       onOpenChange={onOpenChange}
       onClick={dismissOnTap ? (e) => { if (!(e.target as HTMLElement).closest("button, a")) onOpenChange?.(false); } : undefined}
