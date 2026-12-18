@@ -186,6 +186,23 @@ const entry: ShowcaseEntry = {
       render: () => <PlayerDemo />,
     },
     {
+      name: "Drag from buttons",
+      description: "dragArea=\"content\": a downward drag that starts on a button closes the sheet without pressing it; a tap still presses.",
+      render: () => (
+        <div className="flex justify-center">
+          <Drawer>
+            <DrawerTrigger asChild><Button variant="secondary">Track actions</Button></DrawerTrigger>
+            <DrawerContent side="bottom" size="auto" dragArea="content" showClose={false}>
+              <DrawerHeader><DrawerTitle>Flamenco Sketches</DrawerTitle></DrawerHeader>
+              <DrawerBody className="flex flex-col gap-2">
+                <Button variant="secondary">Add to playlist</Button>
+                <Button variant="secondary">Share</Button>              </DrawerBody>
+            </DrawerContent>
+          </Drawer>
+        </div>
+      ),
+    },
+    {
       name: "Close label",
       description: "The built-in close button is named \"Close\"; closeLabel renames it for screen readers.",
       render: () => (
