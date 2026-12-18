@@ -191,6 +191,37 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "removeHover strength",
+      description: "On a soft chip the x button hovers at 20% (the default), visible over the chip's own 15% fill; \"tint\" restores 15%. Hover each x.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Badge variant="primary" tone="soft" size="control" removeIcon={<GlyphX />} onRemove={() => {}}>Default (20%)</Badge>
+          <Badge variant="primary" tone="soft" size="control" removeHover="tint" removeIcon={<GlyphX />} onRemove={() => {}}>tint (15%)</Badge>
+          <Badge variant="primary" tone="soft" removeHover="strong" onRemove={() => {}}>strong</Badge>
+        </div>
+      ),
+    },
+    {
+      name: "ringTone",
+      description: "The count ring is --color-surface-opaque by default; ringTone=\"surface\" uses --color-surface, which is see-through on glass and frosted themes.",
+      render: () => (
+        <div className="flex items-center justify-center gap-8">
+          <span className="relative inline-flex">
+            <Button size="icon" variant="secondary" aria-label="Effects (3 active)">
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M2 4h12M4.5 8h7M7 12h2" /></svg>
+            </Button>
+            <Badge size="count" variant="primary" className="absolute -end-2 -top-2" aria-hidden="true">3</Badge>
+          </span>
+          <span className="relative inline-flex">
+            <Button size="icon" variant="secondary" aria-label="Effects (3 active)">
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M2 4h12M4.5 8h7M7 12h2" /></svg>
+            </Button>
+            <Badge size="count" variant="primary" ringTone="surface" className="absolute -end-2 -top-2" aria-hidden="true">3</Badge>
+          </span>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "A 220-character token, a long label, a zero state and a narrow table cell, all inside a w-80 box.",
       render: () => (

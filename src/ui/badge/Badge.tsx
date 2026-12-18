@@ -110,8 +110,12 @@ export interface BadgeProps
   /** Custom glyph for the x button, e.g. a lucide `<X className="size-3.5" />` (give it its own size
    *  class, otherwise it takes the xs icon size). Default: the 8px stroke x. Only with `onRemove`. */
   removeIcon?: ReactNode;
-  /** Hover colour of the x button: "tint" (default, the chip's colour at 15%), "danger" or "soft". */
+  /** Hover colour of the x button: "tint" (the chip's colour at 15%; the default on a solid chip),
+   *  "strong" (20%; the default on `tone="soft"`, whose own fill is already 15%), "danger" or "soft". */
   removeHover?: RemoveHover;
+  /** `size="count"` only. Colour of the 2px ring: "opaque" (default, `--color-surface-opaque`, solid on
+   *  every theme) or "surface" (`--color-surface`, the card colour; see-through on glass/frosted). */
+  ringTone?: "opaque" | "surface";
 }
 
 // text-trim lifts trimmed text by --text-trim-lift because lowercase mass sits below the cap
@@ -125,10 +129,10 @@ const labelClass = (children: ReactNode, size?: BadgeProps["size"]) =>
 const titleOf = (children: ReactNode) => (typeof children === "string" ? children : undefined);
 
 const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ className, variant, tone, size, onRemove, removeLabel, removeIcon, removeHover, children, ...props }, ref) => {
+  ({ className, variant, tone, size, onRemove, removeLabel, removeIcon, removeHover, ringTone, children, ...props }, ref) => {
     if (!onRemove) {
       return (
-        <span ref={ref} className={cn(badgeVariants({ variant, tone, size }), className)} {...props}>
+        <span ref={ref} className={cn(badgeVariants({ variant, tone, size }), size === "count" && ringTone === "surface" && "ring-surface", className)} {...props}>
           {/* text-trim: the label is cap-centred in the chip (see globals.css). */}
           <span className={labelClass(children, size)} title={size === "control" ? titleOf(children) : undefined}>{children}</span>
         </span>
@@ -143,7 +147,7 @@ const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       <span ref={ref} className={cn(badgeVariants({ variant, tone, size }), REMOVABLE_ROOT, className)} {...props}>
         {/* Text slot strategy: wrap-anywhere inside the capped label; min-w-0 lets it shrink. */}
         <span className={labelClass(children, size)} title={size === "control" ? titleOf(children) : undefined}>{children}</span>
-        <RemoveButton label={name} onClick={onRemove} icon={removeIcon} hover={removeHover} />
+        <RemoveButton label={name} onClick={onRemove} icon={removeIcon} hover={removeHover ?? (tone === "soft" ? "strong" : "tint")} round={size !== "sm"} />
       </span>
     );
   },
