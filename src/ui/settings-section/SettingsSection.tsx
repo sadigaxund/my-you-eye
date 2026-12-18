@@ -24,7 +24,7 @@ export interface SettingsSectionProps extends HTMLAttributes<HTMLElement> {
   controlWidth?: SettingsControlWidth;
   /** Shared default `align` for every row (a row's own prop wins). Default "start". */
   align?: SettingsRowAlign;
-  /** Shared default `controlSize` (phone layout hint) for every row; a row's own prop wins. */
+  /** Shared default `controlSize` (phone layout hint: `"short"`, `"wide"` or `"auto"`, which classifies each control by itself) for every row; a row's own prop wins. */
   controlSize?: SettingsControlSize;
   /** `SettingsRow`s, rendered with a rule between each. */
   children: ReactNode;

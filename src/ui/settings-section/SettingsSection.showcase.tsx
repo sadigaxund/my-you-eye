@@ -7,6 +7,7 @@ import { Switch } from "../switch";
 import { Input } from "../input";
 import { Textarea } from "../textarea";
 import { Button } from "../button";
+import { SegmentedControl } from "../segmented-control";
 
 const LONG = "x".repeat(220);
 
@@ -144,6 +145,43 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "controlSize auto",
+      description: "In a 316px column the section classifies each control: a switch or number sits beside the name, a chooser or text field takes its own line.",
+      render: () => (
+        <div className="mx-auto w-[316px] max-w-full">
+          <SettingsSection title="Auto" controlWidth="auto" controlSize="auto" align="center">
+            <SettingsRow htmlFor="auto-ripples" label="Ripples" description="Show a ripple when you tap.">
+              <Switch id="auto-ripples" defaultChecked />
+            </SettingsRow>
+            <SettingsRow label="Colour" description="Accent colour of the interface.">
+              <SegmentedControl aria-label="Colour" value="Blue" options={[{ value: "Blue", label: "Blue" }, { value: "Green", label: "Green" }, { value: "Rose", label: "Rose" }]} />
+            </SettingsRow>
+            <SettingsRow label="Download sound" description="Played when a download finishes.">
+              <SegmentedControl data-short aria-label="Download sound" value="On" options={[{ value: "On", label: "On" }, { value: "Off", label: "Off" }]} />
+            </SettingsRow>
+            <SettingsRow label="Tag separator" description="Splits a list of tags.">
+              <Input data-short defaultValue=";" aria-label="Tag separator" className="w-20" />
+            </SettingsRow>
+            <SettingsRow label="Offline budget" description="Megabytes kept for offline play.">
+              <Input type="number" defaultValue="512" aria-label="Offline budget" className="w-28" />
+            </SettingsRow>
+            <SettingsRow label="Device name" description="Shown to your other devices.">
+              <Input defaultValue="Living room speaker" aria-label="Device name" />
+            </SettingsRow>
+            <SettingsRow label="Library opens on" description="The first page after signing in.">
+              <Select defaultValue="albums">
+                <SelectTrigger data-wide aria-label="Library opens on"><SelectValue /></SelectTrigger>
+                <SelectContent><SelectItem value="albums">Albums</SelectItem><SelectItem value="artists">Artists</SelectItem></SelectContent>
+              </Select>
+            </SettingsRow>
+            <SettingsRow label="Wide control that does not fit" description="A short control wider than the room beside the name wraps under it, at the end.">
+              <Button data-short variant="secondary" className="w-52">Choose a folder</Button>
+            </SettingsRow>
+          </SettingsSection>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "220-character title and description with actions, inside a w-80 container.",
       render: () => (
@@ -156,6 +194,15 @@ const entry: ShowcaseEntry = {
             <SettingsRow label="Nothing stored" controlWidth="auto">
               <span className="text-sm text-muted">0 MB</span>
             </SettingsRow>
+          </SettingsSection>
+          <SettingsSection title={LONG} controlWidth="auto" controlSize="auto" className="mt-4">
+            <SettingsRow label={LONG} description={LONG}>
+              <Switch aria-label="Long switch" />
+            </SettingsRow>
+            <SettingsRow label="Longest realistic label for a setting name" description={LONG}>
+              <Input defaultValue={LONG} aria-label="Long value" />
+            </SettingsRow>
+            <SettingsRow label="Nothing here">{null}</SettingsRow>
           </SettingsSection>
         </div>
       ),

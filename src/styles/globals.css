@@ -274,6 +274,34 @@ html {
   }
 }
 
+/* SettingsRow phone layout (#166, #178). The row root carries `data-phone="short|wide|auto"` (set only when a
+   `controlSize` resolves). Below a row width of 36rem, `phone-short:` / `phone-wide:` select the layout of the
+   control: `short` / `wide` explicitly, or, for `auto`, by what the control IS. Wide = a radio group, slider, textarea
+   or text-like input (`data-wide` forces it); anything else (switch, checkbox, number, button, menu trigger) is short.
+   A `data-short` anywhere in the control wins. The two variants are mutually exclusive, so their utilities never
+   compete. Selector shape: root > row div > [label, control]; `:last-child` is the control. */
+@custom-variant phone {
+  @container settings-row (width < 36rem) {
+    [data-phone] & {
+      @slot;
+    }
+  }
+}
+@custom-variant phone-short {
+  @container settings-row (width < 36rem) {
+    :is([data-phone="short"], [data-phone="auto"]:not(:has(> div > :last-child :is([data-wide], [role="radiogroup"], [role="slider"], textarea, input:not([type="number"], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"])))), [data-phone="auto"]:has(> div > :last-child [data-short])) & {
+      @slot;
+    }
+  }
+}
+@custom-variant phone-wide {
+  @container settings-row (width < 36rem) {
+    :is([data-phone="wide"], [data-phone="auto"]:not(:has(> div > :last-child [data-short])):has(> div > :last-child :is([data-wide], [role="radiogroup"], [role="slider"], textarea, input:not([type="number"], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"])))) & {
+      @slot;
+    }
+  }
+}
+
 /* `text-wrap-prose` — no lone word on a paragraph's last line. `pretty` where
    supported (Chromium), `balance` as the fallback (Firefox lacks `pretty`).
    For short running-text slots such as tooltips, not headings or inputs. */
