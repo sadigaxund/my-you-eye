@@ -219,6 +219,11 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "tickRestTone=\"border\"",
+      description: "An unpicked tick takes the border token for its ring instead of the foreground.",
+      render: () => <div className="mx-auto grid w-fit grid-cols-2 gap-x-2 [&>*]:w-36"><MediaCard selectedBorder tickSize="lg" tickRestTone="border" title="Picked" subtitle="Border and tick" cover={COVER_B} selecting selected onSelectedChange={() => {}} /><MediaCard selectedBorder tickSize="lg" tickRestTone="border" title="Not picked" subtitle="Border-token ring" cover={COVER_C} selecting onSelectedChange={() => {}} /></div>,
+    },
+    {
       name: "Stress",
       description: "220-character badges truncate within the cover in every placement.",
       render: () => (

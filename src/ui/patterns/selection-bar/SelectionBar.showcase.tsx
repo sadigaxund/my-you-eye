@@ -66,6 +66,25 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "gap=\"responsive\" and countMaxWidth=\"none\"",
+      description: "Inside a header: 4px gaps while the bar is narrow, 8px from 24rem; the count takes the free width and the actions fold before it shrinks.",
+      render: () => {
+        const actions = [
+          { icon: AddIcon, label: "Add to", menu: <DropdownMenuItem onSelect={() => {}}>Road trip</DropdownMenuItem> },
+          { icon: QueueIcon, label: "Play next", onSelect: () => {} },
+          { icon: HeartIcon, label: "Like", onSelect: () => {} },
+          { icon: TrashIcon, label: "Remove", onSelect: () => {} },
+        ];
+        return (
+          <div className="mx-auto flex w-full flex-col items-center gap-3">
+            <div className="w-[34rem] max-w-full"><SelectionBar variant="plain" size="sm" gap="responsive" countMaxWidth="none" countWeight="semibold" count={3} total={20} onClear={() => {}} onSelectAll={() => {}} actions={actions} /></div>
+            <div className="w-[20rem] max-w-full"><SelectionBar variant="plain" size="sm" gap="responsive" countMaxWidth="none" countWeight="semibold" count={3} total={20} onClear={() => {}} onSelectAll={() => {}} actions={actions} /></div>
+            <div className="w-[13rem] max-w-full"><SelectionBar variant="plain" size="sm" gap="responsive" countMaxWidth="none" countWeight="semibold" count={3} total={20} onClear={() => {}} onSelectAll={() => {}} actions={actions} /></div>
+          </div>
+        );
+      },
+    },
+    {
       name: "Stress",
       render: () => (
         <div className="mx-auto flex w-80 flex-col gap-3">
@@ -77,6 +96,8 @@ const entry: ShowcaseEntry = {
           <SelectionBar count={3} total={12} countWeight="semibold" selectAllIcon={SelectAllIcon} onClear={() => {}} onSelectAll={() => {}}
             actions={[{ icon: AddIcon, label: LONG, menu: <DropdownMenuItem onSelect={() => {}}>{LONG}</DropdownMenuItem> }, { icon: TrashIcon, label: "Remove", onSelect: () => {} }, { icon: HeartIcon, label: "Like", onSelect: () => {} }]} />
           <SelectionBar variant="plain" count={2} onClear={() => {}} />
+          <SelectionBar variant="plain" size="sm" gap="responsive" countMaxWidth="none" count={3} label={() => LONG} onClear={() => {}}
+            actions={[{ icon: AddIcon, label: "Add to", onSelect: () => {} }, { icon: TrashIcon, label: "Remove", onSelect: () => {} }, { icon: HeartIcon, label: "Like", onSelect: () => {} }]} />
         </div>
       ),
     },

@@ -7,14 +7,22 @@ function sanitizeUrl(url: string): string {
   return url.replace(/["\\\n\r\f]/g, "");
 }
 
+const FILTER = "blur(var(--ambient-blur)) brightness(var(--ambient-dim)) saturate(var(--ambient-saturate))";
+
 interface Layer {
   id: number;
   url: string;
 }
 
-export interface AmbientBackdropProps extends HTMLAttributes<HTMLDivElement> {
+export interface AmbientBackdropProps extends Omit<HTMLAttributes<HTMLDivElement>, "color"> {
   /** Image url. With none, only the wrapper and its children render (no layers). */
   src?: string | null;
+  /**
+   * Any CSS colour (`var(--color-primary)` included), tinted like a picture (same blur, dim,
+   * saturate and overlay) while `src` is empty. A change applies at once, with no cross-fade;
+   * going between a picture and the colour starts no animation either.
+   */
+  color?: string;
   /** Blur radius. A number is px. Default `--ambient-blur` (30px). */
   blur?: number | string;
   /** Brightness multiplier, 0-1. Default `--ambient-dim` (0.45). */
@@ -26,7 +34,7 @@ export interface AmbientBackdropProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Decorator: a blurred, dimmed copy of an image behind any children, cross-fading when
+ * Decorator: a blurred, dimmed copy of an image (or a plain `color`) behind any children, cross-fading when
  * `src` changes (at most two layers exist; the old one is dropped on `animationend`).
  *
  * Do NOT use it inside `Canvas` or any ancestor with `transform` / `will-change`
@@ -35,7 +43,7 @@ export interface AmbientBackdropProps extends HTMLAttributes<HTMLDivElement> {
  * Layers are `aria-hidden` and `pointer-events-none`; reduced motion makes the swap instant (globals.css).
  */
 const AmbientBackdrop = forwardRef<HTMLDivElement, AmbientBackdropProps>(
-  ({ src, blur, dim, saturate, overlay, className, style, children, ...props }, ref) => {
+  ({ src, color, blur, dim, saturate, overlay, className, style, children, ...props }, ref) => {
     const clean = src ? sanitizeUrl(src) : "";
     const [state, setState] = useState<{ clean: string; seq: number; layers: Layer[] }>(() => ({
       clean,
@@ -57,15 +65,19 @@ const AmbientBackdrop = forwardRef<HTMLDivElement, AmbientBackdropProps>(
 
     return (
       <div ref={ref} className={cn("relative isolate", className)} style={{ ...(vars as CSSProperties), ...style }} {...props}>
-        {layers.length > 0 && (
+        {(layers.length > 0 || (!clean && !!color)) && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+            {layers.length === 0 && (
+              // One stable element: a new colour is a style change, so nothing animates.
+              <div className="absolute -inset-7" style={{ background: color, filter: FILTER }} />
+            )}
             {layers.map((layer, i) => (
               <div
                 key={layer.id}
                 className={cn("absolute -inset-7 bg-cover bg-center", i > 0 && "animate-ambient-in")}
                 style={{
                   backgroundImage: `url("${layer.url}")`,
-                  filter: "blur(var(--ambient-blur)) brightness(var(--ambient-dim)) saturate(var(--ambient-saturate))",
+                  filter: FILTER,
                 }}
                 onAnimationEnd={(e) => {
                   if (e.target === e.currentTarget) setState((s) => ({ ...s, layers: s.layers.slice(-1) }));

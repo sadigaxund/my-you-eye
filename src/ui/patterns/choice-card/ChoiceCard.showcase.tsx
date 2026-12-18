@@ -88,6 +88,19 @@ function MediaDemo() {
   );
 }
 
+const Thumb = <div className="h-24 bg-linear-to-br from-primary to-secondary" />;
+
+function StepDemo() {
+  const [on, setOn] = useState("");
+  return (
+    <div className="mx-auto grid w-fit grid-cols-[repeat(3,7rem)] gap-3">
+      <ChoiceCard selected={on === "rain"} onSelectedChange={(v) => setOn(v ? "rain" : "")} aria-label="Play Rain" radius="lg" hover="surface" titleWeight="semibold" padding="3.5" mediaGap="md" media={Thumb} title="Rain" />
+      <ChoiceCard selected={on === "surf"} onSelectedChange={(v) => setOn(v ? "surf" : "")} aria-label="Play Surf" radius="lg" hover="surface" titleWeight="semibold" padding={3.5} mediaGap="md" media={Thumb} title="Surf" />
+      <ChoiceCard selected={on === "wind"} onSelectedChange={(v) => setOn(v ? "wind" : "")} aria-label="Play Wind" radius="lg" hover="surface" titleWeight="semibold" padding={3.5} mediaGap="md" media={Thumb} title="Wind" />
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "ChoiceCard",
   group: "patterns",
@@ -97,6 +110,7 @@ const entry: ShowcaseEntry = {
     { name: "With leading action", description: "The play button sits above the overlay and never selects the card.", render: () => <LeadingDemo /> },
     { name: "Toggle", description: "Standalone: selected + onSelectedChange; clicking the selected card un-selects it (aria-pressed).", render: () => <ToggleDemo /> },
     { name: "Media, radius, padding and hover", description: "media (an img would object-cover) bleeds to the edge; radius=\"lg\", padding=\"sm\", hover=\"surface\", titleWeight=\"semibold\".", render: () => <MediaDemo /> },
+    { name: "Padding step, mediaGap and aria-label", description: "padding=\"3.5\" is 14px (the media bleed follows); mediaGap=\"md\" adds 4px under the media; aria-label (\"Play Rain\") names the card instead of its title.", render: () => <StepDemo /> },
     {
       name: "Disabled",
       render: () => (
@@ -116,6 +130,7 @@ const entry: ShowcaseEntry = {
             <ChoiceCard value="long" title={LONG} badge={<Badge variant="primary">Beta</Badge>} description={LONG} footer={<span className="font-semibold">$12</span>} />
             <ChoiceCard value="sentence" title="The longest realistic plan name we could imagine shipping" description={SENTENCE} footer={<span className="font-semibold">$40</span>} />
           </ChoiceCardGroup>
+          <ChoiceCard selected={false} onSelectedChange={() => {}} aria-label="Play" padding="3.5" mediaGap="md" media={Thumb} title={LONG} description={LONG} />
           <ChoiceCardGroup aria-label="Empty" empty={<p className="text-sm text-muted">No choices available.</p>} />
         </div>
       ),

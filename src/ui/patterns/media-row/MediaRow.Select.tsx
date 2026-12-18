@@ -10,6 +10,19 @@ export interface SelectionLook {
   tickSize?: "md" | "lg";
   /** Shape of the cover checkbox that starts selecting: `square` (default) or `round`. */
   tickShape?: "square" | "round";
+  /** Border of an unpicked tick: `muted` (default) or `border` (the divider / input border token). */
+  tickRestTone?: "muted" | "border";
+}
+
+/** MediaRow-only selection option (a MediaCard's tick is always at its corner). */
+export interface RowSelectionLook {
+  /**
+   * Where the selecting tick sits. `content` (default): centred in a box as wide as the end
+   * content it replaced. `end`: the row's last item, flush with the end padding plus an 8px
+   * margin, so it is at the same edge on every row whatever it replaced (MediaRow; a MediaCard's
+   * tick is always at its corner). The replaced content adds no width, only its height is kept.
+   */
+  tickAlign?: "content" | "end";
 }
 
 /** Border class a picked item adds when `selectedBorder` is on (the variant already tints it). */
@@ -22,7 +35,7 @@ export type RowSelectChange = (selected: boolean, event: MouseEvent<HTMLElement>
  * a filled disc with a check when picked (so the state is shape + fill, not fill alone).
  * Decorative: the row's own control carries `aria-checked`.
  */
-export function SelectTick({ selected, className, unpickedClass = "bg-transparent", large }: { selected: boolean; className?: string; unpickedClass?: string; large?: boolean }) {
+export function SelectTick({ selected, className, unpickedClass = "bg-transparent", large, restTone }: { selected: boolean; className?: string; unpickedClass?: string; large?: boolean; restTone?: "muted" | "border" }) {
   return (
     <span
       aria-hidden="true"
@@ -30,7 +43,7 @@ export function SelectTick({ selected, className, unpickedClass = "bg-transparen
       className={cn(
         "flex items-center justify-center rounded-full transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none",
         large ? "size-6 border-2" : "size-5 border",
-        selected ? "border-primary bg-primary text-primary-fg" : cn("border-muted text-transparent", unpickedClass),
+        selected ? "border-primary bg-primary text-primary-fg" : cn(restTone === "border" ? "border-border" : "border-muted", "text-transparent", unpickedClass),
         className ?? "col-start-1 row-start-1",
       )}
     >

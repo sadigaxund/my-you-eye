@@ -8,7 +8,14 @@ import type { RefObject } from "react";
  * for the overflow trigger (one more button) is reserved; `reserveTrigger` says the trigger is
  * there anyway (Select all, extra menu items) so it is always reserved.
  */
-export function useOverflowCount(regionRef: RefObject<HTMLElement | null>, total: number, reserveTrigger: boolean): number {
+export function useOverflowCount(
+  regionRef: RefObject<HTMLElement | null>,
+  total: number,
+  reserveTrigger: boolean,
+  /** The region does not stretch (a flexible count takes the free width): its width to fit into comes from here, and `resizeRef` is observed too. */
+  measureAvail?: () => number,
+  resizeRef?: RefObject<HTMLElement | null>,
+): number {
   const [visible, setVisible] = useState(total);
   const unit = useRef<{ w: number; gap: number } | null>(null);
 
@@ -23,7 +30,7 @@ export function useOverflowCount(regionRef: RefObject<HTMLElement | null>, total
       }
       const u = unit.current;
       if (!u || u.w === 0) return setVisible(total);
-      const avail = region.clientWidth;
+      const avail = measureAvail ? measureAvail() : region.clientWidth;
       const slots = (reserve: boolean) => Math.floor((avail - (reserve ? u.w + u.gap : 0) + u.gap) / (u.w + u.gap));
       let n = slots(reserveTrigger);
       if (n < total && !reserveTrigger) n = slots(true);
@@ -32,8 +39,9 @@ export function useOverflowCount(regionRef: RefObject<HTMLElement | null>, total
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(region);
+    if (resizeRef?.current) ro.observe(resizeRef.current);
     return () => ro.disconnect();
-  }, [regionRef, total, reserveTrigger]);
+  }, [regionRef, total, reserveTrigger, measureAvail, resizeRef]);
 
   return Math.min(visible, total);
 }
