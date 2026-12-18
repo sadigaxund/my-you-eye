@@ -103,7 +103,6 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
     // and those ResizeObserver callbacks must neither cancel the glide nor re-measure.
     let gliding = 0;
     let glideToken = 0;
-    let lastRoot = rootKey();
     let target = { start: 0, size: 0 };
     const place = (start: number, size: number, horizontal: boolean) => {
       target = { start, size };
@@ -123,6 +122,19 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
         start: (horizontal ? i.left - r.left + root.scrollLeft : i.top - r.top + root.scrollTop) + inset,
         size: Math.max(0, (horizontal ? i.width : i.height) - inset * 2),
       };
+    };
+    // The item's box once every given animation has finished: seek each to its end, read, restore
+    // synchronously (no finish event can fire in between).
+    const endBox = (item: HTMLElement, anims: Animation[]) => {
+      const saved = anims.map((a) => a.currentTime);
+      anims.forEach((a) => {
+        a.currentTime = a.effect?.getComputedTiming().endTime ?? 0;
+      });
+      const b = box(item);
+      anims.forEach((a, k) => {
+        a.currentTime = saved[k];
+      });
+      return b;
     };
     const measure = (animate: boolean) => {
       const item = root.querySelector<HTMLElement>(currentSelector);
@@ -146,14 +158,7 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
       let b: ReturnType<typeof box>;
       let timing: { duration: number; delay: number; easing: string } | null = null;
       if (anims.length) {
-        const saved = anims.map((a) => a.currentTime);
-        anims.forEach((a) => {
-          a.currentTime = a.effect?.getComputedTiming().endTime ?? 0;
-        });
-        b = box(item);
-        anims.forEach((a, k) => {
-          a.currentTime = saved[k];
-        });
+        b = endBox(item, anims);
         timing = ownTiming(anims, item);
         gliding = token;
       } else {
@@ -165,7 +170,6 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
       bar.style.opacity = "1";
       settled.current = true;
       lastSize = sizeKey();
-      lastRoot = rootKey();
       if (gliding === token) {
         // When every animation under the container is done, one last check: snap if the item
         // did not land where the end box said (content changed mid-glide).
@@ -180,7 +184,6 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
             place(n.start, n.size, n.horizontal);
           }
           lastSize = sizeKey();
-          lastRoot = rootKey();
         };
         void Promise.allSettled(anims.map((a) => a.finished)).then(done);
       }
@@ -188,10 +191,23 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
     const ro = new ResizeObserver(() => {
       const key = sizeKey();
       if (key === lastSize) return;
-      // container (or window) resize: leave the glide and snap; the item's own animation: ignore
-      if (gliding && rootKey() !== lastRoot) gliding = 0;
-      if (gliding) return;
-      lastRoot = rootKey();
+      if (gliding) {
+        // The item's own animation also resizes a content-sized container every frame. Re-read the END
+        // box: unchanged means ignore; moved means a real container/window resize, so jump to the new end
+        // box (no transition) and keep ignoring the animation's own frames.
+        lastSize = key;
+        const cur = root.querySelector<HTMLElement>(currentSelector);
+        const anims = cur ? geometryAnimations(root, bar) : [];
+        if (cur && anims.length) {
+          const e = endBox(cur, anims);
+          if (Math.abs(e.start - target.start) > 0.5 || Math.abs(e.size - target.size) > 0.5) {
+            bar.style.transition = "none";
+            place(e.start, e.size, e.horizontal);
+          }
+          return;
+        }
+        gliding = 0;
+      }
       lastSize = key;
       measure(false);
     });
