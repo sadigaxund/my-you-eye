@@ -17,8 +17,8 @@ export interface StatCardDelta {
    * `signed` display.
    */
   value: string | number;
-  /** Required when `value` is a string. Ignored (derived from sign) when `value` is a number. */
-  direction?: "up" | "down";
+  /** Required when `value` is a string; `flat` = glyph → on a neutral chip (a numeric 0 already reads this way). Ignored (derived from sign) when `value` is a number. */
+  direction?: "up" | "down" | "flat";
   label?: string;
   /**
    * Whether a positive `value` should read as good (success) rather than
@@ -104,6 +104,18 @@ export interface StatCardProps extends HTMLAttributes<HTMLDivElement> {
    * `delta` / `detail` = only that one. No effect when only one is given.
    */
   prefer?: "both" | "delta" | "detail";
+  /**
+   * `wrap` (default) = the label wraps anywhere. `truncate` = ONE line with an ellipsis (full text in
+   * `title`), so every tile in a grid row keeps the same height.
+   */
+  labelWrap?: "wrap" | "truncate";
+  /** Same for the value. `truncate` also adds `whitespace-nowrap`; a non-string value gets no `title`. */
+  valueWrap?: "wrap" | "truncate";
+  /**
+   * Space above `footer`. `md` (default) = 12px (`pt-stack`). `lg` = 14px, i.e. the 4px stack gap
+   * plus a 10px pad, the rhythm of a tile whose footer is another line of the column.
+   */
+  footerGap?: "md" | "lg";
 }
 
 const ALIGN = {
@@ -124,6 +136,8 @@ interface ResolvedDelta { text: string; variant: "success" | "danger" | "neutral
 // For the original string+direction shape this returns byte-identical
 // output to the pre-extension component (same variant/glyph/text) — see
 // AGENTS.md §3.2, "don't change the default variant's appearance".
+const FOOTER_PT = { md: "pt-stack", lg: "pt-3.5" } as const;
+
 function resolveDelta(delta: StatCardDelta): ResolvedDelta {
   if (typeof delta.value === "number") {
     const positiveIsGood = delta.positiveIsGood ?? true;
@@ -134,6 +148,7 @@ function resolveDelta(delta: StatCardDelta): ResolvedDelta {
     const variant = good == null ? "neutral" : good ? "success" : "danger";
     return { text, variant, glyph };
   }
+  if (delta.direction === "flat") return { text: delta.value, variant: "neutral", glyph: "→" };
   return {
     text: delta.value,
     variant: delta.direction === "up" ? "success" : "danger",
@@ -147,7 +162,7 @@ function resolveTone(r: ResolvedDelta, tone: StatCardDelta["tone"]): ResolvedDel
 
 const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
   (
-    { label, value, delta, detail, footer, icon, size = "md", sparkline, align = "start", iconSize = "default", numerals = "default", detailWrap = "wrap", prefer = "both", className, ...props },
+    { label, value, delta, detail, footer, icon, size = "md", sparkline, align = "start", iconSize = "default", numerals = "default", detailWrap = "wrap", prefer = "both", labelWrap = "wrap", valueWrap = "wrap", footerGap = "md", className, ...props },
     ref,
   ) => {
     const resolved = delta ? resolveDelta(delta) : null;
@@ -162,8 +177,13 @@ const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
         <CardContent size={size} className={cn(PT_BY_SIZE[size], footer != null && "flex flex-1 flex-col")}>
           <div className={cn("flex", ALIGN[align].row)}>
             <div className={cn("flex min-w-0 flex-col gap-tight", ALIGN[align].col)}>
-              <p className="text-sm text-muted wrap-anywhere">{label}</p>
-              <p className={cn("text-2xl font-bold wrap-anywhere", numerals === "tabular" && "tabular-nums")}>{value}</p>
+              <p className={cn("text-sm text-muted", labelWrap === "truncate" ? "max-w-full truncate" : "wrap-anywhere")} title={labelWrap === "truncate" ? label : undefined}>{label}</p>
+              <p
+                className={cn("text-2xl font-bold", valueWrap === "truncate" ? "max-w-full truncate whitespace-nowrap" : "wrap-anywhere", numerals === "tabular" && "tabular-nums")}
+                title={valueWrap === "truncate" && typeof value === "string" ? value : undefined}
+              >
+                {value}
+              </p>
               {showDelta && resolved && (
                 <p className={cn("flex items-center gap-tight text-sm", trunc && "min-w-0 max-w-full", ALIGN[align].inline)}>
                   <Badge variant={resolveTone(resolved, delta?.tone)} tone="soft" className={cn(trunc && "shrink-0 max-w-3/4")}>
@@ -196,9 +216,9 @@ const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
                 />
               )}
             </div>
-            {icon && <div className={cn("text-muted", iconSize === "sm" && "[&_svg]:size-4")}>{icon}</div>}
+            {icon && <div className={cn("text-muted", (labelWrap === "truncate" || valueWrap === "truncate") && "shrink-0", iconSize === "sm" && "[&_svg]:size-4")}>{icon}</div>}
           </div>
-          {footer != null && <div className="mt-auto min-w-0 pt-stack">{footer}</div>}
+          {footer != null && <div className={cn("mt-auto min-w-0", FOOTER_PT[footerGap])}>{footer}</div>}
         </CardContent>
       </Card>
     );

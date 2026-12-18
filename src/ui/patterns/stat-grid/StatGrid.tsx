@@ -2,6 +2,8 @@ import { forwardRef } from "react";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../../lib/cn";
 import { StatCard } from "../stat-card";
+import { STAT_GRID_GAP_CLASS, statGridMapClass } from "./StatGrid.styles";
+import type { StatGridColumnMap, StatGridGap } from "./StatGrid.styles";
 import type { StatCardDelta, StatCardProps, StatCardSparklineProps } from "../stat-card";
 
 export interface StatGridItem {
@@ -16,6 +18,14 @@ export interface StatGridItem {
   footer?: ReactNode;
   icon?: ReactNode;
   sparkline?: StatCardSparklineProps;
+  /** Per-tile override of the grid-level (or `tiles` preset) option of the same name. See StatCard. */
+  iconSize?: StatCardProps["iconSize"];
+  numerals?: StatCardProps["numerals"];
+  detailWrap?: StatCardProps["detailWrap"];
+  prefer?: StatCardProps["prefer"];
+  labelWrap?: StatCardProps["labelWrap"];
+  valueWrap?: StatCardProps["valueWrap"];
+  footerGap?: StatCardProps["footerGap"];
   /**
    * Forwarded to the tile's own `StatCard` root. The one intentional escape
    * hatch on an otherwise data-only item shape — for a caller driving a
@@ -28,8 +38,27 @@ export interface StatGridItem {
 
 export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {
   items: StatGridItem[];
-  /** Column count at the widest breakpoint. Fewer columns at narrower widths. Default 4. */
-  columns?: 2 | 3 | 4 | 5 | 6;
+  /**
+   * A number = the count at the widest breakpoint, fewer at narrower widths (1 / 2 / n at `sm` and
+   * `lg`; default 4). An object = an explicit per-breakpoint map, `{ base: 2, md: 4 }` (a missing
+   * breakpoint inherits the one below; `base` defaults to 1). Breakpoints are `sm` `md` `lg` `xl`
+   * of the viewport, or of the container when `responsive="container"`.
+   */
+  columns?: 2 | 3 | 4 | 5 | 6 | StatGridColumnMap;
+  /** Space between tiles: a spacing token (`tight` `inline` `stack` `panel`) or a step (`2.5` = 10px). Default `panel` (`inline` in compact density). */
+  gap?: StatGridGap;
+  /**
+   * `default` = every StatCard option keeps its own default. `dashboard` = one switch for a dense
+   * KPI board: 16px icon, tabular numerals, label / value / detail / delta each on ONE line
+   * (ellipsis + title), a muted down / flat delta, delta preferred over detail, and a 14px footer
+   * gap. Any explicit grid prop (`iconSize`, `numerals`, ...) or per-item field overrides it, and a
+   * delta's own `wrap` / `tone` win over the preset. Named `tiles`, not `density`, which is the
+   * compact-figures axis.
+   */
+  tiles?: "default" | "dashboard";
+  labelWrap?: StatCardProps["labelWrap"];
+  valueWrap?: StatCardProps["valueWrap"];
+  footerGap?: StatCardProps["footerGap"];
   /** Forwarded to every StatCard. Default "md". */
   size?: "sm" | "md" | "lg";
   /**
@@ -57,6 +86,11 @@ export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {
   prefer?: StatCardProps["prefer"];
 }
 
+const DASHBOARD = {
+  iconSize: "sm", numerals: "tabular", detailWrap: "truncate", prefer: "delta",
+  labelWrap: "truncate", valueWrap: "truncate", footerGap: "lg",
+} as const satisfies Partial<StatCardProps>;
+
 const COMPACT_ALIGN = { start: "items-start text-start", center: "items-center text-center", end: "items-end text-end" } as const;
 
 // Literal per-column class strings (never interpolated — the Tailwind
@@ -65,7 +99,7 @@ const COMPACT_ALIGN = { start: "items-start text-start", center: "items-center t
 // caller that needs the identical grid wrapper around hand-rendered tiles
 // (StatScene, when a tile needs its own hook-driven progress that can't
 // flow through a plain data prop) never re-derives this literal map.
-export const STAT_GRID_COLUMNS_CLASS: Record<NonNullable<StatGridProps["columns"]>, string> = {
+export const STAT_GRID_COLUMNS_CLASS: Record<2 | 3 | 4 | 5 | 6, string> = {
   2: "grid-cols-1 sm:grid-cols-2",
   3: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
   4: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
@@ -75,7 +109,7 @@ export const STAT_GRID_COLUMNS_CLASS: Record<NonNullable<StatGridProps["columns"
 
 // Container-query mirror of the map above (container-width equivalents of
 // sm = @sm, lg = @2xl). Literal strings for the Tailwind scanner.
-const STAT_GRID_CONTAINER_COLUMNS_CLASS: Record<NonNullable<StatGridProps["columns"]>, string> = {
+const STAT_GRID_CONTAINER_COLUMNS_CLASS: Record<2 | 3 | 4 | 5 | 6, string> = {
   2: "grid-cols-1 @sm:grid-cols-2",
   3: "grid-cols-1 @sm:grid-cols-2 @2xl:grid-cols-3",
   4: "grid-cols-1 @sm:grid-cols-2 @2xl:grid-cols-4",
@@ -84,13 +118,16 @@ const STAT_GRID_CONTAINER_COLUMNS_CLASS: Record<NonNullable<StatGridProps["colum
 };
 
 const StatGrid = forwardRef<HTMLDivElement, StatGridProps>(
-  ({ className, items, columns = 4, size = "md", density = "default", responsive = "viewport", align = "start", iconSize, numerals, detailWrap, prefer, ...props }, ref) => {
+  ({ className, items, columns = 4, size = "md", density = "default", responsive = "viewport", align = "start", iconSize, numerals, detailWrap, prefer, gap, tiles = "default", labelWrap, valueWrap, footerGap, ...props }, ref) => {
     const compact = density === "compact";
-    const columnsClass = (responsive === "container" ? STAT_GRID_CONTAINER_COLUMNS_CLASS : STAT_GRID_COLUMNS_CLASS)[columns];
+    const dash = tiles === "dashboard";
+    const columnsClass = typeof columns === "object"
+      ? statGridMapClass(columns, responsive === "container")
+      : (responsive === "container" ? STAT_GRID_CONTAINER_COLUMNS_CLASS : STAT_GRID_COLUMNS_CLASS)[columns];
     const grid = (
       <div
         ref={responsive === "container" ? undefined : ref}
-        className={cn("grid", compact ? "gap-inline" : "gap-panel", columnsClass, responsive === "viewport" && className)}
+        className={cn("grid", gap ? STAT_GRID_GAP_CLASS[gap] : compact ? "gap-inline" : "gap-panel", columnsClass, responsive === "viewport" && className)}
         {...(responsive === "viewport" ? props : {})}
       >
         {items.map((item, i) =>
@@ -111,17 +148,20 @@ const StatGrid = forwardRef<HTMLDivElement, StatGridProps>(
               key={i}
               label={item.label}
               value={item.value}
-              delta={item.delta}
+              delta={dash && item.delta ? { wrap: "truncate", tone: "muted", ...item.delta } : item.delta}
               detail={item.detail}
               footer={item.footer}
               icon={item.icon}
               sparkline={item.sparkline}
               size={size}
               align={align}
-              iconSize={iconSize}
-              numerals={numerals}
-              detailWrap={detailWrap}
-              prefer={prefer}
+              iconSize={item.iconSize ?? iconSize ?? (dash ? DASHBOARD.iconSize : undefined)}
+              numerals={item.numerals ?? numerals ?? (dash ? DASHBOARD.numerals : undefined)}
+              detailWrap={item.detailWrap ?? detailWrap ?? (dash ? DASHBOARD.detailWrap : undefined)}
+              prefer={item.prefer ?? prefer ?? (dash ? DASHBOARD.prefer : undefined)}
+              labelWrap={item.labelWrap ?? labelWrap ?? (dash ? DASHBOARD.labelWrap : undefined)}
+              valueWrap={item.valueWrap ?? valueWrap ?? (dash ? DASHBOARD.valueWrap : undefined)}
+              footerGap={item.footerGap ?? footerGap ?? (dash ? DASHBOARD.footerGap : undefined)}
               style={item.style}
             />
           ),
