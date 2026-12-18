@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.12.5] - 2026-12-18
+
 ### Added
 - Combobox: `popupWidth` (CSS length or `"trigger"`, viewport-capped), `listHeight` accepting any CSS length or expression, `density="compact"`, `groupSeparator`. MultiSelect: `popupWidth`, `listHeight`, `density` (#191).
 - `KeyValueEditor` pattern: a controlled editor for name/value rows with preset chips, secret values and a stored-secret flow ("Saved" placeholder, kept while empty), stacking by its own width (#195).
