@@ -40,8 +40,8 @@ const ContextMenuContent = forwardRef<React.ComponentRef<typeof Content>, React.
 );
 ContextMenuContent.displayName = "ContextMenuContent";
 
-const ContextMenuItem = forwardRef<React.ComponentRef<typeof Item>, React.ComponentPropsWithoutRef<typeof Item> & { destructive?: boolean; /** Size every svg inside the row to 16px (non-shrinking). Off by default. */ sizeIcons?: boolean }>(
-  ({ className, destructive, sizeIcons, children, ...props }, ref) => (
+const ContextMenuItem = forwardRef<React.ComponentRef<typeof Item>, React.ComponentPropsWithoutRef<typeof Item> & { destructive?: boolean; /** Size bare svg icons to 16px, non-shrinking; an icon with its own size class keeps it. Default true. */ sizeIcons?: boolean }>(
+  ({ className, destructive, sizeIcons = true, children, ...props }, ref) => (
     <Item
       ref={ref}
       className={cn(menuItemClass(destructive, sizeIcons), className)}

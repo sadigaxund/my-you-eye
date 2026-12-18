@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { MenuSearchVariant } from "../dropdown-menu/DropdownMenu.styles";
+import type { MenuPopupDensity, MenuPopupWidth, MenuSearchVariant } from "../dropdown-menu/DropdownMenu.styles";
 import type { ComboboxGroup, ComboboxOption } from "./Combobox.model";
 
 export interface ComboboxProps {
@@ -38,9 +38,19 @@ export interface ComboboxProps {
   /** Selected row: "check" (default, trailing check, and the selected row starts highlighted) or
    *  "plain" (no fill until you point at or arrow to a row; the check is in the accent colour). */
   selectedStyle?: "check" | "plain";
-  /** Custom `trigger` only: make the popup exactly as wide as the trigger (the built-in trigger always is). */
+  /** Custom `trigger` only: make the popup exactly as wide as the trigger (the built-in trigger always is).
+   *  Alias of `popupWidth="trigger"`. */
   matchTriggerWidth?: boolean;
+  /** Popup width: "trigger" (the trigger's width) or any CSS length (`"18rem"`), capped at `100vw - 2rem`. Wins over
+   *  `matchTriggerWidth`. Default: the trigger's width for the built-in trigger, `w-64` for a custom one. */
+  popupWidth?: MenuPopupWidth;
   /** List height: "picker" (default) caps it at `--spacing-picker-list` (22rem); "available" lets it
-   *  grow to the room the viewport leaves, so a long list scrolls only when it must. */
-  listHeight?: "picker" | "available";
+   *  grow to the room the viewport leaves, so a long list scrolls only when it must; any other string is a CSS
+   *  length or expression used as the list's max-height (`"min(26rem, 55dvh)"`). */
+  listHeight?: "picker" | "available" | (string & {});
+  /** "compact": 4px popup padding and gap, a 4px search row with no divider, no vertical list padding, and
+   *  26px group labels (weight 500). Default "default". */
+  density?: MenuPopupDensity;
+  /** Draw a 1px rule (4px above and below) between non-empty groups. Default true; `false` removes it. */
+  groupSeparator?: boolean;
 }

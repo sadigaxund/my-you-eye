@@ -6,8 +6,8 @@ import { ScrollArea } from "../scroll-area";
 import { Badge } from "../badge";
 import { Checkbox } from "../checkbox";
 import { cn } from "../../lib/cn";
-import { MENU_SEARCH_ROW } from "../dropdown-menu/DropdownMenu.styles";
-import type { MenuSearchVariant } from "../dropdown-menu/DropdownMenu.styles";
+import { MENU_POPUP_COMPACT, MENU_SEARCH_ROW, MENU_SEARCH_ROW_COMPACT, menuPopupWidthStyle } from "../dropdown-menu/DropdownMenu.styles";
+import type { MenuPopupDensity, MenuPopupWidth, MenuSearchVariant } from "../dropdown-menu/DropdownMenu.styles";
 
 export interface MultiSelectOption {
   value: string;
@@ -25,13 +25,19 @@ export interface MultiSelectProps {
   emptyText?: string;
   /** Search row in the popup: "bare" (default) or "boxed" (a bordered input inset in the row). */
   searchVariant?: MenuSearchVariant;
+  /** Popup width: "trigger" (default) or any CSS length (`"18rem"`), capped at `100vw - 2rem`. */
+  popupWidth?: MenuPopupWidth;
+  /** List max-height as any CSS length or expression (`"min(26rem, 55dvh)"`). Default 15rem. */
+  listHeight?: string;
+  /** "compact": 4px popup padding and gap, a 4px search row with no divider. Default "default". */
+  density?: MenuPopupDensity;
   className?: string;
   disabled?: boolean;
 }
 
 export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
   function MultiSelect(
-    { options, value, defaultValue, onChange, placeholder = "Select...", emptyText = "No results found", className, disabled, searchVariant = "bare" },
+    { options, value, defaultValue, onChange, placeholder = "Select...", emptyText = "No results found", className, disabled, searchVariant = "bare", popupWidth, listHeight, density = "default" },
     ref,
   ) {
   const [open, setOpen] = useState(false);
@@ -150,9 +156,14 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       <PopoverContent
         side="bottom"
         align="start"
-        className="w-[var(--radix-popover-trigger-width)] p-0 overflow-hidden"
+        style={menuPopupWidthStyle(popupWidth)}
+        className={cn(
+          popupWidth && popupWidth !== "trigger" ? undefined : "w-[var(--radix-popover-trigger-width)]",
+          "p-0 overflow-hidden",
+          density === "compact" && MENU_POPUP_COMPACT,
+        )}
       >
-        <div className={MENU_SEARCH_ROW[searchVariant]}>
+        <div className={density === "compact" ? MENU_SEARCH_ROW_COMPACT : MENU_SEARCH_ROW[searchVariant]}>
           <Input
             ref={inputRef}
             value={query}
@@ -169,7 +180,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
         {/* rounded-b-[inherit]: matches PopoverContent's inherited bottom
             radius so this ScrollArea's own scrollbar clips in sync with the
             curve instead of a mismatched ancestor clip. See AGENTS.md §0.10. */}
-        <ScrollArea className="max-h-60 rounded-b-[inherit]">
+        <ScrollArea className={cn("rounded-b-[inherit]", !listHeight && "max-h-60")} style={listHeight ? { maxHeight: listHeight } : undefined}>
           <div className="p-1" ref={listRef} role="listbox" aria-multiselectable id={listId}>
             {filtered.length === 0 ? (
               <p className="px-2 py-4 text-sm text-muted text-center">{emptyText}</p>

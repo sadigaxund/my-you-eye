@@ -3,6 +3,7 @@ import type { KeyboardEvent } from "react";
 import { WidestValue } from "../select/Select.Widest";
 import { Popover, PopoverTrigger, PopoverContent } from "../popover";
 import { cn } from "../../lib/cn";
+import { MENU_POPUP_COMPACT, menuPopupWidthStyle } from "../dropdown-menu/DropdownMenu.styles";
 import { ComboboxList } from "./Combobox.List";
 import { ComboboxSearch } from "./Combobox.Search";
 import type { ComboboxProps } from "./Combobox.props";
@@ -16,7 +17,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   {
     options, groups, value, defaultValue, onChange, placeholder = "Search...", searchPlaceholder,
     emptyText = "No results found", className, disabled, trigger, popupClassName, fitOptions,
-    searchVariant, selectedStyle = "check", matchTriggerWidth, listHeight = "picker",
+    searchVariant, selectedStyle = "check", matchTriggerWidth, popupWidth, listHeight = "picker", density = "default", groupSeparator = true,
   },
   ref,
 ) {
@@ -31,6 +32,10 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
+  const compact = density === "compact";
+  // `popupWidth` wins; `matchTriggerWidth` is its "trigger" alias. A bare custom trigger keeps the w-64 default.
+  const widthMode = popupWidth ?? (matchTriggerWidth ? "trigger" : undefined);
+  const customHeight = listHeight !== "picker" && listHeight !== "available";
 
   // `value` wins when provided, otherwise internal state; `onChange` fires in both.
   const [internalValue, setInternalValue] = useState(defaultValue ?? "");
@@ -173,9 +178,11 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
       <PopoverContent
         side="bottom"
         align="start"
+        style={menuPopupWidthStyle(widthMode)}
         className={cn(
-          trigger && !matchTriggerWidth ? "w-64" : "w-[var(--radix-popover-trigger-width)]",
+          trigger && !widthMode ? "w-64" : widthMode && widthMode !== "trigger" ? undefined : "w-[var(--radix-popover-trigger-width)]",
           "p-0 overflow-hidden",
+          compact && MENU_POPUP_COMPACT,
           listHeight === "available" && "flex max-h-[var(--radix-popover-content-available-height)] flex-col",
           popupClassName,
         )}
@@ -184,6 +191,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
         <ComboboxSearch
           ref={inputRef}
           searchVariant={searchVariant}
+          compact={compact}
           value={query}
           onChange={(e) => { setQuery(e.target.value); activate(undefined); }}
           onKeyDown={onKeyDown}
@@ -195,13 +203,19 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
           aria-controls={listId}
           aria-activedescendant={onAction ? `${activeNav!.id}-action` : activeNav?.id}
         />
-        <div ref={listRef} className={cn("overflow-auto rounded-b-[inherit]", listHeight === "available" ? "min-h-0 flex-1" : "max-h-picker-list")}>
+        <div
+          ref={listRef}
+          style={customHeight ? { maxHeight: listHeight } : undefined}
+          className={cn("overflow-auto rounded-b-[inherit]", listHeight === "available" ? "min-h-0 flex-1" : listHeight === "picker" && "max-h-picker-list")}
+        >
           <ComboboxList
             id={listId}
             sections={sections}
             selected={selected}
             activeKey={selectedStyle === "plain" && !touched ? undefined : activeNav?.key}
             accentMark={selectedStyle === "plain"}
+            compact={compact}
+            groupSeparator={groupSeparator}
             actionKey={onAction ? activeNav?.key : undefined}
             emptyText={emptyText}
             onActivate={activate}

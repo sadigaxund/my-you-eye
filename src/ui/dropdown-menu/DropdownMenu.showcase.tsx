@@ -224,8 +224,8 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
-      name: "sizeIcons",
-      description: "Bare svg icons in an item are sized to 16px and never shrink, with no class on the icon.",
+      name: "Icon sizing",
+      description: "A bare svg is 16px and never shrinks; an icon with its own size class keeps it; sizeIcons={false} opts out.",
       render: () => (
         <div className="flex justify-center">
           <DropdownMenu>
@@ -233,13 +233,21 @@ const entry: ShowcaseEntry = {
               <Button variant="secondary">Track actions</Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem sizeIcons>
+              <DropdownMenuItem>
                 <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M8 3v10M3 8h10" /></svg>
                 Add to queue
               </DropdownMenuItem>
-              <DropdownMenuItem sizeIcons>
+              <DropdownMenuItem>
                 <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 8h10" /></svg>
                 Remove from queue
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-5"><circle cx="8" cy="8" r="5" /></svg>
+                Own size-5 icon
+              </DropdownMenuItem>
+              <DropdownMenuItem sizeIcons={false}>
+                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-6"><path d="M3 8h10" /></svg>
+                sizeIcons off
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

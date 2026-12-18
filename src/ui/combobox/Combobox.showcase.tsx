@@ -4,6 +4,7 @@ import { Button } from "../button";
 import { FieldTrigger } from "../field-trigger";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle } from "../dialog";
 import { Combobox } from ".";
+import { CompactPickerDemo } from "./Combobox.compact.demo";
 import type { ComboboxGroup, ComboboxOption } from ".";
 
 const fruits: ComboboxOption[] = [
@@ -222,6 +223,11 @@ const entry: ShowcaseEntry = {
       name: "Boxed search, plain selection, trigger width",
       description: "searchVariant=\"boxed\", selectedStyle=\"plain\" (accent check, no fill until you point) and matchTriggerWidth on a custom trigger.",
       render: () => <PickerLookDemo />,
+    },
+    {
+      name: "Compact picker",
+      description: "popupWidth=\"18rem\", listHeight=\"min(26rem, 55dvh)\", density=\"compact\" and groupSeparator on a custom trigger.",
+      render: () => <CompactPickerDemo />,
     },
     {
       name: "List height available",
