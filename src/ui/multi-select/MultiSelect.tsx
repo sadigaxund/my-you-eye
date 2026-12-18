@@ -161,6 +161,8 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
           popupWidth && popupWidth !== "trigger" ? undefined : "w-[var(--radix-popover-trigger-width)]",
           "p-0 overflow-hidden",
           density === "compact" && MENU_POPUP_COMPACT,
+          // Also capped by the room there is, or a popup flipped upwards hides its search row.
+          listHeight && "flex max-h-[var(--radix-popover-content-available-height)] flex-col",
         )}
       >
         <div className={density === "compact" ? MENU_SEARCH_ROW_COMPACT : MENU_SEARCH_ROW[searchVariant]}>
@@ -180,7 +182,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
         {/* rounded-b-[inherit]: matches PopoverContent's inherited bottom
             radius so this ScrollArea's own scrollbar clips in sync with the
             curve instead of a mismatched ancestor clip. See AGENTS.md §0.10. */}
-        <ScrollArea className={cn("rounded-b-[inherit]", !listHeight && "max-h-60")} style={listHeight ? { maxHeight: listHeight } : undefined}>
+        <ScrollArea className={cn("rounded-b-[inherit]", listHeight ? "min-h-0" : "max-h-60")} style={listHeight ? { maxHeight: listHeight } : undefined}>
           <div className="p-1" ref={listRef} role="listbox" aria-multiselectable id={listId}>
             {filtered.length === 0 ? (
               <p className="px-2 py-4 text-sm text-muted text-center">{emptyText}</p>

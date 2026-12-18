@@ -183,7 +183,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
           trigger && !widthMode ? "w-64" : widthMode && widthMode !== "trigger" ? undefined : "w-[var(--radix-popover-trigger-width)]",
           "p-0 overflow-hidden",
           compact && MENU_POPUP_COMPACT,
-          listHeight === "available" && "flex max-h-[var(--radix-popover-content-available-height)] flex-col",
+          // A custom list height is also capped by the room there is, or a popup flipped upwards hides its search row.
+          listHeight !== "picker" && "flex max-h-[var(--radix-popover-content-available-height)] flex-col",
           popupClassName,
         )}
         onOpenAutoFocus={(e) => { e.preventDefault(); inputRef.current?.focus(); }}
@@ -206,7 +207,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
         <div
           ref={listRef}
           style={customHeight ? { maxHeight: listHeight } : undefined}
-          className={cn("overflow-auto rounded-b-[inherit]", listHeight === "available" ? "min-h-0 flex-1" : listHeight === "picker" && "max-h-picker-list")}
+          className={cn("overflow-auto rounded-b-[inherit]", listHeight === "available" ? "min-h-0 flex-1" : customHeight ? "min-h-0" : "max-h-picker-list")}
         >
           <ComboboxList
             id={listId}
