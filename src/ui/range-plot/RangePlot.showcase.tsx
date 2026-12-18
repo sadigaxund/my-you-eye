@@ -94,6 +94,71 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Dot size, rail and halo",
+      description: 'dotSize="md" (12px dots), rail, range="soft" and halo="surface": a card-coloured ring separates the dot from the rail.',
+      render: () => (
+        <div className="mx-auto w-full max-w-lg">
+          <RangePlot
+            scale="log"
+            domain={[10, 10000]}
+            ticks={[10, 100, 1000, 10000]}
+            tickFormat={ms}
+            tone="primary"
+            guides={false}
+            dotSize="md"
+            rail
+            range="soft"
+            halo="surface"
+            edge="flush"
+            minGap={1}
+            rows={[
+              { label: "Device", from: 120, to: 900, value: "120 ms" },
+              { label: "Library", from: 300, to: 300, value: "300 ms" },
+              { label: "Compact", from: 40, to: 2500, value: "40 ms" },
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
+      name: "Fixed columns, inline layout",
+      description: 'columns="fixed" with labelWidth / valueWidth, layout="inline" and labelSize / valueSize keep one row per group at every width, in a 332 px card.',
+      render: () => (
+        <div className="mx-auto w-[332px] max-w-full">
+          <RangePlot
+            scale="log"
+            domain={[10, 10000]}
+            ticks={[10, 100, 1000, 10000]}
+            tickFormat={ms}
+            tone="primary"
+            guides={false}
+            dotSize="md"
+            rail
+            range="soft"
+            halo="surface"
+            edge="flush"
+            minGap={1}
+            layout="inline"
+            columns="fixed"
+            columnGap="sm"
+            labelWidth={{ base: "3.75rem", sm: "4.375rem" }}
+            valueWidth={{ base: "3.25rem", sm: "3.75rem" }}
+            labelSize="sm"
+            valueSize="xs"
+            labelTone="fg"
+            valueTone="muted"
+            valueWeight="normal"
+            rows={[
+              { label: "Device", from: 120, to: 900, value: "120 ms" },
+              { label: "Hot", from: 60, to: 60, value: "60 ms" },
+              { label: "Library", from: 300, to: 2500, value: "300 ms" },
+              { label: "Compact", from: 0, to: 0 },
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
       name: "Empty",
       render: () => <RangePlot rows={[]} />,
     },
@@ -101,7 +166,7 @@ const entry: ShowcaseEntry = {
       name: "Stress",
       description: "Long labels and values, a 220-character token, a zero on a log axis, inside w-80.",
       render: () => (
-        <div className="mx-auto w-80 max-w-full">
+        <div className="mx-auto flex w-80 max-w-full flex-col gap-6">
           <RangePlot
             scale="log"
             tickFormat={ms}
@@ -112,6 +177,13 @@ const entry: ShowcaseEntry = {
               { label: "A".repeat(220), from: 30, to: 90, value: "30 / 90 ms" },
               { label: "Zero on a log axis", from: 0, to: 500 },
             ]}
+          />
+          <RangePlot
+            layout="inline"
+            columns="fixed"
+            labelWidth="6rem"
+            valueWidth="5rem"
+            rows={[{ label: "A".repeat(220), from: 30, to: 30, value: "9".repeat(220) }, { label: "Empty value", from: 5, to: 9 }]}
           />
         </div>
       ),

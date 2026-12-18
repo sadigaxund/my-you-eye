@@ -22,16 +22,27 @@ export interface LegendProps extends Omit<HTMLAttributes<HTMLUListElement>, "chi
   /** Optional cap on each entry's label width (any CSS length, e.g. "8rem"). A longer label
    *  truncates with an ellipsis and shows the full text on hover (`title`). Default: no cap. */
   itemMaxWidth?: string;
+  /**
+   * `default` = today's roomy legend. `compact` = a dense key for a small card: 8px swatch, 6px
+   * swatch-to-text gap, 16px between keys and 2px between wrapped lines.
+   */
+  size?: "default" | "compact";
+  /** Ink of the label. `default` = secondary-fg; `muted` = the muted token. */
+  tone?: "default" | "muted";
+  /** Ink of `item.value`. `default` = fg, medium, tabular; `muted` = muted, regular weight (reads as one run with the label). */
+  valueTone?: "default" | "muted";
 }
 
 // Text never wears the series color (dataviz skill, marks-and-anatomy.md):
 // the swatch carries identity, the label stays in text-secondary ink.
 const Legend = forwardRef<HTMLUListElement, LegendProps>(
-  ({ items, swatch = "rect", orientation = "horizontal", itemMaxWidth, className, ...props }, ref) => (
+  ({ items, swatch = "rect", orientation = "horizontal", itemMaxWidth, size = "default", tone = "default", valueTone = "default", className, ...props }, ref) => (
     <ul
       ref={ref}
       className={cn(
-        "flex flex-wrap items-center gap-stack text-xs text-secondary-fg",
+        "flex flex-wrap items-center text-xs",
+        size === "compact" ? "gap-x-4 gap-y-0.5" : "gap-stack",
+        tone === "muted" ? "text-muted" : "text-secondary-fg",
         orientation === "vertical" && "flex-col items-start",
         className,
       )}
@@ -44,8 +55,9 @@ const Legend = forwardRef<HTMLUListElement, LegendProps>(
             className={cn(
               item.token ? chartToneBg(item.token) : "border border-muted bg-secondary",
               "shrink-0",
+              size === "compact" && "me-0.5",
               swatch === "dot" && "size-2 rounded-full",
-              swatch === "rect" && "size-2.5 rounded-ui-sm",
+              swatch === "rect" && (size === "compact" ? "size-2" : "size-2.5") + " rounded-ui-sm",
               swatch === "line" && "h-0.5 w-3 rounded-full",
             )}
           />
@@ -56,7 +68,7 @@ const Legend = forwardRef<HTMLUListElement, LegendProps>(
             // Uncapped label: wraps anywhere inside the li (li is capped at the legend's width).
             <span className="min-w-0 wrap-anywhere">{item.label}</span>
           )}
-          {item.value !== undefined && <span className="shrink-0 font-medium tabular-nums text-fg">{item.value}</span>}
+          {item.value !== undefined && <span className={cn("shrink-0 tabular-nums", valueTone === "muted" ? "font-normal text-muted" : "font-medium text-fg")}>{item.value}</span>}
         </li>
       ))}
     </ul>

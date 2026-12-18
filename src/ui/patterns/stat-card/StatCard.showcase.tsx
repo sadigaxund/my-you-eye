@@ -102,6 +102,36 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Flat delta",
+      description: 'delta.direction="flat" draws an arrow on a neutral chip for a pre-formatted string value.',
+      render: () => (
+        <div className="flex w-full max-w-xs mx-auto flex-col gap-4">
+          <StatCard label="Sessions" value="42" delta={{ value: "0", direction: "flat", label: "vs last month" }} />
+          <StatCard label="Plays" value="1,204" delta={{ value: "12.4%", direction: "up", label: "vs last month" }} />
+        </div>
+      ),
+    },
+    {
+      name: "Label and value truncate",
+      description: 'labelWrap="truncate" and valueWrap="truncate" hold each to one line, so tiles in a row stay the same height.',
+      render: () => (
+        <div className="grid w-full max-w-sm mx-auto grid-cols-2 gap-4">
+          <StatCard labelWrap="truncate" valueWrap="truncate" label="Saved by Compact copies" value="1,204,882,330 requests" />
+          <StatCard labelWrap="truncate" valueWrap="truncate" label="Streak" value="14 days" />
+        </div>
+      ),
+    },
+    {
+      name: "Footer gap",
+      description: 'footerGap="lg" opens the footer to 14 px (the 4 px stack gap plus 10 px); "md" keeps today\'s 12 px.',
+      render: () => (
+        <div className="grid w-full max-w-sm mx-auto grid-cols-2 gap-4">
+          <StatCard footerGap="lg" label="On disk" value="38.6 GB" footer={<Progress size="xs" value={64} label="Disk share" />} />
+          <StatCard label="On disk" value="38.6 GB" footer={<Progress size="xs" value={64} label="Disk share" />} />
+        </div>
+      ),
+    },
+    {
       name: "Prefer",
       description: 'prefer="delta" or "detail" shows only that line when both are given; "both" (default) shows both.',
       render: () => (
@@ -143,6 +173,7 @@ const entry: ShowcaseEntry = {
           <StatCard label="Empty detail" value="0" detail="" />
           <StatCard label={LONG} value={LONG} icon={ClockIcon} iconSize="sm" numerals="tabular" detailWrap="truncate" detail={LONG} delta={{ value: LONG, direction: "down", label: LONG, wrap: "truncate", tone: "muted" }} />
           <StatCard label="Prefer" value="0" prefer="detail" delta={{ value: LONG, direction: "up" }} detail={<>Best: <b>{LONG}</b></>} detailWrap="truncate" />
+          <StatCard labelWrap="truncate" valueWrap="truncate" footerGap="lg" label={LONG} value={LONG} delta={{ value: LONG, direction: "flat", wrap: "truncate" }} footer={<Progress size="xs" value={40} label="Share" />} />
           <div className="grid grid-cols-2 gap-4">
             <StatCard label="Plays" value={LONG} numerals="tabular" />
             <StatCard label="Streak" value="14 days" />

@@ -3,7 +3,7 @@ import type { HTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { Legend } from "../legend";
-import type { LegendItem } from "../legend";
+import type { LegendItem, LegendProps } from "../legend";
 import { chartColorToken, chartToneBg, formatTickNumber } from "../patterns/chart-frame";
 import type { ChartToneToken } from "../patterns/chart-frame";
 
@@ -35,8 +35,21 @@ export interface MeterProps
   height?: string;
   /** Whole = `max`; what the parts don't use is drawn as the track. Default: the sum of the parts (no track). */
   max?: number;
+  /**
+   * `flat` (default) = flush rectangles, the unused part is its own track segment. `round` = every
+   * segment a pill; `square` = hard-cornered segments. In `round` / `square` the track is the
+   * container itself (no gap before it) and a segment is exactly `value / max` of the bar, so a
+   * lone fill makes a pill progress bar. `shape` still rounds (or squares) the track.
+   */
+  segmentShape?: "flat" | "round" | "square";
   /** Render "■ label value" keys under the bar (plus the remainder when `max` leaves one). */
   legend?: boolean;
+  /** Legend density: `compact` = 8px swatch, 6px swatch gap, 16px / 2px key gaps and a 6px bar-to-legend gap. */
+  legendSize?: LegendProps["size"];
+  /** Legend label ink: `default` or `muted`. */
+  legendTone?: LegendProps["tone"];
+  /** Legend value ink: `default` (fg, medium) or `muted` (muted, regular: "Kept 2.1 GB" as one muted run). */
+  legendValueTone?: LegendProps["valueTone"];
   /** Formats legend values and the accessible text. Default: locale number. */
   valueFormat?: (value: number) => string;
   /** Legend / accessible name of the remainder. Default "Free". */
@@ -55,7 +68,7 @@ const clean = (n: number): number => (Number.isFinite(n) && n > 0 ? n : 0);
  * Text slots: legend labels wrap anywhere (see Legend); segment `title` shows "label: value".
  */
 const Meter = forwardRef<HTMLDivElement, MeterProps>(
-  ({ items, max, legend = false, valueFormat = formatTickNumber, remainderLabel = "Free", label, size, shape, height, className, ...props }, ref) => {
+  ({ items, max, legend = false, segmentShape = "flat", legendSize, legendTone, legendValueTone, valueFormat = formatTickNumber, remainderLabel = "Free", label, size, shape, height, className, ...props }, ref) => {
     const parts = items.map((item, i) => ({ ...item, value: clean(item.value), tone: item.tone ?? chartColorToken(i) }));
     const sum = parts.reduce((total, p) => total + p.value, 0);
     const whole = max !== undefined ? Math.max(clean(max), sum) : sum;
@@ -63,6 +76,7 @@ const Meter = forwardRef<HTMLDivElement, MeterProps>(
     const empty = whole === 0;
     const shown = parts.filter((p) => p.value > 0);
 
+    const flat = segmentShape === "flat";
     const text = empty
       ? "No data"
       : [...parts.map((p) => `${p.label} ${valueFormat(p.value)}`), ...(rest > 0 ? [`${remainderLabel} ${valueFormat(rest)}`] : [])].join(", ");
@@ -73,7 +87,7 @@ const Meter = forwardRef<HTMLDivElement, MeterProps>(
     ];
 
     return (
-      <div className={cn("flex flex-col gap-inline", className)} {...props}>
+      <div className={cn("flex flex-col", legendSize === "compact" ? "gap-1.5" : "gap-inline", className)} {...props}>
         <div
           ref={ref}
           role="meter"
@@ -82,7 +96,7 @@ const Meter = forwardRef<HTMLDivElement, MeterProps>(
           aria-valuemax={whole}
           aria-valuenow={sum}
           aria-valuetext={text}
-          className={meterVariants({ size, shape })}
+          className={cn(meterVariants({ size, shape }), !flat && "bg-secondary")}
           style={height ? { height } : undefined}
         >
           {shown.map((p, i) => (
@@ -90,14 +104,14 @@ const Meter = forwardRef<HTMLDivElement, MeterProps>(
               key={`${p.label}-${i}`}
               aria-hidden
               title={`${p.label}: ${valueFormat(p.value)}`}
-              className={cn("h-full min-w-px basis-0", chartToneBg(p.tone))}
-              style={{ flexGrow: p.value }}
+              className={cn("h-full min-w-px", flat ? "basis-0" : "grow-0", segmentShape === "round" && "rounded-full", chartToneBg(p.tone))}
+              style={flat ? { flexGrow: p.value } : { flexBasis: `${(p.value / whole) * 100}%` }}
             />
           ))}
-          {rest > 0 && <div aria-hidden className="h-full basis-0 bg-secondary" style={{ flexGrow: rest }} />}
-          {empty && <div aria-hidden className="h-full flex-1 bg-secondary" />}
+          {flat && rest > 0 && <div aria-hidden className="h-full basis-0 bg-secondary" style={{ flexGrow: rest }} />}
+          {flat && empty && <div aria-hidden className="h-full flex-1 bg-secondary" />}
         </div>
-        {legend && keys.length > 0 && <Legend items={keys} />}
+        {legend && keys.length > 0 && <Legend items={keys} size={legendSize} tone={legendTone} valueTone={legendValueTone} />}
       </div>
     );
   },

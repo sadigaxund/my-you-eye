@@ -40,6 +40,20 @@ const stress: StatGridItem[] = [
   { label: "Used", value: "812.4 GB" },
 ];
 
+const ClockIcon = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+);
+
+const dashboard: StatGridItem[] = [
+  { label: "Listening", value: "14 h 22 m", icon: ClockIcon, delta: { value: "3 h 47 m", direction: "down", label: "vs last month" }, detail: <>Best day <b>3 h 10 m</b></> },
+  { label: "Plays", value: "1,204", icon: ClockIcon, delta: { value: 12.4, label: "vs last month" } },
+  { label: "Sessions", value: "42", icon: ClockIcon, delta: { value: "0", direction: "flat", label: "vs last month" } },
+  { label: "Saved by Compact copies", value: "38.6 GB", icon: ClockIcon, detail: <>Best: <b>13 days</b></>, footer: <Progress size="xs" value={62} label="Share" /> },
+];
+
 const entry: ShowcaseEntry = {
   title: "StatGrid",
   group: "patterns",
@@ -119,9 +133,53 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Dashboard tiles",
+      description: 'tiles="dashboard" applies the whole dense-board set to every tile: 16 px icon, tabular numerals, one-line text, muted down and flat, delta over detail.',
+      render: () => (
+        <div className="w-full max-w-3xl mx-auto">
+          <StatGrid tiles="dashboard" responsive="container" columns={{ base: 2, md: 4 }} gap="2.5" items={dashboard} />
+        </div>
+      ),
+    },
+    {
+      name: "Dashboard override",
+      description: "An explicit grid prop or a per-item field wins over the preset: here numerals stay default and one tile keeps its detail.",
+      render: () => (
+        <div className="w-full max-w-3xl mx-auto">
+          <StatGrid
+            tiles="dashboard"
+            numerals="default"
+            responsive="container"
+            columns={{ base: 2, md: 4 }}
+            gap="2.5"
+            items={[
+              { ...dashboard[0], prefer: "both" },
+              dashboard[1],
+              dashboard[2],
+              dashboard[3],
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
+      name: "Columns map and gap",
+      description: "columns takes a per-breakpoint map (a container breakpoint here: 1 column, 3 from @md); gap takes a spacing step.",
+      render: () => (
+        <div className="w-full max-w-xl mx-auto">
+          <StatGrid responsive="container" columns={{ base: 1, md: 3 }} gap="2.5" items={kpis.slice(0, 3)} />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       render: () => (
         <div className="w-80 mx-auto flex flex-col gap-4">
+          <StatGrid tiles="dashboard" columns={{ base: 2 }} gap="2.5" items={[
+            { label: "Saved by Compact copies", value: "1,204,882,330 requests", icon: ClockIcon, delta: { value: "X".repeat(220), direction: "flat", label: "Y".repeat(220) } },
+            { label: "X".repeat(220), value: "9".repeat(220), footer: <Progress size="xs" value={40} label="Share" /> },
+          ]} />
+          <StatGrid tiles="dashboard" items={[]} />
           <StatGrid density="compact" columns={3} items={stress} />
           <StatGrid density="compact" columns={3} items={[]} />
           <StatGrid responsive="container" columns={2} size="sm" items={stress.slice(0, 1)} />
