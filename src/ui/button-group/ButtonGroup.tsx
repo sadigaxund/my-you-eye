@@ -22,7 +22,7 @@ import { cn } from "../../lib/cn";
 //   - Quiet/ghost Buttons draw no blur at rest (#131), so the group sits cleanly on a tinted or
 //     translucent surface.
 const buttonGroupVariants = cva(
-  "inline-flex max-w-full align-middle [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:[justify-content:safe_center] [&>*]:whitespace-nowrap [&>*]:rounded-none [&>*]:border-y [&>*]:border-s [&>*]:border-border [&>:last-child]:border-e [&>:first-child]:rounded-s-ui [&>:last-child]:rounded-e-ui [&>*:has(.absolute)]:overflow-visible",
+  "inline-flex max-w-full align-middle [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:[justify-content:safe_center] [&>*]:whitespace-nowrap [&>*]:rounded-none [&>*]:border-border [&>*:has(.absolute)]:overflow-visible",
   {
     variants: {
       // Heights are the Button tiers: sm 32px (= size="icon"/"sm"), md 40px (= size="md").
@@ -37,10 +37,28 @@ const buttonGroupVariants = cva(
       // (10% on hover), and the edge and dividers are fg at 10%, so the bar reads on any theme.
       variant: {
         default: "",
-        tint: "[&>*]:border-fg/10 [&>*]:bg-fg/5 [&>*]:backdrop-blur-none [&>*]:hover:bg-fg/10 [&>*]:data-[pressed]:bg-fg/10",
+        tint: "[&>*]:border-fg/10 [&>*]:backdrop-blur-none [&>*]:hover:bg-fg/10 [&>*]:data-[pressed]:bg-fg/10",
+      },
+      // "items" (default): each item draws its own edges (top/bottom, a start edge that doubles as the
+      // divider, an end edge on the last), so the end items lose 1px of width each. "group" (#185): the
+      // GROUP draws one border (and, in the tint variant, the 5% fill) and rounds the corners; items
+      // draw only a start divider (inside their own width), so n items of w px make a bar of n*w + 2
+      // and the items are 2px shorter than the bar. The group clips to its radius (the corner-badge
+      // rule below lifts that), so end items round `radius - 1px`, matching the inside of the border.
+      outline: {
+        items: "[&>*]:border-y [&>*]:border-s [&>:last-child]:border-e [&>:first-child]:rounded-s-ui [&>:last-child]:rounded-e-ui",
+        group: "overflow-hidden rounded-ui border border-border [&:has(.absolute)]:overflow-visible [&>*]:h-auto [&>*+*]:border-s [&>:first-child]:rounded-s-[calc(var(--radius-ui)-1px)] [&>:last-child]:rounded-e-[calc(var(--radius-ui)-1px)]",
       },
     },
-    defaultVariants: { size: "md", variant: "default" },
+    compoundVariants: [
+      // Group mode: the group carries the tier height, the items stretch inside its border.
+      { outline: "group", size: "sm", className: "h-8" },
+      { outline: "group", size: "md", className: "h-10" },
+      { outline: "group", size: "36", className: "h-9" },
+      { variant: "tint", outline: "items", className: "[&>*]:bg-fg/5" },
+      { variant: "tint", outline: "group", className: "border-fg/10 bg-fg/5 [&>*]:bg-transparent" },
+    ],
+    defaultVariants: { size: "md", variant: "default", outline: "items" },
   },
 );
 
@@ -52,8 +70,8 @@ export interface ButtonGroupProps
 }
 
 const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(
-  ({ className, size, variant, role = "group", ...props }, ref) => (
-    <div ref={ref} role={role} className={cn(buttonGroupVariants({ size, variant }), className)} {...props} />
+  ({ className, size, variant, outline, role = "group", ...props }, ref) => (
+    <div ref={ref} role={role} className={cn(buttonGroupVariants({ size, variant, outline }), className)} {...props} />
   ),
 );
 ButtonGroup.displayName = "ButtonGroup";

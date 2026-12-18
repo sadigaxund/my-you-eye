@@ -125,6 +125,28 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "outline=\"group\"",
+      description: "The group draws one border and the tint fill; items draw only a start divider. Four 40px items make a 162 x 36 bar.",
+      render: () => (
+        <div className="flex items-center justify-center gap-6 rounded-ui bg-primary/15 p-6">
+          <ButtonGroup size="36" variant="tint" outline="group" aria-label="Playlist toolbar">
+            <Button variant="ghost" className="w-10 px-0" aria-label="Shuffle"><Shuffle /></Button>
+            <Button variant="ghost" className="w-10 px-0" aria-label="Keep offline"><Download /></Button>
+            <Button variant="ghost" className="w-10 px-0" aria-label="Share"><More /></Button>
+            <Button variant="ghost" className="w-10 px-0" aria-label="Notifications">
+              <More />
+              <Badge size="count" variant="danger" className="absolute -end-2 -top-2" aria-hidden="true">3</Badge>
+            </Button>
+          </ButtonGroup>
+          <ButtonGroup size="sm" outline="group" aria-label="Zoom (group outline)">
+            <Button variant="secondary" size="sm">Zoom out</Button>
+            <Button variant="secondary" size="sm">Fit</Button>
+            <Button variant="secondary" size="sm">Zoom in</Button>
+          </ButtonGroup>
+        </div>
+      ),
+    },
+    {
       name: "Stable width",
       description: "Swapping an icon for a ProgressRing never changes the group's width: icon items are fixed squares.",
       render: () => <DownloadSwap />,
@@ -148,6 +170,10 @@ const entry: ShowcaseEntry = {
           </ButtonGroup>
           <ButtonGroup size="sm" aria-label="Single item">
             <Button variant="secondary" size="icon" aria-label="Shuffle"><Shuffle /></Button>
+          </ButtonGroup>
+          <ButtonGroup size="36" variant="tint" outline="group" aria-label="Group outline overlong">
+            <Button variant="ghost" size="sm">{long}</Button>
+            <Button variant="ghost" size="icon" aria-label="Download"><Download /></Button>
           </ButtonGroup>
           <p className="text-xs text-muted">Zero state: a group with no children draws nothing, so render it only when there are actions.</p>
           <ButtonGroup size="sm" aria-label="No actions" />
