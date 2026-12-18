@@ -2,17 +2,19 @@ import { forwardRef } from "react";
 import type { ComponentPropsWithoutRef } from "react";
 import { Input } from "../input";
 import { cn } from "../../lib/cn";
-import { MENU_SEARCH_ROW } from "../dropdown-menu/DropdownMenu.styles";
+import { MENU_SEARCH_ROW, MENU_SEARCH_ROW_COMPACT } from "../dropdown-menu/DropdownMenu.styles";
 import type { MenuSearchVariant } from "../dropdown-menu/DropdownMenu.styles";
 
 export interface ComboboxSearchProps extends Omit<ComponentPropsWithoutRef<typeof Input>, "variant" | "size" | "leading"> {
   /** "bare" (default): no box, only the divider below. "boxed": a bordered input inset in the row. */
   searchVariant?: MenuSearchVariant;
+  /** Compact density: a 4px row with no divider under it. */
+  compact?: boolean;
 }
 
 /** Search row of the popup: no side inset when bare (the icon lines up with the item text); boxed insets a bordered input. */
-export const ComboboxSearch = forwardRef<HTMLInputElement, ComboboxSearchProps>(({ searchVariant = "bare", ...props }, ref) => (
-  <div className={cn(MENU_SEARCH_ROW[searchVariant])}>
+export const ComboboxSearch = forwardRef<HTMLInputElement, ComboboxSearchProps>(({ searchVariant = "bare", compact, ...props }, ref) => (
+  <div className={cn(compact ? MENU_SEARCH_ROW_COMPACT : MENU_SEARCH_ROW[searchVariant])}>
     <Input
       ref={ref}
       variant={searchVariant === "boxed" ? "default" : "bare"}

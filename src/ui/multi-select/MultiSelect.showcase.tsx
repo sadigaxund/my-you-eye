@@ -53,6 +53,23 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Compact, fixed width",
+      description: "popupWidth=\"18rem\", density=\"compact\" and a listHeight expression on a narrower field.",
+      render: () => (
+        <div className="mx-auto w-full max-w-[16rem]">
+          <MultiSelect
+            options={fruits}
+            defaultValue={["apple"]}
+            searchVariant="boxed"
+            popupWidth="18rem"
+            listHeight="min(26rem, 55dvh)"
+            density="compact"
+            placeholder="Pick fruits..."
+          />
+        </div>
+      ),
+    },
+    {
       name: "Uncontrolled",
       description:
         "With no `value` or `onChange`, `defaultValue` seeds the selection and the component keeps it internally. Open it and use ArrowUp/ArrowDown, Home/End, Enter to toggle and Escape to close.",
