@@ -64,6 +64,19 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Line breaks",
+      description: "A newline in content starts a new line; text without one is unchanged.",
+      render: () => (
+        <TooltipProvider>
+          <div className="flex justify-center">
+            <Tooltip content={"Fill: scale the image until it covers the frame.\nWhole image: fit the image inside the frame.\nStretch: ignore the aspect ratio."}>
+              <Button variant="secondary">Image fit</Button>
+            </Tooltip>
+          </div>
+        </TooltipProvider>
+      ),
+    },
+    {
       name: "Stress",
       description: "Unbroken 220-character token, a long label and a w-80 container.",
       render: () => (
