@@ -220,6 +220,9 @@
   /* SettingsRow label column floor (#155): a control that cannot fit beside a label this wide
      wraps below it instead of squeezing the label to a letter per line. */
   --width-settings-label-min: 11rem;
+  /* Same floor for the phone layout (#178, `controlSize`): a short control that would leave the name
+     narrower than this wraps under it. A 140px control still sits beside the name in a 316px row. */
+  --width-settings-label-min-phone: 10rem;
 
   /* TreeItem key column cap when a value is present: a very long key may
      not starve the value, and a very long value may not squeeze the key

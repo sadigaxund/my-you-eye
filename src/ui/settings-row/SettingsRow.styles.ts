@@ -64,10 +64,10 @@ const SIZED = {
 const PHONE_ROW = "phone:flex-row phone:flex-wrap phone:items-start phone:gap-x-panel phone:gap-y-inline";
 const PHONE_DESC_GAP = "phone:mt-[calc(var(--spacing-tight)-var(--spacing-inline))]";
 const PHONE_LABEL = "phone:contents";
-const PHONE_TITLE = "phone:order-1 phone:min-w-0 phone-short:flex-[1_1_var(--width-settings-label-min)] phone-wide:basis-full";
+const PHONE_TITLE = "phone:order-1 phone:min-w-0 phone-short:flex-[1_1_var(--width-settings-label-min-phone)] phone-wide:basis-full";
 const PHONE_DESC = `phone:order-3 phone-wide:order-2 phone:basis-full ${PHONE_DESC_GAP}`;
 // `descriptionBeside` (short only): the label stays one block (name + description) and the control sits beside both lines.
-const PHONE_LABEL_BESIDE = "phone-short:order-1 phone-short:flex-[1_1_var(--width-settings-label-min)] phone-wide:contents";
+const PHONE_LABEL_BESIDE = "phone-short:order-1 phone-short:flex-[1_1_var(--width-settings-label-min-phone)] phone-wide:contents";
 const PHONE_TITLE_BESIDE = "phone-wide:order-1 phone-wide:min-w-0 phone-wide:basis-full";
 const PHONE_DESC_BESIDE = "phone-wide:order-2 phone-wide:basis-full phone-wide:mt-[calc(var(--spacing-tight)-var(--spacing-inline))]";
 /** Width of the control in the phone layout only (`phoneControlWidth`), through `--settings-control-w-phone`. */
