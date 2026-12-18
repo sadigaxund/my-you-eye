@@ -27,6 +27,43 @@ const entry: ShowcaseEntry = {
       render: () => <div className="flex justify-center"><CalendarHeatmap values={minutes} end="2026-12-01" trailing="wrap" valueFormat={fmtMinutes} legend label="Listening minutes per day" /></div>,
     },
     {
+      name: 'trailing="empty"',
+      description: "The cells after end stay in a full 7-row column as zero-coloured, non-focusable cells.",
+      render: () => <div className="flex justify-center"><CalendarHeatmap values={minutes} end="2026-12-01" trailing="empty" valueFormat={fmtMinutes} legend label="Listening minutes per day" /></div>,
+    },
+    {
+      name: "Gap, no border, explicit ramp",
+      description: "`gap={0.25}`, `cellBorder={false}`, `levels={[0, 0.25, 0.5, 0.75, 1]}`, `trailing=\"empty\"`.",
+      render: () => (
+        <div className="mx-auto w-full max-w-4xl">
+          <CalendarHeatmap fluid minCell={0.45} gap={0.25} cellBorder={false} levels={[0, 0.25, 0.5, 0.75, 1]} trailing="empty" weekdays="all" values={minutes} end="2026-12-01" valueFormat={fmtMinutes} legend />
+        </div>
+      ),
+    },
+    {
+      name: "Compact labels, months below",
+      description: '`labelSize="2xs"`, `monthLabels="below"` and `endLabel`: December ends on the last column.',
+      render: () => (
+        <div className="mx-auto w-full max-w-4xl">
+          <CalendarHeatmap fluid minCell={0.45} gap={0.25} cellBorder={false} labelSize="2xs" monthLabels="below" endLabel levels={[0, 0.25, 0.5, 0.75, 1]} trailing="empty" weekdays="all" values={minutes} end="2026-12-01" valueFormat={fmtMinutes} legend />
+        </div>
+      ),
+    },
+    {
+      name: "Phone width, minCell",
+      description: "`minCell={0.45}` with a 0.25rem gap keeps 26 weeks in a 332px card.",
+      render: () => (
+        <div className="mx-auto w-83 max-w-full">
+          <CalendarHeatmap fluid weeks={26} minCell={0.45} gap={0.25} cellBorder={false} labelSize="2xs" monthLabels="below" endLabel levels={[0, 0.25, 0.5, 0.75, 1]} trailing="empty" weekdays="all" values={minutes} end="2026-12-01" valueFormat={fmtMinutes} legend />
+        </div>
+      ),
+    },
+    {
+      name: "Cell radius",
+      description: '`cellRadius="full"` makes round dots; "none" is square.',
+      render: () => <div className="flex justify-center"><CalendarHeatmap values={minutes} end="2026-03-01" weeks={20} cellRadius="full" gap={0.25} valueFormat={fmtMinutes} legend /></div>,
+    },
+    {
       name: "Sunday start, 26 weeks",
       render: () => <div className="flex justify-center"><CalendarHeatmap values={minutes} end="2026-06-15" weeks={26} weekStart="sunday" valueFormat={fmtMinutes} legend /></div>,
     },
@@ -86,6 +123,7 @@ const entry: ShowcaseEntry = {
           <CalendarHeatmap fluid values={{ ...minutes, "2026-11-20": 1e12 }} end="2026-12-01" weeks={120} legend />
           <CalendarHeatmap fluid weeks={1} values={{}} end="2026-12-01" />
           <CalendarHeatmap values={{ ...minutes, "2026-11-20": 1e12 }} end="2026-12-01" valueFormat={(v) => `${v} minutes of listening ${"x".repeat(220)}`} legend />
+          <CalendarHeatmap fluid gap={0.5} cellBorder={false} labelSize="2xs" monthLabels="below" endLabel trailing="empty" weeks={53} minCell={0.3} values={minutes} end="2026-12-01" legend />
         </div>
       ),
     },

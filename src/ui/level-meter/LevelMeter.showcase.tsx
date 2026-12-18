@@ -46,6 +46,27 @@ const entry: ShowcaseEntry = {
       render: () => <LiveToneDemo mapping="linear" bars={48} />,
     },
     {
+      name: "Linear response, 4px bars",
+      description: 'curve={1}, mapping="linear" from bin 2, restMode="floor", barRadius="ui-sm", gap 0.125rem: bar i = bin[i + 2] / 2.2 %.',
+      render: () => <LiveToneDemo bars={26} height="1.25rem" restTone="faint" restLevel={0.08} intensity="soft" mapping="linear" startBin={2} curve={1} gain={255 / 220} restMode="floor" barRadius="ui-sm" gap={0.125} />,
+    },
+    {
+      name: "Analyser arrives late",
+      description: "source is an inline getter and live is already true: the meter picks the analyser up on the frames after Play creates it.",
+      render: () => <LiveToneDemo late bars={32} />,
+    },
+    {
+      name: "Bar radius and gap",
+      description: "Real bar boxes at rest: none, ui-sm, ui and a wider gap.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-stack">
+          <LevelMeter bars={26} barRadius="none" height="1.25rem" restLevel={0.5} />
+          <LevelMeter bars={26} barRadius="ui-sm" height="1.25rem" restLevel={0.5} />
+          <LevelMeter bars={26} barRadius="ui" height="1.25rem" restLevel={0.5} gap={0.375} />
+        </div>
+      ),
+    },
+    {
       name: "At rest",
       description: "Not live, no source, or reduced motion: flat bars, no animation frames.",
       render: () => (
@@ -64,6 +85,8 @@ const entry: ShowcaseEntry = {
           <LevelMeter source={null} live bars={24} size="sm" tone="neutral" />
           <LevelMeter bars={256} className="max-w-24" />
           <LevelMeter bars={64} mapping="linear" restTone="faint" restLevel={0.08} height="0.5rem" />
+          <LevelMeter bars={256} barRadius="ui-sm" gap={0.5} live source={() => null} />
+          <LevelMeter bars={40} barRadius="ui" restLevel={0} />
         </div>
       ),
     },

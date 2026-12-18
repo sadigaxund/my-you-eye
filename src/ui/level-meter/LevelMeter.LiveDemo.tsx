@@ -4,13 +4,17 @@ import { LevelMeter } from ".";
 import type { LevelMeterProps } from ".";
 
 /** Showcase demo: a silent test tone (analyser -> 0-gain -> destination) driving a LevelMeter. */
-export function LiveToneDemo(meter: Omit<LevelMeterProps, "source" | "live" | "aria-label"> = {}) {
+export function LiveToneDemo({ late = false, ...meter }: Omit<LevelMeterProps, "source" | "live" | "aria-label"> & { late?: boolean } = {}) {
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
+  const [playing, setPlaying] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
 
   const stop = () => {
     const ctx = ctxRef.current;
     ctxRef.current = null;
+    analyserRef.current = null;
+    setPlaying(false);
     setAnalyser(null);
     if (ctx) void ctx.close();
   };
@@ -77,14 +81,16 @@ export function LiveToneDemo(meter: Omit<LevelMeterProps, "source" | "live" | "a
     }
     void ctx.resume();
     ctxRef.current = ctx;
-    setAnalyser(an);
+    setPlaying(true);
+    if (late) setTimeout(() => { if (ctxRef.current === ctx) analyserRef.current = an; }, 400); // the engine builds it a beat after live
+    else setAnalyser(an);
   };
   useEffect(() => () => { void ctxRef.current?.close(); ctxRef.current = null; }, []);
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center gap-stack">
-      <LevelMeter bars={40} {...meter} aria-label="Test tone level" source={analyser} live={analyser !== null} />
-      <Button variant="secondary" onClick={analyser ? stop : start}>{analyser ? "Stop" : "Play test tone"}</Button>
+      <LevelMeter bars={40} {...meter} aria-label="Test tone level" source={late ? () => analyserRef.current : analyser} live={playing} />
+      <Button variant="secondary" onClick={playing ? stop : start}>{playing ? "Stop" : "Play test tone"}</Button>
     </div>
   );
 }

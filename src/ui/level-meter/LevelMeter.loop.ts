@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { RefObject } from "react";
 
 /** Resting bar height as a fraction of the row: small but visible. */
@@ -10,8 +10,10 @@ export const lift = (v: number): string => `inset(${((1 - v) * 100).toFixed(1)}%
 /** Clamp a rest-height fraction to 0-1 (non-numbers fall back to REST). */
 export const clampRest = (v: number): number => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : REST);
 export type BinMapping = "log" | "linear";
-/** Quiet content must not sit at the floor and loud content must not pin the ceiling. */
-const CURVE = 2;
+/** Default exponent: quiet content must not sit at the floor and loud content must not pin the ceiling. */
+export const CURVE = 2;
+/** Frames (~1s at 60 fps) a live meter keeps asking a getter / ref for an analyser that does not exist yet. */
+const GRACE_FRAMES = 60;
 const MIN_HZ = 50;
 const MAX_HZ = 16000;
 
@@ -35,62 +37,98 @@ export function binRanges(bars: number, binCount: number, sampleRate: number): A
   return out;
 }
 
-/** Linear [start, end) bin ranges: bar i reads exactly one bin, from bin 1 (skipping DC) upward; clamped to the last bin. */
-export function linearRanges(bars: number, binCount: number): Array<[number, number]> {
+/** Linear [start, end) bin ranges: bar i reads exactly one bin, from `startBin` (default 1, skipping DC) upward; clamped to the last bin. */
+export function linearRanges(bars: number, binCount: number, startBin: number = 1): Array<[number, number]> {
   return Array.from({ length: bars }, (_, i) => {
-    const bin = Math.min(binCount - 1, i + 1);
+    const bin = Math.min(binCount - 1, startBin + i);
     return [bin, bin + 1] as [number, number];
   });
 }
 
-/** The imperative loop. Writes clip-paths on `root`'s children; never touches React state. */
-export function useMeterLoop(
-  rootRef: RefObject<HTMLDivElement | null>,
-  source: AnalyserNode | null,
-  live: boolean,
-  bars: number,
-  rest: number = REST,
-  mapping: BinMapping = "log",
-): void {
+/** What `source` accepts: the node, or a getter / ref read when `live` turns on (and again while it is still null). */
+export type MeterSource = AnalyserNode | null | undefined | (() => AnalyserNode | null | undefined) | { readonly current: AnalyserNode | null | undefined };
+const isLazy = (s: MeterSource): s is Exclude<MeterSource, AnalyserNode | null | undefined> => typeof s === "function" || (!!s && !("frequencyBinCount" in s));
+const readSource = (s: MeterSource): AnalyserNode | null => (isLazy(s) ? (typeof s === "function" ? s() : s.current) : s) ?? null;
+
+/** How the level maps to a bar: exponent, gain, FFT start bin (linear mapping), how the rest height combines, real bar boxes or clipped pills. */
+export interface MeterShape {
+  rest: number;
+  mapping: BinMapping;
+  curve: number;
+  gain: number;
+  startBin: number;
+  /** "lift": rest + (1 - rest) * level (default). "floor": max(rest, level). */
+  restMode: "lift" | "floor";
+  /** Real bar boxes sized with `height` (for a corner radius); false = clip-path pills. */
+  boxes: boolean;
+}
+
+/** The imperative loop. Writes clip-paths (or heights) on `root`'s children; never touches React state. */
+export function useMeterLoop(rootRef: RefObject<HTMLDivElement | null>, source: MeterSource, live: boolean, bars: number, shape: MeterShape): void {
+  const { rest, mapping, curve, gain, startBin, restMode, boxes } = shape;
+  // A getter or ref is read through this ref, so an inline `() => ...` (new identity each render) never restarts the loop.
+  const latest = useRef(source);
+  useLayoutEffect(() => {
+    latest.current = source;
+  });
+  const node = isLazy(source) ? null : (source ?? null);
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    // Each child is a column; its first child is the bar that is clipped.
+    // Each child is a column; its first child is the bar that is clipped / resized.
     const els = Array.from(root.children).map((c) => c.firstElementChild as HTMLElement);
-    const setAll = (v: number) => els.forEach((el) => (el.style.clipPath = lift(v)));
+    const draw = (v: number) => {
+      const f = Math.min(1, Math.max(0, v));
+      els.forEach((el) => (boxes ? (el.style.height = `${(f * 100).toFixed(2)}%`) : (el.style.clipPath = lift(f))));
+    };
     const setLive = (on: boolean) => (on ? root.setAttribute("data-live", "") : root.removeAttribute("data-live"));
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let onScreen = true;
     let raf = 0;
+    let src: AnalyserNode | null = null;
     let data: Uint8Array<ArrayBuffer> | null = null;
     let ranges: Array<[number, number]> = [];
-    if (source && live) {
-      data = new Uint8Array(source.frequencyBinCount);
-      ranges = mapping === "linear" ? linearRanges(bars, data.length) : binRanges(bars, data.length, source.context.sampleRate);
-    }
+    // The analyser is often created a moment after `live` turns on. A getter / ref that still gives null is asked
+    // again once per frame for GRACE_FRAMES (about a second), then left alone until `live` or `source` changes:
+    // bounded cost, no permanent polling.
+    let grace = 0;
+    const attach = (): boolean => {
+      src = live ? (node ?? readSource(latest.current)) : null;
+      if (!src) return false;
+      data = new Uint8Array(src.frequencyBinCount);
+      ranges = mapping === "linear" ? linearRanges(bars, data.length, startBin) : binRanges(bars, data.length, src.context.sampleRate);
+      return true;
+    };
+    if (live && !attach()) grace = GRACE_FRAMES;
 
     const frame = () => {
       raf = requestAnimationFrame(frame);
-      if (!source || !data) return;
-      source.getByteFrequencyData(data);
+      if (!src || !data) {
+        if (attach()) sync();
+        else if (--grace <= 0) sync();
+        return;
+      }
+      src.getByteFrequencyData(data);
       for (let i = 0; i < els.length; i++) {
         const [a, b] = ranges[i];
         let sum = 0;
         for (let k = a; k < b; k++) sum += data[k];
-        const level = Math.pow(sum / (b - a) / 255, CURVE);
-        els[i].style.clipPath = lift(rest + (1 - rest) * level);
+        const level = Math.pow(Math.min(1, (sum / (b - a) / 255) * gain), curve);
+        const v = restMode === "floor" ? Math.max(rest, level) : rest + (1 - rest) * level;
+        if (boxes) els[i].style.height = `${(Math.min(1, v) * 100).toFixed(2)}%`;
+        else els[i].style.clipPath = lift(v);
       }
     };
-    const sync = () => {
-      const run = !!source && live && !!data && onScreen && !document.hidden && !mq?.matches;
+    function sync() {
+      const run = live && onScreen && !document.hidden && !mq?.matches && (!!src || grace > 0);
       if (run && !raf) raf = requestAnimationFrame(frame);
-      setLive(run);
+      setLive(run && !!src);
       if (!run) {
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
-        setAll(rest);
+        draw(rest);
       }
-    };
+    }
 
     const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((entries) => {
       onScreen = entries[entries.length - 1].isIntersecting;
@@ -106,5 +144,5 @@ export function useMeterLoop(
       document.removeEventListener("visibilitychange", sync);
       mq?.removeEventListener?.("change", sync);
     };
-  }, [rootRef, source, live, bars, rest, mapping]);
+  }, [rootRef, node, live, bars, rest, mapping, curve, gain, startBin, restMode, boxes]);
 }

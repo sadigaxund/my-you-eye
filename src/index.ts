@@ -176,7 +176,7 @@ export type { ThreadProps, ThreadStopProps } from "./ui/thread";
 export { Alert, alertVariants } from "./ui/alert";
 export type { AlertProps } from "./ui/alert";
 export { LevelMeter, levelMeterVariants } from "./ui/level-meter";
-export type { LevelMeterProps } from "./ui/level-meter";
+export type { LevelMeterBarRadius, LevelMeterProps, LevelMeterSource } from "./ui/level-meter";
 export { Meter, meterVariants } from "./ui/meter";
 export type { MeterProps, MeterItem } from "./ui/meter";
 export { Progress } from "./ui/progress";
@@ -337,7 +337,7 @@ export type { PortProps } from "./ui/port";
 export { BarChart } from "./ui/bar-chart";
 export type { BarChartProps, BarChartSeries } from "./ui/bar-chart";
 export { CalendarHeatmap } from "./ui/calendar-heatmap";
-export type { CalendarHeatmapProps, CalendarHeatmapEntries } from "./ui/calendar-heatmap";
+export type { CalendarHeatmapProps, CalendarHeatmapEntries, CalendarHeatmapCellRadius, CalendarHeatmapLabelSize } from "./ui/calendar-heatmap";
 export {
   ChartFrame,
   ChartGhost,
