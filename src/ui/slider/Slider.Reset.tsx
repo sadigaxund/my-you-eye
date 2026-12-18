@@ -7,16 +7,18 @@ export interface SliderResetProps {
   /** True when the slider already sits at its default. */
   atDefault: boolean;
   onReset: () => void;
+  /** "sm" (default): the 20px xs button. "md": 24px (`icon-sm`). */
+  size?: "sm" | "md";
   className?: string;
 }
 
 /** The slider's reset-to-default affordance: a ghost icon Button (an undo arrow). */
-export function SliderReset({ label, atDefault, onReset, className }: SliderResetProps) {
+export function SliderReset({ label, atDefault, onReset, size = "sm", className }: SliderResetProps) {
   return (
     <Button
       type="button"
       variant="ghost"
-      size="xs"
+      size={size === "md" ? "icon-sm" : "xs"}
       aria-label={label}
       title={label}
       disabled={atDefault}

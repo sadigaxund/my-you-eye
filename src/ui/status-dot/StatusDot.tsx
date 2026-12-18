@@ -13,6 +13,7 @@ const statusDotVariants = cva("inline-block shrink-0 rounded-full", {
       info: "bg-primary",
     },
     size: {
+      xs: "size-1.5",
       sm: "size-2",
       md: "size-3",
     },

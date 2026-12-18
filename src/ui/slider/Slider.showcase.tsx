@@ -143,6 +143,25 @@ function ResetEndDemo() {
   );
 }
 
+function ResetSlotDemo() {
+  return (
+    <div className="mx-auto w-[30.875rem] max-w-full space-y-1">
+      <div className="grid min-h-10 grid-cols-[8.5rem_minmax(0,1fr)_2.5rem] items-center">
+        <span className="text-sm">Mid</span>
+        <div className="col-span-2 min-w-0">
+          <Slider size="sm" snap="release" readout="bubble" bubblePadding="compact" resetPlacement="end" resetSlot="2.5rem" resetSize="md" resetValue={0} min={-12} max={12} step={1} defaultValue={4} formatValue={db} aria-label="Mid" />
+        </div>
+      </div>
+      <div className="grid min-h-10 grid-cols-[8.5rem_minmax(0,1fr)_2.5rem] items-center">
+        <span className="text-sm">Presence</span>
+        <div className="col-span-2 min-w-0">
+          <Slider size="sm" snap="release" readout="bubble" bubblePadding="compact" bubbleFade={false} resetPlacement="end" resetSlot="2.5rem" resetSize="md" reserveResetSpace min={-12} max={12} step={1} defaultValue={2} formatValue={db} aria-label="Presence" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function StressDemo() {
   return (
     <div className="w-80 space-y-4">
@@ -165,6 +184,7 @@ function StressDemo() {
       <div className="pt-8">
         <Slider resetPlacement="end" resetValue={0} readout="bubble" size="sm" min={0} max={10} step={1} defaultValue={9} formatValue={(v) => `${LONG_TOKEN}-${v}`} aria-label="Reset end stress" />
       </div>
+      <Slider resetPlacement="end" resetSlot="2.5rem" resetSize="md" resetValue={0} size="sm" min={0} max={10} step={1} defaultValue={9} formatValue={(v) => `${LONG_TOKEN}-${v}`} aria-label="Reset slot stress" />
       <Slider readout="inline" label="Inline stress" showValue min={0} max={10} step={1} defaultValue={4} formatValue={(v) => `${LONG_TOKEN}-${v}`} resetValue={0} />
     </div>
   );
@@ -214,6 +234,11 @@ const entry: ShowcaseEntry = {
       name: "resetPlacement=\"end\"",
       description: "The reset button sits after the track instead of in the header row, so a header-less slider stays resettable.",
       render: () => <ResetEndDemo />,
+    },
+    {
+      name: "resetSlot, resetSize and bubbleFade",
+      description: "A fixed slot after the track centres a 24px reset (resetSize=\"md\"); rows without a reset reserve the same slot, so tracks end together. bubbleFade={false} shows the bubble at once.",
+      render: () => <ResetSlotDemo />,
     },
     {
       name: "Formatted value",

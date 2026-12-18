@@ -4,6 +4,8 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { Spinner } from "../spinner";
+import { StatusDot } from "../status-dot";
+import type { StatusDotProps } from "../status-dot";
 
 const buttonVariants = cva(
   // Focus ring: ring-inset consistently (see AGENTS.md §Step-B / TODO.md A5
@@ -105,6 +107,14 @@ export interface ButtonProps
   /** Set `false` to drop the backdrop blur primary, secondary and danger draw at rest, for use on
    *  glass or tinted surfaces where the blur shows as a dark square. Default `true` (unchanged). */
   blur?: boolean;
+  /**
+   * A corner mark for icon buttons ("something is here": unread items, an update): `true` is an `xs`
+   * `info` (primary) StatusDot, a StatusDot variant name picks its tone, any other node is placed as
+   * given. It sits 2px in from the top end corner, `aria-hidden` and `pointer-events-none`, outside
+   * the label/loading layer, so it never changes the button's size or label trimming. The button's own
+   * label must carry the meaning. Without it the DOM is unchanged.
+   */
+  indicator?: boolean | NonNullable<StatusDotProps["variant"]> | ReactNode;
 }
 
 // Start offset of the pinned icon = that size tier's horizontal padding (logical, so RTL mirrors).
@@ -115,6 +125,8 @@ const EDGE_INSET: Record<string, string> = {
   md: "start-4",
   lg: "start-6",
 };
+
+const DOT_TONES = { neutral: 1, success: 1, warning: 1, danger: 1, info: 1 };
 
 // Pressed must differ from unpressed by more than hue: a brand-coloured label
 // plus an inset 1px primary edge (box-shadow, so no layout shift). Only on the
@@ -146,7 +158,7 @@ function trimLabel(children: ReactNode): ReactNode {
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, icon, iconPlacement = "inline", blur = true, ...props },
+    { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, icon, iconPlacement = "inline", blur = true, indicator, ...props },
     ref,
   ) => {
     const isToggle = pressed !== undefined;
@@ -202,6 +214,13 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             </>
           )}
         </span>
+        {indicator != null && indicator !== false && (
+          <span aria-hidden="true" className="pointer-events-none absolute end-0.5 top-0.5 flex">
+            {indicator === true || typeof indicator === "string" && indicator in DOT_TONES
+              ? <StatusDot size="xs" variant={indicator === true ? "info" : (indicator as StatusDotProps["variant"])} />
+              : indicator}
+          </span>
+        )}
         {loading && (
           <Spinner
             role={undefined}

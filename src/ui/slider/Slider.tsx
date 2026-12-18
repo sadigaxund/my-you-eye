@@ -103,6 +103,14 @@ export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
    * readout always puts it after the value.
    */
   resetPlacement?: "header" | "end";
+  /** `resetPlacement="end"` only. CSS length of a fixed slot after the track (e.g. "2.5rem"): the track ends
+   *  where the slot begins, the reset is centred in it and no gap is added after the track. Rows with
+   *  and without a reset end on the same edge: `reserveResetSpace` reserves the whole slot. */
+  resetSlot?: string;
+  /** Reset button size: "sm" (20px, default) or "md" (24px, the `icon-sm` Button). */
+  resetSize?: "sm" | "md";
+  /** `readout="bubble"` only. `false`: the bubble appears and disappears at once. Default `true` (fades). */
+  bubbleFade?: boolean;
 }
 
 // A `step` of 1 over the default 0–100 range means the thumb can only land
@@ -124,7 +132,7 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
   (
     { className, label, showValue, size, value, defaultValue, min = 0, max = 100, step, snap = "step",
       onChange, onKeyDown, onPointerDown, onValueChange, onValueCommit, formatValue, resetValue, onReset,
-      reserveResetSpace, readout = "stacked", readoutWidth, bubblePadding, bubbleOffset, resetPlacement = "header", ...props },
+      reserveResetSpace, readout = "stacked", readoutWidth, bubblePadding, bubbleOffset, resetPlacement = "header", resetSlot, resetSize = "sm", bubbleFade, ...props },
     ref,
   ) => {
     const lo = Number(min);
@@ -208,16 +216,18 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
         label={resetName}
         atDefault={v.current === resetValue}
         onReset={() => { v.setValue(resetValue); onReset?.(); }}
+        size={resetSize}
         className={resetEnd ? "ms-0" : undefined}
       />
     ) : reserveResetSpace ? (
-      <span aria-hidden="true" className={cn("size-5 shrink-0", !resetEnd && "ms-auto")} />
+      <span aria-hidden="true" className={cn(resetSize === "md" ? "size-6" : "size-5", "shrink-0", !resetEnd && "ms-auto")} />
     ) : null;
+    const slotted = resetEnd && resetSlot != null && resetNode != null;
     const track = bubble ? (
       // `relative` is the bubble's containing block (it is absolutely positioned: no layout shift).
       <div className={cn("group/slider relative flex", BUBBLE_THUMB[size ?? "md"])}>
         {input}
-        <SliderBubble pct={pct} padding={bubblePadding} offset={bubbleOffset}>{shown}</SliderBubble>
+        <SliderBubble pct={pct} padding={bubblePadding} offset={bubbleOffset} fade={bubbleFade}>{shown}</SliderBubble>
       </div>
     ) : input;
     return (
@@ -239,9 +249,12 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
           </div>
         )}
         {resetEnd ? (
-          <div className="flex items-center gap-inline">
+          <div className={cn("flex items-center", !slotted && "gap-inline")}>
             <div className="min-w-0 flex-1">{track}</div>
-            {resetNode}
+            {slotted ? (
+              // Fixed slot (inline width: a caller-supplied length): the reset is centred in it.
+              <span className="flex shrink-0 items-center justify-center" style={{ width: resetSlot }}>{resetNode}</span>
+            ) : resetNode}
           </div>
         ) : track}
       </div>

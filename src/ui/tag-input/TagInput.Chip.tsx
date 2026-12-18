@@ -46,7 +46,7 @@ export function TagChip({ value, tone, size, disabled, marked, onEdit, onRemove,
       >
         {value}
       </button>
-      <RemoveButton label={`Remove ${value}`} tabIndex={-1} disabled={disabled} onMouseDown={keepFocus} onClick={onRemove} />
+      <RemoveButton round={size === "md"} label={`Remove ${value}`} tabIndex={-1} disabled={disabled} onMouseDown={keepFocus} onClick={onRemove} />
     </span>
   );
 }
