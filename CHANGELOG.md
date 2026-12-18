@@ -4,6 +4,32 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- Combobox: `popupWidth` (CSS length or `"trigger"`, viewport-capped), `listHeight` accepting any CSS length or expression, `density="compact"`, `groupSeparator`. MultiSelect: `popupWidth`, `listHeight`, `density` (#191).
+- `KeyValueEditor` pattern: a controlled editor for name/value rows with preset chips, secret values and a stored-secret flow ("Saved" placeholder, kept while empty), stacking by its own width (#195).
+- CalendarHeatmap: `gap`, `cellBorder`, `cellRadius`, `labelSize` (`"2xs"`, 11px), `monthLabels="below"`, `endLabel`, `trailing="empty"`, and `levels` as an explicit opacity array. `minCell` documents fitting 26 weeks on a phone (#182).
+- LevelMeter: `curve`, `gain`, `startBin`, `restMode`, `barRadius` (real bar boxes when not a pill), `gap`; `source` also accepts a getter or ref read when `live` turns on, with a bounded one-second retry (#190).
+- Badge `ringTone="surface"` for the count ring and `removeHover="strong"` (#184). ButtonGroup `outline="group"`: one border and fill on the group, dividers inside the items (#185). Slider `resetSlot`, `resetSize`, `bubbleFade` (#186). StatusDot `size="xs"` and Button `indicator`, a corner dot (#193).
+- StatGrid `tiles="dashboard"`: one switch for dense KPI tiles (16px icons, tabular numbers, one-line text, neutral down/flat, change over detail), a per-breakpoint `columns` map and `gap` steps. StatCard `delta.direction="flat"`, `labelWrap`, `valueWrap`, `footerGap` (#183).
+- Meter `segmentShape`, `legendSize`, `legendTone`, `legendValueTone`; Legend `size="compact"`, `tone`, `valueTone` (#180).
+- RangePlot `dotSize`, `halo="surface"`, `rail`, `range="soft"`, `minGap`, `edge`, `layout="inline"`, `columns="fixed"` with `labelWidth`/`valueWidth`, `columnGap`, `labelSize`, `valueSize`, `labelTone`; new `--text-2sm` (13px) token (#181).
+- MediaRow `tickAlign="end"` (the tick sits at a fixed edge on every row) and `tickRestTone="border"`, the latter also on MediaCard (#187). SelectionBar `gap="responsive"` and `countMaxWidth` (#188). ChoiceCard `padding` accepts a spacing step (`3.5` = 14px) and `mediaGap="md"` (#189). AmbientBackdrop `color`, used when `src` is empty, with no fade between colours (#194).
+- `Toaster shape="pill"` (one-line pill toasts) with `maxWidth`, `pauseOnHover`, `pauseOnFocus`, `pauseOnWindowBlur`, `showClose` and `dismissOnTap` (#192). Tooltip keeps line breaks in its text (#196).
+- SettingsRow/SettingsSection `controlSize="auto"`: on a phone each control is classified by what it is (radio group, slider, textarea and text input take their own line; switch, checkbox, number, button and menu trigger stay beside the name); `data-wide` / `data-short` override, and a short control's description sits beside it (#178).
+
+### Changed
+- DropdownMenu, ContextMenu and Select items (including checkbox, radio and submenu rows) size bare svg icons to 16px, non-shrinking, by default. An icon with its own size class keeps its size; `sizeIcons={false}` restores the old behaviour. Items with `media` stay opt-in (#179).
+- TagInput: a duplicate (or a value past `max`) keeps the typed text instead of silently clearing it; the existing chip is briefly outlined and it is announced (#198).
+- TagInput `enterHint` overlays the end of the typing line, so it never moves chips or changes the field height; hidden for a duplicate (#198).
+- Badge and TagInput chip remove button: 4px radius (except `sm`), and a 20% hover on soft chips so it shows on their tint (#184).
+
+### Fixed
+- CalendarHeatmap fluid weekday names no longer stretch rows when the cell is smaller than the text (#182).
+- ChoiceCard `aria-label` names the card instead of being overridden by the title; a caller's `aria-labelledby` wins too (#189).
+- Drawer `dragArea="content"`: a drag can start on a button or link and swallows the click that follows; a plain tap still presses (#197).
+- NavList and Tabs `indicator="slide"` glide straight to the current item's final box when items animate their size, on the item's own duration and easing; the indicator no longer jumps to the new item's start box after a parent re-render (#177).
+- SettingsRow: on a phone, a short control too wide to sit beside the setting name wraps under it instead of squeezing the name (#178).
+
 ## [2026.12.4] - 2026-12-10
 
 ### Added
