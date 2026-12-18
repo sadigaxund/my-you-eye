@@ -350,6 +350,10 @@
   --text-2xs: 0.625rem;
   --text-2xs--line-height: 1;
   --text-xs: 0.75rem;
+  /* 13px, between xs and sm (RangePlot labelSize/valueSize "sm", #181). Named 2sm so tailwind-merge
+     reads `text-2sm` as a font size, like 2xs above. */
+  --text-2sm: 0.8125rem;
+  --text-2sm--line-height: 1.25rem;
   /* CodeBlock text size (#54). A callers-overridable hook: set
      `--code-block-font-size` on the block or any ancestor to resize the code
      (and its line-number gutter) in lockstep; unset it defaults to text-xs. */

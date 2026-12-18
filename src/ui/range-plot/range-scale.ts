@@ -64,6 +64,13 @@ export const RING_BORDER = {
   primary: "border-primary", muted: "border-muted",
 } as const;
 
+/** The range line at 45% of the tone (`range="soft"`). */
+export const DOT_BG_SOFT = {
+  "chart-1": "bg-chart-1/45", "chart-2": "bg-chart-2/45", "chart-3": "bg-chart-3/45", "chart-4": "bg-chart-4/45",
+  "chart-5": "bg-chart-5/45", "chart-6": "bg-chart-6/45", "chart-7": "bg-chart-7/45", "chart-8": "bg-chart-8/45",
+  primary: "bg-primary/45", muted: "bg-muted/45",
+} as const;
+
 export const HALO_RING = {
   "chart-1": "ring-4 ring-chart-1/20", "chart-2": "ring-4 ring-chart-2/20", "chart-3": "ring-4 ring-chart-3/20", "chart-4": "ring-4 ring-chart-4/20",
   "chart-5": "ring-4 ring-chart-5/20", "chart-6": "ring-4 ring-chart-6/20", "chart-7": "ring-4 ring-chart-7/20", "chart-8": "ring-4 ring-chart-8/20",
