@@ -441,6 +441,8 @@ export { FormField } from "./ui/patterns/form-field";
 export type { FormFieldProps } from "./ui/patterns/form-field";
 export { FormGrid } from "./ui/patterns/form-grid";
 export type { FormGridProps } from "./ui/patterns/form-grid";
+export { KeyValueEditor } from "./ui/patterns/key-value-editor";
+export type { KeyValueEditorProps, KeyValueRow, KeyValuePreset } from "./ui/patterns/key-value-editor";
 export { PageShell } from "./ui/patterns/page-shell";
 export type { PageShellProps } from "./ui/patterns/page-shell";
 export { SelectionBar, selectionBarVariants } from "./ui/patterns/selection-bar";

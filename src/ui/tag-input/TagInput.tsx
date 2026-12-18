@@ -1,13 +1,13 @@
-import { forwardRef, useId, useMemo, useRef, useState } from "react";
+import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ClipboardEvent, CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import type { BadgeProps } from "../badge";
 import { inputVariants } from "../input";
 import { InsetField, isInset } from "../input/Input.Inset";
 import type { LabelPlacement } from "../input/Input.Inset";
 import { TagChip } from "./TagInput.Chip";
+import { HintSlot } from "./TagInput.Hint";
 import { SuggestList } from "../autocomplete-input/SuggestList";
 import { suggestOptionId, useSuggest } from "../autocomplete-input/useSuggest";
-import { Kbd } from "../kbd";
 import { cn } from "../../lib/cn";
 import { useSlotWidth } from "../../lib/useSlotWidth";
 
@@ -48,8 +48,10 @@ export interface TagInputProps {
    * under it, and a slot that appears later (`trailing={x ? <Go/> : null}`) never remounts
    * the input or drops focus (#161). */
   trailing?: ReactNode;
-  /** Shows a small Enter key cap in the trailing position only while the draft text is
-   * non-empty and Enter would add it; adding the chip hides it (#153). The cap is
+  /** Shows a small Enter key cap only while the draft text is non-empty and Enter would add it
+   * (hidden for a duplicate, at `max`, and for a non-creatable field); adding the chip hides it
+   * (#153). The cap overlays the end of the typing line, out of the flow (#198): it never moves
+   * a chip or changes the field height, and it hides when the typed text reaches it. The cap is
    * aria-hidden; the instruction ("Press Enter to add") reaches screen readers once, on
    * focus, through an always-present sr-only `aria-describedby` target. */
   enterHint?: boolean;
@@ -97,23 +99,67 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
       else if (ref) ref.current = el;
     };
 
-    /** Dedupe case-insensitively after normalize, report once. Returns the values actually added. */
-    const add = (raws: string[], base: string[] = value, created = true): string[] => {
+    const normalizeOne = (raw: string) => (normalize ? normalize(raw.trim()) : raw.trim()).trim();
+
+    /** Chip marked after a duplicate attempt (#198); cleared by a timer. */
+    const [marked, setMarked] = useState<string | null>(null);
+    const markTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const announceN = useRef(0);
+    useEffect(() => () => clearTimeout(markTimer.current), []);
+    // Alternating trailing nbsp: an identical message still re-announces in the live region.
+    const announce = (msg: string) => setStatus(msg + (announceN.current++ % 2 ? "\u00A0" : ""));
+    const flash = (existing: string) => {
+      setMarked(existing);
+      clearTimeout(markTimer.current);
+      markTimer.current = setTimeout(() => setMarked(null), 1400);
+    };
+
+    /** The chip a draft would duplicate, compared exactly as `add` does (normalize, case-insensitive). */
+    const duplicateOf = (raw: string, base: string[] = value): string | undefined => {
+      const t = normalizeOne(raw);
+      return t ? base.find((v) => v.toLowerCase() === t.toLowerCase()) : undefined;
+    };
+
+    interface AddResult { added: string[]; dups: string[]; full: boolean }
+    /**
+     * Dedupe case-insensitively after normalize, report once. `added` are the values actually added;
+     * `dups` is the typed text of every entry that matched an EXISTING chip (those chips are marked and
+     * announced); `full` is true when `max` stopped an entry. Callers keep `dups` text in the draft, so
+     * typed text is never dropped silently. Repeats inside one batch are collapsed without a message.
+     */
+    const add = (raws: string[], base: string[] = value, created = true): AddResult => {
       const seen = new Set(base.map((v) => v.toLowerCase()));
       const added: string[] = [];
+      const dups: string[] = [];
+      let hit: string | undefined;
+      let full = false;
       for (const raw of raws) {
-        if (max !== undefined && base.length + added.length >= max) break;
-        const t = (normalize ? normalize(raw.trim()) : raw.trim()).trim();
-        if (!t || seen.has(t.toLowerCase())) continue;
+        const t = normalizeOne(raw);
+        if (!t) continue;
+        if (max !== undefined && base.length + added.length >= max) { full = true; break; }
+        if (seen.has(t.toLowerCase())) {
+          const existing = duplicateOf(raw, base);
+          if (existing !== undefined) { dups.push(raw.trim()); hit ??= existing; }
+          continue;
+        }
         seen.add(t.toLowerCase());
         added.push(t);
       }
-      if (added.length === 0) return added;
-      onChange([...base, ...added]);
-      setStatus(`Added ${added.join(", ")}`);
-      if (created) added.forEach((v) => onCreate?.(v));
-      return added;
+      const notes: string[] = [];
+      if (added.length > 0) {
+        onChange([...base, ...added]);
+        notes.push(`Added ${added.join(", ")}`);
+        if (created) added.forEach((v) => onCreate?.(v));
+      }
+      if (hit !== undefined) { flash(hit); notes.push(`${hit} is already added`); }
+      if (full) notes.push(`Limit of ${max} reached`);
+      if (notes.length > 0) announce(notes.join(". "));
+      return { added, dups, full };
     };
+
+    /** Text to keep in the input after an add: the duplicate entries (typed text is never lost silently). */
+    const sep0 = separators.find(Boolean) ?? ",";
+    const keepText = (r: AddResult, tail = ""): string => [...r.dups, tail].filter((x) => x.trim() !== "").join(sep0);
 
     const remove = (i: number) => {
       onChange(value.filter((_, j) => j !== i));
@@ -121,8 +167,10 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
       inputRef.current?.focus();
     };
 
+    // A suggestion that normalizes into an existing chip keeps the typed text (and marks the chip).
     const pickSuggestion = (item: string) => {
-      add([item], value, false);
+      const r = add([item], value, false);
+      if (r.dups.length > 0 || r.full) return;
       setDraft("");
       sg.touch("");
     };
@@ -131,18 +179,21 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
       if (creatable && sepRe && sepRe.test(text)) {
         const parts = text.split(new RegExp(sepRe.source, "g"));
         const tail = parts.pop() ?? "";
-        add(parts);
-        setDraft(tail);
-        sg.touch(tail);
+        // Duplicate parts stay in the draft (joined by the first separator) with the tail after them.
+        const next = keepText(add(parts), tail);
+        setDraft(next);
+        sg.touch(next);
         return;
       }
       setDraft(text);
       sg.touch(text);
     };
 
+    // Enter: a duplicate (or a full field) keeps the text, marks the chip and announces it.
     const commitDraft = () => {
       if (!draft.trim() || !creatable) return;
-      add([draft]);
+      const r = add([draft]);
+      if (r.dups.length > 0 || r.full) return;
       setDraft("");
       sg.touch("");
     };
@@ -156,7 +207,8 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
       }
       if (e.key === "Tab" && !e.shiftKey && draft.trim()) {
         if (sg.open && sg.activeIndex >= 0) { e.preventDefault(); pickSuggestion(sg.items[sg.activeIndex]); }
-        else if (creatable) { e.preventDefault(); commitDraft(); }
+        // A duplicate draft never traps Tab: focus moves on, and blur marks the chip and keeps the text.
+        else if (creatable && !duplicateOf(draft)) { e.preventDefault(); commitDraft(); }
         return;
       }
       if (e.key === "Backspace" && draft === "" && value.length > 0) {
@@ -175,21 +227,25 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
       e.preventDefault();
       const el = e.currentTarget;
       const text = draft.slice(0, el.selectionStart ?? draft.length) + pasted + draft.slice(el.selectionEnd ?? draft.length);
-      // A paste commits everything, including the text after the last separator.
-      add(text.split(new RegExp(sepRe.source, "g")));
-      setDraft("");
-      sg.touch("");
+      // A paste commits everything, including the text after the last separator; duplicates stay in the draft.
+      const next = keepText(add(text.split(new RegExp(sepRe.source, "g"))));
+      setDraft(next);
+      sg.touch(next);
     };
 
     const onBlur = () => {
       sg.blur();
-      if (commitOnBlur && creatable && draft.trim()) { add([draft]); setDraft(""); }
+      if (commitOnBlur && creatable && draft.trim()) {
+        const r = add([draft]);
+        if (r.dups.length === 0 && !r.full) setDraft("");
+      }
     };
 
     /** Click a chip: commit the pending draft, move the chip text into the input. */
     const editAt = (i: number) => {
       const rest = value.filter((_, j) => j !== i);
-      if (!(draft.trim() && creatable && add([draft], rest).length > 0)) onChange(rest);
+      // A draft that duplicates another chip is redundant text, so it is replaced by the edited chip's text.
+      if (!(draft.trim() && creatable && add([draft], rest).added.length > 0)) onChange(rest);
       setDraft(value[i]);
       sg.touch(value[i]);
       inputRef.current?.focus();
@@ -210,34 +266,17 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     const autoId = useId();
     const controlId = id ?? autoId;
     const hintId = useId();
-    const hintShown = Boolean(enterHint) && creatable && !atMax && !disabled && draft.trim() !== "";
-    const trailingNode: ReactNode = (hintShown || trailing) ? (
-      <span className="inline-flex items-center gap-1.5">
-        {hintShown && <Kbd aria-hidden="true">↵</Kbd>}
-        {trailing}
-      </span>
-    ) : null;
+    const hintShown = Boolean(enterHint) && creatable && !atMax && !disabled && draft.trim() !== "" && duplicateOf(draft) === undefined;
+    const trailingNode: ReactNode = trailing ? <span className="inline-flex items-center gap-1.5">{trailing}</span> : null;
     // Padding follows the measured slot (same recipe as Input, #88): the plain box only; the
     // inset box lays the slot out as a flex sibling, so it needs no padding.
     const [trailRef, trailW] = useSlotWidth(trailingNode !== null && !inset);
     const trailVars = (trailW !== null ? { "--input-trail-w": `${trailW}px` } : undefined) as CSSProperties | undefined;
     const describedBy = [ariaDescribedBy, enterHint ? hintId : undefined].filter(Boolean).join(" ") || undefined;
-    const fieldRow = (
-      <>
-        {value.map((v, i) => (
-          <TagChip
-            key={v}
-            value={v}
-            tone={tone}
-            size={size === "sm" ? "sm" : "md"}
-            disabled={disabled}
-            keepFocus={keepFocus}
-            onEdit={() => editAt(i)}
-            onRemove={() => remove(i)}
-            onKeyDown={(e) => onChipKeyDown(e, i)}
-          />
-        ))}
-        <input
+    // Inset: a narrower minimum so one chip + the input still fit one row in a narrow grid column.
+    const lineMin = inset ? "min-w-12" : "min-w-24";
+    const input = (
+      <input
           ref={setInputRef}
           id={inset ? controlId : id}
           type="text"
@@ -255,14 +294,35 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
           aria-labelledby={ariaLabelledBy}
           aria-describedby={describedBy}
           aria-invalid={ariaInvalid}
-          // Inset: a narrower minimum so one chip + the input still fit one row in a narrow grid column.
-          className={cn("flex-1 bg-transparent p-0 outline-none placeholder:text-muted disabled:cursor-not-allowed", inset ? "min-w-12" : "min-w-24")}
+          className={cn(
+            "bg-transparent p-0 outline-none placeholder:text-muted disabled:cursor-not-allowed",
+            // With the hint the typing line is the HintSlot box, which carries the flex sizing.
+            enterHint ? "w-full min-w-0" : cn("flex-1", lineMin),
+          )}
           onChange={(e) => onType(e.target.value)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
           onFocus={sg.focus}
           onBlur={onBlur}
         />
+    );
+    const fieldRow = (
+      <>
+        {value.map((v, i) => (
+          <TagChip
+            key={v}
+            value={v}
+            tone={tone}
+            size={size === "sm" ? "sm" : "md"}
+            disabled={disabled}
+            marked={marked !== null && marked === v}
+            keepFocus={keepFocus}
+            onEdit={() => editAt(i)}
+            onRemove={() => remove(i)}
+            onKeyDown={(e) => onChipKeyDown(e, i)}
+          />
+        ))}
+        {enterHint ? <HintSlot draft={draft} show={hintShown} className={cn("flex-1", lineMin)}>{input}</HintSlot> : input}
       </>
     );
 

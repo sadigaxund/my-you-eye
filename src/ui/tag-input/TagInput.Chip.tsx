@@ -9,6 +9,9 @@ export interface TagChipProps {
   tone?: BadgeProps["variant"];
   size: "sm" | "md";
   disabled?: boolean;
+  /** Briefly set when the user tried to add this value again (#198): an outline edge plus a
+   *  small scale-up (scale only when motion is allowed), so it is never colour alone. */
+  marked?: boolean;
   onEdit: () => void;
   onRemove: () => void;
   onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => void;
@@ -18,9 +21,17 @@ export interface TagChipProps {
 
 /** One chip of a TagInput: a Badge-styled chip (`badgeVariants`) whose label is an edit button, plus Badge's own
  *  remove button (shared `RemoveButton`, skipped by Tab). Internal. */
-export function TagChip({ value, tone, size, disabled, onEdit, onRemove, onKeyDown, keepFocus }: TagChipProps) {
+export function TagChip({ value, tone, size, disabled, marked, onEdit, onRemove, onKeyDown, keepFocus }: TagChipProps) {
   return (
-    <span className={cn(badgeVariants({ variant: tone, size }), REMOVABLE_ROOT)}>
+    <span
+      data-marked={marked ? "" : undefined}
+      className={cn(
+        badgeVariants({ variant: tone, size }),
+        REMOVABLE_ROOT,
+        "transition-transform duration-[var(--duration-fast)]",
+        marked && "ring-[length:var(--focus-ring-width)] ring-primary ring-offset-1 ring-offset-bg motion-safe:scale-105",
+      )}
+    >
       <button
         type="button"
         data-chip-text

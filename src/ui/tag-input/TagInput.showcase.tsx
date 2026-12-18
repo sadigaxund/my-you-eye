@@ -91,10 +91,34 @@ function StressDemo() {
 function EnterHintDemo() {
   const [a, setA] = useState<string[]>([]);
   const [b, setB] = useState<string[]>([]);
+  const [c, setC] = useState<string[]>(["Burial", "Four Tet", "Jon Hopkins"]);
+  const [d, setD] = useState<string[]>(["Ambient", "Dub Techno", "Shoegaze"]);
   return (
     <div className="mx-auto w-96 max-w-full space-y-3">
       <TagInput value={a} onChange={setA} enterHint placeholder="Type an artist, then Enter" aria-label="Artists" />
       <TagInput label="Genres" value={b} onChange={setB} enterHint aria-label="Genres" />
+      {/* The cap overlays the end of the typing line: with chips already filling the row, typing never moves them or the height. */}
+      <div className="w-72 max-w-full">
+        <TagInput value={c} onChange={setC} enterHint trailing={<span className="text-xs text-muted">{c.length}/8</span>} aria-label="Artists with count" />
+      </div>
+      <div className="w-72 max-w-full">
+        <TagInput label="Genres" value={d} onChange={setD} enterHint aria-label="Genres inset" />
+      </div>
+    </div>
+  );
+}
+
+function DuplicatesDemo() {
+  const [a, setA] = useState<string[]>(["Burial", "Four Tet", "Jon Hopkins"]);
+  const [b, setB] = useState<string[]>(["Ambient", "Shoegaze"]);
+  return (
+    <div className="mx-auto w-96 max-w-full space-y-3">
+      <TagInput value={a} onChange={setA} suggest={suggestArtists} enterHint placeholder="Try typing burial, then Enter" aria-label="Artists" />
+      <TagInput label="Genres" value={b} onChange={setB} normalize={titleCase} enterHint aria-label="Genres" />
+      <p className="text-xs text-muted">
+        A value that is already a chip keeps its text, the existing chip is outlined for a moment and a screen reader hears it. Tab and blur
+        move on and keep the text; the Enter cap is hidden.
+      </p>
     </div>
   );
 }
@@ -151,7 +175,8 @@ const entry: ShowcaseEntry = {
     },
     { name: "Inset label", description: "label puts a small muted line above the chips; one chip row keeps the same height as Input.", render: () => <InsetDemo /> },
     { name: "Inset label states", render: () => <InsetStatesDemo /> },
-    { name: "Enter hint", description: "enterHint shows an Enter key cap only while there is draft text.", render: () => <EnterHintDemo /> },
+    { name: "Enter hint", description: "enterHint overlays an Enter key cap on the typing line while there is draft text; nothing moves.", render: () => <EnterHintDemo /> },
+    { name: "Duplicate values", description: "Adding a value that is already a chip keeps the text and outlines the existing chip.", render: () => <DuplicatesDemo /> },
     { name: "Trailing slot", render: () => <TrailingDemo /> },
     { name: "Stress", render: () => <StressDemo /> },
   ],
