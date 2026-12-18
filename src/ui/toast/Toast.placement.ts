@@ -34,3 +34,11 @@ export const SWIPE_DIRECTION: Record<ToasterPlacement, "left" | "right" | "up" |
   "bottom-center": "down",
   "bottom-right": "right",
 };
+
+/** Viewport classes for `shape="pill"`: a centred column on the top or bottom edge. The viewport
+ *  itself ignores the pointer so only the pills are hit. `--toast-pill-shift` is the enter/leave shift. */
+export function pillViewportClass(placement: ToasterPlacement): string {
+  return placement.startsWith("bottom")
+    ? "pointer-events-none inset-x-0 items-center bottom-[calc(var(--toast-offset-bottom)+var(--spacing-safe-bottom)+var(--spacing-inline))] [--toast-pill-shift:1rem]"
+    : "pointer-events-none inset-x-0 items-center top-[calc(var(--toast-offset-top)+var(--spacing-safe-top)+var(--spacing-inline))] [--toast-pill-shift:-1rem]";
+}
