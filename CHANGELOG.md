@@ -27,8 +27,8 @@ All notable changes to this project are documented here.
 - CalendarHeatmap fluid weekday names no longer stretch rows when the cell is smaller than the text (#182).
 - ChoiceCard `aria-label` names the card instead of being overridden by the title; a caller's `aria-labelledby` wins too (#189).
 - Drawer `dragArea="content"`: a drag can start on a button or link and swallows the click that follows; a plain tap still presses (#197).
-- NavList and Tabs `indicator="slide"` glide straight to the current item's final box when items animate their size, on the item's own duration and easing; the indicator no longer jumps to the new item's start box after a parent re-render (#177).
-- SettingsRow: on a phone, a short control too wide to sit beside the setting name wraps under it instead of squeezing the name (#178).
+- NavList and Tabs `indicator="slide"` glide straight to the current item's final box when items animate their size (also in a list sized to its content), on the item's own duration and easing; the indicator no longer jumps to the new item's start box after a parent re-render (#177).
+- SettingsRow: on a phone, a short control too wide to sit beside the setting name wraps under it instead of squeezing the name below `--width-settings-label-min-phone` (10rem) (#178).
 
 ## [2026.12.4] - 2026-12-10
 

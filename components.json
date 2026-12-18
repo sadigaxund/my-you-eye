@@ -1,7 +1,7 @@
 {
   "package": "my-you-eye",
   "generated": "auto — do not edit by hand; run `npm run manifest`",
-  "count": 157,
+  "count": 158,
   "components": [
     {
       "name": "Beat",
@@ -1808,7 +1808,7 @@
           "optional": true
         },
         "levels": {
-          "type": "number",
+          "type": "number | ReadonlyArray<number>",
           "optional": true,
           "doc": "Colour steps INCLUDING the empty one (so 5 = empty + 4 steps of the primary colour at rising opacity)."
         },
@@ -1866,14 +1866,49 @@
           "doc": "Accessible name of the grid."
         },
         "trailing": {
-          "type": "\"blank\" | \"wrap\"",
+          "type": "\"blank\" | \"wrap\" | \"empty\"",
           "optional": true,
-          "doc": "The cells after `end` in the last column: \"blank\" (default) leaves them empty; \"wrap\" treats the grid as a cycle and fills them with the same weekdays from the FIRST column (`weeks - 1` weeks earlier; with 53 weeks, the same dates a year back), so the grid is a full rectangle."
+          "doc": "The cells after `end` in the last column: \"blank\" (default) leaves them without a box (the last column is shorter); \"empty\" keeps them as zero-coloured cells in a full 7-row column (no tooltip, not focusable, hidden from assistive tech); \"wrap\" treats the grid as a cycle and fills them with the sam…"
+        },
+        "gap": {
+          "type": "number",
+          "optional": true,
+          "doc": "Space between cells, in rem."
+        },
+        "cellBorder": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Draw the 1px cell border (default) or none: the empty cell is then just the secondary fill and coloured cells have no edge."
+        },
+        "cellRadius": {
+          "type": "CalendarHeatmapCellRadius",
+          "optional": true,
+          "doc": "Corner radius step of cells and legend swatches: \"cell\" (default, the 2px token), \"none\", \"sm\", \"md\" or \"full\"."
+        },
+        "labelSize": {
+          "type": "CalendarHeatmapLabelSize",
+          "optional": true,
+          "doc": "Size of weekday, month and legend text: \"xs\" (default, 12px) or \"2xs\" (11px)."
+        },
+        "monthLabels": {
+          "type": "\"above\" | \"below\"",
+          "optional": true,
+          "doc": "Where month names go: \"above\" (default) or \"below\" the grid."
+        },
+        "endLabel": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Right-align the current month's label to end on the last column when it starts in the last two weeks, dropping any label it would overlap."
         }
       },
       "demos": [
         "Year of activity",
         "trailing=\"wrap\"",
+        "trailing=\"empty\"",
+        "Gap, no border, explicit ramp",
+        "Compact labels, months below",
+        "Phone width, minCell",
+        "Cell radius",
         "Sunday start, 26 weeks",
         "Three levels",
         "Fluid",
@@ -2155,6 +2190,21 @@
           "type": "string",
           "optional": true,
           "doc": "Optional cap on each entry's label width (any CSS length, e.g. \"8rem\")."
+        },
+        "size": {
+          "type": "\"default\" | \"compact\"",
+          "optional": true,
+          "doc": "`default` = today's roomy legend. `compact` = a dense key for a small card: 8px swatch, 6px swatch-to-text gap, 16px between keys and 2px between wrapped lines."
+        },
+        "tone": {
+          "type": "\"default\" | \"muted\"",
+          "optional": true,
+          "doc": "Ink of the label. `default` = secondary-fg; `muted` = the muted token."
+        },
+        "valueTone": {
+          "type": "\"default\" | \"muted\"",
+          "optional": true,
+          "doc": "Ink of `item.value`. `default` = fg, medium, tabular; `muted` = muted, regular weight (reads as one run with the label)."
         }
       },
       "demos": [
@@ -2162,6 +2212,7 @@
         "Line swatches",
         "Dot swatches (scatter / points)",
         "Vertical orientation",
+        "Compact, muted",
         "Stress"
       ],
       "description": "Standalone series-identity legend, shared by every chart and by diagrams.",
@@ -2355,9 +2406,72 @@
           "doc": "Value-column ink."
         },
         "halo": {
+          "type": "boolean | \"tone\" | \"surface\"",
+          "optional": true,
+          "doc": "Ring around the filled (median) dot. `true` / `\"tone\"` = a soft 4px tint of the plot's tone; `\"surface\"` = a 2px ring in the card colour, so the dot separates from the rail and the range line."
+        },
+        "dotSize": {
+          "type": "\"sm\" | \"md\"",
+          "optional": true,
+          "doc": "Dot diameter: `sm` 10px (default) or `md` 12px, both dots."
+        },
+        "rail": {
           "type": "boolean",
           "optional": true,
-          "doc": "A soft ring around the filled (median) dot, in the plot's tone."
+          "doc": "A 2px secondary line across the whole plot width, behind the range line."
+        },
+        "range": {
+          "type": "\"solid\" | \"soft\"",
+          "optional": true,
+          "doc": "Range line: `solid` (default) = the tone, `soft` = the tone at 45%."
+        },
+        "minGap": {
+          "type": "number",
+          "optional": true,
+          "doc": "Minimum distance (rem) from the filled dot to the ring, in the plot's own width: `max(calc(a% + 1rem), b%)`."
+        },
+        "edge": {
+          "type": "\"inset\" | \"flush\"",
+          "optional": true,
+          "doc": "`inset` (default) = 6px each side so a dot never touches the edge. `flush` = the rail and range run edge to edge."
+        },
+        "layout": {
+          "type": "\"stack\" | \"inline\"",
+          "optional": true,
+          "doc": "`stack` (default) = below 28rem of the plot's own width the label sits above the plot. `inline` = label | plot | value on one line at every width."
+        },
+        "columns": {
+          "type": "\"auto\" | \"fixed\"",
+          "optional": true,
+          "doc": "`auto` (default) = columns sized from the widest label / value. `fixed` = `labelWidth` / `valueWidth`, independent of the data."
+        },
+        "labelWidth": {
+          "type": "RangeWidth",
+          "optional": true,
+          "doc": "With `columns=\"fixed\"`: any CSS length, or `{ base, sm }` (`sm` from a 24rem container up)."
+        },
+        "valueWidth": {
+          "type": "RangeWidth",
+          "optional": true
+        },
+        "columnGap": {
+          "type": "\"default\" | \"sm\"",
+          "optional": true,
+          "doc": "Gap between the label, plot and value columns: `default` 12px, `sm` 10px."
+        },
+        "labelSize": {
+          "type": "\"xs\" | \"sm\" | \"md\"",
+          "optional": true,
+          "doc": "Text size of the label / value column: `xs` 12px, `sm` 13px, `md` 14px (default)."
+        },
+        "valueSize": {
+          "type": "\"xs\" | \"sm\" | \"md\"",
+          "optional": true
+        },
+        "labelTone": {
+          "type": "\"secondary\" | \"fg\" | \"muted\"",
+          "optional": true,
+          "doc": "Label ink: `secondary` (default), `fg` or `muted`."
         },
         "fromLabel": {
           "type": "string",
@@ -2380,6 +2494,8 @@
         "Primary tone, no guides, halo",
         "Muted tone, compact rows",
         "Given domain, no axis",
+        "Dot size, rail and halo",
+        "Fixed columns, inline layout",
         "Empty",
         "Stress"
       ],
@@ -3079,6 +3195,11 @@
           "optional": true,
           "doc": "Image url."
         },
+        "color": {
+          "type": "string",
+          "optional": true,
+          "doc": "Any CSS colour (`var(--color-primary)` included), tinted like a picture (same blur, dim, saturate and overlay) while `src` is empty."
+        },
         "blur": {
           "type": "number | string",
           "optional": true,
@@ -3103,6 +3224,7 @@
       "demos": [
         "Now playing card",
         "Cross-fade",
+        "Colour",
         "Overrides",
         "With TexturedSurface",
         "Empty src",
@@ -3110,7 +3232,7 @@
       ],
       "description": "Blurred, dimmed copy of an image behind any content, cross-fading on change. Not for use inside Canvas.",
       "extends": [
-        "HTMLAttributes<HTMLDivElement>"
+        "Omit<HTMLAttributes<HTMLDivElement>, \"color\">"
       ]
     },
     {
@@ -3313,7 +3435,12 @@
         "removeHover": {
           "type": "RemoveHover",
           "optional": true,
-          "doc": "Hover colour of the x button: \"tint\" (default, the chip's colour at 15%), \"danger\" or \"soft\"."
+          "doc": "Hover colour of the x button: \"tint\" (the chip's colour at 15%; the default on a solid chip), \"strong\" (20%; the default on `tone=\"soft\"`, whose own fill is already 15%), \"danger\" or \"soft\"."
+        },
+        "ringTone": {
+          "type": "\"opaque\" | \"surface\"",
+          "optional": true,
+          "doc": "`size=\"count\"` only."
         }
       },
       "demos": [
@@ -3326,6 +3453,8 @@
         "Long label",
         "Removable",
         "removeIcon and removeHover",
+        "removeHover strength",
+        "ringTone",
         "Stress"
       ],
       "variantDefaults": {
@@ -4038,6 +4167,7 @@
         "Selection mode",
         "Selection states",
         "Selection: border and large tick",
+        "tickRestTone=\"border\"",
         "Stress"
       ],
       "description": "Cover-first tile with a single click target and an optional action over the cover.",
@@ -4220,6 +4350,7 @@
         "Selection mode",
         "Selection states",
         "Selection: border and large tick",
+        "tickAlign=\"end\" and tickRestTone=\"border\"",
         "Stress"
       ],
       "description": "List row with cover, two-line text, meta and trailing actions that never trigger the row select.",
@@ -4233,7 +4364,8 @@
       "extends": [
         "Omit<HTMLAttributes<HTMLDivElement>, \"title\" | \"onSelect\">",
         "Pick<VariantProps<typeof mediaRowVariants>, \"size\">",
-        "SelectionLook"
+        "SelectionLook",
+        "RowSelectionLook"
       ]
     },
     {
@@ -4318,7 +4450,8 @@
         ],
         "size": [
           "md",
-          "sm"
+          "sm",
+          "xs"
         ]
       },
       "props": {
@@ -4591,9 +4724,39 @@
           "doc": "Bin-to-bar mapping: \"log\" groups bins into ~50 Hz-16 kHz bands (default); \"linear\" gives one FFT bin per bar."
         },
         "source": {
-          "type": "AnalyserNode | null",
+          "type": "MeterSource",
           "optional": true,
-          "doc": "The analyser to read."
+          "doc": "The analyser to read: the node, or a getter (`() => engine.analyser`) / ref read when `live` turns on, so a meter that renders before the audio engine creates its analyser still starts."
+        },
+        "curve": {
+          "type": "number",
+          "optional": true,
+          "doc": "Exponent applied to the 0-1 level."
+        },
+        "gain": {
+          "type": "number",
+          "optional": true,
+          "doc": "Multiplier on the 0-1 level (`bin / 255 * gain`, clamped to 1 before the curve)."
+        },
+        "startBin": {
+          "type": "number",
+          "optional": true,
+          "doc": "Mapping \"linear\" only: the FFT bin of the first bar."
+        },
+        "restMode": {
+          "type": "\"lift\" | \"floor\"",
+          "optional": true,
+          "doc": "\"lift\" (default): rest + (1 - rest) of the level. \"floor\": the larger of `restLevel` and the level."
+        },
+        "barRadius": {
+          "type": "LevelMeterBarRadius",
+          "optional": true,
+          "doc": "Corner radius of the bars."
+        },
+        "gap": {
+          "type": "number",
+          "optional": true,
+          "doc": "Space between bars, in rem."
         },
         "live": {
           "type": "boolean",
@@ -4612,6 +4775,9 @@
         "Faint rest, soft live",
         "Rest and heights",
         "Linear bins",
+        "Linear response, 4px bars",
+        "Analyser arrives late",
+        "Bar radius and gap",
         "At rest",
         "Stress"
       ],
@@ -4656,10 +4822,30 @@
           "optional": true,
           "doc": "Whole = `max`; what the parts don't use is drawn as the track."
         },
+        "segmentShape": {
+          "type": "\"flat\" | \"round\" | \"square\"",
+          "optional": true,
+          "doc": "`flat` (default) = flush rectangles, the unused part is its own track segment. `round` = every segment a pill; `square` = hard-cornered segments."
+        },
         "legend": {
           "type": "boolean",
           "optional": true,
           "doc": "Render \"■ label value\" keys under the bar (plus the remainder when `max` leaves one)."
+        },
+        "legendSize": {
+          "type": "LegendProps[\"size\"]",
+          "optional": true,
+          "doc": "Legend density: `compact` = 8px swatch, 6px swatch gap, 16px / 2px key gaps and a 6px bar-to-legend gap."
+        },
+        "legendTone": {
+          "type": "LegendProps[\"tone\"]",
+          "optional": true,
+          "doc": "Legend label ink: `default` or `muted`."
+        },
+        "legendValueTone": {
+          "type": "LegendProps[\"valueTone\"]",
+          "optional": true,
+          "doc": "Legend value ink: `default` (fg, medium) or `muted` (muted, regular: \"Kept 2.1 GB\" as one muted run)."
         },
         "valueFormat": {
           "type": "(value: number) => string",
@@ -4680,6 +4866,9 @@
       "demos": [
         "With remainder",
         "Whole = sum of parts",
+        "Round segments",
+        "Square segments in a pill track",
+        "Single pill fill",
         "Sizes",
         "Custom heights",
         "Square segments",
@@ -4893,17 +5082,7 @@
       "tier": "ui",
       "entry": "my-you-eye",
       "folder": "ui/toast",
-      "variants": {
-        "variant": [
-          "danger",
-          "default",
-          "success"
-        ],
-        "tone": [
-          "soft",
-          "solid"
-        ]
-      },
+      "variants": {},
       "props": {
         "placement": {
           "type": "ToasterPlacement",
@@ -4940,6 +5119,41 @@
           "optional": true,
           "doc": "Accessible name of every toast's close button."
         },
+        "shape": {
+          "type": "\"card\" | \"pill\"",
+          "optional": true,
+          "doc": "`\"card\"` (default): the full card, anchored by `placement`. `\"pill\"`: a small rounded status message, as wide as its text (capped by `maxWidth`), centred horizontally on a top or bottom edge (`placement`'s `top-*` / `bottom-*`; the horizontal part is ignored), no close button unless `showClose`, a …"
+        },
+        "maxWidth": {
+          "type": "string",
+          "optional": true,
+          "doc": "Pill only: widest the pill grows before wrapping, any CSS length."
+        },
+        "pauseOnHover": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Pause the auto-dismiss timer while the pointer is over a toast."
+        },
+        "pauseOnFocus": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Pause the timer while focus is inside a toast."
+        },
+        "pauseOnWindowBlur": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Pause the timer while the window is blurred."
+        },
+        "showClose": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Render the close button."
+        },
+        "dismissOnTap": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "A tap (press + release under 10px of travel) dismisses a toast; Enter / Space does too when it has focus."
+        },
         "offset": {
           "type": "{ top?: string; bottom?: string }",
           "optional": true,
@@ -4954,14 +5168,11 @@
         "Placement",
         "Limit and duration",
         "Offset",
+        "Pill",
         "Stress",
         "Trigger toasts"
       ],
-      "description": "A transient notification for success, danger, and default states, triggered imperatively via the useToast hook.",
-      "variantDefaults": {
-        "variant": "default",
-        "tone": "soft"
-      }
+      "description": "A transient notification for success, danger, and default states, triggered imperatively via the useToast hook."
     },
     {
       "name": "AutocompleteInput",
@@ -5080,6 +5291,11 @@
           "type": "boolean",
           "optional": true,
           "doc": "Set `false` to drop the backdrop blur primary, secondary and danger draw at rest, for use on glass or tinted surfaces where the blur shows as a dark square."
+        },
+        "indicator": {
+          "type": "boolean | NonNullable<StatusDotProps[\"variant\"]> | ReactNode",
+          "optional": true,
+          "doc": "A corner mark for icon buttons (\"something is here\": unread items, an update): `true` is an `xs` `info` (primary) StatusDot, a StatusDot variant name picks its tone, any other node is placed as given."
         }
       },
       "demos": [
@@ -5093,6 +5309,7 @@
         "Stress",
         "Icon-only tiers",
         "Round transport",
+        "indicator",
         "Icon-only (compact)",
         "Icon sizing",
         "Touch target",
@@ -5128,6 +5345,10 @@
         "variant": [
           "default",
           "tint"
+        ],
+        "outline": [
+          "group",
+          "items"
         ]
       },
       "props": {
@@ -5143,13 +5364,15 @@
         "On a tinted surface",
         "size=\"36\"",
         "variant=\"tint\" with corner count",
+        "outline=\"group\"",
         "Stable width",
         "Stress"
       ],
       "description": "A joined, fixed-height bar of Buttons with one border, dividers and outer radius only.",
       "variantDefaults": {
         "size": "md",
-        "variant": "default"
+        "variant": "default",
+        "outline": "items"
       },
       "extends": [
         "Omit<HTMLAttributes<HTMLDivElement>, \"aria-label\">",
@@ -5308,10 +5531,25 @@
           "optional": true,
           "doc": "Custom `trigger` only: make the popup exactly as wide as the trigger (the built-in trigger always is)."
         },
-        "listHeight": {
-          "type": "\"picker\" | \"available\"",
+        "popupWidth": {
+          "type": "MenuPopupWidth",
           "optional": true,
-          "doc": "List height: \"picker\" (default) caps it at `--spacing-picker-list` (22rem); \"available\" lets it grow to the room the viewport leaves, so a long list scrolls only when it must."
+          "doc": "Popup width: \"trigger\" (the trigger's width) or any CSS length (`\"18rem\"`), capped at `100vw - 2rem`."
+        },
+        "listHeight": {
+          "type": "\"picker\" | \"available\" | (string & {})",
+          "optional": true,
+          "doc": "List height: \"picker\" (default) caps it at `--spacing-picker-list` (22rem); \"available\" lets it grow to the room the viewport leaves, so a long list scrolls only when it must; any other string is a CSS length or expression used as the list's max-height (`\"min(26rem, 55dvh)\"`)."
+        },
+        "density": {
+          "type": "MenuPopupDensity",
+          "optional": true,
+          "doc": "\"compact\": 4px popup padding and gap, a 4px search row with no divider, no vertical list padding, and 26px group labels (weight 500)."
+        },
+        "groupSeparator": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Draw a 1px rule (4px above and below) between non-empty groups."
         }
       },
       "demos": [
@@ -5319,6 +5557,7 @@
         "Groups",
         "Groups with actions",
         "Boxed search, plain selection, trigger width",
+        "Compact picker",
         "List height available",
         "In a Dialog",
         "Fit to longest option",
@@ -5661,6 +5900,21 @@
           "optional": true,
           "doc": "Search row in the popup: \"bare\" (default) or \"boxed\" (a bordered input inset in the row)."
         },
+        "popupWidth": {
+          "type": "MenuPopupWidth",
+          "optional": true,
+          "doc": "Popup width: \"trigger\" (default) or any CSS length (`\"18rem\"`), capped at `100vw - 2rem`."
+        },
+        "listHeight": {
+          "type": "string",
+          "optional": true,
+          "doc": "List max-height as any CSS length or expression (`\"min(26rem, 55dvh)\"`)."
+        },
+        "density": {
+          "type": "MenuPopupDensity",
+          "optional": true,
+          "doc": "\"compact\": 4px popup padding and gap, a 4px search row with no divider."
+        },
         "className": {
           "type": "string",
           "optional": true
@@ -5673,6 +5927,7 @@
       "demos": [
         "Basic",
         "Boxed search",
+        "Compact, fixed width",
         "Uncontrolled",
         "Empty",
         "Disabled",
@@ -6071,7 +6326,7 @@
         "controlSize": {
           "type": "SettingsControlSize",
           "optional": true,
-          "doc": "Phone layout hint."
+          "doc": "Phone layout hint. `\"auto\"` classifies the control by itself: a radio group, slider, textarea or text-like input is wide, anything else (switch, checkbox, number input, button, menu trigger) is short; `data-wide` / `data-short` on the control override, and a row's explicit `\"short\"` / `\"wide\"` wins…"
         },
         "descriptionBeside": {
           "type": "boolean",
@@ -6151,7 +6406,7 @@
         "controlSize": {
           "type": "SettingsControlSize",
           "optional": true,
-          "doc": "Shared default `controlSize` (phone layout hint) for every row; a row's own prop wins."
+          "doc": "Shared default `controlSize` (phone layout hint: `\"short\"`, `\"wide\"` or `\"auto\"`, which classifies each control by itself) for every row; a row's own prop wins."
         },
         "children": {
           "type": "ReactNode",
@@ -6164,6 +6419,7 @@
         "Shared control width",
         "Actions",
         "actionsInline",
+        "controlSize auto",
         "Stress"
       ],
       "description": "Titled group of settings rows whose controls share one column width so they line up.",
@@ -6251,6 +6507,21 @@
           "type": "\"header\" | \"end\"",
           "optional": true,
           "doc": "Where the reset button sits (`resetValue` / `reserveResetSpace`), for the stacked and bubble readouts. \"header\" (default): end of the label/value row above the track. \"end\": in a slot after the track, vertically centred on it, so a header-less slider can still be resettable."
+        },
+        "resetSlot": {
+          "type": "string",
+          "optional": true,
+          "doc": "`resetPlacement=\"end\"` only."
+        },
+        "resetSize": {
+          "type": "\"sm\" | \"md\"",
+          "optional": true,
+          "doc": "Reset button size: \"sm\" (20px, default) or \"md\" (24px, the `icon-sm` Button)."
+        },
+        "bubbleFade": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "`readout=\"bubble\"` only. `false`: the bubble appears and disappears at once."
         }
       },
       "demos": [
@@ -6260,6 +6531,7 @@
         "Value bubble",
         "bubblePadding and bubbleOffset",
         "resetPlacement=\"end\"",
+        "resetSlot, resetSize and bubbleFade",
         "Formatted value",
         "Reset",
         "Form rows",
@@ -6401,7 +6673,7 @@
         "enterHint": {
           "type": "boolean",
           "optional": true,
-          "doc": "Shows a small Enter key cap in the trailing position only while the draft text is non-empty and Enter would add it; adding the chip hides it (#153)."
+          "doc": "Shows a small Enter key cap only while the draft text is non-empty and Enter would add it (hidden for a duplicate, at `max`, and for a non-creatable field); adding the chip hides it (#153)."
         },
         "aria-label": {
           "type": "string",
@@ -6429,6 +6701,7 @@
         "Inset label",
         "Inset label states",
         "Enter hint",
+        "Duplicate values",
         "Trailing slot",
         "Stress"
       ],
@@ -6941,7 +7214,7 @@
       "props": {},
       "demos": [
         "Row menu",
-        "sizeIcons",
+        "Icon sizing",
         "Stress"
       ],
       "description": "Right-click (or long-press) menu at the pointer position — DropdownMenu's sibling with identical styling and keyboard contract.",
@@ -7001,6 +7274,7 @@
         "Bottom sheet",
         "Full-height sheet",
         "Full-bleed player",
+        "Drag from buttons",
         "Close label",
         "Stress"
       ],
@@ -7021,7 +7295,7 @@
         "Default",
         "With submenu",
         "Submenu with icons",
-        "sizeIcons",
+        "Icon sizing",
         "Checkbox items",
         "Radio items",
         "Trailing slot",
@@ -7149,6 +7423,7 @@
         "Directions",
         "On a menu trigger",
         "Long help text",
+        "Line breaks",
         "Stress"
       ]
     },
@@ -7166,6 +7441,11 @@
         ],
         "padding": [
           "lg",
+          "md",
+          "sm",
+          "step"
+        ],
+        "mediaGap": [
           "md",
           "sm"
         ],
@@ -7211,9 +7491,14 @@
           "doc": "Card corner radius token."
         },
         "padding": {
-          "type": "\"sm\" | \"md\" | \"lg\"",
+          "type": "\"sm\" | \"md\" | \"lg\" | number | `${number}`",
           "optional": true,
-          "doc": "Card padding token."
+          "doc": "Card padding: a token (\"sm\" 12px, \"md\" 16px default, \"lg\" 24px) or a step of the spacing scale (`3.5` or `\"3.5\"` = 14px, any number x `--spacing`)."
+        },
+        "mediaGap": {
+          "type": "\"sm\" | \"md\"",
+          "optional": true,
+          "doc": "Space under the media: \"sm\" (default, the card's gap) or \"md\" (4px more, the title starts lower)."
         },
         "hover": {
           "type": "\"secondary\" | \"surface\"",
@@ -7260,6 +7545,7 @@
         "With leading action",
         "Toggle",
         "Media, radius, padding and hover",
+        "Padding step, mediaGap and aria-label",
         "Disabled",
         "Stress"
       ],
@@ -7268,6 +7554,7 @@
         "radius": "ui",
         "padding": "md",
         "aspect": "auto",
+        "mediaGap": "sm",
         "hover": "secondary"
       },
       "extends": [
@@ -7514,6 +7801,84 @@
       ]
     },
     {
+      "name": "KeyValueEditor",
+      "group": "patterns",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/patterns/key-value-editor",
+      "variants": {},
+      "props": {
+        "rows": {
+          "type": "KeyValueRow[]",
+          "optional": false
+        },
+        "onChange": {
+          "type": "(rows: KeyValueRow[]) => void",
+          "optional": false
+        },
+        "presets": {
+          "type": "KeyValuePreset[]",
+          "optional": true,
+          "doc": "Chips that add several well-known names at once."
+        },
+        "isSecret": {
+          "type": "(name: string) => boolean",
+          "optional": true,
+          "doc": "Whether the value of a row with this name is masked (and handled as a stored secret)."
+        },
+        "addLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Text of the add chip (write it as an action, \"Add header\", for screen readers)."
+        },
+        "nameLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name and placeholder of every name field."
+        },
+        "valueLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name and placeholder of every value field."
+        },
+        "removeLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Prefix of each remove button's accessible name; the row's name (or number) follows."
+        },
+        "savedLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Placeholder of a saved secret's empty value field."
+        },
+        "duplicates": {
+          "type": "\"allow\" | \"flag\"",
+          "optional": true,
+          "doc": "\"allow\" (default): the same name may appear on several rows (HTTP headers can repeat). \"flag\": rows that repeat a name (case-insensitive) get an invalid name field."
+        },
+        "emptyState": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Shown in place of the rows when there are none."
+        },
+        "disabled": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "demos": [
+        "Headers with presets",
+        "Environment variables",
+        "Container width",
+        "Empty and disabled",
+        "Stress"
+      ],
+      "description": "Controlled name and value rows with preset chips and stored secret values.",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"onChange\" | \"children\">"
+      ]
+    },
+    {
       "name": "PageShell",
       "group": "patterns",
       "tier": "ui",
@@ -7576,8 +7941,7 @@
         },
         "actions": {
           "type": "SelectionBarAction[]",
-          "optional": true,
-          "doc": "Main actions: icon buttons with tooltips, folded into the overflow menu when the bar is narrow."
+          "optional": true
         },
         "menu": {
           "type": "ReactNode",
@@ -7616,6 +7980,16 @@
           "optional": true,
           "doc": "Shows \"Select all\" as a visible icon action (this icon, tooltip `selectAllLabel`) while `count < total`, instead of folding it into the overflow menu."
         },
+        "gap": {
+          "type": "\"inline\" | \"responsive\"",
+          "optional": true,
+          "doc": "Gap between the bar's parts and between the action buttons. `inline` (default): 8px between the parts, 4px between actions. `responsive`: 4px while the bar itself is narrower than 24rem (a phone header), 8px from there up, everywhere; follows the bar's own width, not the viewport."
+        },
+        "countMaxWidth": {
+          "type": "\"60%\" | \"none\" | (string & {})",
+          "optional": true,
+          "doc": "Cap of the close + count group. `\"60%\"` (default) leaves the actions room on a narrow bar; `\"none\"` lets the count take all the free width (it keeps a small minimum, truncates, and the actions fold into the menu before it shrinks further); any other CSS length or percentage is applied as `max-width…"
+        },
         "countWeight": {
           "type": "\"medium\" | \"semibold\"",
           "optional": true,
@@ -7639,6 +8013,7 @@
         "Overflow",
         "Custom label",
         "Menu action, Select all icon, semibold count",
+        "gap=\"responsive\" and countMaxWidth=\"none\"",
         "Stress"
       ],
       "description": "Contextual action bar for picked items: count, close, icon actions that overflow into a menu, Select all.",
@@ -7849,6 +8224,21 @@
           "type": "\"both\" | \"delta\" | \"detail\"",
           "optional": true,
           "doc": "What to show when both `delta` and `detail` are given. `both` (default) = both lines. `delta` / `detail` = only that one."
+        },
+        "labelWrap": {
+          "type": "\"wrap\" | \"truncate\"",
+          "optional": true,
+          "doc": "`wrap` (default) = the label wraps anywhere. `truncate` = ONE line with an ellipsis (full text in `title`), so every tile in a grid row keeps the same height."
+        },
+        "valueWrap": {
+          "type": "\"wrap\" | \"truncate\"",
+          "optional": true,
+          "doc": "Same for the value. `truncate` also adds `whitespace-nowrap`; a non-string value gets no `title`."
+        },
+        "footerGap": {
+          "type": "\"md\" | \"lg\"",
+          "optional": true,
+          "doc": "Space above `footer`. `md` (default) = 12px (`pt-stack`). `lg` = 14px, i.e. the 4px stack gap plus a 10px pad, the rhythm of a tile whose footer is another line of the column."
         }
       },
       "demos": [
@@ -7860,6 +8250,9 @@
         "Icon size sm",
         "Detail truncate",
         "Delta truncate and muted",
+        "Flat delta",
+        "Label and value truncate",
+        "Footer gap",
         "Prefer",
         "Phone grid",
         "Stress",
@@ -7882,9 +8275,31 @@
           "optional": false
         },
         "columns": {
-          "type": "2 | 3 | 4 | 5 | 6",
+          "type": "2 | 3 | 4 | 5 | 6 | StatGridColumnMap",
           "optional": true,
-          "doc": "Column count at the widest breakpoint."
+          "doc": "A number = the count at the widest breakpoint, fewer at narrower widths (1 / 2 / n at `sm` and `lg`; default 4)."
+        },
+        "gap": {
+          "type": "StatGridGap",
+          "optional": true,
+          "doc": "Space between tiles: a spacing token (`tight` `inline` `stack` `panel`) or a step (`2.5` = 10px)."
+        },
+        "tiles": {
+          "type": "\"default\" | \"dashboard\"",
+          "optional": true,
+          "doc": "`default` = every StatCard option keeps its own default. `dashboard` = one switch for a dense KPI board: 16px icon, tabular numerals, label / value / detail / delta each on ONE line (ellipsis + title), a muted down / flat delta, delta preferred over detail, and a 14px footer gap."
+        },
+        "labelWrap": {
+          "type": "StatCardProps[\"labelWrap\"]",
+          "optional": true
+        },
+        "valueWrap": {
+          "type": "StatCardProps[\"valueWrap\"]",
+          "optional": true
+        },
+        "footerGap": {
+          "type": "StatCardProps[\"footerGap\"]",
+          "optional": true
         },
         "size": {
           "type": "\"sm\" | \"md\" | \"lg\"",
@@ -7933,6 +8348,9 @@
         "Compact",
         "Container responsive",
         "Alignment",
+        "Dashboard tiles",
+        "Dashboard override",
+        "Columns map and gap",
         "Stress"
       ],
       "description": "A KPI row as one component: a data-driven StatGrid over StatCard, instead of a call-site grid of individually placed StatCards.",
