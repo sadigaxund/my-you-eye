@@ -55,26 +55,31 @@ const SIZED = {
   xl: "w-full max-w-full @xl/settings-row:w-[var(--settings-control-w)]",
 } as const;
 
-// Phone layout (#166), only below `xl` and only when `controlSize` is set: a two-column grid.
-// The label block is `display: contents` so the title, description and control become grid items.
-const PHONE_ROW =
-  "@max-xl/settings-row:grid @max-xl/settings-row:grid-cols-[minmax(0,1fr)_auto] @max-xl/settings-row:gap-x-panel @max-xl/settings-row:gap-y-0";
-const PHONE_LABEL = "@max-xl/settings-row:contents";
-const PHONE_TITLE = "@max-xl/settings-row:col-start-1 @max-xl/settings-row:row-start-1 @max-xl/settings-row:min-w-0";
-const PHONE_DESC = "@max-xl/settings-row:col-span-2 @max-xl/settings-row:row-start-2 @max-xl/settings-row:mt-tight";
-// `descriptionBeside` (short only): the description stays in the name's column, under the name, and the control spans both
-// lines at the end, so the description shares its line(s) with the control instead of running full width below.
-const PHONE_DESC_BESIDE = "@max-xl/settings-row:col-span-1 @max-xl/settings-row:row-start-2 @max-xl/settings-row:mt-tight";
-const PHONE_CONTROL_BESIDE = "@max-xl/settings-row:row-span-2";
+// Phone layout (#166, #178), only below `xl` and only when a `controlSize` resolves. A wrapping flex row
+// (not a grid) so a short control too wide to sit beside the name wraps UNDER it, at the end, instead of
+// squeezing the name below its floor. The label block is `display: contents`, so the title, description and
+// control are all items of the one row, ordered title -> control -> description. `phone`, `phone-short` and
+// `phone-wide` are custom variants (globals.css) keyed on the row's `data-phone`; for `auto` they classify the
+// control by itself. The description's negative offset cancels the row gap, keeping the original `mt-tight`.
+const PHONE_ROW = "phone:flex-row phone:flex-wrap phone:items-start phone:gap-x-panel phone:gap-y-inline";
+const PHONE_DESC_GAP = "phone:mt-[calc(var(--spacing-tight)-var(--spacing-inline))]";
+const PHONE_LABEL = "phone:contents";
+const PHONE_TITLE = "phone:order-1 phone:min-w-0 phone-short:flex-[1_1_var(--width-settings-label-min)] phone-wide:basis-full";
+const PHONE_DESC = `phone:order-3 phone-wide:order-2 phone:basis-full ${PHONE_DESC_GAP}`;
+// `descriptionBeside` (short only): the label stays one block (name + description) and the control sits beside both lines.
+const PHONE_LABEL_BESIDE = "phone-short:order-1 phone-short:flex-[1_1_var(--width-settings-label-min)] phone-wide:contents";
+const PHONE_TITLE_BESIDE = "phone-wide:order-1 phone-wide:min-w-0 phone-wide:basis-full";
+const PHONE_DESC_BESIDE = "phone-wide:order-2 phone-wide:basis-full phone-wide:mt-[calc(var(--spacing-tight)-var(--spacing-inline))]";
 /** Width of the control in the phone layout only (`phoneControlWidth`), through `--settings-control-w-phone`. */
-export const PHONE_CONTROL_W = "@max-xl/settings-row:w-[var(--settings-control-w-phone)] @max-xl/settings-row:[&>*]:w-full";
-const PHONE_CONTROL = {
-  short: "@max-xl/settings-row:col-start-2 @max-xl/settings-row:row-start-1 @max-xl/settings-row:self-center",
-  wide: "@max-xl/settings-row:col-span-2 @max-xl/settings-row:row-start-3 @max-xl/settings-row:mt-inline",
-} as const;
+export const PHONE_CONTROL_W = "phone:w-[var(--settings-control-w-phone)] phone:[&>*]:w-full";
+const PHONE_CONTROL = "phone-short:order-2 phone-short:ms-auto phone-short:self-center phone-wide:order-3";
+// A wide control takes the whole line unless `phoneControlWidth` sizes it.
+const PHONE_CONTROL_FILL = "phone-wide:basis-full phone-wide:w-full phone-wide:[&>*]:w-full";
+// `auto` only: a wide radio group fills the line (cells `flex: 1 1 auto`).
+const PHONE_AUTO_WIDE_GROUP = "phone-wide:[&_[role=radiogroup]]:flex phone-wide:[&_[role=radiogroup]]:w-full phone-wide:[&_[role=radiogroup]>*]:flex-auto";
 
 export type SettingsRowAlign = "start" | "center";
-export type SettingsControlSize = "short" | "wide";
+export type SettingsControlSize = "short" | "wide" | "auto";
 
 interface Layout {
   stackAt: "sm" | "md";
@@ -88,8 +93,8 @@ interface Layout {
 export function settingsRowLayout({ stackAt, align, controlSize, width, descriptionBeside, phoneWidth }: Layout) {
   const bp: SettingsRowBreakpoint = controlSize ? "xl" : stackAt;
   const sized = width !== "auto" && width !== "full";
-  const wide = controlSize === "wide";
-  const beside = descriptionBeside && controlSize === "short";
+  // `auto` puts the description beside a short control by default (`descriptionBeside={false}` opts out).
+  const beside = (descriptionBeside ?? controlSize === "auto") && controlSize !== "wide";
   return {
     row: cn(
       "flex flex-col gap-inline",
@@ -101,22 +106,21 @@ export function settingsRowLayout({ stackAt, align, controlSize, width, descript
     label: cn(
       "flex min-w-0 flex-1 flex-col gap-tight",
       width !== "full" && LABEL[bp],
-      controlSize && PHONE_LABEL,
+      controlSize && (beside ? PHONE_LABEL_BESIDE : PHONE_LABEL),
     ),
-    title: controlSize && PHONE_TITLE,
+    title: controlSize && (beside ? PHONE_TITLE_BESIDE : PHONE_TITLE),
     description: controlSize && (beside ? PHONE_DESC_BESIDE : PHONE_DESC),
     control: cn(
       "flex max-w-full shrink-0 items-center justify-start",
       JUSTIFY_END[bp],
       width === "full" && FULL[bp],
       sized && SIZED[bp],
-      // Phone + short: keep a sized control's own width beside the name; wide: full line.
-      controlSize === "short" && sized && "@max-xl/settings-row:w-[var(--settings-control-w)]",
+      // Phone + short: keep a sized control's own width beside the name.
+      controlSize && sized && "phone-short:w-[var(--settings-control-w)]",
       (width === "full" || sized) && "[&>*]:w-full",
-      controlSize && PHONE_CONTROL[controlSize],
-      wide && "@max-xl/settings-row:w-full @max-xl/settings-row:[&>*]:w-full",
-      beside && PHONE_CONTROL_BESIDE,
-      controlSize && phoneWidth && PHONE_CONTROL_W,
+      controlSize && PHONE_CONTROL,
+      controlSize === "auto" && PHONE_AUTO_WIDE_GROUP,
+      controlSize && (phoneWidth ? PHONE_CONTROL_W : PHONE_CONTROL_FILL),
     ),
   };
 }

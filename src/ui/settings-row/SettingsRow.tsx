@@ -45,7 +45,9 @@ export interface SettingsRowProps
    * `"start"` (default) pins it to the name's top, `"center"` centres it on the name + description
    * pair. Inherits the section's `align`. Stacked rows are unaffected. */
   align?: SettingsRowAlign;
-  /** Phone layout hint. Below a row width of 36rem, `"short"` (switch, menu button, number) keeps
+  /** Phone layout hint. `"auto"` classifies the control by itself: a radio group, slider, textarea or text-like input is
+   * wide, anything else (switch, checkbox, number input, button, menu trigger) is short; `data-wide` / `data-short` on
+   * the control override, and a row's explicit `"short"` / `"wide"` wins over a section's `"auto"`. Below a row width of 36rem, `"short"` (switch, menu button, number) keeps
    * the control on the name's line at the end with the description wrapping below across the full
    * width; `"wide"` (segmented chooser, slider, text field) puts it on its own full-width line
    * under the description. From 36rem the usual side-by-side layout applies. Unset keeps the
@@ -68,10 +70,11 @@ const SettingsRow = forwardRef<HTMLDivElement, SettingsRowProps>(
     const section = useSettingsSection();
     const resolvedWidth: SettingsControlWidth = controlWidth ?? section?.controlWidth ?? "auto";
     const sizedWidth = resolvedWidth !== "auto" && resolvedWidth !== "full" ? resolvedWidth : undefined;
+    const resolvedSize = controlSize ?? section?.controlSize;
     const layout = settingsRowLayout({
       stackAt,
       align: align ?? section?.align ?? "start",
-      controlSize: controlSize ?? section?.controlSize,
+      controlSize: resolvedSize,
       width: resolvedWidth,
       descriptionBeside,
       phoneWidth: phoneControlWidth != null,
@@ -92,6 +95,7 @@ const SettingsRow = forwardRef<HTMLDivElement, SettingsRowProps>(
         ref={ref}
         className={cn("@container/settings-row py-panel-sm", className)}
         data-control-width={resolvedWidth}
+        data-phone={resolvedSize}
         {...props}
       >
         <div className={layout.row}>
