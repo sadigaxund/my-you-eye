@@ -13,6 +13,27 @@ const VERTICAL_BIAS = 1.2;
 /** A press here is a click / the control's own gesture, never a sheet drag. */
 const NO_DRAG =
   "button, a, input, select, textarea, label, [role='button'], [role='slider'], [role='switch'], [role='checkbox'], [contenteditable]:not([contenteditable='false']), [data-no-drag]";
+/** Content mode: buttons, links and labels may start a drag (the click is swallowed once locked);
+ *  controls that run their own gesture or take typing stay out. */
+const NO_DRAG_CONTENT =
+  "input, select, textarea, [role='slider'], [role='switch'], [role='checkbox'], [contenteditable]:not([contenteditable='false']), [data-no-drag]";
+
+/** One-shot capture-phase click guard: the click that follows a locked drag's pointerup must not
+ *  press the control under the finger (pointer capture does not suppress it in every browser).
+ *  Removed by the first click, or by a short timer so it can never eat a later tap. */
+function swallowNextClick(): void {
+  const off = () => {
+    document.removeEventListener("click", eat, true);
+    clearTimeout(timer);
+  };
+  const eat = (ev: Event) => {
+    ev.stopPropagation();
+    ev.preventDefault();
+    off();
+  };
+  const timer = setTimeout(off, 120);
+  document.addEventListener("click", eat, true);
+}
 
 export interface SheetContextValue {
   side: "left" | "right" | "bottom";
@@ -93,7 +114,7 @@ export function useSheetDrag(
       const el = contentRef.current;
       if (!el || e.button > 0) return;
       const target = e.target as HTMLElement;
-      if (target.closest(NO_DRAG)) return;
+      if (target.closest(content ? NO_DRAG_CONTENT : NO_DRAG)) return;
       const s: Gesture = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, locked: false };
       if (content) {
         if (!mayDragFrom(target, el)) return;
@@ -137,14 +158,16 @@ export function useSheetDrag(
       if (!cancelled && (dist > CLOSE_DISTANCE || (dist > MIN_FLICK_DISTANCE && velocity > CLOSE_VELOCITY))) {
         el.style.transition = "";
         close();
+        if (content) swallowNextClick(); // after close(): its programmatic click must get through
         return;
       }
       // Snap back.
+      if (content && !cancelled) swallowNextClick();
       el.style.transition = "transform var(--duration-normal) var(--ease-out)";
       el.style.setProperty("--sheet-dy", "0px");
       el.addEventListener("transitionend", () => (el.style.transition = ""), { once: true });
     },
-    [contentRef, close],
+    [contentRef, close, content],
   );
 
   return {

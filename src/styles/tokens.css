@@ -230,6 +230,9 @@
      here instead of running across the screen. Callers cap it at the
      viewport minus a margin; override per tooltip via className. */
   --width-tooltip-max: 18rem;
+  /* Toaster shape="pill": widest a pill grows before its text wraps (also capped at 92vw);
+     the Toaster `maxWidth` prop overrides it per Toaster. */
+  --width-toast-pill-max: 28rem;
 
   /* Compact icon-only control size (Button size="icon-sm"; matches the
      previous hand-rolled 24px play/pause button in CellType's AudioDisplay
@@ -392,6 +395,16 @@
   @keyframes sheet-out {
     from { transform: translateY(var(--sheet-dy, 0px)); }
     to { transform: translateY(100%); }
+  }
+  /* Toaster shape="pill": enter/leave shift. --toast-pill-shift is -1rem for a top stack and
+     1rem for a bottom one (set by the Toaster). prefers-reduced-motion is handled globally. */
+  --animate-pill-in: pill-in var(--duration-slow) var(--ease-out);
+  --animate-pill-out: pill-out var(--duration-slow) var(--ease-in) forwards;
+  @keyframes pill-in {
+    from { opacity: 0; transform: translateY(var(--toast-pill-shift, -1rem)); }
+  }
+  @keyframes pill-out {
+    to { opacity: 0; transform: translateY(var(--toast-pill-shift, -1rem)); }
   }
   /* Marquee: back-and-forth scroll with a rest at both ends (hold 0-10%, linear travel,
      hold 90-100%). Linear on the run (not ease-in-out) so velocity never nears zero mid-travel,

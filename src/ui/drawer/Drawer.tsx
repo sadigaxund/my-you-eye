@@ -71,8 +71,11 @@ export interface DrawerContentProps
    * Bottom only: where the dismiss drag may start. `"header"` (default): the handle and
    * `DrawerHeader`. `"content"`: anywhere in the sheet, for a mostly vertical downward drag, but
    * only while the scroll container under the pointer is at its top (otherwise it scrolls).
-   * Buttons, links, form fields, `[role=slider]`, `touch-action: none` elements (SeekBar) and
-   * anything inside `[data-no-drag]` keep their own gesture; images never start a native drag.
+   * Buttons, links and labels may start the drag (like a native sheet): it locks after 6px of
+   * downward travel and the click that follows is swallowed, so a plain tap still presses.
+   * Form fields, `[role=slider|switch|checkbox]`, contenteditable, `touch-action: none` elements
+   * (SeekBar) and anything inside `[data-no-drag]` keep their own gesture; images and links never
+   * start a native drag. The default `"header"` area still ignores buttons (e.g. the close button).
    */
   dragArea?: "header" | "content";
 }

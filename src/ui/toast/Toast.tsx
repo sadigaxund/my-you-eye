@@ -9,116 +9,16 @@ import {
   Close,
   Viewport,
 } from "@radix-ui/react-toast";
-import { cva } from "class-variance-authority";
+import { toastVariants, toastTitleVariants, toastDescriptionVariants, ToastIcon } from "./Toast.styles";
 import { cn } from "../../lib/cn";
-import { MOBILE_PLACEMENT, DESKTOP_PLACEMENT, SWIPE_DIRECTION } from "./Toast.placement";
+import { PillToastItem } from "./Toast.Pill";
+import { useToastTimer } from "./Toast.timer";
+import { MOBILE_PLACEMENT, DESKTOP_PLACEMENT, SWIPE_DIRECTION, pillViewportClass } from "./Toast.placement";
 import type { ToasterPlacement } from "./Toast.placement";
+import type { ToastData } from "./Toast.types";
 export type { ToasterPlacement };
 
-const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full justify-between gap-stack rounded-ui border p-panel shadow-card data-[swipe=end]:animate-out data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=cancel]:translate-x-0",
-  {
-    variants: {
-      variant: {
-        default: "",
-        success: "",
-        danger: "",
-      },
-      // `soft` (default) is the clean look: elevated surface, 1px border,
-      // status conveyed by a small leading icon (see ToastIcon) — no accent
-      // bar, no coloured title. `solid` is the opt-in full-bleed status fill
-      // and reproduces the pre-redesign classes exactly (issue #40).
-      tone: {
-        solid: "items-center",
-        soft: "items-start bg-surface-elevated text-fg border-border",
-      },
-    },
-    compoundVariants: [
-      { tone: "solid", variant: "default", className: "border-border bg-surface-elevated text-fg" },
-      { tone: "solid", variant: "success", className: "border-success bg-success text-success-fg" },
-      { tone: "solid", variant: "danger", className: "border-danger bg-danger text-danger-fg" },
-    ],
-    defaultVariants: {
-      variant: "default",
-      tone: "soft",
-    },
-  },
-);
-
-const toastTitleVariants = cva("text-sm wrap-anywhere text-balance", {
-  variants: {
-    tone: { solid: "font-semibold", soft: "font-medium text-fg" },
-  },
-  defaultVariants: { tone: "soft" },
-});
-
-const toastDescriptionVariants = cva("text-sm wrap-anywhere text-wrap-prose", {
-  variants: {
-    tone: {
-      solid: "opacity-90",
-      soft: "text-muted",
-    },
-  },
-  defaultVariants: { tone: "soft" },
-});
-
-/** Status icon for the soft tone; the default variant has none. Decorative
- * (the status is also carried by the title/description text). */
-function ToastIcon({ variant }: { variant: "default" | "success" | "danger" }) {
-  if (variant === "default") return null;
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      aria-hidden="true"
-      className={cn("mt-0.5 size-4 shrink-0", variant === "success" ? "text-success" : "text-danger")}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="8" cy="8" r="6.25" />
-      {variant === "success" ? <path d="M5.25 8.25l1.9 1.9 3.6-3.9" /> : <path d="M8 4.75v3.9M8 11.1v.1" />}
-    </svg>
-  );
-}
-
-/** Per-slot class overrides for one toast (#40). Each is merged last, after
- * the variant classes, via `cn()`. */
-export interface ToastClassNames {
-  /** The toast panel — same target as `ToastData.className`. */
-  root?: string;
-  title?: string;
-  description?: string;
-  /** The close button. */
-  close?: string;
-}
-
-export interface ToastData {
-  id: string;
-  title: string;
-  description?: string;
-  /** Status colour. */
-  variant?: "default" | "success" | "danger";
-  /** `soft` (default): clean elevated surface with 1px border; status shown
-   * by a small leading icon. `solid`: opt-in full-bleed status fill. */
-  tone?: "solid" | "soft";
-  /** Extra classes on the toast panel. */
-  className?: string;
-  /** Per-slot class overrides. */
-  classNames?: ToastClassNames;
-  /** Auto-dismiss delay in ms for this toast; overrides `Toaster`'s `duration`. */
-  duration?: number;
-  /**
-   * Screen-reader urgency. `polite` renders a `role="status"` (Radix
-   * `background` type); `assertive` is `foreground` (interrupts). Default is
-   * Radix's own: assertive.
-   */
-  politeness?: "polite" | "assertive";
-  /** Accessible name of this toast's close button; overrides `Toaster`'s `closeLabel`. */
-  closeLabel?: string;
-}
-
+export type { ToastClassNames, ToastData } from "./Toast.types";
 
 // Declared as `ToastProps` because scripts/gen-manifest.mjs documents the
 // props of the "Toast" showcase page from `<Title>Props`; the public name is
@@ -139,6 +39,33 @@ interface ToastProps {
   /** Accessible name of every toast's close button. Default "Close". A toast's own `closeLabel` wins. */
   closeLabel?: string;
   /**
+   * `"card"` (default): the full card, anchored by `placement`. `"pill"`: a small rounded status
+   * message, as wide as its text (capped by `maxWidth`), centred horizontally on a top or bottom
+   * edge (`placement`'s `top-*` / `bottom-*`; the horizontal part is ignored), no close button
+   * unless `showClose`, a filled status mark, and a leave motion that closes the gap so
+   * neighbours slide up (also for the oldest toast when `limit` is passed). Use `offset.top`
+   * to sit under a top bar. (Not `variant`: that is the toast's status colour.)
+   */
+  shape?: "card" | "pill";
+  /** Pill only: widest the pill grows before wrapping, any CSS length. Default `min(92vw, 28rem)`. */
+  maxWidth?: string;
+  /**
+   * Pause the auto-dismiss timer while the pointer is over a toast. Default `true` (Radix).
+   * Turning any of the three pause options off switches the Toaster to its own plain timer.
+   * Accessibility trade-off (WCAG 2.2.1, timing adjustable): a toast nothing can pause may vanish
+   * before it is read. A touch screen's sticky hover is the usual reason to turn this off; keep
+   * the pauses on (the default) for anything the reader must act on.
+   */
+  pauseOnHover?: boolean;
+  /** Pause the timer while focus is inside a toast. Default `true`. See `pauseOnHover`. */
+  pauseOnFocus?: boolean;
+  /** Pause the timer while the window is blurred. Default `true`. See `pauseOnHover`. */
+  pauseOnWindowBlur?: boolean;
+  /** Render the close button. Default `true` for `"card"`, `false` for `"pill"`. */
+  showClose?: boolean;
+  /** A tap (press + release under 10px of travel) dismisses a toast; Enter / Space does too when it has focus. Default `false`. */
+  dismissOnTap?: boolean;
+  /**
    * Extra distance from the top/bottom edge, any CSS length (e.g. "4rem" to
    * clear a fixed bottom bar). Sets `--toast-offset-top` / `--toast-offset-bottom`
    * on the viewport. Apps may instead set those variables from CSS (no
@@ -151,6 +78,7 @@ interface ToastProps {
 export type ToasterProps = ToastProps;
 
 
+ 
 interface ToastContextValue {
   toast: (data: Omit<ToastData, "id">) => void;
 }
@@ -163,7 +91,19 @@ export function useToast() {
   return ctx;
 }
 
-type ToastItemProps = ToastData & React.ComponentPropsWithoutRef<typeof Root>;
+interface PauseOptions {
+  pauseOnHover: boolean;
+  pauseOnFocus: boolean;
+  pauseOnWindowBlur: boolean;
+}
+type ToastItemProps = ToastData &
+  React.ComponentPropsWithoutRef<typeof Root> & {
+    /** Set when Radix's own (always-pausing) timer is replaced; see Toast.timer.ts. */
+    ownTimer?: PauseOptions;
+    showClose?: boolean;
+    dismissOnTap?: boolean;
+  };
+type ToastEntry = ToastData & { leaving?: boolean };
 
 const ToastItem = forwardRef<React.ComponentRef<typeof Root>, ToastItemProps>(
   (
@@ -176,12 +116,37 @@ const ToastItem = forwardRef<React.ComponentRef<typeof Root>, ToastItemProps>(
       classNames,
       politeness,
       closeLabel = "Close",
+      ownTimer,
+      showClose = true,
+      dismissOnTap = false,
+      duration,
+      onOpenChange,
       ...props
     },
     ref,
-  ) => (
+  ) => {
+    const timerRef = useToastTimer({
+      duration: duration ?? 5000,
+      enabled: !!ownTimer,
+      pauseOnHover: ownTimer?.pauseOnHover ?? true,
+      pauseOnFocus: ownTimer?.pauseOnFocus ?? true,
+      pauseOnWindowBlur: ownTimer?.pauseOnWindowBlur ?? true,
+      onExpire: () => onOpenChange?.(false),
+    });
+    const setRef = useCallback(
+      (node: HTMLLIElement | null) => {
+        timerRef(node);
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [timerRef, ref],
+    );
+    return (
     <Root
-      ref={ref}
+      ref={setRef}
+      duration={ownTimer ? Infinity : duration}
+      onOpenChange={onOpenChange}
+      onClick={dismissOnTap ? (e) => { if (!(e.target as HTMLElement).closest("button, a")) onOpenChange?.(false); } : undefined}
       type={politeness === "polite" ? "background" : politeness === "assertive" ? "foreground" : undefined}
       className={cn(
         "backdrop-blur-ui data-[swipe=move]:translate-y-[var(--radix-toast-swipe-move-y)] data-[swipe=cancel]:translate-y-0",
@@ -204,17 +169,20 @@ const ToastItem = forwardRef<React.ComponentRef<typeof Root>, ToastItemProps>(
           </Description>
         )}
       </div>
-      <Close aria-label={closeLabel} className={cn(
-          "shrink-0",
-          tone === "soft" ? "mt-0.5 text-muted hover:text-fg" : "opacity-dim hover:opacity-100",
-          classNames?.close,
-        )}>
-        <svg aria-hidden="true" viewBox="0 0 15 15" className="size-4 fill-current">
-          <path d="M2 2l11 11M13 2L2 13" stroke="currentColor" strokeWidth="1.5" fill="none" />
-        </svg>
-      </Close>
+      {showClose && (
+        <Close aria-label={closeLabel} className={cn(
+            "shrink-0",
+            tone === "soft" ? "mt-0.5 text-muted hover:text-fg" : "opacity-dim hover:opacity-100",
+            classNames?.close,
+          )}>
+          <svg aria-hidden="true" viewBox="0 0 15 15" className="size-4 fill-current">
+            <path d="M2 2l11 11M13 2L2 13" stroke="currentColor" strokeWidth="1.5" fill="none" />
+          </svg>
+        </Close>
+      )}
     </Root>
-  ),
+    );
+  },
 );
 ToastItem.displayName = "ToastItem";
 
@@ -228,8 +196,17 @@ export function Toaster({
   closeLabel,
   offset,
   container,
+  shape = "card",
+  maxWidth,
+  pauseOnHover = true,
+  pauseOnFocus = true,
+  pauseOnWindowBlur = true,
+  showClose,
+  dismissOnTap = false,
 }: ToasterProps) {
-  const [toasts, setToasts] = useState<ToastData[]>([]);
+  const pill = shape === "pill";
+  const ownTimer = !(pauseOnHover && pauseOnFocus && pauseOnWindowBlur);
+  const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const portalTarget = !mounted || container === null ? null : (container ?? document.body);
@@ -238,11 +215,16 @@ export function Toaster({
     (data: Omit<ToastData, "id">) => {
       const id = Math.random().toString(36).slice(2);
       setToasts((prev) => {
-        const next = [...prev, { ...data, id }];
+        const next: ToastEntry[] = [...prev, { ...data, id }];
+        if (pill && limit !== undefined && limit >= 0) {
+          // Pills never vanish at once: the oldest live ones start their leave motion.
+          let over = next.filter((t) => !t.leaving).length - limit;
+          return next.map((t) => (!t.leaving && over-- > 0 ? { ...t, leaving: true } : t));
+        }
         return limit !== undefined && limit >= 0 ? next.slice(Math.max(0, next.length - limit)) : next;
       });
     },
-    [limit],
+    [limit, pill],
   );
 
   // Radix owns the timer (it pauses on hover/focus); we drop the toast once
@@ -250,29 +232,67 @@ export function Toaster({
   const remove = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+  // Pill: dismissal starts the leave motion; the entry is dropped once it has finished.
+  const leave = useCallback((id: string) => {
+    setToasts((prev) => prev.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
+  }, []);
 
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <Provider duration={duration} label={label} swipeDirection={SWIPE_DIRECTION[placement]}>
-        {toasts.map((t) => (
-          <ToastItem key={t.id} {...t} closeLabel={t.closeLabel ?? closeLabel} onOpenChange={(open) => !open && remove(t.id)} />
-        ))}
+      <Provider duration={duration} label={label} swipeDirection={pill ? (placement.startsWith("bottom") ? "down" : "up") : SWIPE_DIRECTION[placement]} swipeThreshold={pill ? 16 : undefined}>
+        {toasts.map(({ leaving, ...t }) => {
+          const dur = t.duration ?? duration ?? 5000;
+          const closeLbl = t.closeLabel ?? closeLabel;
+          if (pill) {
+            return (
+              <PillToastItem
+                key={t.id}
+                {...t}
+                leaving={leaving}
+                duration={dur}
+                pauseOnHover={pauseOnHover}
+                pauseOnFocus={pauseOnFocus}
+                pauseOnWindowBlur={pauseOnWindowBlur}
+                showClose={showClose ?? false}
+                dismissOnTap={dismissOnTap}
+                closeLabel={closeLbl}
+                onGone={() => remove(t.id)}
+                onDismiss={() => leave(t.id)}
+                onOpenChange={(open) => !open && leave(t.id)}
+              />
+            );
+          }
+          return (
+            <ToastItem
+              key={t.id}
+              {...t}
+              duration={ownTimer ? dur : t.duration}
+              ownTimer={ownTimer ? { pauseOnHover, pauseOnFocus, pauseOnWindowBlur } : undefined}
+              showClose={showClose ?? true}
+              dismissOnTap={dismissOnTap}
+              closeLabel={closeLbl}
+              onOpenChange={(open) => !open && remove(t.id)}
+            />
+          );
+        })}
         {(() => { const viewport = (
             <Viewport
               data-slot="toast-viewport"
               style={
-                offset
+                offset || maxWidth
                   ? ({
-                      ...(offset.top !== undefined && { "--toast-offset-top": offset.top }),
-                      ...(offset.bottom !== undefined && { "--toast-offset-bottom": offset.bottom }),
+                      ...(offset?.top !== undefined && { "--toast-offset-top": offset.top }),
+                      ...(offset?.bottom !== undefined && { "--toast-offset-bottom": offset.bottom }),
+                      ...(pill && maxWidth && { "--width-toast-pill-max": maxWidth }),
                     } as React.CSSProperties)
                   : undefined
               }
               className={cn(
-                "fixed z-[var(--z-toast)] flex flex-col gap-stack w-full max-w-sm",
-                MOBILE_PLACEMENT[mobilePlacement],
-                DESKTOP_PLACEMENT[placement],
+                "fixed z-[var(--z-toast)] flex flex-col",
+                pill
+                  ? pillViewportClass(placement)
+                  : cn("gap-stack w-full max-w-sm", MOBILE_PLACEMENT[mobilePlacement], DESKTOP_PLACEMENT[placement]),
               )}
             />
           );
