@@ -102,7 +102,7 @@ export interface MediaCardProps
  * covers the card, so no interactive element is nested. `overlayAction` sits above it (`z-10`).
  */
 const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
-  ({ title, titleSuffix, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", align = "start", active, disabled, selectable, selecting, selected, selectedBorder, tickSize, tickShape, onSelectedChange, selectLabel, onSelect, className, ...props }, ref) => {
+  ({ title, titleSuffix, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", align = "start", active, disabled, selectable, selecting, selected, selectedBorder, tickSize, tickShape, tickRestTone, onSelectedChange, selectLabel, onSelect, className, ...props }, ref) => {
     const subId = useId();
     const textAlign = align === "center" ? "text-center" : "text-start";
     const titleCls = cn("block w-full truncate text-sm font-medium text-fg", textAlign);
@@ -134,7 +134,7 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
             fallback={fallbackIcon ?? NoteIcon}
           />
           {coverBadge && <CoverBadge placement={coverBadgePlacement} shape={shape} top={!!overlayAction}>{coverBadge}</CoverBadge>}
-          {selecting && <SelectTick selected={!!selected} large={tickSize === "lg"} className="absolute start-2 top-2 z-10" unpickedClass="border-fg/80 bg-bg/70" />}
+          {selecting && <SelectTick selected={!!selected} large={tickSize === "lg"} className="absolute start-2 top-2 z-10" restTone={tickRestTone} unpickedClass={tickRestTone === "border" ? "bg-bg/70" : "border-fg/80 bg-bg/70"} />}
           {selectable && !selecting && (
             <CoverCheckbox selected={!!selected} label={selectLabel ?? `Select ${title}`} onChange={onSelectedChange} shape={shape} tickShape={tickShape} radiusClass="rounded-ui" size="md" className="inset-0 z-10 group-hover:opacity-100 group-focus-within:opacity-100" />
           )}

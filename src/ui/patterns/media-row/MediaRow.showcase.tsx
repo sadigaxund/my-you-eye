@@ -154,6 +154,19 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "tickAlign=\"end\" and tickRestTone=\"border\"",
+      description: "The tick is the last item at the same edge on every row, whatever end content it replaced; the resting ring uses the border token.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-1">
+          <MediaRow selectedBorder tickSize="lg" tickAlign="end" tickRestTone="border" title="Picked" subtitle="Short duration" meta="3:31" selecting selected onSelectedChange={() => {}}
+            actions={<Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button>} />
+          <MediaRow selectedBorder tickSize="lg" tickAlign="end" tickRestTone="border" title="Not picked" subtitle="Long duration, two actions" meta="1:23:45" selecting onSelectedChange={() => {}}
+            actions={<><Button size="icon-sm" variant="ghost" aria-label="Like">{HeartIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button></>} />
+          <MediaRow selectedBorder tickSize="lg" tickAlign="end" tickRestTone="border" title="Not picked, no end content" subtitle="Same edge" selecting onSelectedChange={() => {}} />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       render: () => (
         <div className="mx-auto flex w-80 flex-col gap-1">
@@ -168,6 +181,8 @@ const entry: ShowcaseEntry = {
           <MediaRow index={10} title={LONG} subtitle={LONG} meta="1:23:45" selecting selected onSelectedChange={() => {}}
             actions={<><Button size="icon-sm" variant="ghost" aria-label="Play">{PlayIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button></>} />
           <MediaRow title={SENTENCE} titleSuffix={LONG} subtitle="Selecting, no end content" selecting onSelectedChange={() => {}} />
+          <MediaRow tickSize="lg" tickAlign="end" tickRestTone="border" title={LONG} subtitle={LONG} meta="1:23:45" selecting onSelectedChange={() => {}}
+            actions={<><Button size="icon-sm" variant="ghost" aria-label="Play">{PlayIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button></>} />
         </div>
       ),
     },

@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../lib/cn";
 import { TitleText, titleHint } from "./MediaRow.Title";
 import { RowCover } from "./MediaRow.Cover";
-import { CoverCheckbox, SelectTick, SELECTED_BORDER_CLASS, type SelectionLook } from "./MediaRow.Select";
+import { CoverCheckbox, SelectTick, SELECTED_BORDER_CLASS, type RowSelectionLook, type SelectionLook } from "./MediaRow.Select";
 
 const mediaRowVariants = cva(
   "group/row relative flex min-w-0 items-center rounded-ui border border-transparent pe-1 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)]",
@@ -27,7 +27,8 @@ const mediaRowVariants = cva(
 export interface MediaRowProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "onSelect">,
     Pick<VariantProps<typeof mediaRowVariants>, "size">,
-    SelectionLook {
+    SelectionLook,
+    RowSelectionLook {
   title: string;
   /**
    * A part that belongs to the title but reads secondary (movement, version, featured artist),
@@ -95,7 +96,7 @@ export interface MediaRowProps
 
 const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
   (
-    { title, titleSuffix, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", disabled, selectable, selecting, selected, selectedBorder, tickSize, tickShape, onSelectedChange, selectLabel, onSelect, hint, onClick, className, ...props },
+    { title, titleSuffix, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", disabled, selectable, selecting, selected, selectedBorder, tickSize, tickShape, tickAlign, tickRestTone, onSelectedChange, selectLabel, onSelect, hint, onClick, className, ...props },
     ref,
   ) => {
     const coverSize = size === "sm" ? "size-9" : "size-12";
@@ -163,13 +164,14 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
           </div>
         )}
         {selecting ? (
-          // The real end content stays in the layout (invisible, inert) so the tick's box is exactly its width.
-          <div className="grid shrink-0 place-items-center">
-            <div aria-hidden="true" inert className="invisible col-start-1 row-start-1 flex items-center">
+          // The real end content stays in the layout (invisible, inert) so the row keeps its height; the tick's
+          // box is as wide as it (`content`) or the content adds no width and the tick is the last item (`end`).
+          <div className={cn("grid shrink-0 place-items-center", tickAlign === "end" && "mx-2")}>
+            <div aria-hidden="true" inert className={cn("invisible col-start-1 row-start-1 flex items-center", tickAlign === "end" && "w-0 overflow-hidden")}>
               {metaEl && <span className="mx-1.5 flex">{metaEl}</span>}
               {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
             </div>
-            <SelectTick selected={!!selected} large={tickSize === "lg"} />
+            <SelectTick selected={!!selected} large={tickSize === "lg"} restTone={tickRestTone} />
           </div>
         ) : (
           actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>
