@@ -17,7 +17,7 @@ import {
 } from "@radix-ui/react-dropdown-menu";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
-import { MENU_LABEL, MENU_MARK_SLOT, MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "./DropdownMenu.styles";
+import { MENU_ICON_SIZE, MENU_LABEL, MENU_MARK_SLOT, MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "./DropdownMenu.styles";
 
 // DropdownMenuContent forwards every Radix Content prop — including
 // onCloseAutoFocus (#23). Radix's default close behavior refocuses the
@@ -71,8 +71,8 @@ function ItemBody({ children, trailing }: { children?: ReactNode; trailing?: Rea
 
 export interface DropdownMenuItemProps extends React.ComponentPropsWithoutRef<typeof Item> {
   destructive?: boolean;
-  /** Size every svg inside the row to 16px (`size-4`, non-shrinking), so a bare icon needs no class of its own. Off by
-   *  default: it would also resize icons you already sized. */
+  /** Size bare svg icons inside the row to 16px (`size-4`, non-shrinking), so an icon needs no class of its own. An icon
+   *  with its own size class (`size-5`, `h-*`/`w-*`) keeps it. Default true (false on rows with `media`); `false` leaves icons as the library draws them. */
   sizeIcons?: boolean;
   /** Content pushed to the end of the row (shortcut, direction arrow). */
   trailing?: ReactNode;
@@ -101,7 +101,8 @@ function RichBody({ media, description, trailing, children }: { media?: ReactNod
 
 const DropdownMenuItem = forwardRef<React.ComponentRef<typeof Item>, DropdownMenuItemProps>(
   ({ className, destructive, sizeIcons, trailing, media, description, children, ...props }, ref) => (
-    <Item ref={ref} className={cn(itemClass(destructive, sizeIcons), (media != null || description != null) && "min-h-12", className)} {...props}>
+    // A media tile owns its own glyph size, so the default 16px rule stays off for media rows unless asked for.
+    <Item ref={ref} className={cn(itemClass(destructive, sizeIcons ?? media == null), (media != null || description != null) && "min-h-12", className)} {...props}>
       {media != null || description != null ? (
         <RichBody media={media} description={description} trailing={trailing}>{children}</RichBody>
       ) : typeof children === "string" || typeof children === "number" ? (
@@ -125,16 +126,18 @@ const indicatorCol = MENU_MARK_SLOT;
 
 export interface DropdownMenuCheckboxItemProps extends React.ComponentPropsWithoutRef<typeof CheckboxItem> {
   destructive?: boolean;
+  /** Size bare svg icons to 16px, non-shrinking (default true, see DropdownMenuItem). */
+  sizeIcons?: boolean;
   trailing?: ReactNode;
   /** Keep the menu open after toggling (default true = close, the Radix default). */
   closeOnSelect?: boolean;
 }
 
 const DropdownMenuCheckboxItem = forwardRef<React.ComponentRef<typeof CheckboxItem>, DropdownMenuCheckboxItemProps>(
-  ({ className, destructive, trailing, closeOnSelect = true, onSelect, children, ...props }, ref) => (
+  ({ className, destructive, sizeIcons, trailing, closeOnSelect = true, onSelect, children, ...props }, ref) => (
     <CheckboxItem
       ref={ref}
-      className={cn(itemClass(destructive), className)}
+      className={cn(itemClass(destructive, sizeIcons), className)}
       onSelect={(e) => {
         if (!closeOnSelect) e.preventDefault();
         onSelect?.(e);
@@ -158,12 +161,14 @@ const DropdownMenuRadioGroup = RadioGroup;
 
 export interface DropdownMenuRadioItemProps extends React.ComponentPropsWithoutRef<typeof RadioItem> {
   destructive?: boolean;
+  /** Size bare svg icons to 16px, non-shrinking (default true, see DropdownMenuItem). */
+  sizeIcons?: boolean;
   trailing?: ReactNode;
 }
 
 const DropdownMenuRadioItem = forwardRef<React.ComponentRef<typeof RadioItem>, DropdownMenuRadioItemProps>(
-  ({ className, destructive, trailing, children, ...props }, ref) => (
-    <RadioItem ref={ref} className={cn(itemClass(destructive), className)} {...props}>
+  ({ className, destructive, sizeIcons, trailing, children, ...props }, ref) => (
+    <RadioItem ref={ref} className={cn(itemClass(destructive, sizeIcons), className)} {...props}>
       <ItemBody trailing={trailing}>{children}</ItemBody>
       <span className={indicatorCol} aria-hidden="true">
         <ItemIndicator>
@@ -203,6 +208,7 @@ const DropdownSubmenuTrigger = forwardRef<React.ComponentRef<typeof SubTrigger>,
         // gap-inline matches itemClass so a leading icon and the label space identically to DropdownMenuItem (#98).
         "relative flex min-h-8 cursor-default select-none items-center gap-inline rounded-ui-sm px-3 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "focus:bg-secondary focus:text-secondary-fg data-[state=open]:bg-secondary data-[state=open]:text-secondary-fg",
+        MENU_ICON_SIZE,
         className,
       )}
       {...props}
