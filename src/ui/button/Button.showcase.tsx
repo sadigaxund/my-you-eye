@@ -171,6 +171,23 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "indicator",
+      description: "indicator adds an aria-hidden StatusDot 2px in from the top end corner: true is the primary dot, a variant name picks the tone. The button's label carries the meaning.",
+      render: () => (
+        <div className="flex items-center justify-center gap-4">
+          <Button size="icon-sm" variant="ghost-soft" shape="round" aria-label="Up next (3 tracks)" indicator>
+            <svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M3 4h10M3 8h10M3 12h6" /></svg>
+          </Button>
+          <Button size="icon" variant="secondary" aria-label="Inbox (unread)" indicator="danger">
+            <svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M2 8h3l1 2h4l1-2h3M2 8l2-5h8l2 5v5H2z" /></svg>
+          </Button>
+          <Button size="icon" variant="ghost" aria-label="Settings (update available)" indicator="warning" loading>
+            <svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><circle cx="8" cy="8" r="2.5" /><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2" /></svg>
+          </Button>
+        </div>
+      ),
+    },
+    {
       name: "Icon-only (compact)",
       description: "size=\"icon-sm\" suits dense inline contexts, such as a table-cell audio player's play/pause toggle, where the text-sized buttons pad too widely around a single glyph. size=\"xs\" is the micro tier (20px) for sidebar-header icon rows.",
       render: () => (

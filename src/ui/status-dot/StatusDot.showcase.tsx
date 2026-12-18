@@ -21,6 +21,7 @@ const entry: ShowcaseEntry = {
       name: "Sizes",
       render: () => (
         <div className="flex items-center justify-center gap-4">
+          <span className="flex items-center gap-2 text-sm"><StatusDot size="xs" variant="success" /> Extra small</span>
           <span className="flex items-center gap-2 text-sm"><StatusDot size="sm" variant="success" /> Small</span>
           <span className="flex items-center gap-2 text-sm"><StatusDot size="md" variant="success" /> Medium</span>
         </div>
