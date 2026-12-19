@@ -1,7 +1,39 @@
+import { useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogBody } from ".";
 import { Button } from "../button";
 import { Input } from "../input";
+import { SegmentedControl } from "../segmented-control";
+
+function ShareDemo() {
+  const [duration, setDuration] = useState("24h");
+  return (
+    <div className="flex justify-center">
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button>Share</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Share the playlist</DialogTitle>
+            <DialogDescription>How long the link should work.</DialogDescription>
+          </DialogHeader>
+          <SegmentedControl
+            aria-label="Duration"
+            value={duration}
+            onValueChange={setDuration}
+            options={[
+              { value: "once", label: "Once" },
+              { value: "1h", label: "1 h" },
+              { value: "24h", label: "24 h" },
+              { value: "7d", label: "7 days" },
+            ]}
+          />
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
 
 const entry: ShowcaseEntry = {
   title: "Dialog",
@@ -162,6 +194,11 @@ const entry: ShowcaseEntry = {
           </Dialog>
         </div>
       ),
+    },
+    {
+      name: "Starts with a picked segment",
+      description: "The first focus lands on the picked segment (24 h), not on the first one.",
+      render: () => <ShareDemo />,
     },
     {
       name: "Stress",

@@ -100,6 +100,9 @@ function SegmentedControlInner<T extends string>(
   ref: React.ForwardedRef<HTMLDivElement>,
 ) {
   const name = useId();
+  // One tab stop, spelled out for scripts (#206): browsers Tab only to the checked radio, but a focus
+  // trap (Dialog, Drawer, Popover) takes the first element with tabIndex >= 0, which would be the first segment.
+  const tabStop = (options.find((o) => o.value === value && !o.disabled) ?? options.find((o) => !o.disabled))?.value;
   const groupRef = useRef<HTMLDivElement | null>(null);
   const fadeRef = useEdgeFade<HTMLDivElement>(scrollable && fade);
   const setRefs = useCallback(
@@ -158,6 +161,7 @@ function SegmentedControlInner<T extends string>(
               name={name}
               value={option.value}
               checked={active}
+              tabIndex={option.value === tabStop ? 0 : -1}
               disabled={option.disabled}
               onChange={() => onValueChange?.(option.value)}
               className="sr-only"
