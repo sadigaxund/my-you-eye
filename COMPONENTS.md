@@ -420,7 +420,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
 | `BarChart` | `my-you-eye` | — | Single series (vertical), Grouped, multi-series, Stacked, Horizontal, Horizontal, grouped, Long category label, Empty, Draw-on progress (50%), Focus a category |
-| `CalendarHeatmap` | `my-you-eye` | — | Year of activity, trailing="wrap", trailing="empty", Gap, no border, explicit ramp, Compact labels, months below, Phone width, minCell, Cell radius, Sunday start, 26 weeks, Three levels, Fluid, Fluid, phone width, Weekday labels, Pairs input, Empty, Stress |
+| `CalendarHeatmap` | `my-you-eye` | — | Year of activity, trailing="wrap", trailing="empty", Gap, no border, explicit ramp, Compact labels, months below, Phone width, minCell, minRow and startLabel, Cell radius, Sunday start, 26 weeks, Three levels, Fluid, Fluid, phone width, Weekday labels, Pairs input, Empty, Stress |
 | `ChartFrame` | `my-you-eye` | — | Axes, gridlines & a custom plot, Loading, Empty |
 | `Funnel` | `my-you-eye` | — | Four stages, Two stages, Long stage labels, Empty, Draw-on progress (50%) |
 | `Gauge` | `my-you-eye` | — | Basic, Threshold bands — healthy, Threshold bands — critical, Custom range, Long label, Draw-on progress (50%) |
@@ -479,6 +479,8 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 | `labelSize?` | `CalendarHeatmapLabelSize` | Size of weekday, month and legend text: "xs" (default, 12px) or "2xs" (11px). |
 | `monthLabels?` | `"above" \| "below"` | Where month names go: "above" (default) or "below" the grid. |
 | `endLabel?` | `boolean` | Right-align the current month's label to end on the last column when it starts in the last two weeks, dropping any label it would overlap. |
+| `startLabel?` | `boolean` | Name the first column too, with the month the grid starts in. |
+| `minRow?` | `number` | Fluid mode only: the least height of a row, in rem, with the square cells centred in it. |
 
 #### `ChartFrame`
 
@@ -1265,13 +1267,13 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `ButtonGroup` | `my-you-eye` | size: 36 / **md** / sm<br>variant: **default** / tint<br>outline: group / **items** | Icon actions, Text items, On a tinted surface, size="36", variant="tint" with corner count, outline="group", Stable width, Stress |
 | `Checkbox` | `my-you-eye` | size: **md** / sm<br>shape: round / **square** | Sizes, Shape round, States |
 | `ColorField` | `my-you-eye` | — | Accent color |
-| `Combobox` | `my-you-eye` | — | Basic, Groups, Groups with actions, Boxed search, plain selection, trigger width, Compact picker, List height available, In a Dialog, Fit to longest option, Stress, Uncontrolled, Disabled |
+| `Combobox` | `my-you-eye` | — | Basic, Groups, Groups with actions, Boxed search, plain selection, trigger width, Compact picker, List height available, In a Dialog, Fit to longest option, Stress, Uncontrolled, Touch focus and align, Disabled |
 | `FieldTrigger` | `my-you-eye` | — | Next to a Select, Sizes and states, Fit to longest value, Stress |
 | `FileDrop` | `my-you-eye` | state: **default** / dragging / error / success<br>size: lg / **md** / sm | Default, Sizes, States, Disabled, Single image only, Custom strings, Audio by extension, Busy, Controlled state, Stress |
 | `Input` | `my-you-eye` | variant: bare / **default** / filled<br>size: **md** / sm<br>invalid: true | Variants, Sizes, Leading & trailing, Trailing menu trigger, Conditional trailing, Stress, States, Inset label, Inset label states |
 | `InputGroup` | `my-you-eye` | variant: **default** / filled<br>size: **md** / sm<br>invalid: true | Text addons, Menu and button addons, Both sides, Sizes, Filled, States, Stress |
 | `Label` | `my-you-eye` | — | Default |
-| `MultiSelect` | `my-you-eye` | — | Basic, Boxed search, Compact, fixed width, Uncontrolled, Empty, Disabled, Stress |
+| `MultiSelect` | `my-you-eye` | — | Basic, Boxed search, Compact, fixed width, Uncontrolled, Empty, Touch focus and align, Disabled, Stress |
 | `RadioGroup` | `my-you-eye` | — | Default |
 | `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Progress layers, Categorical overlays, Commit event, Seek bar, Live marker, Disabled, Stress |
 | `SeekBar` | `my-you-eye` | — | Player, Media keys, Sizes, Disabled, Stress |
@@ -1362,6 +1364,8 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onChange" \|
 | `listHeight?` | `"picker" \| "available" \| (string & {})` | List height: "picker" (default) caps it at `--spacing-picker-list` (22rem); "available" lets it grow to the room the viewport leaves, so a long list scrolls only when it must; any other string is a CSS length or expression used as the list's max-height (`"min(26rem, 55dvh)"`). |
 | `density?` | `MenuPopupDensity` | "compact": 4px popup padding and gap, a 4px search row with no divider, no vertical list padding, and 26px group labels (weight 500). |
 | `groupSeparator?` | `boolean` | Draw a 1px rule (4px above and below) between non-empty groups. |
+| `searchFocus?` | `SearchFocus` | What takes the focus on opening: "always" (default) the search field; "fine-pointer" the search field, except on a touch screen (`hover: none`), where the list takes it so no on-screen keyboard covers it (a tap on the field still types). |
+| `align?` | `"start" \| "center" \| "end"` | Which edge of the trigger the popup lines up with. |
 
 #### `FieldTrigger`
 
@@ -1436,6 +1440,8 @@ Also accepts everything from `ComponentPropsWithoutRef<typeof Root>`, `VariantPr
 | `popupWidth?` | `MenuPopupWidth` | Popup width: "trigger" (default) or any CSS length (`"18rem"`), capped at `100vw - 2rem`. |
 | `listHeight?` | `string` | List max-height as any CSS length or expression (`"min(26rem, 55dvh)"`). |
 | `density?` | `MenuPopupDensity` | "compact": 4px popup padding and gap, a 4px search row with no divider. |
+| `searchFocus?` | `SearchFocus` | What takes the focus on opening: "always" (default) the search field; "fine-pointer" the search field, except on a touch screen (`hover: none`), where the list takes it so no on-screen keyboard covers it (a tap on the field still types). |
+| `align?` | `"start" \| "center" \| "end"` | Which edge of the trigger the popup lines up with. |
 | `className?` | `string` | — |
 | `disabled?` | `boolean` | — |
 
@@ -2064,7 +2070,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "onClose">`.
 
 | Component | Tier | Variants (**default**) | Demos |
 |---|---|---|---|
-| `ChoiceCard` | `my-you-eye` | radius: lg / sm / **ui**<br>padding: lg / **md** / sm / step<br>mediaGap: md / **sm**<br>aspect: **auto** / square / video / wide<br>hover: **secondary** / surface | Basic, With leading action, Toggle, Media, radius, padding and hover, Padding step, mediaGap and aria-label, Disabled, Stress |
+| `ChoiceCard` | `my-you-eye` | hover: **secondary** / surface<br>radius: lg / sm / **ui**<br>padding: lg / **md** / sm / step<br>mediaGap: md / **sm**<br>aspect: **auto** / square / video / wide | Basic, With leading action, Toggle, Media, radius, padding and hover, Padding step, mediaGap and aria-label, Badge after the title, Disabled, Stress |
 | `Comparison` | `my-you-eye` | — | Side-by-side, Wipe (draggable), Wipe — progress-driven |
 | `ConfirmDialog` | `my-you-eye` | — | Variants, Custom labels, Body slot, Without close button, Stress |
 | `FileTree` | `my-you-eye` | — | Project tree with git status, Compact density |
@@ -2101,6 +2107,7 @@ Also accepts everything from `Omit<ComponentPropsWithoutRef<typeof Item>, "title
 | `leading?` | `ReactNode` | Mark at the start; may hold its own interactive control (it sits above the overlay). |
 | `title` | `ReactNode` | Radio's accessible name. |
 | `badge?` | `ReactNode` | — |
+| `badgePlacement?` | `"end" \| "title"` | "end" (default): the badge sits at the row's end. "title": right after the title, 8px away. |
 | `description?` | `ReactNode` | Wraps anywhere; becomes the radio's accessible description. |
 | `footer?` | `ReactNode` | Pinned to the card's bottom (`mt-auto`) so footers align across a grid row. |
 | `className?` | `string` | Class for the card (outer element); the radio overlay is internal. |
@@ -2280,6 +2287,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
 | `labelWrap?` | `"wrap" \| "truncate"` | `wrap` (default) = the label wraps anywhere. `truncate` = ONE line with an ellipsis (full text in `title`), so every tile in a grid row keeps the same height. |
 | `valueWrap?` | `"wrap" \| "truncate"` | Same for the value. `truncate` also adds `whitespace-nowrap`; a non-string value gets no `title`. |
 | `footerGap?` | `"md" \| "lg"` | Space above `footer`. `md` (default) = 12px (`pt-stack`). `lg` = 14px, i.e. the 4px stack gap plus a 10px pad, the rhythm of a tile whose footer is another line of the column. |
+| `iconPlacement?` | `"beside" \| "label"` | Where the icon sits for `align` start / end. `beside` (default) = beside the whole text column, so every line ends where the icon starts. `label` = in the label's row only, so the value, delta and detail use the full inner width. |
 
 #### `StatGrid`
 
@@ -2290,10 +2298,11 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`.
 | `items` | `StatGridItem[]` | — |
 | `columns?` | `2 \| 3 \| 4 \| 5 \| 6 \| StatGridColumnMap` | A number = the count at the widest breakpoint, fewer at narrower widths (1 / 2 / n at `sm` and `lg`; default 4). |
 | `gap?` | `StatGridGap` | Space between tiles: a spacing token (`tight` `inline` `stack` `panel`) or a step (`2.5` = 10px). |
-| `tiles?` | `"default" \| "dashboard"` | `default` = every StatCard option keeps its own default. `dashboard` = one switch for a dense KPI board: 16px icon, tabular numerals, label / value / detail / delta each on ONE line (ellipsis + title), a muted down / flat delta, delta preferred over detail, and a 14px footer gap. |
+| `tiles?` | `"default" \| "dashboard"` | `default` = every StatCard option keeps its own default. `dashboard` = one switch for a dense KPI board: 16px icon in the label's row, tabular numerals, label / value / detail / delta each on ONE line (ellipsis + title), a muted down / flat delta, delta preferred over detail, and a 14px footer gap. |
 | `labelWrap?` | `StatCardProps["labelWrap"]` | — |
 | `valueWrap?` | `StatCardProps["valueWrap"]` | — |
 | `footerGap?` | `StatCardProps["footerGap"]` | — |
+| `iconPlacement?` | `StatCardProps["iconPlacement"]` | — |
 | `size?` | `"sm" \| "md" \| "lg"` | Forwarded to every StatCard. |
 | `density?` | `"default" \| "compact"` | `default` = a bordered StatCard per item. `compact` = borderless inline figures (value `text-base font-semibold` over a muted `text-xs` label, tighter gap) for narrow settings rows; `size`, `delta`, `detail`, `footer`, `icon` and `sparkline` are not rendered in compact mode. |
 | `responsive?` | `"viewport" \| "container"` | What `columns` responds to. `viewport` (default) = today's `sm:`/`lg:` breakpoints. `container` = the same steps driven by the grid's own width via container queries (`@sm` and `@2xl` of an `@container` wrapper), so a 3-column grid in a 400px sidebar on a wide screen does not claim three wide cards. |

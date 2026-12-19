@@ -1899,6 +1899,16 @@
           "type": "boolean",
           "optional": true,
           "doc": "Right-align the current month's label to end on the last column when it starts in the last two weeks, dropping any label it would overlap."
+        },
+        "startLabel": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Name the first column too, with the month the grid starts in."
+        },
+        "minRow": {
+          "type": "number",
+          "optional": true,
+          "doc": "Fluid mode only: the least height of a row, in rem, with the square cells centred in it."
         }
       },
       "demos": [
@@ -1908,6 +1918,7 @@
         "Gap, no border, explicit ramp",
         "Compact labels, months below",
         "Phone width, minCell",
+        "minRow and startLabel",
         "Cell radius",
         "Sunday start, 26 weeks",
         "Three levels",
@@ -5568,6 +5579,16 @@
           "type": "boolean",
           "optional": true,
           "doc": "Draw a 1px rule (4px above and below) between non-empty groups."
+        },
+        "searchFocus": {
+          "type": "SearchFocus",
+          "optional": true,
+          "doc": "What takes the focus on opening: \"always\" (default) the search field; \"fine-pointer\" the search field, except on a touch screen (`hover: none`), where the list takes it so no on-screen keyboard covers it (a tap on the field still types)."
+        },
+        "align": {
+          "type": "\"start\" | \"center\" | \"end\"",
+          "optional": true,
+          "doc": "Which edge of the trigger the popup lines up with."
         }
       },
       "demos": [
@@ -5581,6 +5602,7 @@
         "Fit to longest option",
         "Stress",
         "Uncontrolled",
+        "Touch focus and align",
         "Disabled"
       ]
     },
@@ -5933,6 +5955,16 @@
           "optional": true,
           "doc": "\"compact\": 4px popup padding and gap, a 4px search row with no divider."
         },
+        "searchFocus": {
+          "type": "SearchFocus",
+          "optional": true,
+          "doc": "What takes the focus on opening: \"always\" (default) the search field; \"fine-pointer\" the search field, except on a touch screen (`hover: none`), where the list takes it so no on-screen keyboard covers it (a tap on the field still types)."
+        },
+        "align": {
+          "type": "\"start\" | \"center\" | \"end\"",
+          "optional": true,
+          "doc": "Which edge of the trigger the popup lines up with."
+        },
         "className": {
           "type": "string",
           "optional": true
@@ -5948,6 +5980,7 @@
         "Compact, fixed width",
         "Uncontrolled",
         "Empty",
+        "Touch focus and align",
         "Disabled",
         "Stress"
       ]
@@ -7462,6 +7495,10 @@
       "entry": "my-you-eye",
       "folder": "ui/patterns/choice-card",
       "variants": {
+        "hover": [
+          "secondary",
+          "surface"
+        ],
         "radius": [
           "lg",
           "sm",
@@ -7482,10 +7519,6 @@
           "square",
           "video",
           "wide"
-        ],
-        "hover": [
-          "secondary",
-          "surface"
         ]
       },
       "props": {
@@ -7552,6 +7585,11 @@
           "type": "ReactNode",
           "optional": true
         },
+        "badgePlacement": {
+          "type": "\"end\" | \"title\"",
+          "optional": true,
+          "doc": "\"end\" (default): the badge sits at the row's end. \"title\": right after the title, 8px away."
+        },
         "description": {
           "type": "ReactNode",
           "optional": true,
@@ -7574,6 +7612,7 @@
         "Toggle",
         "Media, radius, padding and hover",
         "Padding step, mediaGap and aria-label",
+        "Badge after the title",
         "Disabled",
         "Stress"
       ],
@@ -7581,9 +7620,9 @@
       "variantDefaults": {
         "radius": "ui",
         "padding": "md",
+        "hover": "secondary",
         "aspect": "auto",
-        "mediaGap": "sm",
-        "hover": "secondary"
+        "mediaGap": "sm"
       },
       "extends": [
         "Omit<ComponentPropsWithoutRef<typeof Item>, \"title\" | \"children\" | \"asChild\" | \"value\">"
@@ -8267,6 +8306,11 @@
           "type": "\"md\" | \"lg\"",
           "optional": true,
           "doc": "Space above `footer`. `md` (default) = 12px (`pt-stack`). `lg` = 14px, i.e. the 4px stack gap plus a 10px pad, the rhythm of a tile whose footer is another line of the column."
+        },
+        "iconPlacement": {
+          "type": "\"beside\" | \"label\"",
+          "optional": true,
+          "doc": "Where the icon sits for `align` start / end. `beside` (default) = beside the whole text column, so every line ends where the icon starts. `label` = in the label's row only, so the value, delta and detail use the full inner width."
         }
       },
       "demos": [
@@ -8315,7 +8359,7 @@
         "tiles": {
           "type": "\"default\" | \"dashboard\"",
           "optional": true,
-          "doc": "`default` = every StatCard option keeps its own default. `dashboard` = one switch for a dense KPI board: 16px icon, tabular numerals, label / value / detail / delta each on ONE line (ellipsis + title), a muted down / flat delta, delta preferred over detail, and a 14px footer gap."
+          "doc": "`default` = every StatCard option keeps its own default. `dashboard` = one switch for a dense KPI board: 16px icon in the label's row, tabular numerals, label / value / detail / delta each on ONE line (ellipsis + title), a muted down / flat delta, delta preferred over detail, and a 14px footer gap."
         },
         "labelWrap": {
           "type": "StatCardProps[\"labelWrap\"]",
@@ -8327,6 +8371,10 @@
         },
         "footerGap": {
           "type": "StatCardProps[\"footerGap\"]",
+          "optional": true
+        },
+        "iconPlacement": {
+          "type": "StatCardProps[\"iconPlacement\"]",
           "optional": true
         },
         "size": {

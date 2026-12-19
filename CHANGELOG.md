@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- StatCard and StatGrid `iconPlacement="label"`: the icon sits in the label's row only, so the lines below use the tile's full width (#209).
+- ChoiceCard `badgePlacement="title"`: the badge follows the title instead of sitting at the row's end (#210).
+- Combobox and MultiSelect `searchFocus="fine-pointer"`: on a touch screen the list takes the focus on opening, so no keyboard covers it; and `align` (`start`, `center`, `end`) for the popup (#211).
+- CalendarHeatmap `minRow` (least row height in fluid mode, cells centred) and `startLabel` (names the first column's month) (#212).
+
+### Changed
+- StatGrid `tiles="dashboard"` puts the icon beside the label only; `iconPlacement="beside"` restores the old place (#209).
+
+### Fixed
+- ChoiceCard: a picked card has one accent border at its edge instead of two lines, and its tint and hover fill sit behind the content (#210).
+- ChoiceCard: pressing the `media` picture now presses the card; buttons and links inside the media keep their own press (#210).
+
 ## [2026.12.6] - 2026-12-19
 
 ### Added
