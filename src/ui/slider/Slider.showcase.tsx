@@ -256,6 +256,16 @@ const entry: ShowcaseEntry = {
       render: () => <FormRowsDemo />,
     },
     {
+      name: "Track colour",
+      description: "--color-slider-track recolours slider tracks only; unset, it is the secondary colour.",
+      render: () => (
+        <div className="mx-auto max-w-xs space-y-4 [--color-slider-track:var(--color-muted)]">
+          <Slider label="Volume" defaultValue={60} />
+          <Slider label="Balance" size="sm" defaultValue={30} />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "Long label, 220-character token, zero-width range, inside a w-80 container.",
       render: () => <StressDemo />,

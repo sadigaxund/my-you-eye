@@ -18,7 +18,7 @@ const THUMB_MOZ = "[&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:b
 // Pure IIFE: the template literal interpolates module constants, which bundlers cannot prove
 // side-effect free, so a bare `cva(...)` would stay in a consumer bundle that never imports Slider.
 const sliderTrackVariants = /* @__PURE__ */ (() => cva(
-  `w-full rounded-full bg-secondary appearance-none cursor-pointer accent-primary ${THUMB_WEBKIT} ${THUMB_MOZ}`,
+  `w-full rounded-full bg-[var(--color-slider-track,var(--color-secondary))] appearance-none cursor-pointer accent-primary ${THUMB_WEBKIT} ${THUMB_MOZ}`,
   {
     variants: {
       // "sm" is the compact/unlabelled track used when a Slider is composed

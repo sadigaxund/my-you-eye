@@ -12,6 +12,9 @@
      backgrounds (and non-Tailwind CSS / style use). A FILL, not a text
      background, so it has no entry in check-contrast.mjs PAIRS. */
   --color-primary-soft: color-mix(in oklab, var(--color-primary) 16%, transparent);
+  /* Optional override, deliberately not declared: `color-slider-track` recolours the tracks of Slider,
+     RangeSlider and SeekBar only (#201). Unset, they read --color-secondary where they stand, so nested
+     themes keep working; a declared alias would freeze the root theme's value. */
   --color-secondary: oklch(0.92 0.01 260);
   --color-secondary-fg: oklch(0.145 0 0);
   --color-fg-soft: color-mix(in oklab, var(--color-fg) 10%, transparent);
