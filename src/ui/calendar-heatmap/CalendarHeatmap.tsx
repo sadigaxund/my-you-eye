@@ -3,7 +3,7 @@ import type { CSSProperties, HTMLAttributes, KeyboardEvent } from "react";
 import { cn } from "../../lib/cn";
 import { formatTickNumber } from "../patterns/chart-frame";
 import { Tooltip, TooltipProvider } from "../tooltip";
-import { keyOf, levelFor, localDay, monthStartsByColumn, parseKey, todayDay, weekStarts, weekday } from "./calendar-math";
+import { keyOf, levelFor, localDay, monthOf, monthStartsByColumn, parseKey, todayDay, weekStarts, weekday } from "./calendar-math";
 import type { WeekStart } from "./calendar-math";
 import { DEFAULT_GAP_REM, useFitWeeks } from "./CalendarHeatmap.fluid";
 import { MonthRow, monthMarks } from "./CalendarHeatmap.months";
@@ -63,6 +63,12 @@ export interface CalendarHeatmapProps extends Omit<HTMLAttributes<HTMLDivElement
   monthLabels?: "above" | "below";
   /** Right-align the current month's label to end on the last column when it starts in the last two weeks, dropping any label it would overlap. */
   endLabel?: boolean;
+  /** Name the first column too, with the month the grid starts in. Left out when that column already has a name, or
+   *  when the next name is less than 3 columns away. Default false. */
+  startLabel?: boolean;
+  /** Fluid mode only: the least height of a row, in rem, with the square cells centred in it. For cells smaller than the
+   *  weekday names (half a year on a phone with `weekdays="all"`): `minRow={0.6875}` keeps 11px names apart. Default: the cell. */
+  minRow?: number;
 }
 
 const clampInt = (n: number | undefined, lo: number, hi: number, dflt: number): number =>
@@ -88,7 +94,7 @@ const CELL_FLUID = "aspect-square w-full min-w-0";
  */
 const CalendarHeatmap = forwardRef<HTMLDivElement, CalendarHeatmapProps>(
   (
-    { values, end, weeks: weeksProp = 53, weekStart = "monday", levels: levelsProp = 5, fluid = false, minCell = 0.75, maxCell = 2, weekdays = "alternate", max: maxProp, valueFormat = formatTickNumber, legend = false, locale, lessLabel = "Less", moreLabel = "More", label = "Activity calendar", trailing = "blank", gap: gapProp, cellBorder = true, cellRadius = "cell", labelSize = "xs", monthLabels = "above", endLabel = false, className, ...props },
+    { values, end, weeks: weeksProp = 53, weekStart = "monday", levels: levelsProp = 5, fluid = false, minCell = 0.75, maxCell = 2, weekdays = "alternate", max: maxProp, valueFormat = formatTickNumber, legend = false, locale, lessLabel = "Less", moreLabel = "More", label = "Activity calendar", trailing = "blank", gap: gapProp, cellBorder = true, cellRadius = "cell", labelSize = "xs", monthLabels = "above", endLabel = false, startLabel = false, minRow, className, ...props },
     ref,
   ) => {
     const maxWeeks = clampInt(weeksProp, 1, 120, 53);
@@ -133,7 +139,7 @@ const CalendarHeatmap = forwardRef<HTMLDivElement, CalendarHeatmapProps>(
     const fmtMonth = useMemo(() => new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }), [locale]);
     const fmtWeekday = useMemo(() => new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }), [locale]);
     const at = (day: number): Date => new Date(day * 86_400_000);
-    const marks = useMemo(() => monthMarks(months, endLabel), [months, endLabel]);
+    const marks = useMemo(() => monthMarks(months, endLabel, startLabel ? monthOf(starts[0]) : null), [months, endLabel, startLabel, starts]);
     // One look per level: classes for the built-in ramp, an inline colour-mix for explicit opacities.
     const empty = cn(cellBorder && "border-border", "bg-secondary");
     const look = (level: number): { className: string; style?: CSSProperties } => {
@@ -168,6 +174,8 @@ const CalendarHeatmap = forwardRef<HTMLDivElement, CalendarHeatmapProps>(
 
     const cols = { gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` };
     const keys = [...Array(steps + 1).keys()];
+    // Centred, not stretched: a stretched item with an aspect ratio would stop being square.
+    const tall: CSSProperties | null = fluid && minRow !== undefined && minRow > 0 && Number.isFinite(minRow) ? { minHeight: `${minRow}rem`, alignItems: "center" } : null;
     const cellSize = fluid ? CELL_FLUID : CELL_FIXED;
     const rows = [0, 1, 2, 3, 4, 5, 6];
     const monthRow = <MonthRow starts={starts} marks={marks} fluid={fluid} cols={cols} gap={gap} format={(m) => fmtMonth.format(new Date(Date.UTC(2000, m, 1)))} sizeClass={text} below={below} />;
@@ -200,7 +208,7 @@ const CalendarHeatmap = forwardRef<HTMLDivElement, CalendarHeatmapProps>(
               <div role="grid" aria-label={label} onKeyDown={move} className={cn("relative flex flex-col gap-0.5", fluid ? "w-full" : "w-max pe-panel")} style={{ ...gap, ...(fluid && Number.isFinite(maxCell) ? { maxWidth: `${weeks * maxCell + (weeks - 1) * gapRem}rem` } : null) }}>
                 {!below && monthRow}
                 {rows.map((row) => (
-                  <div key={row} role="row" className={cn("gap-0.5", fluid ? "grid" : "flex items-center")} style={fluid ? { ...cols, ...gap } : gap}>
+                  <div key={row} role="row" className={cn("gap-0.5", fluid ? "grid" : "flex items-center")} style={fluid ? { ...cols, ...gap, ...tall } : gap}>
                     {starts.map((s, col) => {
                       const day = s + row;
                       if (day > endDay) {

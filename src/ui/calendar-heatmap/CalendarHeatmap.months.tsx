@@ -10,8 +10,9 @@ interface Mark {
 /**
  * Month labels by column: the column holding the 1st. With `endLabel`, a month that starts in the last two
  * columns is right-aligned to end on the last column, and earlier labels within 3 columns of it are dropped.
+ * With `startMonth`, the first column is named too unless a label sits in it or within 3 columns of it.
  */
-export function monthMarks(months: ReadonlyArray<number | null>, endLabel: boolean): Map<number, Mark> {
+export function monthMarks(months: ReadonlyArray<number | null>, endLabel: boolean, startMonth: number | null = null): Map<number, Mark> {
   const list: Array<{ col: number; month: number; end: boolean }> = [];
   months.forEach((m, col) => {
     if (m !== null) list.push({ col, month: m, end: false });
@@ -23,6 +24,7 @@ export function monthMarks(months: ReadonlyArray<number | null>, endLabel: boole
     while (list.length && weeks - 1 - list[list.length - 1].col < 3) list.pop();
     list.push({ col: weeks - 1, month: last.month, end: true });
   }
+  if (startMonth !== null && (list.length === 0 || list[0].col >= 3)) list.unshift({ col: 0, month: startMonth, end: false });
   return new Map(list.map((m) => [m.col, { month: m.month, end: m.end }]));
 }
 

@@ -59,6 +59,15 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "minRow and startLabel",
+      description: "Cells smaller than the names: minRow keeps seven 11px names apart; startLabel names the first column.",
+      render: () => (
+        <div className="mx-auto w-83 max-w-full">
+          <CalendarHeatmap fluid weeks={26} minCell={0.25} minRow={0.6875} gap={0.25} startLabel endLabel cellBorder={false} labelSize="2xs" monthLabels="below" trailing="empty" weekdays="all" values={minutes} end="2026-12-19" valueFormat={fmtMinutes} legend />
+        </div>
+      ),
+    },
+    {
       name: "Cell radius",
       description: '`cellRadius="full"` makes round dots; "none" is square.',
       render: () => <div className="flex justify-center"><CalendarHeatmap values={minutes} end="2026-03-01" weeks={20} cellRadius="full" gap={0.25} valueFormat={fmtMinutes} legend /></div>,
