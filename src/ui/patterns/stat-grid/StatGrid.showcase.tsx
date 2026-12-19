@@ -134,7 +134,7 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Dashboard tiles",
-      description: 'tiles="dashboard" applies the whole dense-board set to every tile: 16 px icon, tabular numerals, one-line text, muted down and flat, delta over detail.',
+      description: 'tiles="dashboard" applies the whole dense-board set to every tile: 16 px icon beside the label, tabular numerals, one-line text, muted down and flat, delta over detail.',
       render: () => (
         <div className="w-full max-w-3xl mx-auto">
           <StatGrid tiles="dashboard" responsive="container" columns={{ base: 2, md: 4 }} gap="2.5" items={dashboard} />

@@ -116,6 +116,12 @@ export interface StatCardProps extends HTMLAttributes<HTMLDivElement> {
    * plus a 10px pad, the rhythm of a tile whose footer is another line of the column.
    */
   footerGap?: "md" | "lg";
+  /**
+   * Where the icon sits for `align` start / end. `beside` (default) = beside the whole text column, so every
+   * line ends where the icon starts. `label` = in the label's row only, so the value, delta and detail use
+   * the full inner width. No effect with `align="center"` (the icon is stacked above).
+   */
+  iconPlacement?: "beside" | "label";
 }
 
 const ALIGN = {
@@ -162,7 +168,7 @@ function resolveTone(r: ResolvedDelta, tone: StatCardDelta["tone"]): ResolvedDel
 
 const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
   (
-    { label, value, delta, detail, footer, icon, size = "md", sparkline, align = "start", iconSize = "default", numerals = "default", detailWrap = "wrap", prefer = "both", labelWrap = "wrap", valueWrap = "wrap", footerGap = "md", className, ...props },
+    { label, value, delta, detail, footer, icon, size = "md", sparkline, align = "start", iconSize = "default", numerals = "default", detailWrap = "wrap", prefer = "both", labelWrap = "wrap", valueWrap = "wrap", footerGap = "md", iconPlacement = "beside", className, ...props },
     ref,
   ) => {
     const resolved = delta ? resolveDelta(delta) : null;
@@ -171,13 +177,16 @@ const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
     const showDelta = !!resolved && !(prefer === "detail" && hasDetail);
     const showDetail = hasDetail && !(prefer === "delta" && !!resolved);
     const trunc = delta?.wrap === "truncate";
+    const iconInLabel = !!icon && iconPlacement === "label" && align !== "center";
+    const iconEl = icon && <div className={cn("text-muted", (iconInLabel || labelWrap === "truncate" || valueWrap === "truncate") && "shrink-0", iconSize === "sm" && "[&_svg]:size-4")}>{icon}</div>;
+    const labelEl = <p className={cn("text-sm text-muted", iconInLabel && "min-w-0", labelWrap === "truncate" ? "max-w-full truncate" : "wrap-anywhere")} title={labelWrap === "truncate" ? label : undefined}>{label}</p>;
     const deltaText = resolved ? `${resolved.glyph} ${resolved.text}` : "";
     return (
       <Card ref={ref} className={cn("min-w-0", footer != null && "flex flex-col", className)} {...props}>
         <CardContent size={size} className={cn(PT_BY_SIZE[size], footer != null && "flex flex-1 flex-col")}>
           <div className={cn("flex", ALIGN[align].row)}>
-            <div className={cn("flex min-w-0 flex-col gap-tight", ALIGN[align].col)}>
-              <p className={cn("text-sm text-muted", labelWrap === "truncate" ? "max-w-full truncate" : "wrap-anywhere")} title={labelWrap === "truncate" ? label : undefined}>{label}</p>
+            <div className={cn("flex min-w-0 flex-col gap-tight", iconInLabel && "flex-1", ALIGN[align].col)}>
+              {iconInLabel ? <div className={cn("flex w-full min-w-0 gap-tight", ALIGN[align].row)}>{labelEl}{iconEl}</div> : labelEl}
               <p
                 className={cn("text-2xl font-bold", valueWrap === "truncate" ? "max-w-full truncate whitespace-nowrap" : "wrap-anywhere", numerals === "tabular" && "tabular-nums")}
                 title={valueWrap === "truncate" && typeof value === "string" ? value : undefined}
@@ -216,7 +225,7 @@ const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
                 />
               )}
             </div>
-            {icon && <div className={cn("text-muted", (labelWrap === "truncate" || valueWrap === "truncate") && "shrink-0", iconSize === "sm" && "[&_svg]:size-4")}>{icon}</div>}
+            {!iconInLabel && iconEl}
           </div>
           {footer != null && <div className={cn("mt-auto min-w-0", FOOTER_PT[footerGap])}>{footer}</div>}
         </CardContent>

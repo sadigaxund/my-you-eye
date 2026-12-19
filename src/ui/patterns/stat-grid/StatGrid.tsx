@@ -26,6 +26,7 @@ export interface StatGridItem {
   labelWrap?: StatCardProps["labelWrap"];
   valueWrap?: StatCardProps["valueWrap"];
   footerGap?: StatCardProps["footerGap"];
+  iconPlacement?: StatCardProps["iconPlacement"];
   /**
    * Forwarded to the tile's own `StatCard` root. The one intentional escape
    * hatch on an otherwise data-only item shape — for a caller driving a
@@ -49,7 +50,7 @@ export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {
   gap?: StatGridGap;
   /**
    * `default` = every StatCard option keeps its own default. `dashboard` = one switch for a dense
-   * KPI board: 16px icon, tabular numerals, label / value / detail / delta each on ONE line
+   * KPI board: 16px icon in the label's row, tabular numerals, label / value / detail / delta each on ONE line
    * (ellipsis + title), a muted down / flat delta, delta preferred over detail, and a 14px footer
    * gap. Any explicit grid prop (`iconSize`, `numerals`, ...) or per-item field overrides it, and a
    * delta's own `wrap` / `tone` win over the preset. Named `tiles`, not `density`, which is the
@@ -59,6 +60,7 @@ export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {
   labelWrap?: StatCardProps["labelWrap"];
   valueWrap?: StatCardProps["valueWrap"];
   footerGap?: StatCardProps["footerGap"];
+  iconPlacement?: StatCardProps["iconPlacement"];
   /** Forwarded to every StatCard. Default "md". */
   size?: "sm" | "md" | "lg";
   /**
@@ -88,7 +90,7 @@ export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {
 
 const DASHBOARD = {
   iconSize: "sm", numerals: "tabular", detailWrap: "truncate", prefer: "delta",
-  labelWrap: "truncate", valueWrap: "truncate", footerGap: "lg",
+  labelWrap: "truncate", valueWrap: "truncate", footerGap: "lg", iconPlacement: "label",
 } as const satisfies Partial<StatCardProps>;
 
 const COMPACT_ALIGN = { start: "items-start text-start", center: "items-center text-center", end: "items-end text-end" } as const;
@@ -118,7 +120,7 @@ const STAT_GRID_CONTAINER_COLUMNS_CLASS: Record<2 | 3 | 4 | 5 | 6, string> = {
 };
 
 const StatGrid = forwardRef<HTMLDivElement, StatGridProps>(
-  ({ className, items, columns = 4, size = "md", density = "default", responsive = "viewport", align = "start", iconSize, numerals, detailWrap, prefer, gap, tiles = "default", labelWrap, valueWrap, footerGap, ...props }, ref) => {
+  ({ className, items, columns = 4, size = "md", density = "default", responsive = "viewport", align = "start", iconSize, numerals, detailWrap, prefer, gap, tiles = "default", labelWrap, valueWrap, footerGap, iconPlacement, ...props }, ref) => {
     const compact = density === "compact";
     const dash = tiles === "dashboard";
     const columnsClass = typeof columns === "object"
@@ -162,6 +164,7 @@ const StatGrid = forwardRef<HTMLDivElement, StatGridProps>(
               labelWrap={item.labelWrap ?? labelWrap ?? (dash ? DASHBOARD.labelWrap : undefined)}
               valueWrap={item.valueWrap ?? valueWrap ?? (dash ? DASHBOARD.valueWrap : undefined)}
               footerGap={item.footerGap ?? footerGap ?? (dash ? DASHBOARD.footerGap : undefined)}
+              iconPlacement={item.iconPlacement ?? iconPlacement ?? (dash ? DASHBOARD.iconPlacement : undefined)}
               style={item.style}
             />
           ),
