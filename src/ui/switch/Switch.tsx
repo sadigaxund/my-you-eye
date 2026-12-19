@@ -10,7 +10,8 @@ import { cn } from "../../lib/cn";
 // unchanged; checked state sets border-primary so the border color matches
 // the fill and stays invisible under it, keeping that look unchanged too.
 const switchVariants = cva(
-  "peer inline-flex shrink-0 cursor-pointer items-center rounded-full border border-border p-px bg-secondary ring-offset-bg transition-colors focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-offset-[length:var(--focus-ring-offset)] disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:border-primary",
+  // touch-target: an invisible 44px hit area under a coarse pointer, same look (#205).
+  "peer touch-target inline-flex shrink-0 cursor-pointer items-center rounded-full border border-border p-px bg-secondary ring-offset-bg transition-colors focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-offset-[length:var(--focus-ring-offset)] disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:border-primary",
   {
     variants: {
       size: {
