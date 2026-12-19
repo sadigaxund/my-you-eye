@@ -112,6 +112,16 @@ const entry: ShowcaseEntry = {
     { name: "Media, radius, padding and hover", description: "media (an img would object-cover) bleeds to the edge; radius=\"lg\", padding=\"sm\", hover=\"surface\", titleWeight=\"semibold\".", render: () => <MediaDemo /> },
     { name: "Padding step, mediaGap and aria-label", description: "padding=\"3.5\" is 14px (the media bleed follows); mediaGap=\"md\" adds 4px under the media; aria-label (\"Play Rain\") names the card instead of its title.", render: () => <StepDemo /> },
     {
+      name: "Badge after the title",
+      description: "badgePlacement=\"title\" puts the badge 8px after the title instead of at the row's end.",
+      render: () => (
+        <ChoiceCardGroup defaultValue="rain" aria-label="Scene" className="mx-auto grid max-w-xl grid-cols-2 gap-stack">
+          <ChoiceCard value="rain" title="Rain" badge={<Badge variant="success">New</Badge>} badgePlacement="title" description="Soft rain against a window." />
+          <ChoiceCard value="wind" title="Wind in the pines, recorded at night" badge={<Badge variant="neutral">Beta</Badge>} badgePlacement="title" description="A long title truncates, the badge stays." />
+        </ChoiceCardGroup>
+      ),
+    },
+    {
       name: "Disabled",
       render: () => (
         <ChoiceCardGroup defaultValue="a" disabled aria-label="Locked layout" className="mx-auto grid max-w-3xl grid-cols-3 gap-stack">

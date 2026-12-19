@@ -5,20 +5,26 @@ import { cva } from "class-variance-authority";
 import { cn } from "../../../lib/cn";
 import { cardVariants } from "../../card";
 
-// The card is Card's own surface; the radio Item is an absolute overlay that also paints the
-// state (hover, selected border + tint, focus ring), so the content is never inside the button.
+// The card is Card's own surface and paints the state itself (#210): the picked border on its one edge, and the
+// picked / hover fill as a flat background layer over `bg-surface`, behind the content. The radio Item is an
+// absolute overlay (`data-choice`) that is only the press area and the focus ring, so the content is never inside the button.
 const choiceCardVariants = cva(
-  "relative flex min-w-0 flex-col gap-inline bg-surface text-fg has-[button:disabled]:opacity-50",
+  "relative flex min-w-0 flex-col gap-inline bg-surface bg-[linear-gradient(var(--choice-fill,transparent),var(--choice-fill,transparent))] text-fg has-[button:disabled]:opacity-50 has-[>[data-choice][data-state=checked]]:border-primary has-[>[data-choice][data-state=checked]]:[--choice-fill:var(--color-primary-soft)]",
   {
     variants: {
+      hover: {
+        secondary: "[@media(hover:hover)]:has-[>[data-choice][data-state=unchecked]:enabled:hover]:[--choice-fill:color-mix(in_oklab,var(--color-secondary)_50%,transparent)]",
+        surface: "[@media(hover:hover)]:has-[>[data-choice][data-state=unchecked]:enabled:hover]:[--choice-fill:var(--color-surface-hover)]",
+      },
       radius: { ui: "rounded-ui", lg: "rounded-ui-lg", sm: "rounded-ui-sm" },
       padding: { sm: "p-panel-sm", md: "p-panel", lg: "p-panel-lg", step: "p-(--choice-card-pad)" },
     },
-    defaultVariants: { radius: "ui", padding: "md" },
+    defaultVariants: { radius: "ui", padding: "md", hover: "secondary" },
   },
 );
-// Media bleeds to the card's edge by cancelling whichever padding the card uses.
-const mediaVariants = cva("relative block min-w-0 overflow-hidden rounded-t-[inherit] [&_img]:block [&_img]:size-full [&_img]:object-cover", {
+// Media bleeds to the card's edge by cancelling whichever padding the card uses. It is positioned, so it sits above the
+// overlay: a press on the picture passes through to it, while a button or link inside the media keeps its own.
+const mediaVariants = cva("pointer-events-none relative block [&_:is(a,button,input,[role=slider])]:pointer-events-auto min-w-0 overflow-hidden rounded-t-[inherit] [&_img]:block [&_img]:size-full [&_img]:object-cover", {
   variants: {
     padding: { sm: "-mx-panel-sm -mt-panel-sm", md: "-mx-panel -mt-panel", lg: "-mx-panel-lg -mt-panel-lg", step: "-mx-(--choice-card-pad) -mt-(--choice-card-pad)" },
     mediaGap: { sm: "", md: "mb-1" },
@@ -26,13 +32,8 @@ const mediaVariants = cva("relative block min-w-0 overflow-hidden rounded-t-[inh
   },
   defaultVariants: { padding: "md", aspect: "auto", mediaGap: "sm" },
 });
-const overlayVariants = cva(
-  "absolute inset-0 cursor-pointer rounded-[inherit] border border-transparent text-start focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring data-[state=checked]:border-primary data-[state=checked]:bg-primary-soft disabled:cursor-not-allowed disabled:hover:bg-transparent",
-  {
-    variants: { hover: { secondary: "hover:bg-secondary/50", surface: "hover:bg-surface-hover" } },
-    defaultVariants: { hover: "secondary" },
-  },
-);
+const OVERLAY =
+  "absolute inset-0 cursor-pointer rounded-[inherit] text-start focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:cursor-not-allowed";
 
 export interface ChoiceCardProps
   extends Omit<ComponentPropsWithoutRef<typeof Item>, "title" | "children" | "asChild" | "value"> {
@@ -64,6 +65,8 @@ export interface ChoiceCardProps
   /** Radio's accessible name. Truncates with a `title` tooltip when it is plain text. */
   title: ReactNode;
   badge?: ReactNode;
+  /** "end" (default): the badge sits at the row's end. "title": right after the title, 8px away. */
+  badgePlacement?: "end" | "title";
   /** Wraps anywhere; becomes the radio's accessible description. */
   description?: ReactNode;
   /** Pinned to the card's bottom (`mt-auto`) so footers align across a grid row. */
@@ -74,7 +77,7 @@ export interface ChoiceCardProps
 
 const ChoiceCard = forwardRef<ComponentRef<typeof Item>, ChoiceCardProps>(
   (
-    { leading, title, badge, description, footer, className, selected, onSelectedChange, media, mediaAspect, mediaGap, radius, padding, hover, titleWeight, ...props },
+    { leading, title, badge, badgePlacement = "end", description, footer, className, selected, onSelectedChange, media, mediaAspect, mediaGap, radius, padding, hover, titleWeight, ...props },
     ref,
   ) => {
     const id = useId();
@@ -87,7 +90,7 @@ const ChoiceCard = forwardRef<ComponentRef<typeof Item>, ChoiceCardProps>(
     const labelledBy = (props as { "aria-label"?: string })["aria-label"] ? undefined : titleId;
     return (
       <div
-        className={cn(cardVariants(), choiceCardVariants({ radius, padding: padVariant }), className)}
+        className={cn(cardVariants(), choiceCardVariants({ radius, padding: padVariant, hover }), className)}
         style={{ borderWidth: "var(--border-width)", ...(named ? null : ({ "--choice-card-pad": `calc(var(--spacing) * ${padding})` } as CSSProperties)) }}
       >
         {selected !== undefined ? (
@@ -99,8 +102,8 @@ const ChoiceCard = forwardRef<ComponentRef<typeof Item>, ChoiceCardProps>(
             aria-labelledby={labelledBy}
             aria-describedby={description ? descId : undefined}
             data-state={selected ? "checked" : "unchecked"}
-            className={overlayVariants({ hover })}
-            style={{ borderWidth: "var(--border-width)" }}
+            data-choice=""
+            className={OVERLAY}
             {...(props as ComponentPropsWithoutRef<"button">)}
             onClick={(e) => {
               (props as ComponentPropsWithoutRef<"button">).onClick?.(e);
@@ -113,8 +116,8 @@ const ChoiceCard = forwardRef<ComponentRef<typeof Item>, ChoiceCardProps>(
             value={props.value ?? ""}
             aria-labelledby={labelledBy}
             aria-describedby={description ? descId : undefined}
-            className={overlayVariants({ hover })}
-            style={{ borderWidth: "var(--border-width)" }}
+            data-choice=""
+            className={OVERLAY}
             {...props}
           />
         )}
@@ -122,7 +125,7 @@ const ChoiceCard = forwardRef<ComponentRef<typeof Item>, ChoiceCardProps>(
         <div className="flex min-w-0 items-center gap-inline">
           {leading ? <div className="relative z-10 shrink-0">{leading}</div> : null}
           {/* title: truncate (+title attr for plain text); badge never shrinks. */}
-          <div id={titleId} title={typeof title === "string" ? title : undefined} className={cn("min-w-0 flex-1 truncate", titleWeight === "semibold" ? "font-semibold" : "font-medium")}>
+          <div id={titleId} title={typeof title === "string" ? title : undefined} className={cn("min-w-0 truncate", badgePlacement === "end" && "flex-1", titleWeight === "semibold" ? "font-semibold" : "font-medium")}>
             {title}
           </div>
           {badge ? <div className="shrink-0">{badge}</div> : null}
