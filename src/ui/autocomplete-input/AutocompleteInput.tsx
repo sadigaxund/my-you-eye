@@ -10,6 +10,9 @@ export interface AutocompleteInputProps extends Omit<InputProps, "value" | "defa
   onValueChange: (value: string) => void;
   /** Async suggestions for the current text (also called with "" on focus). The caller owns fetching. */
   suggest?: (query: string) => Promise<string[]>;
+  /** Ask `suggest` for "" when the field is focused or emptied. Default true. With `false` the list opens only while
+   * text is typed, or on ArrowDown. */
+  suggestOnEmpty?: boolean;
   /** Fired when a suggestion is chosen (after onValueChange). */
   onPick?: (value: string) => void;
   /** Delay before `suggest` runs after typing. Default 150. */
@@ -23,9 +26,9 @@ export interface AutocompleteInputProps extends Omit<InputProps, "value" | "defa
  * always valid; suggestions only fill it in. Every Input prop passes through.
  */
 const AutocompleteInput = forwardRef<HTMLInputElement, AutocompleteInputProps>(
-  ({ value, onValueChange, suggest, onPick, debounceMs, maxSuggestions, onKeyDown, onFocus, onBlur, ...rest }, ref) => {
+  ({ value, onValueChange, suggest, suggestOnEmpty, onPick, debounceMs, maxSuggestions, onKeyDown, onFocus, onBlur, ...rest }, ref) => {
     const listId = useId();
-    const sg = useSuggest({ suggest, text: value, debounceMs, maxSuggestions });
+    const sg = useSuggest({ suggest, text: value, debounceMs, maxSuggestions, suggestOnEmpty });
 
     const pick = (item: string) => {
       onValueChange(item);

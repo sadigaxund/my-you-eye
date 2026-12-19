@@ -156,6 +156,17 @@ function InsetStatesDemo() {
   );
 }
 
+function TypedOnlyDemo() {
+  const [artists, setArtists] = useState<string[]>(["Burial"]);
+  const [genres, setGenres] = useState<string[]>([]);
+  return (
+    <div className="mx-auto w-96 max-w-full space-y-3">
+      <TagInput label="Artist" value={artists} onChange={setArtists} suggest={suggestArtists} suggestOnEmpty={false} />
+      <TagInput label="Genre" value={genres} onChange={setGenres} suggest={suggestGenres} suggestOnEmpty={false} />
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "TagInput",
   group: "inputs",
@@ -178,6 +189,11 @@ const entry: ShowcaseEntry = {
     { name: "Enter hint", description: "enterHint overlays an Enter key cap on the typing line while there is draft text; nothing moves.", render: () => <EnterHintDemo /> },
     { name: "Duplicate values", description: "Adding a value that is already a chip keeps the text and outlines the existing chip.", render: () => <DuplicatesDemo /> },
     { name: "Trailing slot", render: () => <TrailingDemo /> },
+    {
+      name: "suggestOnEmpty={false}",
+      description: "Stacked fields: the list opens only while text is typed, or on ArrowDown, never on focus.",
+      render: () => <TypedOnlyDemo />,
+    },
     { name: "Stress", render: () => <StressDemo /> },
   ],
 };

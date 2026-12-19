@@ -10,6 +10,8 @@ export interface UseSuggestOptions {
   exclude?: readonly string[];
   debounceMs?: number;
   maxSuggestions?: number;
+  /** False: never ask for "" (focus, cleared text); the list opens while text is typed or on ArrowDown. Default true. */
+  suggestOnEmpty?: boolean;
 }
 
 export interface UseSuggest {
@@ -34,7 +36,7 @@ export interface UseSuggest {
  * AutocompleteInput and TagInput. A response is applied only if it is the
  * latest request AND the field is still focused. Internal: not exported.
  */
-export function useSuggest({ suggest, text, exclude, debounceMs = 150, maxSuggestions = 10 }: UseSuggestOptions): UseSuggest {
+export function useSuggest({ suggest, text, exclude, debounceMs = 150, maxSuggestions = 10, suggestOnEmpty = true }: UseSuggestOptions): UseSuggest {
   const [raw, setRaw] = useState<string[]>([]);
   const [focused, setFocused] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -85,8 +87,9 @@ export function useSuggest({ suggest, text, exclude, debounceMs = 150, maxSugges
     focusedRef.current = true;
     setFocused(true);
     setDismissed(false);
-    request("", 0);
-  }, [request]);
+    if (suggestOnEmpty) request("", 0);
+    else setRaw([]); // nothing until text is typed or ArrowDown asks for it
+  }, [request, suggestOnEmpty]);
 
   const blur = useCallback(() => {
     focusedRef.current = false;
@@ -99,14 +102,26 @@ export function useSuggest({ suggest, text, exclude, debounceMs = 150, maxSugges
   const touch = useCallback((next: string) => {
     setDismissed(false);
     setActiveIndex(-1);
+    if (!suggestOnEmpty && !next.trim()) {
+      clearTimeout(timer.current);
+      seq.current++; // an answer for the old text must not reopen the list
+      setRaw([]);
+      return;
+    }
     request(next, debounceMs);
-  }, [request, debounceMs]);
+  }, [request, debounceMs, suggestOnEmpty]);
 
   const dismiss = useCallback(() => setDismissed(true), []);
 
   const navKey = (e: KeyboardEvent): boolean => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      if (items.length === 0) return false;
+      if (items.length === 0) {
+        if (suggestOnEmpty || !suggest || e.key !== "ArrowDown") return false;
+        e.preventDefault();
+        setDismissed(false);
+        request(text.trim() ? text : "", 0);
+        return true;
+      }
       e.preventDefault();
       if (!open) { setDismissed(false); return true; }
       const delta = e.key === "ArrowDown" ? 1 : -1;

@@ -16,6 +16,9 @@ export interface TagInputProps {
   onChange: (next: string[]) => void;
   /** Async suggestions for the current draft text (called with "" on focus). The caller owns fetching. */
   suggest?: (query: string) => Promise<string[]>;
+  /** Ask `suggest` for "" when the field is focused or emptied. Default true. With `false` the list opens only while
+   * text is typed, or on ArrowDown, so it never covers the field below in a stacked form. */
+  suggestOnEmpty?: boolean;
   /** Extra text that commits the draft when typed or pasted. Default [","]. */
   separators?: string[];
   /** Transform a value before it is added (for example Title Case). Runs before the duplicate check. */
@@ -76,7 +79,7 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
   (
     {
-      value, onChange, suggest, separators = [","], normalize, creatable = true, commitOnBlur = true,
+      value, onChange, suggest, suggestOnEmpty, separators = [","], normalize, creatable = true, commitOnBlur = true,
       tone, size = "md", placeholder, disabled, debounceMs, maxSuggestions, max, onCreate, className, id, label, labelPlacement, trailing, enterHint,
       "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid,
     },
@@ -87,7 +90,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     const [status, setStatus] = useState("");
     const rootRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement | null>(null);
-    const sg = useSuggest({ suggest, text: draft, exclude: value, debounceMs, maxSuggestions });
+    const sg = useSuggest({ suggest, text: draft, exclude: value, debounceMs, maxSuggestions, suggestOnEmpty });
     const sepRe = useMemo(
       () => (separators.length ? new RegExp(separators.filter(Boolean).map(escapeRe).join("|")) : null),
       [separators],
