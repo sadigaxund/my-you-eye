@@ -12,6 +12,10 @@ const LONG = "x".repeat(220);
 
 const SRC = "https://picsum.photos/seed/uikit/400/300";
 
+const PREVIEW = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 30"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fb5a0"/><stop offset="1" stop-color="#1d4e89"/></linearGradient></defs><rect width="40" height="30" fill="url(#g)"/></svg>',
+)}`;
+
 const entry: ShowcaseEntry = {
   title: "Image",
   group: "display",
@@ -132,6 +136,26 @@ const entry: ShowcaseEntry = {
           <div className="flex flex-col items-center gap-1.5">
             <Image src="covers/missing-404.png" aspect="square" className="size-20" fallback={NOTE} />
             <span className="text-xs text-muted">404, fallback</span>
+          </div>
+        </div>
+      ),
+    },
+    {
+      name: "previewSrc",
+      description: "A small version shows at once, gives way to the whole picture, and stays when that one fails.",
+      render: () => (
+        <div className="flex flex-wrap items-start justify-center gap-4">
+          <div className="flex flex-col items-center gap-1.5">
+            <Image src={SRC} previewSrc={PREVIEW} aspect="square" className="size-32" />
+            <span className="text-xs text-muted">Loads</span>
+          </div>
+          <div className="flex flex-col items-center gap-1.5">
+            <Image src="covers/missing-404.png" previewSrc={PREVIEW} aspect="square" className="size-32" fallback={NOTE} />
+            <span className="text-xs text-muted">404, preview stays</span>
+          </div>
+          <div className="flex flex-col items-center gap-1.5">
+            <Image src="covers/missing-404.png" previewSrc="covers/missing-small-404.png" aspect="square" className="size-32" fallback={NOTE} />
+            <span className="text-xs text-muted">Both fail, fallback</span>
           </div>
         </div>
       ),

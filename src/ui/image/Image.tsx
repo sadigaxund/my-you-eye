@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { ImgHTMLAttributes, ReactNode, SyntheticEvent } from "react";
+import type { CSSProperties, ImgHTMLAttributes, ReactNode, SyntheticEvent } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
@@ -43,6 +43,9 @@ const imageVariants = cva("inline-block object-cover bg-secondary", {
 // useLayoutEffect warns on the server; the check below must run before paint on the client.
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
+/** The preview is the `<img>`'s own background, so it needs the background twin of each object-fit. */
+const PREVIEW_SIZE = { cover: "cover", contain: "contain", fill: "100% 100%", none: "auto", scaleDown: "contain" } as const;
+
 export interface ImageProps
   extends ImgHTMLAttributes<HTMLImageElement>,
     VariantProps<typeof imageVariants> {
@@ -61,17 +64,30 @@ export interface ImageProps
   fallback?: ReactNode;
   /** Called when the fallback is shown because the image failed to load (not for an empty `src`). */
   onFallback?: () => void;
+  /**
+   * A smaller version of the same picture (usually already cached, e.g. a list thumbnail). Shown at once in the
+   * same box and `fit`, replaced without an empty frame when `src` has loaded, and kept when `src` fails or
+   * is empty; `fallback` then shows only if the preview fails too. Give the image a size (class, `aspect`
+   * or `width`/`height`): the box cannot take its size from `src` before it loads. Follows `fit`, not an `object-*` class.
+   */
+  previewSrc?: string;
 }
 
 const Image = forwardRef<HTMLImageElement, ImageProps>(
   (
-    { className, fit, radius, aspect, bordered, shadowed, caption, alt = "", fallback, onFallback, onError, onLoad, src, loading = "lazy", ...props },
+    { className, fit, radius, aspect, bordered, shadowed, caption, alt = "", fallback, onFallback, onError, onLoad, src: mainSrc, srcSet, sizes, previewSrc, style, loading = "lazy", ...props },
     ref,
   ) => {
     // Remember WHICH src failed (not a boolean) so a new src is retried.
     const [failed, setFailed] = useState<string | null>(null);
     // Same idea for load: remember WHICH src has loaded; a new src is hidden again until it does.
     const [loaded, setLoaded] = useState<string | null>(null);
+    // The preview stands in as the real <img> once the main picture has failed (or there is none).
+    const [mainFailed, setMainFailed] = useState<string | null>(null);
+    const standIn = !!previewSrc && (!mainSrc || mainFailed === mainSrc);
+    const src = standIn ? previewSrc : mainSrc;
+    // Behind the main picture: until it is decoded, so the change-over never paints an empty box.
+    const behind = !!previewSrc && !standIn && loaded !== src;
     const imgRef = useRef<HTMLImageElement | null>(null);
     const setRefs = useCallback(
       (el: HTMLImageElement | null) => {
@@ -83,7 +99,11 @@ const Image = forwardRef<HTMLImageElement, ImageProps>(
     );
     const showFallback = fallback != null && (!src || failed === src);
     const handleError = (e: SyntheticEvent<HTMLImageElement, Event>) => {
-      onError?.(e);
+      if (!standIn || !mainSrc) onError?.(e); // reported once, for the picture the caller asked for
+      if (previewSrc && !standIn && mainSrc) {
+        setMainFailed(mainSrc);
+        return;
+      }
       if (fallback != null && src) {
         setFailed(src);
         onFallback?.();
@@ -95,8 +115,9 @@ const Image = forwardRef<HTMLImageElement, ImageProps>(
       const el = imgRef.current;
       if (!el || !src || !el.complete) return;
       if (el.naturalWidth > 0) setLoaded(src);
+      else if (previewSrc && !standIn) setMainFailed(src);
       else if (fallback != null) setFailed(src);
-    }, [src, fallback]);
+    }, [src, fallback, previewSrc, standIn]);
     const box = cn(imageVariants({ fit, radius, aspect, bordered, shadowed }), className);
     const img = showFallback ? (
       <span
@@ -107,16 +128,24 @@ const Image = forwardRef<HTMLImageElement, ImageProps>(
       </span>
     ) : (
       <img
+        // With a preview each picture gets its own element: a browser keeps painting the OLD src until the new one is in.
+        key={previewSrc ? src : undefined}
         ref={setRefs}
         alt={alt}
         src={src}
+        srcSet={standIn ? undefined : srcSet}
+        sizes={standIn ? undefined : sizes}
         loading={loading}
         onLoad={(e) => {
-          if (src) setLoaded(src);
-          onLoad?.(e);
+          if (src && behind) {
+            const done = () => setLoaded(src);
+            e.currentTarget.decode().then(done, done);
+          } else if (src) setLoaded(src);
+          if (!standIn) onLoad?.(e);
         }}
         onError={handleError}
-        className={cn(box, src && loaded !== src && "invisible")}
+        className={cn(box, src && loaded !== src && !behind && "invisible", behind && "bg-center bg-no-repeat text-transparent")}
+        style={behind ? ({ backgroundImage: `url(${JSON.stringify(previewSrc)})`, backgroundSize: PREVIEW_SIZE[fit ?? "cover"], ...style } satisfies CSSProperties) : style}
         {...props}
       />
     );
