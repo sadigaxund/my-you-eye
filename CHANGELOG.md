@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.12.6] - 2026-12-19
+
 ### Added
 - TagInput and AutocompleteInput `suggestOnEmpty` (default true): with `false` the list opens only while text is typed, or on ArrowDown, never on focus or after a value is added (#199).
 - Marquee accepts nodes, not only a string: each link inside is one Tab stop, the line pauses under the pointer or the focus, and the loop's second copy is `aria-hidden` and `inert` (a click on it reaches the same link) (#200).
