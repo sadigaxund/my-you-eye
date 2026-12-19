@@ -218,7 +218,7 @@ export {
   DrawerBody,
   DrawerFooter,
 } from "./ui/drawer";
-export type { DrawerContentProps } from "./ui/drawer";
+export type { DrawerContentProps, DrawerFooterProps, DrawerHeaderProps } from "./ui/drawer";
 export {
   DropdownMenu,
   DropdownMenuTrigger,

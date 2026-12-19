@@ -222,6 +222,31 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Whole window",
+      description: "size=\"screen\" covers the window edge to edge; divider={false} leaves out the header's line.",
+      render: () => (
+        <div className="flex justify-center">
+          <Drawer>
+            <DrawerTrigger asChild>
+              <Button>Open full window</Button>
+            </DrawerTrigger>
+            <DrawerContent side="bottom" size="screen">
+              <DrawerHeader divider={false}>
+                <DrawerTitle>Now playing</DrawerTitle>
+                <DrawerDescription>Blue in Green, Miles Davis</DrawerDescription>
+              </DrawerHeader>
+              <DrawerBody>
+                <div className="grid grid-cols-2 gap-inline">
+                  <Button variant="secondary">Play</Button>
+                  <Button variant="secondary">Add to queue</Button>
+                </div>
+              </DrawerBody>
+            </DrawerContent>
+          </Drawer>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "Long title, unbroken token and empty body in a bottom sheet, triggered from a w-80 container.",
       render: () => (

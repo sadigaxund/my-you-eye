@@ -9,7 +9,8 @@ import { SheetContext, useSheet, useSheetDrag, withDrag } from "./Drawer.sheet";
 const drawerOverlay = "fixed inset-0 z-[var(--z-overlay)] bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out";
 
 const drawerContentVariants = cva(
-  "fixed z-[var(--z-overlay)] flex flex-col bg-surface-elevated shadow-lg",
+  // outline-none: the sheet is a container that may take the focus itself (onOpenAutoFocus prevented), not a control (#204).
+  "fixed z-[var(--z-overlay)] flex flex-col bg-surface-elevated shadow-lg outline-none",
   {
     variants: {
       side: {
@@ -20,7 +21,7 @@ const drawerContentVariants = cva(
         // exit keyframe starts from. Safe-area bottom padding lives here so
         // body/footer sit above the home indicator.
         bottom:
-          "inset-x-0 bottom-0 mx-auto w-full max-w-2xl overflow-hidden rounded-t-ui-lg border border-b-0 border-border pb-safe-bottom [transform:translateY(var(--sheet-dy,0px))] data-[state=open]:animate-sheet-in data-[state=closed]:animate-sheet-out",
+          "inset-x-0 bottom-0 mx-auto w-full max-w-2xl overflow-hidden [transform:translateY(var(--sheet-dy,0px))] data-[state=open]:animate-sheet-in data-[state=closed]:animate-sheet-out",
       },
       size: {
         sm: "",
@@ -28,14 +29,18 @@ const drawerContentVariants = cva(
         lg: "",
         auto: "",
         full: "",
+        screen: "",
       },
     },
     compoundVariants: [
       { side: ["left", "right"], size: "sm", className: "w-72" },
       { side: ["left", "right"], size: ["md", "auto", "full"], className: "w-96" },
       { side: ["left", "right"], size: "lg", className: "w-120" },
+      { side: "bottom", size: ["sm", "md", "lg", "auto", "full"], className: "rounded-t-ui-lg border border-b-0 border-border pb-safe-bottom" },
       { side: "bottom", size: ["sm", "md", "lg", "auto"], className: "max-h-[85dvh]" },
       { side: "bottom", size: "full", className: "h-[calc(100dvh-var(--spacing-safe-top))]" },
+      { side: ["left", "right"], size: "screen", className: "w-full" },
+      { side: "bottom", size: "screen", className: "h-dvh max-w-none" },
     ],
     defaultVariants: {
       side: "right",
@@ -52,7 +57,8 @@ export interface DrawerContentProps
    * `size` for `left`/`right` is the width (`sm` 18rem, `md` 24rem, `lg` 30rem;
    * `auto`/`full` fall back to `md`). For `bottom` it is the height:
    * `auto` (also `sm`/`md`/`lg`) hugs content up to 85dvh, `full` fills the
-   * viewport below the top safe-area inset.
+   * viewport below the top safe-area inset. `screen` (any side) covers the whole window edge to
+   * edge, with no corners, border or safe-area padding: the content keeps clear of the insets itself.
    */
   side?: "left" | "right" | "bottom";
   /** Render the top-right close button. Default true; set false when a custom header owns it. */
@@ -162,13 +168,18 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
 );
 DrawerContent.displayName = "DrawerContent";
 
-const DrawerHeader = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => {
+export interface DrawerHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Draw the line under the header. Default true. */
+  divider?: boolean;
+}
+
+const DrawerHeader = forwardRef<HTMLDivElement, DrawerHeaderProps>(
+  ({ className, divider = true, ...props }, ref) => {
     const { dragProps } = useSheet();
     return (
       <div
         ref={ref}
-        className={cn("flex flex-col gap-1.5 p-panel border-b border-border-subtle", dragProps && "touch-none", className)}
+        className={cn("flex flex-col gap-1.5 p-panel", divider && "border-b border-border-subtle", dragProps && "touch-none", className)}
         {...withDrag(dragProps, props)}
       />
     );
@@ -210,9 +221,14 @@ const DrawerBody = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
 );
 DrawerBody.displayName = "DrawerBody";
 
-const DrawerFooter = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex items-center justify-end gap-inline p-panel border-t border-border-subtle", className)} {...props} />
+export interface DrawerFooterProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Draw the line above the footer. Default true. */
+  divider?: boolean;
+}
+
+const DrawerFooter = forwardRef<HTMLDivElement, DrawerFooterProps>(
+  ({ className, divider = true, ...props }, ref) => (
+    <div ref={ref} className={cn("flex items-center justify-end gap-inline p-panel", divider && "border-t border-border-subtle", className)} {...props} />
   ),
 );
 DrawerFooter.displayName = "DrawerFooter";
