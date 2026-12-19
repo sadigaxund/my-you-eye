@@ -3,6 +3,7 @@ import type { KeyboardEvent } from "react";
 import { WidestValue } from "../select/Select.Widest";
 import { Popover, PopoverTrigger, PopoverContent } from "../popover";
 import { cn } from "../../lib/cn";
+import { isTyping, skipsSearchFocus } from "../../lib/search-focus";
 import { MENU_POPUP_COMPACT, menuPopupWidthStyle } from "../dropdown-menu/DropdownMenu.styles";
 import { ComboboxList } from "./Combobox.List";
 import { ComboboxSearch } from "./Combobox.Search";
@@ -17,7 +18,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   {
     options, groups, value, defaultValue, onChange, placeholder = "Search...", searchPlaceholder,
     emptyText = "No results found", className, disabled, trigger, popupClassName, fitOptions,
-    searchVariant, selectedStyle = "check", matchTriggerWidth, popupWidth, listHeight = "picker", density = "default", groupSeparator = true,
+    searchVariant, selectedStyle = "check", matchTriggerWidth, popupWidth, listHeight = "picker", density = "default", groupSeparator = true, searchFocus = "always", align = "start",
   },
   ref,
 ) {
@@ -105,8 +106,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
       case "Home": e.preventDefault(); move(0); break;
       case "End": e.preventDefault(); move(nav.length - 1); break;
       case "ArrowRight": {
-        const input = e.currentTarget as HTMLInputElement;
-        if (activeAction && !onAction && input.selectionStart === input.value.length) {
+        const input = e.target instanceof HTMLInputElement ? e.target : null; // null: the list itself has the focus
+        if (activeAction && !onAction && (!input || input.selectionStart === input.value.length)) {
           e.preventDefault();
           setActionKey(activeNav!.key);
           break;
@@ -131,6 +132,15 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
       default: break;
     }
   };
+
+  // The list has the focus (touch opening): same keys, Space picks, and typing continues in the search field.
+  const onListKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (isTyping(e)) inputRef.current?.focus();
+    else if (e.key === " " && activeNav && !onAction) { e.preventDefault(); pick(activeNav); }
+    else onKeyDown(e);
+  };
+  const activeId = onAction ? `${activeNav!.id}-action` : activeNav?.id;
 
   return (
     <Popover open={open} onOpenChange={changeOpen}>
@@ -177,7 +187,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
       )}
       <PopoverContent
         side="bottom"
-        align="start"
+        align={align}
         style={menuPopupWidthStyle(widthMode)}
         className={cn(
           trigger && !widthMode ? "w-64" : widthMode && widthMode !== "trigger" ? undefined : "w-[var(--radix-popover-trigger-width)]",
@@ -187,7 +197,11 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
           listHeight !== "picker" && "flex max-h-[var(--radix-popover-content-available-height)] flex-col",
           popupClassName,
         )}
-        onOpenAutoFocus={(e) => { e.preventDefault(); inputRef.current?.focus(); }}
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          if (skipsSearchFocus(searchFocus)) (listRef.current?.querySelector<HTMLElement>("[role=listbox]") ?? (e.currentTarget as HTMLElement)).focus({ preventScroll: true });
+          else inputRef.current?.focus();
+        }}
       >
         <ComboboxSearch
           ref={inputRef}
@@ -202,7 +216,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
           aria-expanded
           aria-autocomplete="list"
           aria-controls={listId}
-          aria-activedescendant={onAction ? `${activeNav!.id}-action` : activeNav?.id}
+          aria-activedescendant={activeId}
         />
         <div
           ref={listRef}
@@ -219,6 +233,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
             groupSeparator={groupSeparator}
             actionKey={onAction ? activeNav?.key : undefined}
             emptyText={emptyText}
+            activeId={activeId}
+            onKeyDown={onListKeyDown}
             onActivate={activate}
             onPick={pick}
           />

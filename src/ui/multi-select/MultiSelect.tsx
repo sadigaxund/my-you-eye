@@ -6,6 +6,8 @@ import { ScrollArea } from "../scroll-area";
 import { Badge } from "../badge";
 import { Checkbox } from "../checkbox";
 import { cn } from "../../lib/cn";
+import { isTyping, skipsSearchFocus } from "../../lib/search-focus";
+import type { SearchFocus } from "../../lib/search-focus";
 import { MENU_POPUP_COMPACT, MENU_SEARCH_ROW, MENU_SEARCH_ROW_COMPACT, menuPopupWidthStyle } from "../dropdown-menu/DropdownMenu.styles";
 import type { MenuPopupDensity, MenuPopupWidth, MenuSearchVariant } from "../dropdown-menu/DropdownMenu.styles";
 
@@ -31,13 +33,18 @@ export interface MultiSelectProps {
   listHeight?: string;
   /** "compact": 4px popup padding and gap, a 4px search row with no divider. Default "default". */
   density?: MenuPopupDensity;
+  /** What takes the focus on opening: "always" (default) the search field; "fine-pointer" the search field, except on a
+   *  touch screen (`hover: none`), where the list takes it so no on-screen keyboard covers it (a tap on the field still types). */
+  searchFocus?: SearchFocus;
+  /** Which edge of the trigger the popup lines up with. Default "start". */
+  align?: "start" | "center" | "end";
   className?: string;
   disabled?: boolean;
 }
 
 export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
   function MultiSelect(
-    { options, value, defaultValue, onChange, placeholder = "Select...", emptyText = "No results found", className, disabled, searchVariant = "bare", popupWidth, listHeight, density = "default" },
+    { options, value, defaultValue, onChange, placeholder = "Select...", emptyText = "No results found", className, disabled, searchVariant = "bare", popupWidth, listHeight, density = "default", searchFocus = "always", align = "start" },
     ref,
   ) {
   const [open, setOpen] = useState(false);
@@ -133,7 +140,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
             if (e.key === "ArrowDown" || e.key === "ArrowUp") {
               e.preventDefault();
               setOpen(true);
-              setTimeout(() => inputRef.current?.focus(), 0);
+              if (!skipsSearchFocus(searchFocus)) setTimeout(() => inputRef.current?.focus(), 0);
             }
           }}
         >
@@ -155,7 +162,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       </PopoverTrigger>
       <PopoverContent
         side="bottom"
-        align="start"
+        align={align}
         style={menuPopupWidthStyle(popupWidth)}
         className={cn(
           popupWidth && popupWidth !== "trigger" ? undefined : "w-[var(--radix-popover-trigger-width)]",
@@ -164,6 +171,11 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
           // Also capped by the room there is, or a popup flipped upwards hides its search row.
           listHeight && "flex max-h-[var(--radix-popover-content-available-height)] flex-col",
         )}
+        onOpenAutoFocus={(e) => {
+          if (!skipsSearchFocus(searchFocus)) return; // Radix focuses the first field: the search
+          e.preventDefault();
+          listRef.current?.focus({ preventScroll: true });
+        }}
       >
         <div className={density === "compact" ? MENU_SEARCH_ROW_COMPACT : MENU_SEARCH_ROW[searchVariant]}>
           <Input
@@ -183,7 +195,15 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
             radius so this ScrollArea's own scrollbar clips in sync with the
             curve instead of a mismatched ancestor clip. See AGENTS.md §0.10. */}
         <ScrollArea className={cn("rounded-b-[inherit]", listHeight ? "min-h-0" : "max-h-60")} style={listHeight ? { maxHeight: listHeight } : undefined}>
-          <div className="p-1" ref={listRef} role="listbox" aria-multiselectable id={listId}>
+          <div
+            className="p-1 outline-none" ref={listRef} role="listbox" aria-multiselectable id={listId} tabIndex={-1} aria-activedescendant={activeId}
+            onKeyDown={(e) => {
+              if (e.target !== e.currentTarget) return;
+              if (isTyping(e)) inputRef.current?.focus();
+              else if (e.key === " " && filtered[activeIndex]) { e.preventDefault(); toggle(filtered[activeIndex].value); }
+              else onListKeyDown(e);
+            }}
+          >
             {filtered.length === 0 ? (
               <p className="px-2 py-4 text-sm text-muted text-center">{emptyText}</p>
             ) : (

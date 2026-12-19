@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import type { KeyboardEvent } from "react";
 import { cn } from "../../lib/cn";
 import { MENU_LABEL, MENU_LABEL_COMPACT, MENU_SEPARATOR } from "../dropdown-menu/DropdownMenu.styles";
 import { OptionRow, ToggleRow } from "./Combobox.Item";
@@ -18,19 +19,22 @@ interface ListProps {
   compact?: boolean;
   /** Rule between groups (default true). */
   groupSeparator?: boolean;
+  /** Element id of the active row, for when the list itself holds the focus (`searchFocus="fine-pointer"`). */
+  activeId: string | undefined;
+  onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
   onActivate: (key: string) => void;
   onPick: (nav: NavItem) => void;
 }
 
 /** Listbox body: sections as role=group, option rows, deliberate zero state. */
-export function ComboboxList({ id, sections, selected, activeKey, actionKey, emptyText, accentMark, compact, groupSeparator = true, onActivate, onPick }: ListProps) {
+export function ComboboxList({ id, sections, selected, activeKey, actionKey, emptyText, accentMark, compact, groupSeparator = true, activeId, onKeyDown, onActivate, onPick }: ListProps) {
   if (sections.length === 0) {
     return <p role="status" className="px-compact-x py-panel text-center text-sm text-muted">{emptyText}</p>;
   }
   // One list: if any option has an action, every row reserves its slot so the check column stays put.
   const reserveAction = sections.some((s) => s.options.some((o) => o.option.action));
   return (
-    <div role="listbox" id={id} className={cn("flex flex-col", !compact && "py-1")}>
+    <div role="listbox" id={id} tabIndex={-1} aria-activedescendant={activeId} onKeyDown={onKeyDown} className={cn("flex flex-col outline-none", !compact && "py-1")}>
       {sections.map((s) => {
         const labelId = `${id}-g${s.group}`;
         return (

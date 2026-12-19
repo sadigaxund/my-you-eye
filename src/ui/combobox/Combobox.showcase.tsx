@@ -268,6 +268,15 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Touch focus and align",
+      description: "searchFocus=\"fine-pointer\": no keyboard on opening on a touch screen. align=\"end\": the popup ends where the trigger ends.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md justify-end">
+          <Combobox options={fruits} defaultValue="cherry" searchFocus="fine-pointer" align="end" popupWidth="18rem" trigger={<Button variant="secondary" size="sm">Sort by</Button>} />
+        </div>
+      ),
+    },
+    {
       name: "Disabled",
       render: () => (
         <div className="mx-auto w-full max-w-xs">

@@ -92,6 +92,15 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Touch focus and align",
+      description: "searchFocus=\"fine-pointer\" leaves the keyboard closed on a touch screen; align=\"end\" lines up the right edges.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md justify-end">
+          <MultiSelect options={fruits} placeholder="Pick fruits..." searchFocus="fine-pointer" align="end" popupWidth="18rem" className="w-40" />
+        </div>
+      ),
+    },
+    {
       name: "Disabled",
       render: () => (
         <div className="max-w-xs mx-auto">

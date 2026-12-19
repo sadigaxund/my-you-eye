@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { MenuPopupDensity, MenuPopupWidth, MenuSearchVariant } from "../dropdown-menu/DropdownMenu.styles";
+import type { SearchFocus } from "../../lib/search-focus";
 import type { ComboboxGroup, ComboboxOption } from "./Combobox.model";
 
 export interface ComboboxProps {
@@ -53,4 +54,9 @@ export interface ComboboxProps {
   density?: MenuPopupDensity;
   /** Draw a 1px rule (4px above and below) between non-empty groups. Default true; `false` removes it. */
   groupSeparator?: boolean;
+  /** What takes the focus on opening: "always" (default) the search field; "fine-pointer" the search field, except on a
+   *  touch screen (`hover: none`), where the list takes it so no on-screen keyboard covers it (a tap on the field still types). */
+  searchFocus?: SearchFocus;
+  /** Which edge of the trigger the popup lines up with. Default "start". */
+  align?: "start" | "center" | "end";
 }
