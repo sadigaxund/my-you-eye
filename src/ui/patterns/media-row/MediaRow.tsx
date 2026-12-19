@@ -68,6 +68,12 @@ export interface MediaRowProps
    */
   disabled?: boolean;
   /**
+   * Past or finished item (an ended link, a played episode): the cover, index, title and subtitle are dimmed to
+   * 60%, while `meta` (the word that says why) and `actions` stay at full strength. Looks only: the row
+   * stays a normal, usable row. For something unavailable use `disabled`.
+   */
+  muted?: boolean;
+  /**
    * Selection mode, part 1: show a checkbox over the cover on hover / keyboard focus that starts
    * selecting (not drawn on touch devices; use long-press via `useRowSelection`). Needs `onSelectedChange`.
    */
@@ -96,18 +102,19 @@ export interface MediaRowProps
 
 const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
   (
-    { title, titleSuffix, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", disabled, selectable, selecting, selected, selectedBorder, tickSize, tickShape, tickAlign, tickRestTone, onSelectedChange, selectLabel, onSelect, hint, onClick, className, ...props },
+    { title, titleSuffix, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", disabled, muted, selectable, selecting, selected, selectedBorder, tickSize, tickShape, tickAlign, tickRestTone, onSelectedChange, selectLabel, onSelect, hint, onClick, className, ...props },
     ref,
   ) => {
     const coverSize = size === "sm" ? "size-9" : "size-12";
     const picked = !!selecting && !!selected;
     const metaEl = meta != null && <span className="shrink-0 text-xs tabular-nums text-muted">{meta}</span>;
+    const dim = muted && !disabled && "opacity-60"; // `disabled` already dims the whole main area
     const body = (
       <>
-        {index != null && <span className="w-6 shrink-0 text-center text-sm tabular-nums text-muted">{index}</span>}
-        <RowCover src={cover} shape={coverShape} sizeClass={coverSize} playing={playing} fallbackIcon={fallbackIcon} />
+        {index != null && <span className={cn("w-6 shrink-0 text-center text-sm tabular-nums text-muted", dim)}>{index}</span>}
+        <RowCover src={cover} shape={coverShape} sizeClass={cn(coverSize, dim)} playing={playing} fallbackIcon={fallbackIcon} />
         {/* Text strategy: truncate (+ title with the full string). */}
-        <span className="flex min-w-0 flex-1 flex-col text-start">
+        <span className={cn("flex min-w-0 flex-1 flex-col text-start", dim)}>
           <span className="truncate text-sm font-medium text-fg" title={titleHint(title, titleSuffix)}><TitleText title={title} suffix={titleSuffix} /></span>
           {subtitleLeading != null ? (
             <span className="flex min-w-0 items-center gap-1 text-xs text-muted">

@@ -167,9 +167,21 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Muted",
+      description: "A past or finished item: cover and text are quieter, meta and actions are not, and the row still opens.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-1">
+          <MediaRow title="Summer mix" subtitle="Shared by Dana" cover={COVER_A} meta="2 h left" onSelect={() => {}} />
+          <MediaRow muted title="Road trip" subtitle="Shared by Sam" cover={COVER_B} meta="Ended" onSelect={() => {}} />
+          <MediaRow disabled title="Old favourites" subtitle="Unavailable" cover={COVER_C} meta="Removed" onSelect={() => {}} />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       render: () => (
         <div className="mx-auto flex w-80 flex-col gap-1">
+          <MediaRow muted index={10} title={LONG} subtitle={LONG} meta="Ended" onSelect={() => {}} />
           <MediaRow selectedBorder tickSize="lg" title={LONG} subtitle={LONG} meta="1:23:45" selecting selected onSelectedChange={() => {}} />
           <MediaRow title={LONG} titleSuffix={LONG} subtitle="Unbroken title and suffix" meta="0:42" onSelect={() => {}} />
           <MediaRow title="An exceptionally long movement title" titleSuffix="Violin Sonata No. 1 in G minor, BWV 1001" subtitle={SENTENCE} cover={COVER_A} meta="8:12" disabled onSelect={() => {}} />
