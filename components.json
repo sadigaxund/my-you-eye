@@ -3933,6 +3933,11 @@
           "type": "() => void",
           "optional": true,
           "doc": "Called when the fallback is shown because the image failed to load (not for an empty `src`)."
+        },
+        "previewSrc": {
+          "type": "string",
+          "optional": true,
+          "doc": "A smaller version of the same picture (usually already cached, e.g. a list thumbnail)."
         }
       },
       "demos": [
@@ -3943,6 +3948,7 @@
         "With caption",
         "Fallback",
         "No broken icon",
+        "previewSrc",
         "Stress"
       ],
       "parent": "Media",
@@ -4001,9 +4007,9 @@
       "variants": {},
       "props": {
         "children": {
-          "type": "string",
+          "type": "ReactNode",
           "optional": false,
-          "doc": "The single line of text."
+          "doc": "The single line: a string, or inline nodes with several targets (the artists of a song, breadcrumb steps)."
         },
         "speed": {
           "type": "number",
@@ -4042,6 +4048,7 @@
         "Speed",
         "mode=\"loop\"",
         "Resizable container",
+        "Links inside",
         "Stress"
       ],
       "description": "One-line text that scrolls (back and forth, or looping) only when clipped; still it shows an ellipsis.",
@@ -4303,6 +4310,11 @@
           "optional": true,
           "doc": "Unavailable item (offline, region-locked, removed): the main area is dimmed (the library's disabled opacity), has no hover fill and gets `aria-disabled=\"true\"`; `actions` stay at full strength. `onSelect` STILL fires so the app can say why it cannot be used, which is why this is `aria-disabled` and…"
         },
+        "muted": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Past or finished item (an ended link, a played episode): the cover, index, title and subtitle are dimmed to 60%, while `meta` (the word that says why) and `actions` stay at full strength."
+        },
         "selectable": {
           "type": "boolean",
           "optional": true,
@@ -4351,6 +4363,7 @@
         "Selection states",
         "Selection: border and large tick",
         "tickAlign=\"end\" and tickRestTone=\"border\"",
+        "Muted",
         "Stress"
       ],
       "description": "List row with cover, two-line text, meta and trailing actions that never trigger the row select.",
@@ -5194,6 +5207,11 @@
           "type": "(query: string) => Promise<string[]>",
           "optional": true,
           "doc": "Async suggestions for the current text (also called with \"\" on focus)."
+        },
+        "suggestOnEmpty": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Ask `suggest` for \"\" when the field is focused or emptied."
         },
         "onPick": {
           "type": "(value: string) => void",
@@ -6535,6 +6553,7 @@
         "Formatted value",
         "Reset",
         "Form rows",
+        "Track colour",
         "Stress"
       ],
       "parent": "Slider",
@@ -6592,6 +6611,11 @@
           "type": "(query: string) => Promise<string[]>",
           "optional": true,
           "doc": "Async suggestions for the current draft text (called with \"\" on focus)."
+        },
+        "suggestOnEmpty": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Ask `suggest` for \"\" when the field is focused or emptied."
         },
         "separators": {
           "type": "string[]",
@@ -6703,6 +6727,7 @@
         "Enter hint",
         "Duplicate values",
         "Trailing slot",
+        "suggestOnEmpty={false}",
         "Stress"
       ],
       "description": "Chip input with async suggestions, creation, paste splitting and edit-on-click."
@@ -7240,6 +7265,7 @@
         "Scrolling body",
         "Without DialogBody",
         "Without close button",
+        "Starts with a picked segment",
         "Stress"
       ],
       "description": "A modal overlay for focused tasks like forms and confirmations, in small, medium, and large sizes.",
@@ -7264,6 +7290,7 @@
           "full",
           "lg",
           "md",
+          "screen",
           "sm"
         ]
       },
@@ -7276,6 +7303,7 @@
         "Full-bleed player",
         "Drag from buttons",
         "Close label",
+        "Whole window",
         "Stress"
       ],
       "variantDefaults": {

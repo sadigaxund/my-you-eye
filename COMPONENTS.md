@@ -840,13 +840,13 @@ Also accepts everything from `VariantProps<typeof texturedSurfaceVariants>`, `Om
 | `DiffStatChip` | `my-you-eye` | size: md / **sm** | Sizes, In context |
 | `EmptyState` | `my-you-eye` | — | Default, With icon and action |
 | `FileIcon` | `my-you-eye` | — | Neutral defaults, Custom resolver |
-| `Image` | `my-you-eye` | fit: contain / **cover** / fill / none / scaleDown<br>radius: full / lg / **md** / none / sm<br>aspect: **auto** / square / tall / video / wide<br>bordered: true<br>shadowed: true | Fit modes, Border radius, Aspect ratio, Styles, With caption, Fallback, No broken icon, Stress |
+| `Image` | `my-you-eye` | fit: contain / **cover** / fill / none / scaleDown<br>radius: full / lg / **md** / none / sm<br>aspect: **auto** / square / tall / video / wide<br>bordered: true<br>shadowed: true | Fit modes, Border radius, Aspect ratio, Styles, With caption, Fallback, No broken icon, previewSrc, Stress |
 | `Kbd` | `my-you-eye` | — | Default, Combinations |
 | `Markdown` | `my-you-eye` | — | Rendered markdown |
-| `Marquee` | `my-you-eye` | — | Fits, Clipped, Speed, mode="loop", Resizable container, Stress |
+| `Marquee` | `my-you-eye` | — | Fits, Clipped, Speed, mode="loop", Resizable container, Links inside, Stress |
 | `MediaCard` | `my-you-eye` | active: **false** / true<br>interactive: **false** / true<br>selected: **false** / true | Albums grid, Artists, Centred, With play overlay, Cover badge: tab, Cover badge: edge, Cover badge: scrim, Cover badge: inset, Duration on a video card, Badge with overlay action, Title suffix, Disabled, Selection mode, Selection states, Selection: border and large tick, tickRestTone="border", Stress |
 | `MediaGrid` | `my-you-eye` | — | Min card width, Empty, Stress |
-| `MediaRow` | `my-you-eye` | size: **md** / sm<br>active: **false** / true<br>interactive: **false** / true<br>selected: **false** / true | Track list, Active & playing, Subtitle leading, Static rows, Circle covers, Title suffix, Disabled, Selection mode, Selection states, Selection: border and large tick, tickAlign="end" and tickRestTone="border", Stress |
+| `MediaRow` | `my-you-eye` | size: **md** / sm<br>active: **false** / true<br>interactive: **false** / true<br>selected: **false** / true | Track list, Active & playing, Subtitle leading, Static rows, Circle covers, Title suffix, Disabled, Selection mode, Selection states, Selection: border and large tick, tickAlign="end" and tickRestTone="border", Muted, Stress |
 | `ScrollArea` | `my-you-eye` | orientation: **both** / horizontal / vertical | Vertical scroll, Horizontal scroll, Both axes, Rounded corners (radius on ScrollArea itself, not a wrapper), Edge fade, Card row |
 | `Separator` | `my-you-eye` | orientation: **horizontal** / vertical | Horizontal, Vertical, Border tiers |
 | `StatusDot` | `my-you-eye` | variant: danger / info / **neutral** / success / warning<br>size: **md** / sm / xs | Variants, Sizes, Pulsing |
@@ -993,6 +993,7 @@ Also accepts everything from `ImgHTMLAttributes<HTMLImageElement>`, `VariantProp
 | `caption?` | `string` | — |
 | `fallback?` | `ReactNode` | Shown in place of the image when `src` is empty or the image fails to load. |
 | `onFallback?` | `() => void` | Called when the fallback is shown because the image failed to load (not for an empty `src`). |
+| `previewSrc?` | `string` | A smaller version of the same picture (usually already cached, e.g. a list thumbnail). |
 
 #### `Kbd`
 
@@ -1012,7 +1013,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "children">`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `children` | `string` | The single line of text. |
+| `children` | `ReactNode` | The single line: a string, or inline nodes with several targets (the artists of a song, breadcrumb steps). |
 | `speed?` | `number` | Scroll speed in px/s. |
 | `mode?` | `"alternate" \| "loop"` | `alternate` (default): scroll to the end and back, resting at both ends. `loop`: one direction forever, text + seam + text, no rest and no jump at the seam. |
 | `separator?` | `ReactNode` | Loop only: node drawn at the seam between the two copies (e.g. a small dot). |
@@ -1073,6 +1074,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "o
 | `active?` | `boolean` | Current item: `aria-current`, primary border and tinted background. |
 | `playing?` | `boolean \| "paused"` | Decorative activity glyph over the cover: `true` animates the bars, `"paused"` freezes them (a loaded but paused track is still marked); static under reduced motion. |
 | `disabled?` | `boolean` | Unavailable item (offline, region-locked, removed): the main area is dimmed (the library's disabled opacity), has no hover fill and gets `aria-disabled="true"`; `actions` stay at full strength. `onSelect` STILL fires so the app can say why it cannot be used, which is why this is `aria-disabled` and… |
+| `muted?` | `boolean` | Past or finished item (an ended link, a played episode): the cover, index, title and subtitle are dimmed to 60%, while `meta` (the word that says why) and `actions` stay at full strength. |
 | `selectable?` | `boolean` | Selection mode, part 1: show a checkbox over the cover on hover / keyboard focus that starts selecting (not drawn on touch devices; use long-press via `useRowSelection`). |
 | `selecting?` | `boolean` | Selection mode, part 2: the LIST is selecting. |
 | `selected?` | `boolean` | Picked: tinted (distinct from `active`), filled tick, `aria-checked`. |
@@ -1277,9 +1279,9 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Groups, Empty value (Off), Aligned with trigger, List width, Icon + label, Sizes, States, No indicator, Fit to longest option, Stress |
 | `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target, Wide control, Align, Phone layout (controlSize), Phone layout (section default), descriptionBeside, phoneControlWidth, Stress |
 | `SettingsSection` | `my-you-eye` | — | Appearance, Shared control width, Actions, actionsInline, controlSize auto, Stress |
-| `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes, Snap on release, Value bubble, bubblePadding and bubbleOffset, resetPlacement="end", resetSlot, resetSize and bubbleFade, Formatted value, Reset, Form rows, Stress |
+| `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes, Snap on release, Value bubble, bubblePadding and bubbleOffset, resetPlacement="end", resetSlot, resetSize and bubbleFade, Formatted value, Reset, Form rows, Track colour, Stress |
 | `Switch` | `my-you-eye` | size: **md** / sm | Sizes, States, On a surface |
-| `TagInput` | `my-you-eye` | — | Basic, Separators & paste, Not creatable, Sizes & tones, Disabled, Inset label, Inset label states, Enter hint, Duplicate values, Trailing slot, Stress |
+| `TagInput` | `my-you-eye` | — | Basic, Separators & paste, Not creatable, Sizes & tones, Disabled, Inset label, Inset label states, Enter hint, Duplicate values, Trailing slot, suggestOnEmpty={false}, Stress |
 | `Textarea` | `my-you-eye` | variant: **default** / filled<br>invalid: true | Variants, States |
 
 ### inputs — props
@@ -1293,6 +1295,7 @@ Also accepts everything from `Omit<InputProps, "value" \| "defaultValue" \| "onC
 | `value` | `string` | — |
 | `onValueChange` | `(value: string) => void` | — |
 | `suggest?` | `(query: string) => Promise<string[]>` | Async suggestions for the current text (also called with "" on focus). |
+| `suggestOnEmpty?` | `boolean` | Ask `suggest` for "" when the field is focused or emptied. |
 | `onPick?` | `(value: string) => void` | Fired when a suggestion is chosen (after onValueChange). |
 | `debounceMs?` | `number` | Delay before `suggest` runs after typing. |
 | `maxSuggestions?` | `number` | Cap on listed suggestions. |
@@ -1576,6 +1579,7 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`, `Var
 | `value` | `string[]` | — |
 | `onChange` | `(next: string[]) => void` | — |
 | `suggest?` | `(query: string) => Promise<string[]>` | Async suggestions for the current draft text (called with "" on focus). |
+| `suggestOnEmpty?` | `boolean` | Ask `suggest` for "" when the field is focused or emptied. |
 | `separators?` | `string[]` | Extra text that commits the draft when typed or pasted. |
 | `normalize?` | `(value: string) => string` | Transform a value before it is added (for example Title Case). |
 | `creatable?` | `boolean` | When false, only suggestions can be added. |
@@ -2006,8 +2010,8 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLElement>, "title">`.
 |---|---|---|---|
 | `CommandPalette` | `my-you-eye` | — | Basic, With groups, Stress |
 | `ContextMenu` | `my-you-eye` | — | Row menu, Icon sizing, Stress |
-| `Dialog` | `my-you-eye` | size: lg / **md** / sm | Sizes, Form example, Scrolling body, Without DialogBody, Without close button, Stress |
-| `Drawer` | `my-you-eye` | side: bottom / left / **right**<br>size: auto / full / lg / **md** / sm | Left & Right, Sizes, Bottom sheet, Full-height sheet, Full-bleed player, Drag from buttons, Close label, Stress |
+| `Dialog` | `my-you-eye` | size: lg / **md** / sm | Sizes, Form example, Scrolling body, Without DialogBody, Without close button, Starts with a picked segment, Stress |
+| `Drawer` | `my-you-eye` | side: bottom / left / **right**<br>size: auto / full / lg / **md** / screen / sm | Left & Right, Sizes, Bottom sheet, Full-height sheet, Full-bleed player, Drag from buttons, Close label, Whole window, Stress |
 | `DropdownMenu` | `my-you-eye` | — | Default, With submenu, Submenu with icons, Icon sizing, Checkbox items, Radio items, Trailing slot, Media and description, Stress |
 | `FindWidget` | `my-you-eye` | — | Live demo over sample text, Stress |
 | `Popover` | `my-you-eye` | — | Anchored to a field, Default, Positioning, With close button |

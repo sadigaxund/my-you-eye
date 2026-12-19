@@ -4,6 +4,21 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- TagInput and AutocompleteInput `suggestOnEmpty` (default true): with `false` the list opens only while text is typed, or on ArrowDown, never on focus or after a value is added (#199).
+- Marquee accepts nodes, not only a string: each link inside is one Tab stop, the line pauses under the pointer or the focus, and the loop's second copy is `aria-hidden` and `inert` (a click on it reaches the same link) (#200).
+- `--color-slider-track`: optional token for the tracks of Slider, RangeSlider and SeekBar; unset, they keep the secondary colour (#201).
+- Drawer `size="screen"`: covers the whole window edge to edge, with no corners, border or safe-area padding (#207). DrawerHeader and DrawerFooter `divider={false}` (#202).
+- MediaRow `muted`: a past or finished item has a quieter cover and text, full-strength `meta` and `actions`, and stays usable (#203).
+- Image `previewSrc`: a small version shows at once, gives way to `src` with no empty frame, and stays if `src` fails (#208).
+
+### Changed
+- Switch answers touches in a 44px area around its centre on touch screens; its look is unchanged (#205).
+
+### Fixed
+- Dialog, Drawer and Popover that start with a SegmentedControl focus the picked segment instead of the first one; the control now exposes a single tab stop (#206).
+- Drawer and Dialog draw no browser outline when the panel itself takes the focus (#204).
+
 ## [2026.12.5] - 2026-12-18
 
 ### Added
