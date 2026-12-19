@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.12.7] - 2026-12-19
+
 ### Added
 - StatCard and StatGrid `iconPlacement="label"`: the icon sits in the label's row only, so the lines below use the tile's full width (#209).
 - ChoiceCard `badgePlacement="title"`: the badge follows the title instead of sitting at the row's end (#210).
