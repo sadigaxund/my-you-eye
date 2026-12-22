@@ -26,14 +26,14 @@ const switchVariants = cva(
 );
 
 // The knob is the track's height less the 2px (border + padding) on each side, and travels the track's
-// width less its height: rem only, so the gaps stay equal at any root font size (at 16px: 16px/20px).
+// width less its height: rem only, so the gaps stay equal at any root font size (at 16px: 16px/20px). Mirrored under RTL.
 const thumbVariants = cva(
   "pointer-events-none block shrink-0 rounded-full bg-bg shadow-control ring-0 transition-transform",
   {
     variants: {
       size: {
-        sm: "size-[calc(var(--spacing)*5-4px)] data-[state=checked]:translate-x-4",
-        md: "size-[calc(var(--spacing)*6-4px)] data-[state=checked]:translate-x-5",
+        sm: "size-[calc(var(--spacing)*5-4px)] data-[state=checked]:translate-x-4 rtl:data-[state=checked]:-translate-x-4",
+        md: "size-[calc(var(--spacing)*6-4px)] data-[state=checked]:translate-x-5 rtl:data-[state=checked]:-translate-x-5",
       },
     },
     defaultVariants: {
