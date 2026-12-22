@@ -115,6 +115,7 @@ html[data-theme="glass"]::before {
   /* Structure & Effects */
   --border-width: 1px;
   --backdrop-blur: 24px;
+  --backdrop-filter: blur(var(--backdrop-blur));
 
   /* Radii (Expanded for softer glass appearance) */
   --radius-ui: 16px;

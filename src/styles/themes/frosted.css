@@ -97,6 +97,7 @@ html[data-theme="frosted"].dark::before {
   /* Structure & Effects — gentle blur, distinctly less than glass's 24px */
   --border-width: 1px;
   --backdrop-blur: 12px;
+  --backdrop-filter: blur(var(--backdrop-blur));
 
   /* Radii — soft, diffused corners, but not as extreme as glass */
   --radius-ui: 12px;

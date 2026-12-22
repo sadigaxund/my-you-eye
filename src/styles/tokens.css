@@ -511,6 +511,10 @@
   /* ---- Border / Backdrop ---- */
   --border-width: 1px;
   --backdrop-blur: 0px;
+  /* The whole `backdrop-filter` value that Card and `backdrop-blur-ui` apply (#223). `none` by
+     default: even blur(0px) makes an element a backdrop root, which stops every blur inside it.
+     A theme with a real blur sets `blur(var(--backdrop-blur))` in the rule that sets the length. */
+  --backdrop-filter: none;
 
   /* ---- Grid ---- */
   --grid-unit: 16px;
