@@ -109,6 +109,25 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Close on scroll",
+      description: "closeOnScroll shuts the list with the page; minRows sets when it opens upward.",
+      render: () => (
+        <div className="mx-auto w-64">
+          <MultiSelect
+            closeOnScroll
+            minRows={3}
+            placeholder="Genres"
+            options={[
+              { value: "jazz", label: "Jazz" },
+              { value: "rock", label: "Rock" },
+              { value: "ambient", label: "Ambient" },
+              { value: "classical", label: "Classical" },
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "A long sentence and a 220-character token truncate inside a 20rem field; an empty option list shows the empty text.",
       render: () => (

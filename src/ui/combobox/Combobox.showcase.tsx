@@ -5,6 +5,7 @@ import { FieldTrigger } from "../field-trigger";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle } from "../dialog";
 import { Combobox } from ".";
 import { CompactPickerDemo } from "./Combobox.compact.demo";
+import { ScrollingPanelDemo } from "./Combobox.scroll.demo";
 import type { ComboboxGroup, ComboboxOption } from ".";
 
 const fruits: ComboboxOption[] = [
@@ -247,6 +248,11 @@ const entry: ShowcaseEntry = {
           <Combobox className="w-auto" options={fruits} defaultValue="date" fitOptions placeholder="Pick a fruit..." />
         </div>
       ),
+    },
+    {
+      name: "Little room and scrolling",
+      description: "Opens below, shrinks to the room, and closeOnScroll closes it with the panel.",
+      render: () => <ScrollingPanelDemo />,
     },
     {
       name: "Stress",

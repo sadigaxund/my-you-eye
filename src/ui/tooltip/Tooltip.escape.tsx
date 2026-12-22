@@ -18,7 +18,10 @@ import { Trigger, Content } from "@radix-ui/react-tooltip";
 // A second trigger that draws nothing and takes no ref: all it gets from Radix is the
 // trigger's click handler, which closes the enclosing tooltip.
 const CloseNow = ({ onClick, done }: { onClick?: (e: MouseEvent) => void; done: () => void }) => {
+  const ran = useRef(false); // once per mount, also under StrictMode's double effects
   useLayoutEffect(() => {
+    if (ran.current) return;
+    ran.current = true;
     onClick?.({ defaultPrevented: false } as MouseEvent);
     done();
   }, []);

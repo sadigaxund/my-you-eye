@@ -5,3 +5,4 @@ export {
   ContextMenuItem,
   ContextMenuSeparator,
 } from "./ContextMenu";
+export type { ContextMenuContentProps } from "./ContextMenu";

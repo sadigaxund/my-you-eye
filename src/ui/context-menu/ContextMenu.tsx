@@ -8,6 +8,7 @@ import {
   Separator,
 } from "@radix-ui/react-context-menu";
 import { cn } from "../../lib/cn";
+import { TriggerContext, useTriggerHolder, useTriggerRef, useCloseOnScroll, CloseClick } from "../../lib/close-on-scroll";
 // Same menu styling as DropdownMenu, from one source.
 import { MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "../dropdown-menu/DropdownMenu.styles";
 
@@ -23,20 +24,52 @@ import { MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "../dropdown-menu/Dr
 //
 // so focus doesn't jump back to a node that no longer exists.
 
-const ContextMenuContent = forwardRef<React.ComponentRef<typeof Content>, React.ComponentPropsWithoutRef<typeof Content>>(
-  ({ className, ...props }, ref) => (
-    <Portal>
-      <Content
-        ref={ref}
-        className={cn(
-          MENU_SURFACE,
-          "max-h-[var(--radix-context-menu-content-available-height)] min-w-[10rem]",
-          className,
-        )}
-        {...props}
-      />
-    </Portal>
-  ),
+/** Radix's Root, plus a note of the trigger element for `closeOnScroll`. */
+function ContextMenu(props: React.ComponentPropsWithoutRef<typeof Root>) {
+  return (
+    <TriggerContext.Provider value={useTriggerHolder()}>
+      <Root {...props} />
+    </TriggerContext.Provider>
+  );
+}
+
+const ContextMenuTrigger = forwardRef<React.ComponentRef<typeof Trigger>, React.ComponentPropsWithoutRef<typeof Trigger>>(
+  (props, ref) => <Trigger {...props} ref={useTriggerRef(ref)} />,
+);
+ContextMenuTrigger.displayName = "ContextMenuTrigger";
+
+export interface ContextMenuContentProps extends React.ComponentPropsWithoutRef<typeof Content> {
+  /** Close when an ancestor of the trigger area (the page included) scrolls; never for a scroll inside the menu. Default false.
+   *  A modal menu (the default) locks page scrolling, so only a script can scroll then; use `modal={false}` for wheel and touch. */
+  closeOnScroll?: boolean;
+}
+
+const ContextMenuContent = forwardRef<React.ComponentRef<typeof Content>, ContextMenuContentProps>(
+  ({ className, children, onCloseAutoFocus, closeOnScroll = false, ...props }, ref) => {
+    const scroll = useCloseOnScroll(closeOnScroll, ref);
+    return (
+      <Portal>
+        <Content
+          ref={scroll.ref}
+          onCloseAutoFocus={scroll.onCloseAutoFocus(onCloseAutoFocus)}
+          className={cn(
+            MENU_SURFACE,
+            "max-h-[var(--radix-context-menu-content-available-height)] min-w-[10rem]",
+            closeOnScroll && "overscroll-contain",
+            className,
+          )}
+          {...props}
+        >
+          {children}
+          {scroll.closing && (
+            <Item asChild>
+              <CloseClick element />
+            </Item>
+          )}
+        </Content>
+      </Portal>
+    );
+  },
 );
 ContextMenuContent.displayName = "ContextMenuContent";
 
@@ -65,8 +98,8 @@ const ContextMenuSeparator = forwardRef<React.ComponentRef<typeof Separator>, Re
 ContextMenuSeparator.displayName = "ContextMenuSeparator";
 
 export {
-  Root as ContextMenu,
-  Trigger as ContextMenuTrigger,
+  ContextMenu,
+  ContextMenuTrigger,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,

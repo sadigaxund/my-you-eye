@@ -68,6 +68,24 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Close on scroll",
+      description: "A non-modal menu that closes when the list under it scrolls.",
+      render: () => (
+        <div className="mx-auto h-40 w-72 overflow-auto rounded-ui border border-border p-3">
+          <ContextMenu modal={false}>
+            <ContextMenuTrigger asChild>
+              <Card className="p-3 text-sm">Right-click this playlist</Card>
+            </ContextMenuTrigger>
+            <ContextMenuContent closeOnScroll>
+              <ContextMenuItem>Play next</ContextMenuItem>
+              <ContextMenuItem>Rename playlist</ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+          <div className="h-96 pt-3 text-sm text-muted">Scroll this panel while the menu is open.</div>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "A 220-character token and a long sentence truncate inside a 20rem menu; a menu with no items renders nothing.",
       render: () => (

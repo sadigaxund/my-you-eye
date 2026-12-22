@@ -6,6 +6,7 @@ import { ScrollArea } from "../scroll-area";
 import { Badge } from "../badge";
 import { Checkbox } from "../checkbox";
 import { cn } from "../../lib/cn";
+import { useListPlacement } from "../../lib/list-placement";
 import { isTyping, skipsSearchFocus } from "../../lib/search-focus";
 import type { SearchFocus } from "../../lib/search-focus";
 import { MENU_POPUP_COMPACT, MENU_SEARCH_ROW, MENU_SEARCH_ROW_COMPACT, menuPopupWidthStyle } from "../dropdown-menu/DropdownMenu.styles";
@@ -38,13 +39,19 @@ export interface MultiSelectProps {
   searchFocus?: SearchFocus;
   /** Which edge of the trigger the popup lines up with. Default "start". */
   align?: "start" | "center" | "end";
+  /** The list opens below and shrinks to the room; it opens above only when fewer than this many rows fit below and more room is above. Default 4. */
+  minRows?: number;
+  /** Close when an ancestor of the trigger (the page included) scrolls; never for a scroll inside the list. Default false. */
+  closeOnScroll?: boolean;
+  /** "optimized" (default) follows the trigger on scroll and resize; "always" re-places every frame, for a trigger moved by a transform alone. */
+  updatePositionStrategy?: "optimized" | "always";
   className?: string;
   disabled?: boolean;
 }
 
 export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
   function MultiSelect(
-    { options, value, defaultValue, onChange, placeholder = "Select...", emptyText = "No results found", className, disabled, searchVariant = "bare", popupWidth, listHeight, density = "default", searchFocus = "always", align = "start" },
+    { options, value, defaultValue, onChange, placeholder = "Select...", emptyText = "No results found", className, disabled, searchVariant = "bare", popupWidth, listHeight, density = "default", searchFocus = "always", align = "start", minRows = 4, closeOnScroll, updatePositionStrategy },
     ref,
   ) {
   const [open, setOpen] = useState(false);
@@ -53,6 +60,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
+  const place = useListPlacement(open, minRows);
 
   // Controlled/uncontrolled fallback, the same shape every other input in the
   // library uses: `value` wins when provided, otherwise internal state does,
@@ -91,7 +99,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
   useEffect(() => {
     if (!open || !activeId) return;
     listRef.current?.querySelector(`#${CSS.escape(activeId)}`)?.scrollIntoView({ block: "nearest" });
-  }, [open, activeId]);
+  }, [open, activeId, place.placed]);
 
   const move = (delta: number) => {
     if (filtered.length === 0) return;
@@ -120,7 +128,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
 
   return (
     <Popover open={open} onOpenChange={(v) => { setOpen(v); if (!v) setQuery(""); }}>
-      <PopoverTrigger asChild>
+      <PopoverTrigger asChild ref={place.triggerRef}>
         <button
           type="button"
           role="combobox"
@@ -161,15 +169,17 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
         </button>
       </PopoverTrigger>
       <PopoverContent
-        side="bottom"
+        ref={place.contentRef}
+        side={place.contentProps.side}
+        collisionPadding={place.contentProps.collisionPadding}
         align={align}
-        style={menuPopupWidthStyle(popupWidth)}
+        closeOnScroll={closeOnScroll}
+        updatePositionStrategy={updatePositionStrategy}
+        style={{ ...menuPopupWidthStyle(popupWidth), maxHeight: place.contentProps.maxHeight }}
         className={cn(
           popupWidth && popupWidth !== "trigger" ? undefined : "w-[var(--radix-popover-trigger-width)]",
-          "p-0 overflow-hidden",
+          "flex flex-col p-0 overflow-hidden",
           density === "compact" && MENU_POPUP_COMPACT,
-          // Also capped by the room there is, or a popup flipped upwards hides its search row.
-          listHeight && "flex max-h-[var(--radix-popover-content-available-height)] flex-col",
         )}
         onOpenAutoFocus={(e) => {
           if (!skipsSearchFocus(searchFocus)) return; // Radix focuses the first field: the search
@@ -177,7 +187,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
           listRef.current?.focus({ preventScroll: true });
         }}
       >
-        <div className={density === "compact" ? MENU_SEARCH_ROW_COMPACT : MENU_SEARCH_ROW[searchVariant]}>
+        <div className={cn("shrink-0", density === "compact" ? MENU_SEARCH_ROW_COMPACT : MENU_SEARCH_ROW[searchVariant])}>
           <Input
             ref={inputRef}
             value={query}
@@ -194,7 +204,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
         {/* rounded-b-[inherit]: matches PopoverContent's inherited bottom
             radius so this ScrollArea's own scrollbar clips in sync with the
             curve instead of a mismatched ancestor clip. See AGENTS.md §0.10. */}
-        <ScrollArea className={cn("rounded-b-[inherit]", listHeight ? "min-h-0" : "max-h-60")} style={listHeight ? { maxHeight: listHeight } : undefined}>
+        <ScrollArea className={cn("min-h-0 rounded-b-[inherit]", closeOnScroll && "overscroll-contain", !listHeight && "max-h-60")} style={listHeight ? { maxHeight: listHeight } : undefined}>
           <div
             className="p-1 outline-none" ref={listRef} role="listbox" aria-multiselectable id={listId} tabIndex={-1} aria-activedescendant={activeId}
             onKeyDown={(e) => {

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel, DropdownSubmenu, DropdownSubmenuTrigger, DropdownSubmenuContent } from ".";
 import { Button } from "../button";
 import { StatusDot } from "../status-dot";
+import { ScrollCloseDemo } from "./DropdownMenu.scroll.demo";
 
 function PinKeysDemo() {
   const [artist, setArtist] = useState(true);
@@ -273,6 +274,11 @@ const entry: ShowcaseEntry = {
       name: "Media and description",
       description: "A leading 32px tile and a second line, with a trailing status; 48px rows that focus and disable like any item.",
       render: () => <DevicesDemo />,
+    },
+    {
+      name: "Close on scroll",
+      description: "closeOnScroll closes a non-modal menu when the panel holding its trigger scrolls.",
+      render: () => <ScrollCloseDemo />,
     },
     {
       name: "Stress",
