@@ -3,7 +3,7 @@ import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../lib/cn";
 import { Image } from "../../image";
-import { TitleText, titleHint } from "../media-row/MediaRow.Title";
+import { TitleLead, TitleLeadLabel, TitleText, hasLead, titleHint } from "../media-row/MediaRow.Title";
 import { CoverCheckbox, SelectTick, SELECTED_BORDER_CLASS, type SelectionLook } from "../media-row/MediaRow.Select";
 import { CoverBadge } from "./MediaCard.CoverBadge";
 
@@ -39,6 +39,15 @@ export interface MediaCardProps
   title: string;
   /** Secondary part of the title, drawn after it in the subtitle style; one shared truncation. See `MediaRow.titleSuffix`. */
   titleSuffix?: string;
+  /**
+   * A small decorative mark before the title; same slot as `MediaRow.titleLead` (1cap tall, on the baseline,
+   * 0.3em before the name, never cut). With `align="center"` the name stays centred as if the mark were not
+   * there and the mark hangs before it; a longer name uses the free room, then slides, then truncates.
+   * An svg with padding inside its viewBox looks smaller than the capitals: crop the viewBox to the artwork.
+   */
+  titleLead?: ReactNode;
+  /** What `titleLead` means, in words: screen-reader text read after the title and suffix. Ignored without `titleLead`. */
+  titleLeadLabel?: string;
   subtitle?: string;
   cover?: string | null;
   /** Shown when there is no cover or it fails to load. Default: a music note. */
@@ -102,10 +111,27 @@ export interface MediaCardProps
  * covers the card, so no interactive element is nested. `overlayAction` sits above it (`z-10`).
  */
 const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
-  ({ title, titleSuffix, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", align = "start", active, disabled, selectable, selecting, selected, selectedBorder, tickSize, tickShape, tickRestTone, onSelectedChange, selectLabel, onSelect, className, ...props }, ref) => {
+  ({ title, titleSuffix, titleLead, titleLeadLabel, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", align = "start", active, disabled, selectable, selecting, selected, selectedBorder, tickSize, tickShape, tickRestTone, onSelectedChange, selectLabel, onSelect, className, ...props }, ref) => {
     const subId = useId();
     const textAlign = align === "center" ? "text-center" : "text-start";
-    const titleCls = cn("block w-full truncate text-sm font-medium text-fg", textAlign);
+    const lead = hasLead(titleLead);
+    // Centred with a mark: [mark | name | rest]. The outer tracks are equal while there is room, so the name is
+    // centred as if the mark were absent; then the start track stops at the mark's width, the name slides, and
+    // only then truncates (the idea of Button's `iconPlacement="edge"` label grid).
+    const centredLead = lead && align === "center";
+    const titleCls = cn(
+      "block w-full truncate text-sm font-medium text-fg",
+      textAlign,
+      centredLead && "grid grid-cols-[minmax(max-content,1fr)_minmax(0,max-content)_minmax(0,1fr)] items-baseline",
+    );
+    const text = <TitleText title={title} suffix={titleSuffix} />;
+    const titleContent = lead ? (
+      <>
+        <TitleLead className={centredLead ? "justify-self-end" : undefined}>{titleLead}</TitleLead>
+        {centredLead ? <span className="min-w-0 truncate">{text}</span> : text}
+        <TitleLeadLabel label={titleLeadLabel} />
+      </>
+    ) : text;
     const dim = disabled && "opacity-50";
     const hint = titleHint(title, titleSuffix);
     return (
@@ -163,10 +189,10 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
                 "focus-ring after:absolute after:inset-0 after:rounded-ui after:content-[''] focus-visible:after:ring-[length:var(--focus-ring-width)] focus-visible:after:ring-ring focus-visible:after:ring-inset",
               )}
             >
-              <TitleText title={title} suffix={titleSuffix} />
+              {titleContent}
             </button>
           ) : (
-            <span title={hint} className={titleCls}><TitleText title={title} suffix={titleSuffix} /></span>
+            <span title={hint} className={titleCls}>{titleContent}</span>
           )}
           {subtitle && <span id={subId} title={subtitle} className={cn("truncate text-xs text-muted", align === "center" && "text-center")}>{subtitle}</span>}
         </div>

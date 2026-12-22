@@ -2,7 +2,7 @@ import { forwardRef } from "react";
 import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../lib/cn";
-import { TitleText, titleHint } from "./MediaRow.Title";
+import { TitleLead, TitleLeadLabel, TitleText, hasLead, titleHint } from "./MediaRow.Title";
 import { RowCover } from "./MediaRow.Cover";
 import { CoverCheckbox, SelectTick, SELECTED_BORDER_CLASS, type RowSelectionLook, type SelectionLook } from "./MediaRow.Select";
 
@@ -43,6 +43,15 @@ export interface MediaRowProps
    * of the accessible name.
    */
   titleSuffix?: string;
+  /**
+   * A small decorative mark before the title (pinned, favourite, new, live): 1cap tall, standing on the
+   * baseline, 0.3em before the name. It never shrinks or gets cut; the name truncates. An svg fills that
+   * height unless it has its own size class (an svg with padding inside its viewBox looks smaller than the
+   * capitals: crop the viewBox to the artwork). It is `aria-hidden`; say what it means with `titleLeadLabel`.
+   */
+  titleLead?: ReactNode;
+  /** What `titleLead` means, in words ("Pinned"): screen-reader text read after the title and suffix. Ignored without `titleLead`. */
+  titleLeadLabel?: string;
   subtitle?: string;
   /**
    * Inline mark before the subtitle text (a status ring, an "explicit" glyph, a verified badge),
@@ -108,7 +117,7 @@ export interface MediaRowProps
 
 const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
   (
-    { title, titleSuffix, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", disabled, muted, selectable, selecting, selected, selectedBorder, tickSize, tickShape, tickAlign, tickRestTone, onSelectedChange, selectLabel, onSelect, hint, onClick, className, ...props },
+    { title, titleSuffix, titleLead, titleLeadLabel, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", disabled, muted, selectable, selecting, selected, selectedBorder, tickSize, tickShape, tickAlign, tickRestTone, onSelectedChange, selectLabel, onSelect, hint, onClick, className, ...props },
     ref,
   ) => {
     const coverSize = size === "sm" ? "size-9" : "size-12";
@@ -121,7 +130,11 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
         <RowCover src={cover} shape={coverShape} sizeClass={cn(coverSize, dim)} playing={playing} fallbackIcon={fallbackIcon} />
         {/* Text strategy: truncate (+ title with the full string). */}
         <span className={cn("flex min-w-0 flex-1 flex-col text-start", dim)}>
-          <span className="truncate text-sm font-medium text-fg" title={titleHint(title, titleSuffix)}><TitleText title={title} suffix={titleSuffix} /></span>
+          <span className="truncate text-sm font-medium text-fg" title={titleHint(title, titleSuffix)}>
+            {hasLead(titleLead) && <TitleLead>{titleLead}</TitleLead>}
+            <TitleText title={title} suffix={titleSuffix} />
+            {hasLead(titleLead) && <TitleLeadLabel label={titleLeadLabel} />}
+          </span>
           {subtitleLeading != null ? (
             <span className="flex min-w-0 items-center gap-1 text-xs text-muted">
               <span className="inline-flex shrink-0 items-center">{subtitleLeading}</span>
