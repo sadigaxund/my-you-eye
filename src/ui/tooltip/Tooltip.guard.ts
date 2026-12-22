@@ -44,7 +44,8 @@ const useTooltipGuard = () => {
       if (shut.current) e.preventDefault();
     },
     onFocus: (e: FocusEvent<HTMLElement>) => {
-      if (pointerMode.current || matchMedia("(hover: none)").matches || !e.currentTarget.matches(":focus-visible")) e.preventDefault();
+      // `target`, not `currentTarget`: a trigger may wrap the focused control (SegmentedControl's label around its radio).
+      if (pointerMode.current || matchMedia("(hover: none)").matches || !(e.target as Element).matches(":focus-visible")) e.preventDefault();
     },
   };
 };

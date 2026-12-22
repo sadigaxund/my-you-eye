@@ -2,7 +2,14 @@ import type { ShowcaseEntry } from "../../showcase/types";
 import { Badge } from "../badge";
 import { Button } from "../button";
 import { Switch } from "../switch";
+import { TooltipProvider } from "../tooltip";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from ".";
+
+const PlusIcon = (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+    <path d="M8 3v10M3 8h10" />
+  </svg>
+);
 
 const entry: ShowcaseEntry = {
   title: "Tabs",
@@ -234,6 +241,29 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Icon tab",
+      description: "iconOnly on one tab: a square icon among text tabs, named and tooltipped.",
+      render: () => (
+        <TooltipProvider>
+          <div className="flex flex-col items-center gap-4">
+            <Tabs defaultValue="recent">
+              <TabsList indicator="slide">
+                <TabsTrigger value="recent">Recent</TabsTrigger>
+                <TabsTrigger value="starred">Starred</TabsTrigger>
+                <TabsTrigger value="add" icon={PlusIcon} iconOnly>Add view</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <Tabs defaultValue="recent" variant="pills">
+              <TabsList>
+                <TabsTrigger value="recent" icon={PlusIcon}>New</TabsTrigger>
+                <TabsTrigger value="add" icon={PlusIcon} iconOnly>Add view</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+        </TooltipProvider>
+      ),
+    },
+    {
       name: "Abbreviated labels",
       description: "triggerMaxWidth (or labelMaxWidth per tab) truncates long labels; full text on hover, trailing slot stays visible.",
       render: () => (
@@ -295,6 +325,14 @@ const entry: ShowcaseEntry = {
           <Tabs>
             <TabsList fullWidth aria-label="No tabs" />
           </Tabs>
+          <TooltipProvider>
+            <Tabs defaultValue="a">
+              <TabsList scrollable>
+                <TabsTrigger value="a">A very long realistic tab label for the stress demo</TabsTrigger>
+                <TabsTrigger value="b" icon={PlusIcon} iconOnly>Add view</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </TooltipProvider>
         </div>
       ),
     },

@@ -30,6 +30,12 @@ const layouts = [
   },
 ] as const;
 
+const PlusIcon = (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+    <path d="M8 3v10M3 8h10" />
+  </svg>
+);
+
 const months = [
   { value: "jan", label: "January" }, { value: "feb", label: "February" }, { value: "mar", label: "March" },
   { value: "apr", label: "April" }, { value: "may", label: "May" }, { value: "jun", label: "June" },
@@ -106,6 +112,18 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Icon option",
+      description: "iconOnly on one option: a square icon among text labels, named and tooltipped.",
+      render: () => (
+        <TooltipProvider>
+          <div className="flex flex-col items-center gap-3">
+            <SegmentedControl options={[{ value: "recent", label: "Recent" }, { value: "starred", label: "Starred" }, { value: "pick", label: "Choose custom tags", icon: PlusIcon, iconOnly: true }]} value="recent" aria-label="Tag filter" />
+            <SegmentedControl fullWidth className="w-80" size="md" options={[{ value: "recent", label: "Recent" }, { value: "starred", label: "Starred" }, { value: "pick", label: "Choose custom tags", icon: PlusIcon, iconOnly: true }]} value="starred" aria-label="Tag filter, full width" />
+          </div>
+        </TooltipProvider>
+      ),
+    },
+    {
       name: "Full width",
       description: "fullWidth spans the container with equal, centred segments, like the inputs in a form column.",
       render: () => (
@@ -150,6 +168,7 @@ const entry: ShowcaseEntry = {
             <SegmentedControl fullWidth options={[{ value: "a", label: "A-very-long-realistic-segment-label-for-the-stress-demo" }, { value: "b", label: "A".repeat(220) }, { value: "c", label: "Short" }]} value="a" aria-label="Full width long labels" />
             <SegmentedControl fullWidth scrollable options={[{ value: "a", label: "A-very-long-realistic-segment-label" }, { value: "b", label: "Another long one" }, { value: "c", label: "Short" }]} value="a" aria-label="Full width scrollable" />
             <SegmentedControl iconOnly size="lg" options={layouts} value="split" aria-label="Icon only, lg" />
+            <SegmentedControl options={[{ value: "a", label: "A".repeat(220) }, { value: "b", label: "Choose custom tags", icon: PlusIcon, iconOnly: true }]} value="a" aria-label="Long label beside an icon option" />
           </div>
         </TooltipProvider>
       ),
