@@ -75,6 +75,8 @@ export interface RangeSliderProps
  * Two-thumb range slider. Thumbs are `role="slider"` divs (not native inputs) so
  * they can share one track, keep a minimum gap and be stacked. The root is forced
  * LTR (time-line semantics: left = lower value, also under `dir="rtl"`).
+ * Thumb centres travel inset by half a thumb, so a thumb at an end has its edge on the box's edge,
+ * and the drawn track reaches that edge too.
  */
 const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
   (
@@ -191,9 +193,13 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     return (
       <div ref={ref} dir="ltr" role="group" className={cn(rangeSliderVariants({ size, disabled }), className)} {...props}>
         {/* Positioning box = the usable track; its own pointerdown is the "bare track" click. */}
-        <div ref={trackRef} className={cn("relative h-full w-full", scrub.handleOn && "touch-none")} onPointerDown={onTrackDown} {...scrub.trackHandlers}>
-          <div className={cn(trackVariants({ size }), "pointer-events-none", progressMode && "overflow-hidden")}>
-            <TrackLayers min={min} max={max} a={live?.i === 0 ? live.v : a} b={live?.i === 1 ? live.v : b} overlays={overlays} progress={progress} buffered={buffered} progressMode={progressMode} glide={live === null} />
+        <div ref={trackRef} className={cn("relative h-full w-full", size === "sm" ? "[--track-cap:calc(var(--spacing)*1.5)]" : "[--track-cap:calc(var(--spacing)*2)]", scrub.handleOn && "touch-none")} onPointerDown={onTrackDown} {...scrub.trackHandlers}>
+          {/* The drawn track runs half a thumb past the positioning box, to the box edges like Slider's
+              native track. Layers keep their positions; one touching an end is carried over the cap. */}
+          <div className={cn(trackVariants({ size }), "pointer-events-none -inset-x-[var(--track-cap)]", progressMode && "overflow-hidden")}>
+            <div className="absolute inset-y-0 inset-x-[var(--track-cap)]">
+              <TrackLayers min={min} max={max} a={live?.i === 0 ? live.v : a} b={live?.i === 1 ? live.v : b} overlays={overlays} progress={progress} buffered={buffered} progressMode={progressMode} glide={live === null} />
+            </div>
           </div>
           {marker != null && !scrub.handleOn && (
             <MarkerSlot value={marker} min={min} max={max}>

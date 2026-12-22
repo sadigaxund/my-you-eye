@@ -20,6 +20,13 @@ export interface CanvasProps extends HTMLAttributes<HTMLDivElement> {
 const btn =
   "inline-flex items-center justify-center size-7 rounded-ui-sm border border-border bg-bg text-xs text-fg hover:bg-secondary cursor-pointer";
 
+/** Zoom marks are drawn, not typed: a typed "+" sits on the text baseline, not in the middle. */
+const zoomIcon = (d: string) => (
+  <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3 fill-none stroke-current">
+    <path d={d} strokeWidth="1.25" strokeLinecap="round" />
+  </svg>
+);
+
 const Canvas = forwardRef<HTMLDivElement, CanvasProps>(
   ({ className, gridSize = GRID, initialZoom = 1, minZoom = 0.25, maxZoom = 3, zoomStep = 0.1, controls, children, style, onBackgroundClick, offset: controlledOffset, zoom: controlledZoom, onOffsetChange, onZoomChange, ...props }, ref) => {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -185,11 +192,11 @@ const Canvas = forwardRef<HTMLDivElement, CanvasProps>(
           {children}
         </div>
         <div className="absolute bottom-3 right-3 flex items-center gap-0.5 rounded-ui border border-border bg-bg p-0.5 shadow-card" style={{ zIndex: "var(--z-canvas-controls)" }} onMouseDown={(e) => e.stopPropagation()}>
-          <button type="button" className={btn} onClick={zoomOut} title="Zoom out">−</button>
+          <button type="button" className={btn} onClick={zoomOut} title="Zoom out">{zoomIcon("M2.5 6h7")}</button>
           <button type="button" className={cn(btn, "w-auto px-2 font-mono")} onClick={resetView} title="Reset view">
             {Math.round(renderZoom * 100)}%
           </button>
-          <button type="button" className={btn} onClick={zoomIn} title="Zoom in">+</button>
+          <button type="button" className={btn} onClick={zoomIn} title="Zoom in">{zoomIcon("M2.5 6h7M6 2.5v7")}</button>
           {controls && (
             <>
               <div className="w-px h-4 bg-border mx-0.5" />

@@ -303,6 +303,24 @@ the "Stress" showcase demo (rule 11) proves it in the showcase. Cheap to check, 
     component inside a `w-80` (20rem) container. Visual verification (§2.7 / §3.5) includes
     this demo in default dark and one non-default theme. This is the artefact reviewers and
     screenshot diffs look at first; a component without it is not done.
+12. **Everything sits in the middle or on its neighbours' edge, measured from pixels.** Parts
+    of the same kind are placed the same way in every component.
+    - Text in a fixed-height control: the capitals within 0.7px of the middle.
+    - Outline icons are centred by their outline, solid shapes (Play, arrows) by their visual
+      weight: a filled Play needs about 4% of its size to the right.
+    - A symbol alone in a button is an icon, never a typed character.
+    - A distance that must stay even uses one unit; rem mixed with px is only even at a 16px
+      root font. (Switch knob.)
+    - Track and bar ends line up with the text above and below them. (SeekBar.)
+    - One line per edge: a border and an inset ring 1px apart look like two.
+    - Measure from screenshots, before and after, at device scale 1, 1.25, 1.5, 2 and 3 and at
+      root font 16 and 24px. Browsers move letters by whole device pixels, so a change can do
+      nothing, or make it worse.
+
+    Check: `node scripts/check-placement.mjs` (by hand, beside validate; needs Playwright, which
+    is not a dependency: set `PLAYWRIGHT_PATH`). A new fixed-height control, knob or track gets a
+    case in `scripts/placement/fixture.tsx`. `--face="Inter=<woff2>"` (and "JetBrains Mono=")
+    measures the default stacks on a machine without them, `--fonts=` the other `data-font`s.
 
 ### 3b. Sibling sweep — fix the pattern, not the instance (binding for §3)
 

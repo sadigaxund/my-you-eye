@@ -43,6 +43,8 @@ export interface SeekBarProps
  * Single-value seek bar for players. The playhead glides between value updates (e.g. a
  * 250 ms playback tick) and follows the pointer unsnapped while scrubbing, when the live
  * position wins over `value`. The root is forced LTR: left = lower value.
+ * The bar has no room for a round thumb: its ends and the 2px playhead sit 1px inside the box,
+ * so it lines up with the text above and below it.
  */
 const SeekBar = forwardRef<HTMLDivElement, SeekBarProps>(
   (
@@ -73,7 +75,7 @@ const SeekBar = forwardRef<HTMLDivElement, SeekBarProps>(
     };
 
     return (
-      <div ref={ref} dir="ltr" role="group" className={cn(rangeSliderVariants({ size, disabled }), className)} {...props}>
+      <div ref={ref} dir="ltr" role="group" className={cn(rangeSliderVariants({ size, disabled }), "px-px", className)} {...props}>
         <div
           ref={trackRef}
           className="relative h-full w-full touch-none"

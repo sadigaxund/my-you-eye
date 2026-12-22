@@ -197,6 +197,11 @@ function StressDemo() {
         <p className="text-sm text-muted">Progress mode at the extremes: nothing played, everything buffered, thumbs at both ends.</p>
         <RangeSlider aria-label="Full buffer" min={0} max={100} value={c} onValueChange={setC} progress={0} buffered={100} />
         <RangeSlider aria-label="Empty progress" min={0} max={100} value={d} onValueChange={setD} progress={null} buffered={null} />
+        <p className="text-sm text-muted">The track ends line up with the times under it.</p>
+        <div>
+          <RangeSlider aria-label="Clip range" min={0} max={214} value={[0, 214]} onValueChange={() => undefined} overlays={[{ from: 0, to: 30, tone: "warning" }, { from: 180, to: 214, tone: "warning" }]} />
+          <div className="flex justify-between text-xs text-muted tabular-nums"><span>0:00</span><span>3:34</span></div>
+        </div>
         <p className="text-sm text-muted">Hover label clamps at both ends, even with a very long value.</p>
         <div className="pt-8">
           <RangeSlider

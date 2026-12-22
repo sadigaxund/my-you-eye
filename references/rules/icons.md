@@ -18,6 +18,18 @@ Icon-only is allowed for compact toolbars and repeated row actions — but the
 accessible name is mandatory, and a `Tooltip` or title should say it out loud
 too.
 
+## A symbol is an icon
+
+```tsx
+// ❌ WRONG — a typed character sits on the text's baseline, not in the middle
+<Button size="icon" aria-label="Add">+</Button>
+```
+
+```tsx
+// ✅ RIGHT
+<Button size="icon" aria-label="Add"><Plus /></Button>
+```
+
 ## Size icons through the component's own axis, not className fights
 
 ```tsx

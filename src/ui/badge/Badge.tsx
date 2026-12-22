@@ -125,7 +125,8 @@ const NUMERIC = /^[^\p{L}]*\p{N}[^\p{L}]*$/u;
 const isNumeric = (children: ReactNode) =>
   typeof children === "number" || (typeof children === "string" && NUMERIC.test(children));
 const labelClass = (children: ReactNode, size?: BadgeProps["size"]) =>
-  cn("min-w-0 text-trim", size === "control" ? "truncate" : "wrap-anywhere", isNumeric(children) && "[--text-trim-lift:var(--text-trim-lift-numeric,0px)]");
+  // `control` stands beside Buttons, so it is cap-centred like a Button label (no optical lift).
+  cn("min-w-0", size === "control" ? "text-trim-cap truncate" : "text-trim wrap-anywhere", isNumeric(children) && "[--text-trim-lift:var(--text-trim-lift-numeric,0px)]");
 const titleOf = (children: ReactNode) => (typeof children === "string" ? children : undefined);
 
 const Badge = forwardRef<HTMLSpanElement, BadgeProps>(

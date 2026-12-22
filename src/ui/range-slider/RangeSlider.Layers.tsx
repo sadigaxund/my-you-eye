@@ -54,13 +54,13 @@ function TrackLayersImpl({ min, max, a, b, overlays, progress, buffered, progres
       {progressMode ? (
         <>
           {buffered != null && buffered > min && (
-            <div data-layer="buffered" className={cn("absolute inset-y-0 start-0 bg-primary/35", glideFill && GLIDE_WIDTH)} style={{ width: `${toPercent(buffered, min, max)}%` }} />
+            <div data-layer="buffered" className={cn("absolute inset-y-0 bg-primary/35", glideFill && GLIDE_WIDTH)} style={span(0, toPercent(buffered, min, max))} />
           )}
           {progress != null && progress > min && (
-            <div data-layer="progress" className={cn("absolute inset-y-0 start-0 bg-primary", glideFill && GLIDE_WIDTH)} style={{ width: `${toPercent(progress, min, max)}%` }} />
+            <div data-layer="progress" className={cn("absolute inset-y-0 bg-primary", glideFill && GLIDE_WIDTH)} style={span(0, toPercent(progress, min, max))} />
           )}
-          <div data-layer="dim" className={cn("absolute inset-y-0 start-0 bg-bg/55", glide && GLIDE)} style={{ width: `${pa}%` }} />
-          <div data-layer="dim" className={cn("absolute inset-y-0 end-0 bg-bg/55", glide && GLIDE)} style={{ width: `${100 - pb}%` }} />
+          <div data-layer="dim" className={cn("absolute inset-y-0 bg-bg/55", glide && GLIDE)} style={span(0, pa)} />
+          <div data-layer="dim" className={cn("absolute inset-y-0 bg-bg/55", glide && GLIDE)} style={span(pb, 100)} />
         </>
       ) : (
         <div className={cn("absolute inset-y-0 rounded-full bg-primary", glide && GLIDE)} style={{ left: `${pa}%`, width: `${pb - pa}%` }} />
@@ -73,13 +73,23 @@ function TrackLayersImpl({ min, max, a, b, overlays, progress, buffered, progres
             key={k}
             data-overlay={o.tone}
             className={`pointer-events-none absolute inset-y-0 ${overlayTone[o.tone]}`}
-            style={{ left: `${from}%`, width: `${to - from}%` }}
+            style={span(from, to)}
           />
         );
       })}
     </>
   );
 }
+
+/** Horizontal place of a layer in %. One that reaches an end also covers the track's cap beyond it
+ *  (`--track-cap`, unset = 0: SeekBar); an empty one stays empty. */
+function span(from: number, to: number) {
+  const width = to - from;
+  const before = width > 0 && from <= 0 ? CAP : "0px";
+  const after = width > 0 && to >= 100 ? CAP : "0px";
+  return { left: `calc(${from}% - ${before})`, width: `calc(${width}% + ${before} + ${after})` };
+}
+const CAP = "var(--track-cap, 0px)";
 
 const sameOverlays = (x?: RangeSliderOverlay[], y?: RangeSliderOverlay[]) =>
   x === y || (!!x && !!y && x.length === y.length && x.every((o, k) => o.from === y[k].from && o.to === y[k].to && o.tone === y[k].tone));
