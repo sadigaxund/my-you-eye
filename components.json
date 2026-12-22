@@ -2898,12 +2898,18 @@
         },
         "renderItem": {
           "type": "(item: T, state: SortableItemState) => ReactNode",
-          "optional": false
+          "optional": false,
+          "doc": "Draws one row."
         },
         "onReorder": {
-          "type": "(from: number, to: number) => void",
+          "type": "(from: number, to: number) => unknown",
           "optional": false,
           "doc": "Called once per move: final indices for a pointer drag, intermediate ones for the keyboard."
+        },
+        "onSortStart": {
+          "type": "(key: string, index: number) => void",
+          "optional": true,
+          "doc": "A drag (a handle press, or a row drag passing its threshold or hold) or a keyboard pick-up starts."
         },
         "getLabel": {
           "type": "(item: T) => string",
@@ -2927,7 +2933,7 @@
         "dropIndicator": {
           "type": "boolean",
           "optional": true,
-          "doc": "Show where a pointer drag will land: an accent-colour insertion line at the drop point (updating as the pointer moves) and a raised dragged row."
+          "doc": "Show where a pointer drag will land: an accent-colour insertion line at the drop point (updating as the pointer moves)."
         },
         "empty": {
           "type": "ReactNode",
@@ -2939,6 +2945,8 @@
         "Playlists",
         "Whole-row drag",
         "Clickable media rows",
+        "Rows move aside",
+        "Async save",
         "Custom indicator",
         "Disabled",
         "Empty",
@@ -4097,6 +4105,16 @@
           "optional": true,
           "doc": "Secondary part of the title, drawn after it in the subtitle style; one shared truncation."
         },
+        "titleLead": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "A small decorative mark before the title; same slot as `MediaRow.titleLead` (1cap tall, on the baseline, 0.3em before the name, never cut)."
+        },
+        "titleLeadLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "What `titleLead` means, in words: screen-reader text read after the title and suffix."
+        },
         "subtitle": {
           "type": "string",
           "optional": true
@@ -4181,6 +4199,7 @@
         "Duration on a video card",
         "Badge with overlay action",
         "Title suffix",
+        "Title lead",
         "Disabled",
         "Selection mode",
         "Selection states",
@@ -4268,6 +4287,16 @@
           "type": "string",
           "optional": true,
           "doc": "A part that belongs to the title but reads secondary (movement, version, featured artist), drawn after it on the same line in the subtitle style."
+        },
+        "titleLead": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "A small decorative mark before the title (pinned, favourite, new, live): 1cap tall, standing on the baseline, 0.3em before the name."
+        },
+        "titleLeadLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "What `titleLead` means, in words (\"Pinned\"): screen-reader text read after the title and suffix."
         },
         "subtitle": {
           "type": "string",
@@ -4369,6 +4398,7 @@
         "Static rows",
         "Circle covers",
         "Title suffix",
+        "Title lead",
         "Disabled",
         "Selection mode",
         "Selection states",
@@ -5275,6 +5305,7 @@
           "icon",
           "icon-lg",
           "icon-sm",
+          "icon-xs",
           "lg",
           "md",
           "row",
@@ -5287,6 +5318,11 @@
         ]
       },
       "props": {
+        "size": {
+          "type": "VariantProps<typeof buttonVariants>[\"size\"]",
+          "optional": true,
+          "doc": "Text sizes are `compact`, `sm`, `row`, `md` (default) and `lg`; icon-only sizes are `icon-xs` (20px; `xs` is a deprecated alias of `icon-xs`, for a text use `compact`), `icon-sm`, `icon` and `icon-lg`."
+        },
         "loading": {
           "type": "boolean",
           "optional": true
@@ -5589,6 +5625,21 @@
           "type": "\"start\" | \"center\" | \"end\"",
           "optional": true,
           "doc": "Which edge of the trigger the popup lines up with."
+        },
+        "minRows": {
+          "type": "number",
+          "optional": true,
+          "doc": "The list opens below and shrinks to the room; it opens above only when fewer than this many rows fit below and more room is above."
+        },
+        "closeOnScroll": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Close when an ancestor of the trigger (the page included) scrolls; never for a scroll inside the list."
+        },
+        "updatePositionStrategy": {
+          "type": "\"optimized\" | \"always\"",
+          "optional": true,
+          "doc": "\"optimized\" (default) follows the trigger on scroll and resize; \"always\" re-places every frame, for a trigger moved by a transform alone."
         }
       },
       "demos": [
@@ -5600,6 +5651,7 @@
         "List height available",
         "In a Dialog",
         "Fit to longest option",
+        "Little room and scrolling",
         "Stress",
         "Uncontrolled",
         "Touch focus and align",
@@ -5965,6 +6017,21 @@
           "optional": true,
           "doc": "Which edge of the trigger the popup lines up with."
         },
+        "minRows": {
+          "type": "number",
+          "optional": true,
+          "doc": "The list opens below and shrinks to the room; it opens above only when fewer than this many rows fit below and more room is above."
+        },
+        "closeOnScroll": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Close when an ancestor of the trigger (the page included) scrolls; never for a scroll inside the list."
+        },
+        "updatePositionStrategy": {
+          "type": "\"optimized\" | \"always\"",
+          "optional": true,
+          "doc": "\"optimized\" (default) follows the trigger on scroll and resize; \"always\" re-places every frame, for a trigger moved by a transform alone."
+        },
         "className": {
           "type": "string",
           "optional": true
@@ -5982,6 +6049,7 @@
         "Empty",
         "Touch focus and align",
         "Disabled",
+        "Close on scroll",
         "Stress"
       ]
     },
@@ -6274,6 +6342,7 @@
         "Sizes",
         "Disabled segment",
         "Icon only",
+        "Icon option",
         "Full width",
         "Narrow container",
         "Full width, tight",
@@ -6403,6 +6472,7 @@
         "Align",
         "Phone layout (controlSize)",
         "Phone layout (section default)",
+        "Phone layout (sliders)",
         "descriptionBeside",
         "phoneControlWidth",
         "Stress"
@@ -7168,6 +7238,7 @@
         "Trailing slot",
         "Full width",
         "Scrollable",
+        "Icon tab",
         "Abbreviated labels",
         "Stress"
       ],
@@ -7273,6 +7344,7 @@
       "demos": [
         "Row menu",
         "Icon sizing",
+        "Close on scroll",
         "Stress"
       ],
       "description": "Right-click (or long-press) menu at the pointer position — DropdownMenu's sibling with identical styling and keyboard contract.",
@@ -7361,6 +7433,7 @@
         "Radio items",
         "Trailing slot",
         "Media and description",
+        "Close on scroll",
         "Stress"
       ],
       "description": "A click-triggered action menu with labels, separators, destructive items, disabled items and nested submenus.",
@@ -7455,6 +7528,7 @@
         "Anchored to a field",
         "Default",
         "Positioning",
+        "Close on scroll",
         "With close button"
       ],
       "description": "A click-triggered floating panel for secondary controls, positioned by Radix and portalled above the page."
@@ -7483,6 +7557,7 @@
       "demos": [
         "Directions",
         "On a menu trigger",
+        "Inside a dialog",
         "Long help text",
         "Line breaks",
         "Stress"
