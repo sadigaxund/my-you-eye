@@ -85,6 +85,11 @@ function StressDemo() {
         <p className="text-sm text-muted">Extremes: nothing played with everything buffered, and fully played.</p>
         <SeekBar aria-label="Full buffer" value={0} buffered={100} />
         <SeekBar aria-label="Finished" value={100} buffered={100} />
+        <p className="text-sm text-muted">The track ends line up with the times under it.</p>
+        <div>
+          <SeekBar aria-label="Aligned with its times" min={0} max={214} value={0} buffered={120} />
+          <div className="flex justify-between text-xs text-muted tabular-nums"><span>0:00</span><span>3:34</span></div>
+        </div>
       </div>
     </div>
   );
