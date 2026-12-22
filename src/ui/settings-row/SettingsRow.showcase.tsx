@@ -5,6 +5,9 @@ import { Switch } from "../switch";
 import { Input } from "../input";
 import { Button } from "../button";
 import { SegmentedControl } from "../segmented-control";
+import { Slider } from "../slider";
+import { RangeSlider } from "../range-slider";
+import { SeekBar } from "../seek-bar";
 
 const LONG = "SettingsRowStressTokenWithoutAnyBreakOpportunity".repeat(5).slice(0, 220);
 
@@ -164,6 +167,19 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Phone layout (sliders)",
+      description: "With controlSize=\"auto\", every slider takes its own full-width line under the name.",
+      render: () => (
+        <div className="mx-auto w-[390px] max-w-full">
+          <SettingsSection title="Appearance">
+            <SettingsRow controlSize="auto" label="Blur"><Slider aria-label="Blur" min={0} max={100} defaultValue={40} /></SettingsRow>
+            <SettingsRow controlSize="auto" label="Price range"><RangeSlider aria-label="Price range" min={0} max={100} value={[20, 70]} onValueChange={() => {}} /></SettingsRow>
+            <SettingsRow controlSize="auto" label="Preview position"><SeekBar aria-label="Preview position" value={45} max={180} /></SettingsRow>
+          </SettingsSection>
+        </div>
+      ),
+    },
+    {
       name: "descriptionBeside",
       description: "Phone layout, short control: the description stays under the name with the control beside both lines.",
       render: () => (
@@ -218,6 +234,7 @@ const entry: ShowcaseEntry = {
             <SettingsRow controlSize="wide" label="Longest realistic label for a setting name" description="Wide control on its own line.">
               <Input defaultValue={LONG} aria-label="Wide value" />
             </SettingsRow>
+            <SettingsRow controlSize="auto" label={LONG}><Slider aria-label="Long slider" min={0} max={100} defaultValue={40} /></SettingsRow>
           </SettingsSection>
           <SettingsSection title="Empty" controlWidth="auto">
             <SettingsRow label="No control">{null}</SettingsRow>

@@ -289,14 +289,14 @@ html {
 }
 @custom-variant phone-short {
   @container settings-row (width < 36rem) {
-    :is([data-phone="short"], [data-phone="auto"]:not(:has(> div > :last-child :is([data-wide], [role="radiogroup"], [role="slider"], textarea, input:not([type="number"], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"])))), [data-phone="auto"]:has(> div > :last-child [data-short])) & {
+    :is([data-phone="short"], [data-phone="auto"]:not(:has(> div > :last-child :is([data-wide], [role="radiogroup"], [role="slider"], textarea, input:not([type="number"], [type="checkbox"], [type="radio"], [type="file"], [type="hidden"])))), [data-phone="auto"]:has(> div > :last-child [data-short])) & {
       @slot;
     }
   }
 }
 @custom-variant phone-wide {
   @container settings-row (width < 36rem) {
-    :is([data-phone="wide"], [data-phone="auto"]:not(:has(> div > :last-child [data-short])):has(> div > :last-child :is([data-wide], [role="radiogroup"], [role="slider"], textarea, input:not([type="number"], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"])))) & {
+    :is([data-phone="wide"], [data-phone="auto"]:not(:has(> div > :last-child [data-short])):has(> div > :last-child :is([data-wide], [role="radiogroup"], [role="slider"], textarea, input:not([type="number"], [type="checkbox"], [type="radio"], [type="file"], [type="hidden"])))) & {
       @slot;
     }
   }
