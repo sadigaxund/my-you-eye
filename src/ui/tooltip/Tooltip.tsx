@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import { Provider, Root, Trigger, Portal, Content } from "@radix-ui/react-tooltip";
 import { cn } from "../../lib/cn";
 import { useTooltipGuard } from "./Tooltip.guard";
+import { EscapeContent } from "./Tooltip.escape";
 
 const TooltipProvider = Provider;
 
@@ -19,27 +20,22 @@ interface TooltipProps {
 }
 
 const Tooltip = ({ content, side = "top", children }: TooltipProps) => {
-  const guard = useTooltipGuard();
+  const { onEscapeKeyDown, ...guard } = useTooltipGuard();
   if (!content) return <>{children}</>; // zero state: nothing to show
   return (
   <Root>
     <Trigger asChild {...guard}>{children}</Trigger>
     <Portal>
-      <Content
-        side={side}
-        sideOffset={4}
-        className={contentClass}
-      >
-        {content}
-      </Content>
+      <TooltipContent side={side} onEscapeKeyDown={onEscapeKeyDown}>{content}</TooltipContent>
     </Portal>
   </Root>
   );
 };
 
+/** The tooltip bubble, for a composed tooltip. Esc closes it without using the key press up (#219). */
 const TooltipContent = forwardRef<React.ComponentRef<typeof Content>, React.ComponentPropsWithoutRef<typeof Content>>(
   ({ className, ...props }, ref) => (
-    <Content
+    <EscapeContent
       ref={ref}
       sideOffset={4}
       className={cn(contentClass, className)}
