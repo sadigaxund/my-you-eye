@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.12.8] - 2026-12-22
+
 ### Added
 - MediaCard and MediaRow `titleLead` and `titleLeadLabel`: a small mark before the title, as tall as the capitals. On a centred card the name stays centred and the mark hangs in front of it; a long name truncates, the mark never does (#224).
 - SegmentedControl: `iconOnly` on a single option, for one icon among text options. TabsTrigger: `icon` and `iconOnly`. The label becomes the accessible name and the tooltip (#216).
