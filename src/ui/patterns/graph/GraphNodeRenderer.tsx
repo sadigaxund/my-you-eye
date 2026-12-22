@@ -1,11 +1,11 @@
-import { useCallback } from "react";
+import { memo, useCallback } from "react";
 import type { MouseEvent } from "react";
 import { GraphNode } from "../../graph-node";
 import type { EditorNode, PortRef } from "./types";
 import { PortHitZone } from "./PortHitZone";
 import { NODE_WIDTH } from "./types";
 
-export function GraphNodeRenderer({
+function GraphNodeRendererInner({
   node, isSelected, onSelect, onDragStart, onPortEvent,
 }: {
   node: EditorNode; isSelected: boolean;
@@ -46,3 +46,6 @@ export function GraphNodeRenderer({
     </div>
   );
 }
+
+/** Memoised: a drag or pan of the graph renders only the node that moved. Keep the handlers stable. */
+export const GraphNodeRenderer = /* @__PURE__ */ memo(GraphNodeRendererInner);

@@ -4,27 +4,8 @@ import { SortableList, SortableHandle } from ".";
 import { Badge } from "../badge";
 import { Button } from "../button";
 import { MediaRow } from "../patterns/media-row";
-
-interface Playlist {
-  id: string;
-  name: string;
-  tracks: number;
-}
-
-const PLAYLISTS: Playlist[] = [
-  { id: "p1", name: "Morning focus", tracks: 42 },
-  { id: "p2", name: "Road trip 2026", tracks: 118 },
-  { id: "p3", name: "Late-night jazz", tracks: 63 },
-  { id: "p4", name: "Workout: tempo runs", tracks: 35 },
-  { id: "p5", name: "Sunday cooking", tracks: 77 },
-];
-
-function move<T>(list: T[], from: number, to: number): T[] {
-  const next = list.slice();
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
-}
+import { AsyncSaveDemo, RowsMoveAsideDemo } from "./SortableList.SaveDemos";
+import { move, PLAYLISTS, type Playlist } from "./SortableList.data";
 
 function PlaylistsDemo({ disabled = false }: { disabled?: boolean }) {
   const [items, setItems] = useState(PLAYLISTS);
@@ -71,7 +52,9 @@ function WholeRowDemo() {
             <SortableHandle handleProps={s.handleProps} />
             <span className="min-w-0 flex-1 truncate text-sm text-fg" title={p.name}>{p.name}</span>
             <Badge variant="neutral">{p.tracks}</Badge>
-            <Button variant="ghost" size="icon-sm" aria-label={`Menu for ${p.name}`} onClick={(e) => { e.stopPropagation(); setMenuClicks((n) => n + 1); }}>...</Button>
+            <Button variant="ghost" size="icon-sm" aria-label={`Menu for ${p.name}`} onClick={(e) => { e.stopPropagation(); setMenuClicks((n) => n + 1); }}>
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 fill-current"><circle cx="3.5" cy="8" r="1.25" /><circle cx="8" cy="8" r="1.25" /><circle cx="12.5" cy="8" r="1.25" /></svg>
+            </Button>
           </div>
         )}
       />
@@ -153,6 +136,12 @@ function StressDemo() {
     { id: "t1", name: "Two-row list: first", tracks: 2 },
     { id: "t2", name: "Two-row list: second", tracks: 4 },
   ]);
+  const [tall, setTall] = useState<Playlist[]>([
+    { id: "u1", name: "One line", tracks: 1 },
+    { id: "u2", name: "y".repeat(220), tracks: 2 },
+    { id: "u3", name: "Also one line", tracks: 3 },
+    { id: "u4", name: "A description long enough to wrap onto a second and a third line inside a narrow twenty rem column, as a real row might", tracks: 4 },
+  ]);
   return (
     <div className="flex flex-col items-center gap-panel">
       <div className="w-80">
@@ -191,6 +180,23 @@ function StressDemo() {
       </div>
       <div className="w-80">
         <SortableList
+          label="Rows of mixed height"
+          className="gap-3"
+          dropIndicator={false}
+          items={tall}
+          getKey={(p) => p.id}
+          getLabel={(p) => p.name}
+          onReorder={(from, to) => setTall((l) => move(l, from, to))}
+          renderItem={(p, s) => (
+            <div className="flex items-start gap-2 rounded-ui border border-border bg-surface-opaque p-1">
+              <SortableHandle handleProps={s.handleProps} />
+              <span className="min-w-0 flex-1 py-1.5 text-sm text-fg wrap-anywhere">{p.name}</span>
+            </div>
+          )}
+        />
+      </div>
+      <div className="w-80">
+        <SortableList
           label="Empty (default state)"
           items={[] as Playlist[]}
           getKey={(p) => p.id}
@@ -223,12 +229,21 @@ const entry: ShowcaseEntry = {
       render: () => <MediaRowsDemo />,
     },
     {
+      name: "Rows move aside",
+      description: "dropIndicator={false}: rows make room by the dragged row's height. onSortStart closes editors.",
+      render: () => <RowsMoveAsideDemo />,
+    },
+    {
+      name: "Async save",
+      description: "onReorder returns a promise: the new order holds while saving, a rejection restores it.",
+      render: () => <AsyncSaveDemo />,
+    },
+    {
       name: "Custom indicator",
       description: "dropIndicator={false} with dropBefore / dropAfter from the item state: the app draws its own marker.",
       render: () => <CustomIndicatorDemo />,
     },
-    { name: "Disabled", render: () => <PlaylistsDemo disabled /> },
-    { name: "Empty", render: () => <EmptyDemo /> },
+    { name: "Disabled", render: () => <PlaylistsDemo disabled /> }, { name: "Empty", render: () => <EmptyDemo /> },
     { name: "Stress", render: () => <StressDemo /> },
   ],
 };

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { MouseEvent, PointerEvent, RefObject } from "react";
 
 /** Mouse/pen: pixels the pointer must travel before a press becomes a drag. */
@@ -24,8 +24,11 @@ interface State { phase: Phase; id: number; x: number; y: number; touch: boolean
 interface Options {
   enabled: boolean;
   rootRef: RefObject<HTMLElement | null>;
-  startDrag: (key: string, i: number, startY: number, pointerId: number, capEl: HTMLElement) => void;
-  moveDrag: (key: string, pointerId: number, clientY: number) => void;
+  /** False while the list is empty and there is no root element yet. */
+  mounted: boolean;
+  /** These three must keep their identity: the window listeners of a press hold them. */
+  startDrag: (key: string, startY: number, pointerId: number, capEl: HTMLElement) => void;
+  moveDrag: (pointerId: number, clientY: number) => void;
   endPointer: (commit: boolean) => void;
 }
 
@@ -34,7 +37,7 @@ interface Options {
  * lives on `window` while a press is live, so it survives the pointer leaving the row.
  * Page scroll is blocked only once the hold has armed (non-passive touchmove).
  */
-export function useRowDrag({ enabled, rootRef, startDrag, moveDrag, endPointer }: Options) {
+export function useRowDrag({ enabled, mounted, rootRef, startDrag, moveDrag, endPointer }: Options) {
   const st = useRef<State>({ phase: "idle", id: -1, x: 0, y: 0, touch: false, timer: 0, swallowUntil: 0 });
 
   useEffect(() => {
@@ -45,10 +48,10 @@ export function useRowDrag({ enabled, rootRef, startDrag, moveDrag, endPointer }
     };
     root.addEventListener("touchmove", block, { passive: false });
     return () => root.removeEventListener("touchmove", block);
-  }, [enabled, rootRef]);
+  }, [enabled, mounted, rootRef]);
 
-  const rowPropsFor = (key: string, i: number, disabled: boolean) => {
-    if (!enabled) return {};
+  const rowPropsFor = useCallback((key: string, row: boolean, disabled: boolean) => {
+    if (!row) return {};
     return {
       onPointerDown: (e: PointerEvent<HTMLElement>) => {
         const s = st.current;
@@ -67,15 +70,15 @@ export function useRowDrag({ enabled, rootRef, startDrag, moveDrag, endPointer }
         };
         const onMove = (ev: globalThis.PointerEvent) => {
           if (ev.pointerId !== s.id) return;
-          if (s.phase === "drag") return moveDrag(key, s.id, ev.clientY);
+          if (s.phase === "drag") return moveDrag(s.id, ev.clientY);
           const dist = Math.hypot(ev.clientX - s.x, ev.clientY - s.y);
           if (s.phase === "pending" && s.touch && dist > ROW_DRAG_TOUCH_SLOP) return stop(); // a swipe: let the page scroll
           const go = s.phase === "armed" || (!s.touch && dist >= ROW_DRAG_MOUSE_THRESHOLD);
           if (!go) return;
           // Armed touches start where the finger is now; mouse starts where it went down.
-          startDrag(key, i, s.touch ? ev.clientY : s.y, s.id, row);
+          startDrag(key, s.touch ? ev.clientY : s.y, s.id, row);
           s.phase = "drag";
-          moveDrag(key, s.id, ev.clientY);
+          moveDrag(s.id, ev.clientY);
         };
         const onUp = (ev: globalThis.PointerEvent) => {
           if (ev.pointerId !== s.id) return;
@@ -109,7 +112,7 @@ export function useRowDrag({ enabled, rootRef, startDrag, moveDrag, endPointer }
       },
       onDragStart: (e: React.DragEvent<HTMLElement>) => e.preventDefault(),
     };
-  };
+  }, [startDrag, moveDrag, endPointer]);
 
   return { rowPropsFor };
 }

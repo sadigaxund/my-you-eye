@@ -189,6 +189,10 @@ const Graph: FC<GraphProps> = ({
     dispatch({ type: "SELECT_EDGE", id: edgeId });
   }, []);
 
+  const handleSelectNode = useCallback((id: string) => {
+    dispatch({ type: "SELECT_NODE", id });
+  }, []);
+
   const { nodes, edges, selectedNodeIds, selectedEdgeIds, connecting, offset, zoom } = state;
 
   return (
@@ -228,7 +232,7 @@ const Graph: FC<GraphProps> = ({
         <GraphNodeRenderer
           key={node.id} node={node}
           isSelected={selectedNodeIds.includes(node.id)}
-          onSelect={(id) => dispatch({ type: "SELECT_NODE", id })}
+          onSelect={handleSelectNode}
           onDragStart={handleDragStart}
           onPortEvent={handlePortEvent}
         />
