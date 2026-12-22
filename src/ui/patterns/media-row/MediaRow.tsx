@@ -2,9 +2,15 @@ import { forwardRef } from "react";
 import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../lib/cn";
-import { TitleText, titleHint } from "./MediaRow.Title";
+import { TitleLead, TitleLeadLabel, TitleText, hasLead, titleHint } from "./MediaRow.Title";
 import { RowCover } from "./MediaRow.Cover";
 import { CoverCheckbox, SelectTick, SELECTED_BORDER_CLASS, type RowSelectionLook, type SelectionLook } from "./MediaRow.Select";
+
+// Keyboard focus on the main button (`[data-row-main]`, a direct child) rings the WHOLE row, inset so a
+// scrolling or `overflow-hidden` list never cuts it. Focus on an action or the cover checkbox rings only that
+// control. The ring is a box-shadow, so it composes with a `shadow-*` class on the row.
+const ROW_RING =
+  "has-[>[data-row-main]:focus-visible]:ring-[length:var(--focus-ring-width)] has-[>[data-row-main]:focus-visible]:ring-ring has-[>[data-row-main]:focus-visible]:ring-inset";
 
 const mediaRowVariants = cva(
   "group/row relative flex min-w-0 items-center rounded-ui border border-transparent pe-1 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)]",
@@ -37,6 +43,15 @@ export interface MediaRowProps
    * of the accessible name.
    */
   titleSuffix?: string;
+  /**
+   * A small decorative mark before the title (pinned, favourite, new, live): 1cap tall, standing on the
+   * baseline, 0.3em before the name. It never shrinks or gets cut; the name truncates. An svg fills that
+   * height unless it has its own size class (an svg with padding inside its viewBox looks smaller than the
+   * capitals: crop the viewBox to the artwork). It is `aria-hidden`; say what it means with `titleLeadLabel`.
+   */
+  titleLead?: ReactNode;
+  /** What `titleLead` means, in words ("Pinned"): screen-reader text read after the title and suffix. Ignored without `titleLead`. */
+  titleLeadLabel?: string;
   subtitle?: string;
   /**
    * Inline mark before the subtitle text (a status ring, an "explicit" glyph, a verified badge),
@@ -102,7 +117,7 @@ export interface MediaRowProps
 
 const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
   (
-    { title, titleSuffix, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", disabled, muted, selectable, selecting, selected, selectedBorder, tickSize, tickShape, tickAlign, tickRestTone, onSelectedChange, selectLabel, onSelect, hint, onClick, className, ...props },
+    { title, titleSuffix, titleLead, titleLeadLabel, subtitle, subtitleLeading, cover, fallbackIcon, coverShape = "square", index, meta, actions, active, playing, size = "md", disabled, muted, selectable, selecting, selected, selectedBorder, tickSize, tickShape, tickAlign, tickRestTone, onSelectedChange, selectLabel, onSelect, hint, onClick, className, ...props },
     ref,
   ) => {
     const coverSize = size === "sm" ? "size-9" : "size-12";
@@ -115,7 +130,11 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
         <RowCover src={cover} shape={coverShape} sizeClass={cn(coverSize, dim)} playing={playing} fallbackIcon={fallbackIcon} />
         {/* Text strategy: truncate (+ title with the full string). */}
         <span className={cn("flex min-w-0 flex-1 flex-col text-start", dim)}>
-          <span className="truncate text-sm font-medium text-fg" title={titleHint(title, titleSuffix)}><TitleText title={title} suffix={titleSuffix} /></span>
+          <span className="truncate text-sm font-medium text-fg" title={titleHint(title, titleSuffix)}>
+            {hasLead(titleLead) && <TitleLead>{titleLead}</TitleLead>}
+            <TitleText title={title} suffix={titleSuffix} />
+            {hasLead(titleLead) && <TitleLeadLabel label={titleLeadLabel} />}
+          </span>
           {subtitleLeading != null ? (
             <span className="flex min-w-0 items-center gap-1 text-xs text-muted">
               <span className="inline-flex shrink-0 items-center">{subtitleLeading}</span>
@@ -130,13 +149,14 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
     );
     // `data-row-main` marks the main area as a row-drag start inside SortableList dragFrom="row".
     const mainClass = cn("flex min-w-0 flex-1 items-center gap-3 p-1.5", disabled && "opacity-50");
-    const ring = "rounded-ui focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset";
+    // The button keeps only the (transparent, forced-colors) outline; the visible ring is the row's (ROW_RING).
+    const ring = "rounded-ui focus-ring";
     return (
       <div
         ref={ref}
         data-active={active || undefined}
         data-selected={picked || undefined}
-        className={cn(mediaRowVariants({ size, active: !!active, interactive: (!!onSelect && !disabled) || !!selecting, selected: picked }), picked && selectedBorder && SELECTED_BORDER_CLASS, className)}
+        className={cn(mediaRowVariants({ size, active: !!active, interactive: (!!onSelect && !disabled) || !!selecting, selected: picked }), picked && selectedBorder && SELECTED_BORDER_CLASS, ROW_RING, className)}
         // While selecting a click ANYWHERE on the row toggles it (the main button's own click bubbles here).
         onClick={selecting ? (e) => { onClick?.(e); if (!e.defaultPrevented) onSelectedChange?.(!selected, e); } : onClick}
         {...props}

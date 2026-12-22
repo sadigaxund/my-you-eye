@@ -3,22 +3,7 @@ import { Badge } from "../../badge";
 import { Button } from "../../button";
 import { MediaCard } from ".";
 import { SelectionDemo } from "./MediaCard.SelectionDemo";
-
-const cover = (a: string, b: string): string =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="40" height="40" fill="url(#g)"/></svg>`,
-  )}`;
-const COVER_A = cover("#e0527a", "#3b2a8c");
-const COVER_B = cover("#2fb5a0", "#1d4e89");
-const COVER_C = cover("#f2a93b", "#b23a48");
-const LONG = "x".repeat(220);
-
-const PlayIcon = (
-  <svg viewBox="0 0 16 16" fill="currentColor" className="size-4" aria-hidden="true">
-    <path d="M4 2.5v11l9-5.5z" />
-  </svg>
-);
-
+import { COVER_A, COVER_B, COVER_C, LONG, PinIcon, PlayIcon } from "./MediaCard.showcaseData";
 const entry: ShowcaseEntry = {
   title: "MediaCard",
   group: "display",
@@ -176,6 +161,17 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Title lead",
+      description: "A small mark before the name; with align=\"center\" the name stays centred.",
+      render: () => (
+        <div className="mx-auto grid w-fit grid-cols-3 gap-x-2 [&>*]:w-36">
+          <MediaCard align="center" titleLead={PinIcon} titleLeadLabel="Pinned" title="Drukqs" subtitle="Aphex Twin" cover={COVER_C} onSelect={() => {}} />
+          <MediaCard align="center" titleLead={PinIcon} titleLeadLabel="Pinned" title="Hurry Up, We're Dreaming" subtitle="M83" cover={COVER_A} onSelect={() => {}} />
+          <MediaCard titleLead={PinIcon} titleLeadLabel="Pinned" title="xx" titleSuffix="Remastered" subtitle="The xx" cover={COVER_B} onSelect={() => {}} />
+        </div>
+      ),
+    },
+    {
       name: "Disabled",
       description: "Cover and text dimmed, aria-disabled, no hover fill; onSelect still fires. The overlay action and badge stay at full strength.",
       render: () => (
@@ -244,6 +240,8 @@ const entry: ShowcaseEntry = {
           <MediaCard title="A long album title" titleSuffix="Deluxe Edition with bonus tracks" subtitle={LONG} cover={COVER_C} onSelect={() => {}} />
           <MediaCard title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
             overlayAction={<Button size="icon" variant="primary" aria-label="Play">{PlayIcon}</Button>} />
+          <MediaCard titleLead={PinIcon} titleLeadLabel="Pinned" title={LONG} subtitle="Pinned, start" cover={COVER_A} onSelect={() => {}} />
+          <MediaCard align="center" titleLead={PinIcon} titleLeadLabel="Pinned" title={LONG} titleSuffix={LONG} subtitle="Pinned, centred" cover={COVER_B} onSelect={() => {}} />
         </div>
       ),
     },

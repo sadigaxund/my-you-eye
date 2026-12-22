@@ -47,6 +47,13 @@ function TrackList() {
   );
 }
 
+// The artwork fills the viewBox, so the mark's top and foot sit on the capitals and the baseline.
+const PinIcon = (
+  <svg viewBox="0 0 16 17" fill="currentColor" className="text-primary">
+    <path d="M0 0h16v3h-3v6l3 3H9v5H7v-5H0l3-3V3H0z" />
+  </svg>
+);
+
 const entry: ShowcaseEntry = {
   title: "MediaRow",
   group: "display",
@@ -104,6 +111,17 @@ const entry: ShowcaseEntry = {
           <MediaRow title="I. Allegro" titleSuffix="Violin Sonata No. 1" subtitle="Itzhak Perlman" cover={COVER_A} meta="8:12" onSelect={() => {}} />
           <MediaRow title="Midnight City" titleSuffix="Remastered" subtitle="M83" cover={COVER_B} meta="4:03" onSelect={() => {}} />
           <MediaRow size="sm" title="Windowlicker" titleSuffix="feat. Squarepusher and a long list of collaborators" subtitle="Aphex Twin" cover={COVER_C} meta="6:07" onSelect={() => {}} />
+        </div>
+      ),
+    },
+    {
+      name: "Title lead",
+      description: "A small mark before the name, on its capitals and baseline; never cut off.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-1">
+          <MediaRow titleLead={PinIcon} titleLeadLabel="Pinned" title="Midnight City" subtitle="M83" cover={COVER_B} meta="4:03" onSelect={() => {}} />
+          <MediaRow titleLead={PinIcon} titleLeadLabel="Pinned" title="Windowlicker" titleSuffix="feat. Squarepusher and a long list of collaborators" subtitle="Aphex Twin" cover={COVER_C} meta="6:07" onSelect={() => {}} />
+          <MediaRow title="Intro" subtitle="The xx" cover={COVER_A} meta="2:07" onSelect={() => {}} />
         </div>
       ),
     },
@@ -181,6 +199,7 @@ const entry: ShowcaseEntry = {
       name: "Stress",
       render: () => (
         <div className="mx-auto flex w-80 flex-col gap-1">
+          <MediaRow titleLead={PinIcon} titleLeadLabel="Pinned" title={LONG} subtitle="Pinned" meta="4:03" onSelect={() => {}} />
           <MediaRow muted index={10} title={LONG} subtitle={LONG} meta="Ended" onSelect={() => {}} />
           <MediaRow selectedBorder tickSize="lg" title={LONG} subtitle={LONG} meta="1:23:45" selecting selected onSelectedChange={() => {}} />
           <MediaRow title={LONG} titleSuffix={LONG} subtitle="Unbroken title and suffix" meta="0:42" onSelect={() => {}} />

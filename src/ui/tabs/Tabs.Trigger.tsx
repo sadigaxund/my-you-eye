@@ -1,8 +1,9 @@
 import { useContext, forwardRef, useCallback, useLayoutEffect, useRef } from "react";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { Trigger } from "@radix-ui/react-tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { Tooltip } from "../tooltip";
 import { TabsFullWidthContext, TabsSlideContext, TabsMaxWidthContext, TabsScrollableContext, TabsVariantContext } from "./Tabs.context";
 
 const tabsTriggerVariants = cva(
@@ -41,6 +42,12 @@ export interface TabsTriggerProps
    *  Switch without nesting interactive elements; it is reachable by Tab, arrow keys still
    *  rove between triggers. The trigger reserves room for it. */
   trailing?: ReactNode;
+  /** Icon before the label (16px). */
+  icon?: ReactNode;
+  /** With `icon`: show only the icon, in a square tab. The label (`children`) stays the accessible name and,
+   *  when it is plain text, becomes the tab's Tooltip (requires <TooltipProvider>). With the list's
+   *  `fullWidth` the tab fills an equal share. Without an `icon` the label is shown as usual. */
+  iconOnly?: boolean;
   /** Cap this trigger's label width (any CSS length). Truncates with an ellipsis; the full text
    *  goes in `title` when the label is a plain string. Overrides the list's `triggerMaxWidth`.
    *  Default: no cap. */
@@ -51,6 +58,10 @@ export interface TabsTriggerProps
 // split differs per font, so the text reads ~1px high or low). The trigger's height is a fixed `min-h-*`
 // (the size it always rendered at), so trimming the label never shrinks the tab. Rich children keep their layout.
 const LABEL = "text-trim-cap";
+
+// `iconOnly`: a square of the variant's own height, unless the list is `fullWidth`.
+const SQUARE = { underline: "w-9.5 px-0", filing: "w-9.5 px-0", pills: "w-8 px-0" } as const;
+const ICON = "flex shrink-0 items-center [&>svg]:size-4";
 
 // Keyboard focus keeps the tab visible by moving the list's own scrollLeft (never an ancestor).
 function revealInList(el: HTMLElement) {
@@ -72,7 +83,7 @@ const PILL_INVERT =
   "group-has-[[data-state=active]]/tab:[--color-primary:var(--tab-pill-on)] group-has-[[data-state=active]]/tab:[--color-primary-fg:var(--tab-pill-fill)] group-has-[[data-state=active]]/tab:[--color-bg:var(--tab-pill-fill)]";
 
 const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerProps>(
-  ({ className, variant: explicitVariant, onFocus, trailing, labelMaxWidth, children, ...props }, ref) => {
+  ({ className, variant: explicitVariant, onFocus, trailing, icon, iconOnly = false, labelMaxWidth, children, ...props }, ref) => {
     const ctxVariant = useContext(TabsVariantContext);
     const listMax = useContext(TabsMaxWidthContext);
     const maxWidth = labelMaxWidth ?? listMax;
@@ -84,6 +95,8 @@ const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerPr
     const trailRef = useRef<HTMLSpanElement>(null);
     const labelRef = useRef<HTMLSpanElement>(null);
     const hasTrailing = trailing != null && trailing !== false;
+    const hasIcon = icon != null && icon !== false;
+    const only = iconOnly && hasIcon;
     const measure = useCallback(() => {
       const w = trailRef.current?.offsetWidth ?? 0;
       wrapRef.current?.style.setProperty("--tab-trailing-w", `${w}px`);
@@ -109,6 +122,8 @@ const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerPr
           // fullWidth centres label + trailing as one group: the trailing mark's room (plus a
           // matching start padding) goes on the end side and the mark follows the label.
           hasTrailing && (fullWidth ? "flex-1 pe-[calc(var(--tab-trailing-w,0px)+var(--spacing)*4.5)]" : "pe-[calc(var(--tab-trailing-w,0px)+var(--spacing)*3.5)]"),
+          hasIcon && !only && "gap-1.5",
+          only && !fullWidth && SQUARE[variant],
           className,
         )}
         onFocus={(e) => {
@@ -123,7 +138,12 @@ const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerPr
         }}
         {...props}
       >
-        {fullWidth && hasTrailing && !maxWidth ? (
+        {hasIcon && (
+          <span aria-hidden="true" className={ICON}>{icon}</span>
+        )}
+        {only ? (
+          <span className="sr-only">{children}</span>
+        ) : fullWidth && hasTrailing && !maxWidth ? (
           <span ref={labelRef} className={LABEL}>{children}</span>
         ) : maxWidth ? (
           // Capped label: truncate inside the caller's max width; full text in title.
@@ -137,8 +157,16 @@ const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerPr
         )}
       </Trigger>
     );
-    if (!hasTrailing) return trigger;
-    return (
+    // The Tooltip goes on a wrapper, never on the Trigger itself: Tooltip's `data-state` would replace the
+    // tab's `data-state="active"`. Focus and pointer events reach the wrapper by bubbling.
+    const tip = (node: ReactElement) =>
+      only && (typeof children === "string" || typeof children === "number") ? (
+        <Tooltip content={String(children)}>
+          <span className={cn("inline-flex", fullWidth && "[&>*]:flex-1")}>{node}</span>
+        </Tooltip>
+      ) : node;
+    if (!hasTrailing) return tip(trigger);
+    return tip(
       // relative wrapper = containing block for the trailing slot; no z-index of its own so the
       // filing trigger's stacking order is unchanged. Trailing sits above the trigger (z-30).
       <span ref={wrapRef} data-tab-wrapper="" className={cn("group/tab relative inline-flex", (variant === "filing" || (maxWidth && scrollable)) && "shrink-0", variant === "pills" && PILL_SCOPE)}>
@@ -154,7 +182,7 @@ const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerPr
         >
           {trailing}
         </span>
-      </span>
+      </span>,
     );
   },
 );

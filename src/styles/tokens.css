@@ -163,6 +163,8 @@
   --spacing-picker-list: 22rem;
   --spacing-stack: 0.75rem;
   --spacing-inline: 0.5rem;
+  /* MediaRow / MediaCard `titleLead` (#224): gap between the mark and the name, relative to the title's type size. */
+  --spacing-title-lead-gap: 0.3em;
   --spacing-tight: 0.25rem;
   --spacing-bar: 0.25rem;
   /* Height of one StepperList variant="segmented" segment bar. */

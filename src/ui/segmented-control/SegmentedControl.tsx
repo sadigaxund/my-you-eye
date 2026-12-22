@@ -10,6 +10,11 @@ export interface SegmentedOption<T extends string> {
   label: string;
   icon?: ReactNode;
   disabled?: boolean;
+  /** Show only this option's `icon`, among text options (a trailing "+"): the `label` becomes the radio's
+   *  accessible name and its Tooltip, the segment is square at the group's height and the icon takes the
+   *  icon-only size. With `fullWidth` it fills an equal share like the others. Without an `icon` the label
+   *  is shown as usual. Requires <TooltipProvider> like any Tooltip usage. */
+  iconOnly?: boolean;
 }
 
 const segmentedControlVariants = cva(
@@ -136,16 +141,18 @@ function SegmentedControlInner<T extends string>(
     >
       {options.map((option) => {
         const active = option.value === value;
+        // Group-level `iconOnly` wins as before; a single option goes icon-only only when it has an icon.
+        const only = iconOnly || (!!option.iconOnly && !!option.icon);
         const segment = (
           <label
             key={option.value}
             className={cn(
               segmentedSegmentVariants({ size }),
-              iconOnly && !fullWidth && ICON_ONLY_SEGMENT,
+              only && !fullWidth && ICON_ONLY_SEGMENT,
               // In a container narrower than the segments (#115) the group stops at max-w-full and
               // text segments shrink (min-w-0) so their labels truncate inside the border instead of
               // spilling past it. Square icon segments keep their size.
-              iconOnly && !fullWidth ? "shrink-0" : "min-w-0",
+              only && !fullWidth ? "shrink-0" : "min-w-0",
               fullWidth && "min-w-0 flex-1",
               // Equal cells are centred, so the size's horizontal padding is invisible while the
               // label fits: shrink it to a hairline so labels truncate only when truly too wide (#160).
@@ -163,15 +170,16 @@ function SegmentedControlInner<T extends string>(
               checked={active}
               tabIndex={option.value === tabStop ? 0 : -1}
               disabled={option.disabled}
+              aria-label={only ? option.label : undefined}
               onChange={() => onValueChange?.(option.value)}
               className="sr-only"
             />
             {option.icon && (
-              <span aria-hidden="true" className={iconOnly ? cn("flex", ICON_ONLY_ICON[size ?? "sm"]) : "[&>svg]:size-3.5"}>
+              <span aria-hidden="true" className={only ? cn("flex", ICON_ONLY_ICON[size ?? "sm"]) : "[&>svg]:size-3.5"}>
                 {option.icon}
               </span>
             )}
-            {!iconOnly &&
+            {!only &&
               (segmentMaxWidth ? (
                 // Capped label: truncate inside the caller's max width; full text in title.
                 <span className="min-w-0 truncate whitespace-nowrap text-trim" style={{ maxWidth: segmentMaxWidth }} title={option.label}>
@@ -186,9 +194,9 @@ function SegmentedControlInner<T extends string>(
               ))}
           </label>
         );
-        // In iconOnly mode the label text survives as the tooltip content
+        // In icon-only mode (group or option) the label text survives as the tooltip content
         // instead of disappearing entirely (#9).
-        return iconOnly ? (
+        return only ? (
           <Tooltip key={`tt-${option.value}`} content={option.label}>
             {segment}
           </Tooltip>
