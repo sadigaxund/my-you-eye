@@ -197,7 +197,7 @@ const entry: ShowcaseEntry = {
             x={0} y={0} className="static"
             header="deploy"
             footer="build #482"
-            footerAction={<Button type="button" variant="ghost" size="icon-sm" aria-label="Retry">↻</Button>}
+            footerAction={<Button type="button" variant="ghost" size="icon-sm" aria-label="Retry"><span aria-hidden="true">↻</span></Button>}
             rows={[{ label: "Branch", value: "main" }]}
           />
           <GraphNode

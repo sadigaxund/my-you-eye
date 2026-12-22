@@ -50,7 +50,7 @@ set of components. Your job is to keep it that way. These rules are not suggesti
     - **Never** let an element with `backdrop-filter` live inside a transforming subtree (i.e.
       inside `Canvas`'s pannable/zoomable layer). `Canvas` enforces this structurally by
       overriding `--backdrop-blur`, `--texture-opacity`, `--texture-opacity-surface` and
-      `--texture-suppress` to `0` as inline custom properties on its transforming layer — every
+      `--texture-suppress` to `0`, and `--backdrop-filter` to `none`, as inline custom properties on its transforming layer — every
       component already reads these via `var(...)`, so the override cascades to any descendant
       automatically. Do not reintroduce a hardcoded `backdropFilter` value inside
       `src/ui/canvas/**` or `src/ui/graph-node/**`. This guarantee only reaches `TexturedSurface`
@@ -542,7 +542,7 @@ Every profile must define the complete color token set (enforced by `scripts/che
 1. Become a base token in `src/styles/tokens.css` inside `@theme`
 2. Be defined in every theme file
 
-Token categories: `--color-*`, `--radius-*`, `--spacing-*`, `--opacity-*`, `--shadow-*` (theme overrides go to `--elevation-*`), `--font-*`, `--font-weight-*`, `--text-*`, `--leading-*`, `--tracking-*`, `--border-width`, `--backdrop-blur`, `--grid-unit`, `--duration-*`, `--ease-*`, `--z-*`, `--focus-ring-*`, `--density-*`, `--texture-*`, `--texture-type`, `--scale`.
+Token categories: `--color-*`, `--radius-*`, `--spacing-*`, `--opacity-*`, `--shadow-*` (theme overrides go to `--elevation-*`), `--font-*`, `--font-weight-*`, `--text-*`, `--leading-*`, `--tracking-*`, `--border-width`, `--backdrop-blur`, `--backdrop-filter`, `--grid-unit`, `--duration-*`, `--ease-*`, `--z-*`, `--focus-ring-*`, `--density-*`, `--texture-*`, `--texture-type`, `--scale`.
 
 ### TexturedSurface — layer × strength system
 

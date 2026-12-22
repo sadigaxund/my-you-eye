@@ -21,6 +21,9 @@ const twMerge = createTailwindMerge(() => {
   const groups = config.classGroups as unknown as Record<string, unknown[]>;
   groups["text-wrap"].push("text-wrap-prose");
   groups["text-trim"] = ["text-trim", "text-trim-cap", "text-trim-line"];
+  // Without this an app's `backdrop-blur-*` does not replace `backdrop-blur-ui` (both stay and CSS
+  // order picks the winner), which matters now that Card takes its blur from the class (#223).
+  groups["backdrop-blur"].push("backdrop-blur-ui");
   return config;
 });
 

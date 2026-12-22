@@ -216,17 +216,16 @@ html {
   }
 }
 
-/* The single definition of the library's translucent-surface blur. Every
-   surface that used to carry `style={{ backdropFilter: "blur(var(--backdrop-blur))" }}`
-   inline now writes `backdrop-blur-ui` instead.
+/* The single definition of the library's translucent-surface blur: Card, menus, dialogs,
+   drawers, buttons and fields all write `backdrop-blur-ui`.
 
-   It MUST keep reading `--backdrop-blur` through `var()`. Canvas's performance
-   contract (AGENTS.md §0.12) works by setting `--backdrop-blur: 0` as an inline
-   custom property on its transforming layer; that override only reaches
-   descendants because they resolve the token at use time. Baking a literal
-   length in here would silently break the whole mechanism. */
+   It reads the whole value from `--backdrop-filter` (`none` by default, #223): `blur(0px)`
+   would still make the element a backdrop root and switch off every blur inside it. Themes with
+   a real blur set `--backdrop-filter: blur(var(--backdrop-blur))`. It MUST stay a `var()`:
+   Canvas's performance contract (AGENTS.md §0.12) sets `--backdrop-filter: none` inline on its
+   transforming layer, and descendants resolve the token at use time. */
 @utility backdrop-blur-ui {
-  backdrop-filter: blur(var(--backdrop-blur));
+  backdrop-filter: var(--backdrop-filter);
 }
 
 /* Focus style switch (#49). Default: the box-shadow ring (today's look).
@@ -289,14 +288,14 @@ html {
 }
 @custom-variant phone-short {
   @container settings-row (width < 36rem) {
-    :is([data-phone="short"], [data-phone="auto"]:not(:has(> div > :last-child :is([data-wide], [role="radiogroup"], [role="slider"], textarea, input:not([type="number"], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"])))), [data-phone="auto"]:has(> div > :last-child [data-short])) & {
+    :is([data-phone="short"], [data-phone="auto"]:not(:has(> div > :last-child :is([data-wide], [role="radiogroup"], [role="slider"], textarea, input:not([type="number"], [type="checkbox"], [type="radio"], [type="file"], [type="hidden"])))), [data-phone="auto"]:has(> div > :last-child [data-short])) & {
       @slot;
     }
   }
 }
 @custom-variant phone-wide {
   @container settings-row (width < 36rem) {
-    :is([data-phone="wide"], [data-phone="auto"]:not(:has(> div > :last-child [data-short])):has(> div > :last-child :is([data-wide], [role="radiogroup"], [role="slider"], textarea, input:not([type="number"], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"])))) & {
+    :is([data-phone="wide"], [data-phone="auto"]:not(:has(> div > :last-child [data-short])):has(> div > :last-child :is([data-wide], [role="radiogroup"], [role="slider"], textarea, input:not([type="number"], [type="checkbox"], [type="radio"], [type="file"], [type="hidden"])))) & {
       @slot;
     }
   }

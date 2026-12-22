@@ -130,14 +130,14 @@ const entry: ShowcaseEntry = {
           <Tabs defaultValue="a">
             <TabsList variant="pills">
               <TabsTrigger value="a" trailing={<Badge size="sm" variant="primary" tone="soft">3</Badge>}>Inbox</TabsTrigger>
-              <TabsTrigger value="b" trailing={<Button variant="ghost" size="xs" aria-label="Close Drafts"><svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg></Button>}>Drafts</TabsTrigger>
+              <TabsTrigger value="b" trailing={<Button variant="ghost" size="icon-xs" aria-label="Close Drafts"><svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg></Button>}>Drafts</TabsTrigger>
               <TabsTrigger value="c">Sent</TabsTrigger>
             </TabsList>
           </Tabs>
           <Tabs defaultValue="a" variant="filing">
             <TabsList>
               <TabsTrigger value="a" trailing={<Badge size="sm" variant="warning" tone="soft">Unsaved</Badge>}>mix.json</TabsTrigger>
-              <TabsTrigger value="b" trailing={<Button variant="ghost" size="xs" aria-label="Close notes.md"><svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg></Button>}>notes.md</TabsTrigger>
+              <TabsTrigger value="b" trailing={<Button variant="ghost" size="icon-xs" aria-label="Close notes.md"><svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg></Button>}>notes.md</TabsTrigger>
             </TabsList>
             <TabsContent value="a"><p className="text-sm text-muted">File contents.</p></TabsContent>
             <TabsContent value="b"><p className="text-sm text-muted">Notes.</p></TabsContent>

@@ -151,7 +151,7 @@ const Canvas = forwardRef<HTMLDivElement, CanvasProps>(
             // Token boundary (AGENTS.md §7 "Canvas surface boundary"):
             // surfaces INSIDE the transforming subtree never blur or
             // texture, regardless of the active theme. Every component
-            // reads `var(--backdrop-blur)` / `var(--texture-opacity)`, so
+            // reads `var(--backdrop-filter)` / `var(--texture-opacity)`, so
             // overriding them here — rather than in each component — is
             // what makes this structural instead of a per-component patch.
             //
@@ -167,6 +167,7 @@ const Canvas = forwardRef<HTMLDivElement, CanvasProps>(
             // that path at all. Do not place a non-theme TexturedSurface
             // inside Canvas; it will not be suppressed here.
             ["--backdrop-blur" as string]: "0px",
+            ["--backdrop-filter" as string]: "none",
             ["--texture-opacity" as string]: "0",
             ["--texture-opacity-surface" as string]: "0",
             ["--texture-suppress" as string]: "0",

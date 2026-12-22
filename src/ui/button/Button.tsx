@@ -7,6 +7,9 @@ import { Spinner } from "../spinner";
 import { StatusDot } from "../status-dot";
 import type { StatusDotProps } from "../status-dot";
 
+// The 20px micro icon-only tier (#17), shared by `icon-xs` and its deprecated alias `xs` (#222).
+const ICON_XS = "size-5 p-0 [--button-icon:var(--icon-size-xs)]";
+
 const buttonVariants = cva(
   // Focus ring: ring-inset consistently (see AGENTS.md §Step-B / TODO.md A5
   // "focus rings: some components use ring-inset, some don't" — this batch
@@ -37,13 +40,13 @@ const buttonVariants = cva(
         danger: "backdrop-blur-ui bg-danger text-danger-fg hover:bg-danger/90",
       },
       // Text tiers: compact 24px, sm 32px, md 40px, lg 48px.
-      // Icon-only tiers (square, no label): xs 20px, icon-sm 24px, icon 32px,
-      // icon-lg 48px. `xs` is icon-only despite its text-size-looking name —
-      // never put a label in it. `compact` is the small text tier (#89): it
+      // Icon-only tiers (square, no label): icon-xs 20px, icon-sm 24px, icon 32px,
+      // icon-lg 48px. `xs` is the deprecated alias of icon-xs; its name reads like a
+      // text size, so never put a label in it. `compact` is the small text tier (#89): it
       // fits inside an `sm` Input (h-8) with a 4px inset.
       size: {
         // sm/md get an invisible 44px hit area on coarse pointers (`touch-target`).
-        // icon-sm and xs deliberately do NOT: they are dense-toolbar tiers where an
+        // icon-sm and icon-xs deliberately do NOT: they are dense-toolbar tiers where an
         // expanded hit area would overlap neighbouring controls.
         compact: "h-6 px-2 text-xs touch-target",
         sm: "h-8 px-3 text-xs touch-target",
@@ -59,7 +62,8 @@ const buttonVariants = cva(
         // Micro icon-only tier (#17): sidebar-header rows of New/Refresh/
         // Collapse icons at 16–22px, below icon-sm. Composes with Tooltip
         // like any Button (consumers label these via the tooltip).
-        xs: "size-5 p-0 [--button-icon:var(--icon-size-xs)]",
+        "icon-xs": ICON_XS,
+        xs: ICON_XS,
         // Icon-only 32px square: matches sm controls (Input sm, SegmentedControl md).
         icon: "size-8 p-0 touch-target",
         // Icon-only 48px square (primary transport / play buttons).
@@ -81,6 +85,8 @@ const buttonVariants = cva(
 export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
+  /** Text sizes are `compact`, `sm`, `row`, `md` (default) and `lg`; icon-only sizes are `icon-xs` (20px; `xs` is a deprecated alias of `icon-xs`, for a text use `compact`), `icon-sm`, `icon` and `icon-lg`. */
+  size?: VariantProps<typeof buttonVariants>["size"];
   loading?: boolean;
   /**
    * Makes the button an independent on/off toggle. When defined (true OR
@@ -156,11 +162,21 @@ function trimLabel(children: ReactNode): ReactNode {
   return out;
 }
 
+// Dev-only (#222): an icon size is a fixed square, so a text child spills out of it. Both are
+// referenced only inside an `import.meta.env?.DEV` branch, so production builds drop them.
+let warnedIconText = false;
+const hasText = (n: ReactNode): boolean =>
+  Array.isArray(n) ? n.some(hasText) : typeof n === "number" || (typeof n === "string" && n.trim() !== "");
+
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
     { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, icon, iconPlacement = "inline", blur = true, indicator, ...props },
     ref,
   ) => {
+    if (import.meta.env?.DEV && !warnedIconText && (size === "xs" || size?.startsWith("icon")) && hasText(children)) {
+      warnedIconText = true;
+      console.warn(`Button: size="${size}" is icon-only, but it has a text child. For a text use size="compact" (or "sm"); for a symbol, pass an icon element and an aria-label.`);
+    }
     const isToggle = pressed !== undefined;
     const resolved = isToggle && pressed ? pressedVariant : variant;
     const quiet = resolved === "secondary" || resolved === "ghost" || resolved === "ghost-soft";

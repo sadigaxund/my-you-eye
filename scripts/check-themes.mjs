@@ -79,6 +79,15 @@ for (const file of themeFiles) {
     themeTokens.add(m[1]);
   }
 
+  // A real blur needs both tokens in the same rule (#223): components apply --backdrop-filter,
+  // so a rule that only sets the --backdrop-blur length shows no blur at all.
+  for (const [rule] of content.matchAll(/[^{}]*\{[^{}]*\}/g)) {
+    const blur = /--backdrop-blur:\s*([^;}]+)/.exec(rule)?.[1].trim();
+    if (blur && parseFloat(blur) !== 0 && !/--backdrop-filter:/.test(rule)) {
+      errors.push(`${file}: sets --backdrop-blur: ${blur} without --backdrop-filter: blur(var(--backdrop-blur))`);
+    }
+  }
+
   for (const prefix of requiredPrefixes) {
     for (const token of baseTokens) {
       if (!token.startsWith(prefix)) continue;

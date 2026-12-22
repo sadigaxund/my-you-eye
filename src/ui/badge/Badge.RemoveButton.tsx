@@ -43,7 +43,7 @@ export function RemoveButton({ icon, hover = "tint", round, label, onClick, disa
     <Button
       type="button"
       variant="ghost"
-      size="xs"
+      size="icon-xs"
       aria-label={label}
       tabIndex={tabIndex}
       disabled={disabled}
