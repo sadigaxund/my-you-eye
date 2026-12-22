@@ -11,7 +11,8 @@ const tabsTriggerVariants = cva(
     variants: {
       variant: {
         underline:
-          "min-h-9.5 border-b-2 border-transparent px-3 py-2 -mb-px data-[state=active]:border-primary data-[state=active]:text-primary",
+          // The 2px indicator border is part of the tab's box, so the label moves down by half of it.
+          "min-h-9.5 border-b-2 border-transparent px-3 pt-[calc(var(--spacing)*2+1px)] pb-[calc(var(--spacing)*2-1px)] -mb-px data-[state=active]:border-primary data-[state=active]:text-primary",
         pills:
           "min-h-8 rounded-ui-sm px-3 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-fg",
         filing:

@@ -6,8 +6,11 @@ import { useSlotWidth } from "../../lib/useSlotWidth";
 import { InsetField, isInset } from "./Input.Inset";
 import type { LabelPlacement } from "./Input.Inset";
 
+// An <input> has no `text-box` trim, so its capitals sit low: the block padding is split unevenly by
+// --field-text-lift (the total, and so the height, is unchanged). A file input keeps py-2; monospace
+// fonts already sit high, so a `font-mono` field takes no lift.
 const inputVariants = cva(
-  "flex w-full rounded-ui border bg-bg px-3 py-2 text-sm ring-offset-bg placeholder:text-muted focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[invalid]:border-danger",
+  "flex w-full rounded-ui border bg-bg px-3 pt-[calc(var(--spacing)*2-var(--field-text-lift))] pb-[calc(var(--spacing)*2+var(--field-text-lift))] [&[type=file]]:py-2 [&.font-mono]:[--field-text-lift:0px] text-sm ring-offset-bg placeholder:text-muted focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[invalid]:border-danger",
   {
     variants: {
       variant: {
@@ -64,7 +67,7 @@ const isText = (n: ReactNode): boolean =>
   typeof n === "string" || typeof n === "number" ||
   (isValidElement<{ children?: ReactNode }>(n) && typeof n.type === "string" &&
     (typeof n.props.children === "string" || typeof n.props.children === "number"));
-const TEXT_SLOT = "leading-[normal] [&>*]:leading-[normal]";
+const TEXT_SLOT = "leading-[normal] [&>*]:leading-[normal] -translate-y-[calc(var(--field-text-lift)*2)]";
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, variant, size, invalid, leading, trailing, label, labelPlacement, ...props }, ref) => {
@@ -108,7 +111,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={id}
             disabled={disabled}
-            className="h-field-inset-line w-full min-w-0 bg-transparent p-0 outline-none placeholder:text-muted disabled:cursor-not-allowed"
+            // `relative bottom-…`: the same lift as the boxed field, for a borderless line with no padding.
+            className="relative bottom-[var(--field-text-lift)] h-field-inset-line w-full min-w-0 bg-transparent p-0 outline-none placeholder:text-muted disabled:cursor-not-allowed"
             {...rest}
           />
         </InsetField>

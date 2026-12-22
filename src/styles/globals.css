@@ -91,6 +91,18 @@ body:has([data-slot="select-content"]) {
   }
 }
 
+/* Fonts that already sit on the middle of a field (or are not bundled, so unmeasured): no lift.
+   The default stack (Inter) and Plus Jakarta Sans (below) sit low in an <input>. */
+[data-font="serif"],
+[data-font="mono"],
+[data-font="ubuntu"],
+[data-font="titillium"],
+[data-font="consolas"],
+[data-font="jetbrains"],
+[data-font="comic"] {
+  --field-text-lift: 0px;
+}
+
 [data-font="serif"] {
   --font-sans: var(--font-serif);
   --font-mono: "Courier New", monospace;
@@ -122,6 +134,8 @@ body:has([data-slot="select-content"]) {
 }
 
 [data-font="plus-jakarta"] {
+  /* Sits lower in a field than Inter. */
+  --field-text-lift: 1px;
   /* Its digits sit ~0.9px below the cap-centre the text-box trim computes (measured at DPR 4). */
   --text-trim-lift-numeric: 0.9px;
   --font-sans: var(--font-plus-jakarta);

@@ -37,7 +37,7 @@ const inputGroupVariants = cva(
 );
 
 // Plain-text addons truncate (full text in the title); element addons keep their own size. `leading-[normal]` puts the text on the field's own (normal) line box so both share one baseline in every font (Chromium otherwise lands 1px apart in e.g. Plus Jakarta).
-const slot = (n: ReactNode) => (typeof n === "string" ? <span title={n} className="max-w-40 truncate leading-[normal]">{n}</span> : n);
+const slot = (n: ReactNode) => (typeof n === "string" ? <span title={n} className="relative bottom-[var(--field-text-lift)] max-w-40 truncate leading-[normal]">{n}</span> : n);
 
 const ADDON =
   "inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-muted [&>button]:h-full [&>button]:rounded-none [&>button]:border-0 [&>button]:text-fg has-[>button]:p-0";

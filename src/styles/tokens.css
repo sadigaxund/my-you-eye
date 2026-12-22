@@ -507,6 +507,10 @@
   /* Lift for digit-only slots (Badge counts): cap-centred is already right for most fonts, so 0;
      a font whose digits sit off its declared cap height overrides it in globals.css. */
   --text-trim-lift-numeric: 0px;
+  /* How far the text of a native field is raised. `text-box` does not reach an <input>'s own text, so
+     the fields pad unevenly by this much (and text slots beside them follow). Measured with
+     scripts/check-placement.mjs; fonts that already sit on the middle set it to 0 in globals.css. */
+  --field-text-lift: 0.5px;
 
   /* ---- Border / Backdrop ---- */
   --border-width: 1px;
