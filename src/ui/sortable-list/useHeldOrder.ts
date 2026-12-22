@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-/** With no promise from `onReorder`: how long the dropped order waits for `items`. */
+/**
+ * How long the dropped order waits for `items`: from the drop, or from the moment a promise returned
+ * by `onReorder` resolves (a save is often followed by a refetch that nobody awaits).
+ */
 const HOLD_FALLBACK_MS = 3000;
-/** After the promise resolved: how long `items` may still take to follow. */
-const HOLD_SETTLE_MS = 500;
 
 /** A dropped order that `items` has not brought yet. */
 export interface Held {
@@ -73,7 +74,7 @@ export function useHeldOrder<T>(items: T[], getKey: (item: T) => string, onRelea
     if (typeof (result as PromiseLike<unknown> | null | undefined)?.then !== "function") return;
     mine.promised = true;
     (result as PromiseLike<unknown>).then(
-      () => setTimeout(() => release(mine), HOLD_SETTLE_MS),
+      () => setTimeout(() => release(mine), HOLD_FALLBACK_MS),
       () => release(mine),
     );
   };

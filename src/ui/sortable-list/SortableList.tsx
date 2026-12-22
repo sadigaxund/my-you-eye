@@ -32,7 +32,7 @@ export interface SortableListProps<T> extends Omit<HTMLAttributes<HTMLUListEleme
    * Called once per move: final indices for a pointer drag, intermediate ones for the keyboard.
    * The indices refer to `items`. The new order shows at once and stays until the key order of
    * `items` changes. With no change it goes back after 3s; return a promise (a save) to hold it
-   * until then instead: a rejection restores the old order at once, a resolve 500ms later. The
+   * until then instead: a rejection restores the old order at once, a resolve gives `items` another 3s to follow. The
    * list only watches the promise, so report its error yourself. While an order is held, no
    * further move can start, because `items` does not yet match what is on screen.
    */
