@@ -18,7 +18,7 @@ export function SliderReset({ label, atDefault, onReset, size = "sm", className 
     <Button
       type="button"
       variant="ghost"
-      size={size === "md" ? "icon-sm" : "xs"}
+      size={size === "md" ? "icon-sm" : "icon-xs"}
       aria-label={label}
       title={label}
       disabled={atDefault}
