@@ -24,7 +24,7 @@ PopoverTrigger.displayName = "PopoverTrigger";
  * toggle the popover and focus stays where it was.
  */
 const PopoverAnchor = forwardRef<React.ComponentRef<typeof Anchor>, React.ComponentPropsWithoutRef<typeof Anchor>>(
-  (props, ref) => <Anchor {...props} ref={useTriggerRef(ref)} />,
+  (props, ref) => <Anchor {...props} ref={useTriggerRef(ref, true)} />,
 );
 PopoverAnchor.displayName = "PopoverAnchor";
 

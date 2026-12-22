@@ -14,16 +14,17 @@ const TriggerContext = /* @__PURE__ */ createContext<MutableRefObject<HTMLElemen
 /** The Root's holder for its trigger element; give it to `TriggerContext.Provider`. */
 const useTriggerHolder = () => useRef<HTMLElement | null>(null);
 
-/** A ref for a Trigger / Anchor: notes the element in the Root's holder and forwards it. */
-function useTriggerRef<T extends HTMLElement>(forwarded: Ref<T>) {
+/** A ref for a Trigger / Anchor: notes the element in the Root's holder and forwards it. An anchor
+ *  never replaces a trigger: the trigger is what takes the focus back. */
+function useTriggerRef<T extends HTMLElement>(forwarded: Ref<T>, anchor = false) {
   const holder = useContext(TriggerContext);
   return useCallback(
     (el: T | null) => {
-      if (holder) holder.current = el;
+      if (holder && el && !(anchor && holder.current?.isConnected)) holder.current = el;
       if (typeof forwarded === "function") forwarded(el);
       else if (forwarded) forwarded.current = el;
     },
-    [holder, forwarded],
+    [holder, forwarded, anchor],
   );
 }
 
