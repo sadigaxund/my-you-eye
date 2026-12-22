@@ -4,6 +4,40 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- MediaCard and MediaRow `titleLead` and `titleLeadLabel`: a small mark before the title, as tall as the capitals. On a centred card the name stays centred and the mark hangs in front of it; a long name truncates, the mark never does (#224).
+- SegmentedControl: `iconOnly` on a single option, for one icon among text options. TabsTrigger: `icon` and `iconOnly`. The label becomes the accessible name and the tooltip (#216).
+- Combobox, MultiSelect, PopoverContent, DropdownMenuContent and ContextMenuContent `closeOnScroll`: close when the page or another ancestor of the trigger scrolls. Modal menus lock the page, so wheel and touch need `modal={false}` there (#220).
+- Combobox and MultiSelect `minRows` and `updatePositionStrategy`; exported types `PopoverContentProps`, `DropdownMenuContentProps` and `ContextMenuContentProps` (#220).
+- SortableList `onSortStart(key, index)`, called before the rows are measured; `onReorder` may return a promise, and a rejection restores the old order at once (#215).
+- Button `size="icon-xs"` (20px), and a development warning when an icon size gets a text child (#222).
+- `--backdrop-filter` token (default `none`), the whole value Card and `backdrop-blur-ui` apply (#223). `--field-text-lift` token, how far the text of a native field is raised; `0px` turns it off (#213).
+- AGENTS.md rule for where things sit, "A symbol is an icon" in `references/rules/icons.md`, and `node scripts/check-placement.mjs`, a pixel check run by hand (it needs a Playwright you supply) (#217).
+
+### Changed
+- **Custom themes with a blur:** a theme or override that sets only `--backdrop-blur` must also set `--backdrop-filter: blur(var(--backdrop-blur))` in the same rule, or it shows no blur (#223).
+- Combobox and MultiSelect open below and shrink to the room there; they open above only when fewer than `minRows` (4) rows fit below and there is more room above. The side is kept until the list closes (#220).
+- Popovers follow their trigger on scroll, resize and layout changes, no longer on every frame. Pass `updatePositionStrategy="always"` for a trigger moved by a transform alone (#220).
+- SortableList holds the dropped order until `items` follows (at most 3s, or 3s after a returned promise resolves). No other move starts meanwhile (#215).
+- SeekBar has no side padding for a round thumb: its track ends sit 1px inside its box. RangeSlider's drawn track reaches its box edges; its thumbs have not moved (#214).
+- Underline tab labels sit 1px lower, on the middle of the tab, and `Badge size="control"` text is no longer lifted (#213).
+- MediaCard's focus ring is drawn inside the card, so a clipping parent cannot cut it (#218).
+
+### Deprecated
+- Button `size="xs"`: an alias of `icon-xs` with the same look. For a text use `compact` (#222).
+
+### Fixed
+- A Tooltip no longer uses up the Esc meant for the Dialog, Drawer, Popover, Select or menu under it: one press closes both (#219).
+- A trigger that shrinks while pressed no longer moves its open list (#220).
+- Card, menus, dialogs, fields and buttons no longer set `backdrop-filter: blur(0px)`, which switched off every backdrop blur inside them. Card takes its blur from a class, so `className` can override it (#223).
+- Button `blur={false}` drops the blur in themes that have one; it had no effect there (#223).
+- SettingsRow `controlSize="auto"` gives a Slider its own full-width line on phones (#221).
+- MediaRow's keyboard focus ring goes round the whole row, actions included (#218).
+- SortableList: a pointer move no longer renders every row, the dragged row is raised with `dropIndicator={false}` too, rows move aside by the dragged row's own height, and an app whose data follows later shows no frame of the old order (#215). Graph: dragging or panning renders only the nodes that changed (#215).
+- Input and field text sits in the middle of its box with Inter and Plus Jakarta Sans. Switch knob gaps are equal at every root font size, and the knob stays in its track under `dir="rtl"` (#213).
+- Icon-only SegmentedControl segments have an accessible name, and their tooltip opens on keyboard focus (#216).
+- Canvas zoom buttons draw their marks instead of typing them (#217).
+
 ## [2026.12.7] - 2026-12-19
 
 ### Added
