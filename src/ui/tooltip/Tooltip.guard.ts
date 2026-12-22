@@ -11,7 +11,9 @@ import type { FocusEvent, PointerEvent } from "react";
  * - focus opens only for keyboard focus (`:focus-visible`), never on `(hover: none)` devices;
  * - after a pointerdown on the trigger, pointer moves stay shut until the pointer is geometrically
  *   outside the trigger (document pointermove vs its rect), and focus stays shut until a key is
- *   pressed (so focus returned after an outside click never opens it).
+ *   pressed (so focus returned after an outside click never opens it);
+ * - after an Esc closed it, focus stays shut until the next key: one press can close the tooltip and
+ *   the popover its trigger opened (#219), and the focus handed back must not bring the tooltip back.
  */
 const useTooltipGuard = () => {
   const shut = useRef(false); // pointermove must not open (until the pointer leaves the trigger rect)
@@ -19,6 +21,18 @@ const useTooltipGuard = () => {
   const release = useRef<() => void>(() => {});
   useEffect(() => () => release.current(), []);
   return {
+    onEscapeKeyDown: (escape: globalThis.KeyboardEvent) => {
+      release.current();
+      pointerMode.current = true;
+      const done = (ev?: globalThis.KeyboardEvent) => {
+        if (ev === escape) return;
+        pointerMode.current = false;
+        document.removeEventListener("keydown", done, true);
+        release.current = () => {};
+      };
+      release.current = done;
+      document.addEventListener("keydown", done, true);
+    },
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
       const el = e.currentTarget;
       release.current();

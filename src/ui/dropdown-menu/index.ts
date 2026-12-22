@@ -12,4 +12,4 @@ export {
   DropdownSubmenuTrigger,
   DropdownSubmenuContent,
 } from "./DropdownMenu";
-export type { DropdownMenuItemProps, DropdownMenuCheckboxItemProps, DropdownMenuRadioItemProps } from "./DropdownMenu";
+export type { DropdownMenuContentProps, DropdownMenuItemProps, DropdownMenuCheckboxItemProps, DropdownMenuRadioItemProps } from "./DropdownMenu";

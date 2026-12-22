@@ -59,4 +59,11 @@ export interface ComboboxProps {
   searchFocus?: SearchFocus;
   /** Which edge of the trigger the popup lines up with. Default "start". */
   align?: "start" | "center" | "end";
+  /** The list opens below and shrinks to the room; it opens above only when fewer than this many rows fit below and more room is above. Default 4. */
+  minRows?: number;
+  /** Close when an ancestor of the trigger (the page included) scrolls; never for a scroll inside the list. Default false. */
+  closeOnScroll?: boolean;
+  /** "optimized" (default) follows the trigger on scroll and resize; "always" re-places every frame, for a trigger moved by a transform alone. */
+  updatePositionStrategy?: "optimized" | "always";
 }
+

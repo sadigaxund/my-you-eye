@@ -17,7 +17,28 @@ import {
 } from "@radix-ui/react-dropdown-menu";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { TriggerContext, useTriggerHolder, useTriggerRef, useCloseOnScroll, CloseClick } from "../../lib/close-on-scroll";
 import { MENU_ICON_SIZE, MENU_LABEL, MENU_MARK_SLOT, MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "./DropdownMenu.styles";
+
+/** Radix's Root, plus a note of the trigger element for `closeOnScroll`. */
+function DropdownMenu(props: React.ComponentPropsWithoutRef<typeof Root>) {
+  return (
+    <TriggerContext.Provider value={useTriggerHolder()}>
+      <Root {...props} />
+    </TriggerContext.Provider>
+  );
+}
+
+const DropdownMenuTrigger = forwardRef<React.ComponentRef<typeof Trigger>, React.ComponentPropsWithoutRef<typeof Trigger>>(
+  (props, ref) => <Trigger {...props} ref={useTriggerRef(ref)} />,
+);
+DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
+
+export interface DropdownMenuContentProps extends React.ComponentPropsWithoutRef<typeof Content> {
+  /** Close when an ancestor of the trigger (the page included) scrolls; never for a scroll inside the menu. Default false.
+   *  A modal menu (the default) locks page scrolling, so only a script can scroll then; use `modal={false}` for wheel and touch. */
+  closeOnScroll?: boolean;
+}
 
 // DropdownMenuContent forwards every Radix Content prop — including
 // onCloseAutoFocus (#23). Radix's default close behavior refocuses the
@@ -29,22 +50,34 @@ import { MENU_ICON_SIZE, MENU_LABEL, MENU_MARK_SLOT, MENU_SEPARATOR, MENU_SURFAC
 //
 // The same override applies to any sibling menu surface where an action
 // manages its own focus destination.
-const DropdownMenuContent = forwardRef<React.ComponentRef<typeof Content>, React.ComponentPropsWithoutRef<typeof Content>>(
-  ({ className, ...props }, ref) => (
-    <Portal>
-      <Content
-        ref={ref}
-        sideOffset={4}
-        className={cn(
-          MENU_SURFACE,
-          // Capped at the space Radix measured between the trigger and the viewport edge, so a long menu scrolls.
-          "max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem]",
-          className,
-        )}
-        {...props}
-      />
-    </Portal>
-  ),
+const DropdownMenuContent = forwardRef<React.ComponentRef<typeof Content>, DropdownMenuContentProps>(
+  ({ className, children, onCloseAutoFocus, closeOnScroll = false, ...props }, ref) => {
+    const scroll = useCloseOnScroll(closeOnScroll, ref);
+    return (
+      <Portal>
+        <Content
+          ref={scroll.ref}
+          sideOffset={4}
+          onCloseAutoFocus={scroll.onCloseAutoFocus(onCloseAutoFocus)}
+          className={cn(
+            MENU_SURFACE,
+            // Capped at the space Radix measured between the trigger and the viewport edge, so a long menu scrolls.
+            "max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem]",
+            closeOnScroll && "overscroll-contain",
+            className,
+          )}
+          {...props}
+        >
+          {children}
+          {scroll.closing && (
+            <Item asChild>
+              <CloseClick element />
+            </Item>
+          )}
+        </Content>
+      </Portal>
+    );
+  },
 );
 DropdownMenuContent.displayName = "DropdownMenuContent";
 
@@ -245,8 +278,8 @@ const DropdownSubmenuContent = forwardRef<React.ComponentRef<typeof SubContent>,
 DropdownSubmenuContent.displayName = "DropdownSubmenuContent";
 
 export {
-  Root as DropdownMenu,
-  Trigger as DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuCheckboxItem,

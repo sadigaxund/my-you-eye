@@ -98,6 +98,23 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Close on scroll",
+      description: "closeOnScroll closes the panel when an ancestor of its trigger scrolls.",
+      render: () => (
+        <div className="mx-auto h-40 w-72 overflow-auto rounded-ui border border-border p-3">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="secondary">Sleep timer</Button>
+            </PopoverTrigger>
+            <PopoverContent closeOnScroll>
+              <p className="text-sm">Playback stops after 30 minutes.</p>
+            </PopoverContent>
+          </Popover>
+          <div className="h-96 pt-3 text-sm text-muted">Scroll this panel while the popover is open.</div>
+        </div>
+      ),
+    },
+    {
       name: "With close button",
       render: () => (
         <div className="flex justify-center">

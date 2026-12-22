@@ -1,10 +1,11 @@
 import { forwardRef, useState, useMemo, useRef, useEffect, useId } from "react";
 import type { KeyboardEvent } from "react";
-import { WidestValue } from "../select/Select.Widest";
 import { Popover, PopoverTrigger, PopoverContent } from "../popover";
 import { cn } from "../../lib/cn";
 import { isTyping, skipsSearchFocus } from "../../lib/search-focus";
 import { MENU_POPUP_COMPACT, menuPopupWidthStyle } from "../dropdown-menu/DropdownMenu.styles";
+import { useListPlacement } from "../../lib/list-placement";
+import { ComboboxTrigger } from "./Combobox.Trigger";
 import { ComboboxList } from "./Combobox.List";
 import { ComboboxSearch } from "./Combobox.Search";
 import type { ComboboxProps } from "./Combobox.props";
@@ -19,6 +20,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
     options, groups, value, defaultValue, onChange, placeholder = "Search...", searchPlaceholder,
     emptyText = "No results found", className, disabled, trigger, popupClassName, fitOptions,
     searchVariant, selectedStyle = "check", matchTriggerWidth, popupWidth, listHeight = "picker", density = "default", groupSeparator = true, searchFocus = "always", align = "start",
+    minRows = 4, closeOnScroll, updatePositionStrategy,
   },
   ref,
 ) {
@@ -34,6 +36,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
   const compact = density === "compact";
+  const place = useListPlacement(open, minRows);
   // `popupWidth` wins; `matchTriggerWidth` is its "trigger" alias. A bare custom trigger keeps the w-64 default.
   const widthMode = popupWidth ?? (matchTriggerWidth ? "trigger" : undefined);
   const customHeight = listHeight !== "picker" && listHeight !== "available";
@@ -61,7 +64,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   useEffect(() => {
     if (!open || !activeNav) return;
     listRef.current?.querySelector(`#${CSS.escape(activeNav.id)}`)?.scrollIntoView({ block: "nearest" });
-  }, [open, activeNav?.id]);
+  }, [open, activeNav?.id, place.placed]);
 
   const changeOpen = (next: boolean) => {
     setOpen(next);
@@ -144,57 +147,35 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
 
   return (
     <Popover open={open} onOpenChange={changeOpen}>
-      {trigger ? (
-        <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      ) : (
-        <PopoverTrigger asChild>
-          <button
+      <PopoverTrigger asChild ref={place.triggerRef}>
+        {trigger ?? (
+          <ComboboxTrigger
             ref={ref}
-            type="button"
-            role="combobox"
-            aria-haspopup="listbox"
-            aria-expanded={open}
-            aria-controls={listId}
+            open={open}
+            listId={listId}
+            label={selectedLabel}
+            placeholder={placeholder}
+            widest={fitOptions ? [placeholder, ...allGroups.flatMap((g) => g.options.map((o) => o.label))] : undefined}
             disabled={disabled}
-            className={cn(
-              "flex w-full items-center justify-between rounded-ui border border-border bg-bg px-3 py-2 text-sm text-left ring-offset-bg",
-              "focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset",
-              "disabled:cursor-not-allowed disabled:opacity-50",
-              !selectedLabel && "text-muted",
-              className,
-            )}
+            className={className}
             onKeyDown={(e) => {
               if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); changeOpen(true); }
             }}
-          >
-            {/* Cap-centred like Select's value (`text-trim-line` keeps the 20px line, so the 38px box is unchanged). */}
-            {fitOptions ? (
-              <WidestValue
-                labels={[placeholder, ...allGroups.flatMap((g) => g.options.map((o) => o.label))]}
-                className="min-w-0 truncate text-trim-line"
-                title={selectedLabel || undefined}
-              >
-                {selectedLabel || placeholder}
-              </WidestValue>
-            ) : (
-              <span className="min-w-0 truncate text-trim-line" title={selectedLabel || undefined}>{selectedLabel || placeholder}</span>
-            )}
-            <svg viewBox="0 0 8 8" className="size-3 shrink-0 fill-current opacity-dim">
-              <path d="M0 2l4 4 4-4" />
-            </svg>
-          </button>
-        </PopoverTrigger>
-      )}
+          />
+        )}
+      </PopoverTrigger>
       <PopoverContent
-        side="bottom"
+        ref={place.contentRef}
+        side={place.contentProps.side}
+        collisionPadding={place.contentProps.collisionPadding}
         align={align}
-        style={menuPopupWidthStyle(widthMode)}
+        closeOnScroll={closeOnScroll}
+        updatePositionStrategy={updatePositionStrategy}
+        style={{ ...menuPopupWidthStyle(widthMode), maxHeight: place.contentProps.maxHeight }}
         className={cn(
           trigger && !widthMode ? "w-64" : widthMode && widthMode !== "trigger" ? undefined : "w-[var(--radix-popover-trigger-width)]",
-          "p-0 overflow-hidden",
+          "flex flex-col p-0 overflow-hidden",
           compact && MENU_POPUP_COMPACT,
-          // A custom list height is also capped by the room there is, or a popup flipped upwards hides its search row.
-          listHeight !== "picker" && "flex max-h-[var(--radix-popover-content-available-height)] flex-col",
           popupClassName,
         )}
         onOpenAutoFocus={(e) => {
@@ -221,7 +202,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
         <div
           ref={listRef}
           style={customHeight ? { maxHeight: listHeight } : undefined}
-          className={cn("overflow-auto rounded-b-[inherit]", listHeight === "available" ? "min-h-0 flex-1" : customHeight ? "min-h-0" : "max-h-picker-list")}
+          // `min-h-0`: the list, not the search row, gives way when the popup is capped to the room.
+          className={cn("min-h-0 overflow-auto rounded-b-[inherit]", closeOnScroll && "overscroll-contain", listHeight === "available" ? "flex-1" : !customHeight && "max-h-picker-list")}
         >
           <ComboboxList
             id={listId}

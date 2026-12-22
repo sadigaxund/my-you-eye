@@ -1,6 +1,7 @@
 import type { ShowcaseEntry } from "../../showcase/types";
 import { TooltipProvider, Tooltip } from ".";
 import { Button } from "../button";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "../dialog";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "../dropdown-menu";
 
 const entry: ShowcaseEntry = {
@@ -46,6 +47,27 @@ const entry: ShowcaseEntry = {
                 <DropdownMenuItem>Export as M3U</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+          </div>
+        </TooltipProvider>
+      ),
+    },
+    {
+      name: "Inside a dialog",
+      description: "One Esc closes the tooltip and the dialog; a tooltip never uses it up.",
+      render: () => (
+        <TooltipProvider>
+          <div className="flex justify-center">
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="secondary">Edit playlist</Button>
+              </DialogTrigger>
+              <DialogContent aria-describedby={undefined}>
+                <DialogTitle>Edit playlist</DialogTitle>
+                <Tooltip content="Shuffle the track order">
+                  <Button variant="secondary">Shuffle</Button>
+                </Tooltip>
+              </DialogContent>
+            </Dialog>
           </div>
         </TooltipProvider>
       ),

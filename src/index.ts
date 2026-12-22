@@ -49,6 +49,7 @@ export {
   ContextMenuItem,
   ContextMenuSeparator,
 } from "./ui/context-menu";
+export type { ContextMenuContentProps } from "./ui/context-menu";
 export { FieldTrigger } from "./ui/field-trigger";
 export type { FieldTriggerProps } from "./ui/field-trigger";
 export { FileDrop, fileDropVariants } from "./ui/file-drop";
@@ -233,8 +234,9 @@ export {
   DropdownSubmenuTrigger,
   DropdownSubmenuContent,
 } from "./ui/dropdown-menu";
-export type { DropdownMenuItemProps, DropdownMenuCheckboxItemProps, DropdownMenuRadioItemProps } from "./ui/dropdown-menu";
+export type { DropdownMenuContentProps, DropdownMenuItemProps, DropdownMenuCheckboxItemProps, DropdownMenuRadioItemProps } from "./ui/dropdown-menu";
 export { Popover, PopoverTrigger, PopoverAnchor, PopoverContent, PopoverClose } from "./ui/popover";
+export type { PopoverContentProps } from "./ui/popover";
 export { TooltipProvider, Tooltip, TooltipContent } from "./ui/tooltip";
 
 // ---------------------------------------------------------------------------
