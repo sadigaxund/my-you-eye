@@ -160,7 +160,7 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
               className={cn(
                 titleCls,
                 disabled && !selecting ? "cursor-not-allowed" : "cursor-pointer",
-                "focus-ring after:absolute after:inset-0 after:rounded-ui after:content-[''] focus-visible:after:ring-[length:var(--focus-ring-width)] focus-visible:after:ring-ring",
+                "focus-ring after:absolute after:inset-0 after:rounded-ui after:content-[''] focus-visible:after:ring-[length:var(--focus-ring-width)] focus-visible:after:ring-ring focus-visible:after:ring-inset",
               )}
             >
               <TitleText title={title} suffix={titleSuffix} />

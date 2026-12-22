@@ -6,6 +6,12 @@ import { TitleText, titleHint } from "./MediaRow.Title";
 import { RowCover } from "./MediaRow.Cover";
 import { CoverCheckbox, SelectTick, SELECTED_BORDER_CLASS, type RowSelectionLook, type SelectionLook } from "./MediaRow.Select";
 
+// Keyboard focus on the main button (`[data-row-main]`, a direct child) rings the WHOLE row, inset so a
+// scrolling or `overflow-hidden` list never cuts it. Focus on an action or the cover checkbox rings only that
+// control. The ring is a box-shadow, so it composes with a `shadow-*` class on the row.
+const ROW_RING =
+  "has-[>[data-row-main]:focus-visible]:ring-[length:var(--focus-ring-width)] has-[>[data-row-main]:focus-visible]:ring-ring has-[>[data-row-main]:focus-visible]:ring-inset";
+
 const mediaRowVariants = cva(
   "group/row relative flex min-w-0 items-center rounded-ui border border-transparent pe-1 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)]",
   {
@@ -130,13 +136,14 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
     );
     // `data-row-main` marks the main area as a row-drag start inside SortableList dragFrom="row".
     const mainClass = cn("flex min-w-0 flex-1 items-center gap-3 p-1.5", disabled && "opacity-50");
-    const ring = "rounded-ui focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset";
+    // The button keeps only the (transparent, forced-colors) outline; the visible ring is the row's (ROW_RING).
+    const ring = "rounded-ui focus-ring";
     return (
       <div
         ref={ref}
         data-active={active || undefined}
         data-selected={picked || undefined}
-        className={cn(mediaRowVariants({ size, active: !!active, interactive: (!!onSelect && !disabled) || !!selecting, selected: picked }), picked && selectedBorder && SELECTED_BORDER_CLASS, className)}
+        className={cn(mediaRowVariants({ size, active: !!active, interactive: (!!onSelect && !disabled) || !!selecting, selected: picked }), picked && selectedBorder && SELECTED_BORDER_CLASS, ROW_RING, className)}
         // While selecting a click ANYWHERE on the row toggles it (the main button's own click bubbles here).
         onClick={selecting ? (e) => { onClick?.(e); if (!e.defaultPrevented) onSelectedChange?.(!selected, e); } : onClick}
         {...props}
