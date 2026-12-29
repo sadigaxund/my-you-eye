@@ -268,6 +268,27 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Full width",
+      description: "size=\"full\" stops at 42rem; width=\"full\" also fills a wider window.",
+      render: () => (
+        <div className="flex justify-center">
+          <Drawer>
+            <DrawerTrigger asChild>
+              <Button variant="secondary">Open full-width sheet</Button>
+            </DrawerTrigger>
+            <DrawerContent side="bottom" size="full" width="full">
+              <DrawerHeader divider={false}>
+                <DrawerTitle>Route overview</DrawerTitle>
+              </DrawerHeader>
+              <DrawerBody>
+                <p className="text-sm text-muted">12.4 km along the river, two stops.</p>
+              </DrawerBody>
+            </DrawerContent>
+          </Drawer>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "Long title, unbroken token and empty body in a bottom sheet, triggered from a w-80 container.",
       render: () => (

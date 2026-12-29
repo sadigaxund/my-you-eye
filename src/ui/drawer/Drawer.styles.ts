@@ -25,6 +25,10 @@ export const drawerContentVariants = cva(
         full: "",
         screen: "",
       },
+      width: {
+        default: "",
+        full: "",
+      },
     },
     compoundVariants: [
       { side: ["left", "right"], size: "sm", className: "w-72" },
@@ -35,10 +39,13 @@ export const drawerContentVariants = cva(
       { side: "bottom", size: "full", className: "h-[calc(100dvh-var(--spacing-safe-top))]" },
       { side: ["left", "right"], size: "screen", className: "w-full" },
       { side: "bottom", size: "screen", className: "h-dvh max-w-none" },
+      // Every bottom height: drop the 42rem cap and the centring margins.
+      { side: "bottom", width: "full", className: "mx-0 max-w-none" },
     ],
     defaultVariants: {
       side: "right",
       size: "md",
+      width: "default",
     },
   },
 );

@@ -19,6 +19,11 @@ export interface DrawerContentProps
    * edge, with no corners, border or safe-area padding: the content keeps clear of the insets itself.
    */
   side?: "left" | "right" | "bottom";
+  /**
+   * Bottom only: `"full"` removes the 42rem width cap and the centring, for every height (`size`).
+   * Default `"default"`. Does nothing for `left`/`right` (their width is `size`).
+   */
+  width?: "default" | "full";
   /** Bottom only: draw the sheet's outline (top, left, right). Default true; corners stay either way. */
   bordered?: boolean;
   /** Render the top-right close button. Default true; set false when a custom header owns it. */
@@ -48,7 +53,7 @@ export interface DrawerContentProps
 
 const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerContentProps>(
   (
-    { className, side = "right", size, bordered = true, children, showClose = true, closeLabel = "Close", grabber = true, swipeToDismiss = true, dragArea = "header", onEscapeKeyDown, ...props },
+    { className, side = "right", size, width, bordered = true, children, showClose = true, closeLabel = "Close", grabber = true, swipeToDismiss = true, dragArea = "header", onEscapeKeyDown, ...props },
     ref,
   ) => {
     const isBottom = side === "bottom";
@@ -82,7 +87,7 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
         <Overlay className={drawerOverlay} />
         <Content
           ref={setNode}
-          className={cn("backdrop-blur-ui", drawerContentVariants({ side, size }), isBottom && !bordered && "border-0", contentDrag && "overscroll-contain", className)}
+          className={cn("backdrop-blur-ui", drawerContentVariants({ side, size, width }), isBottom && !bordered && "border-0", contentDrag && "overscroll-contain", className)}
           // Content mode: an <img> must never start the browser's native drag (it would swallow the swipe).
           onDragStart={contentDrag ? (e) => e.preventDefault() : undefined}
           onEscapeKeyDown={guardEscape(onEscapeKeyDown)}
