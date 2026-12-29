@@ -549,6 +549,13 @@
      fade at an edge that has more content past it. */
   --fade-edge: 2rem;
 
+  /* Button `progress`: the strength of the cover over the part of a primary/danger button that is
+     not done yet, and of the label-colour tint on the done part of the other variants. The cover
+     colour is derived (away from the label's lightness) unless --button-progress-cover (both) or
+     --button-progress-primary-cover (primary only) is set. */
+  --button-progress-rest: 45%;
+  --button-progress-tint: 15%;
+
   /* ---- Texture (Phase 4): overlay-only, off by default. A theme opts in
      by raising --texture-opacity above 0 in its own token block; the image
      itself is shared so it rasterizes identically everywhere it's used. */

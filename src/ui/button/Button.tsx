@@ -1,11 +1,12 @@
 import { forwardRef } from "react";
-import { Fragment } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { Spinner } from "../spinner";
 import { StatusDot } from "../status-dot";
 import type { StatusDotProps } from "../status-dot";
+import { stackLabels, trimLabel } from "./Button.label";
+import { progressProps } from "./Button.progress";
 
 // The 20px micro icon-only tier (#17), shared by `icon-xs` and its deprecated alias `xs` (#222).
 const ICON_XS = "size-5 p-0 [--button-icon:var(--icon-size-xs)]";
@@ -121,6 +122,22 @@ export interface ButtonProps
    * label must carry the meaning. Without it the DOM is unchanged.
    */
   indicator?: boolean | NonNullable<StatusDotProps["variant"]> | ReactNode;
+  /**
+   * How far an action is, 0 to 100 (clamped), drawn in the button's own ground from the start edge:
+   * on `primary` and `danger` the part not done is shaded away from the label colour, so it stays
+   * readable (`--button-progress-rest`, `--button-progress-cover`); on `secondary` and the quiet
+   * variants the done part is tinted (`--button-progress-tint`).
+   * Sets `aria-busy`. It does not disable the button (an upload button may cancel): pass `disabled` or
+   * `aria-disabled` yourself. Label changes are not announced; no live region is added. With `loading`
+   * the spinner replaces the content and the fill stays.
+   */
+  progress?: number;
+  /**
+   * The other labels this button will show ("Saving 100%", "Saved"): its width is the widest one's
+   * from the start. They are invisible and `aria-hidden`; the name is the shown label only. `icon` is
+   * counted with each, icons written among the children are not (repeat them in the entry).
+   */
+  reserveLabels?: readonly ReactNode[];
 }
 
 // Start offset of the pinned icon = that size tier's horizontal padding (logical, so RTL mirrors).
@@ -141,27 +158,6 @@ const DOT_TONES = { neutral: 1, success: 1, warning: 1, danger: 1, info: 1 };
 const PRESSED_CUE =
   "text-primary shadow-[inset_0_0_0_1px_var(--color-primary)]";
 
-// Optical centring (#158): plain-text runs are wrapped in a cap-trimmed span (`text-trim-cap`, see
-// globals.css) so a label sits on the cap-height centre of the fixed-height button, not its line
-// box. Adjacent strings/numbers stay ONE span so gap-inline never splits "Count: 3". Elements
-// (icons) pass through untouched.
-const isText = (n: ReactNode) => typeof n === "string" || typeof n === "number";
-function trimLabel(children: ReactNode): ReactNode {
-  if (!Array.isArray(children)) return isText(children) ? <span className="text-trim-cap">{children}</span> : children;
-  const out: ReactNode[] = [];
-  for (let i = 0; i < children.length; i++) {
-    if (!isText(children[i])) { out.push(<Fragment key={i}>{children[i]}</Fragment>); continue; }
-    const run = [children[i]];
-    while (isText(children[i + 1])) run.push(children[++i]);
-    // A whitespace-only run (`<Icon /> <span>Label</span>`) stays a bare text node, which a flex
-    // container drops, as it did before the label wrapping: wrapped in a span it became a
-    // space-wide flex item and widened the icon-to-label gap.
-    if (run.every((t) => typeof t === "string" && t.trim() === "")) out.push(<Fragment key={i}>{run}</Fragment>);
-    else out.push(<span key={i} className="text-trim-cap">{run}</span>);
-  }
-  return out;
-}
-
 // Dev-only (#222): an icon size is a fixed square, so a text child spills out of it. Both are
 // referenced only inside an `import.meta.env?.DEV` branch, so production builds drop them.
 let warnedIconText = false;
@@ -170,7 +166,7 @@ const hasText = (n: ReactNode): boolean =>
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, icon, iconPlacement = "inline", blur = true, indicator, ...props },
+    { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, icon, iconPlacement = "inline", blur = true, indicator, progress, reserveLabels, style, ...props },
     ref,
   ) => {
     if (import.meta.env?.DEV && !warnedIconText && (size === "xs" || size?.startsWith("icon")) && hasText(children)) {
@@ -180,18 +176,28 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const isToggle = pressed !== undefined;
     const resolved = isToggle && pressed ? pressedVariant : variant;
     const quiet = resolved === "secondary" || resolved === "ghost" || resolved === "ghost-soft";
+    const fill = progressProps(progress, resolved, style);
+    const reserved = reserveLabels?.length ? reserveLabels : null;
+    const inline = (label: ReactNode) => (
+      <>
+        {icon}
+        {trimLabel(label)}
+      </>
+    );
     return (
       <button
         ref={ref}
-        aria-busy={loading || undefined}
+        aria-busy={loading || progress !== undefined || undefined}
         aria-pressed={isToggle ? pressed : undefined}
         data-pressed={isToggle && pressed ? "" : undefined}
         className={cn(
           buttonVariants({ variant: resolved, size, shape }),
           isToggle && pressed && quiet && PRESSED_CUE,
           !blur && "backdrop-blur-none",
+          fill.className,
           className,
         )}
+        style={fill.style}
         disabled={disabled || loading}
         onClick={
           isToggle
@@ -217,17 +223,20 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                   free end, and only then truncates. The empty end spacer restores the old
                   symmetric intrinsic width for auto-width buttons without reserving any room. */}
               <span className="grid min-w-0 flex-1 grid-cols-[minmax(var(--edge),1fr)_minmax(0,max-content)_minmax(0,1fr)] [--edge:calc(var(--button-icon,var(--icon-size-md))+var(--spacing-inline))]">
-                <span className="col-start-2 min-w-0 truncate text-trim-cap" title={typeof children === "string" ? children : undefined}>
-                  {children}
-                </span>
+                {reserved ? (
+                  stackLabels(children, reserved, (label) => label, "truncate text-center text-trim-cap", "col-start-2")
+                ) : (
+                  <span className="col-start-2 min-w-0 truncate text-trim-cap" title={typeof children === "string" ? children : undefined}>
+                    {children}
+                  </span>
+                )}
                 <span aria-hidden="true" className="col-start-3 w-[var(--edge)]" />
               </span>
             </>
+          ) : reserved ? (
+            stackLabels(children, reserved, inline, "flex items-center justify-center gap-inline")
           ) : (
-            <>
-              {icon}
-              {trimLabel(children)}
-            </>
+            inline(children)
           )}
         </span>
         {indicator != null && indicator !== false && (
