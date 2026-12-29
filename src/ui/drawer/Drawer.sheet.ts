@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
+import { addSample, recentSpeed, startSheetExit, type Sample, type SheetExit } from "./Drawer.exit";
 
 /** Swipe-to-dismiss thresholds for the bottom sheet. */
 const CLOSE_DISTANCE = 96; // px
@@ -27,6 +28,7 @@ function swallowNextClick(): void {
     clearTimeout(timer);
   };
   const eat = (ev: Event) => {
+    if (!ev.isTrusted) return; // the exit's programmatic close click must get through
     ev.stopPropagation();
     ev.preventDefault();
     off();
@@ -65,13 +67,14 @@ function mayDragFrom(target: HTMLElement, sheet: HTMLElement): boolean {
   return true;
 }
 
-interface Gesture { x: number; y: number; t: number; id: number; locked: boolean }
+interface Gesture { x: number; y: number; id: number; locked: boolean; samples: Sample[] }
 
 /**
  * Drags `contentRef`'s element down by writing `--sheet-dy` directly on the
- * DOM (no React re-render per move). On release it either calls `close` (the
- * exit animation then starts from the dragged offset because `--sheet-dy` is
- * left in place) or snaps back with a short transition.
+ * DOM (no React re-render per move). On release it either runs the exit from the
+ * dragged offset at the finger's speed and then calls `close` (see Drawer.exit.ts;
+ * with reduced motion `close` runs at once and the CSS exit plays), or snaps back
+ * with a short transition.
  *
  * `content: false` (header/handle): the gesture starts on pointer down; the handle
  * has `touch-action: none` so the browser never competes for it.
@@ -88,7 +91,13 @@ export function useSheetDrag(
   contentRef: { current: HTMLElement | null },
   close: () => void,
   content = false,
+  { overlayRef, onReset }: { overlayRef?: { current: HTMLElement | null }; onReset?: () => void } = {},
 ) {
+  const exit = useRef<SheetExit | null>(null);
+  /** True while a swiped sheet is on its way out. */
+  const isLeaving = useCallback(() => !!exit.current?.el.isConnected, []);
+  const cancelExit = useCallback(() => exit.current?.reset(), []);
+  useEffect(() => cancelExit, [cancelExit]);
   const g = useRef<Gesture | null>(null);
   const node = useRef<HTMLElement | null>(null);
   const guard = useRef((ev: TouchEvent) => {
@@ -112,10 +121,11 @@ export function useSheetDrag(
   const onPointerDown = useCallback(
     (e: ReactPointerEvent<HTMLElement>) => {
       const el = contentRef.current;
-      if (!el || e.button > 0) return;
+      if (!el || e.button > 0 || isLeaving()) return;
       const target = e.target as HTMLElement;
       if (target.closest(content ? NO_DRAG_CONTENT : NO_DRAG)) return;
-      const s: Gesture = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, locked: false };
+      const samples = [{ y: e.clientY, t: e.timeStamp }]; // event time: a busy page delivers late
+      const s: Gesture = { x: e.clientX, y: e.clientY, id: e.pointerId, locked: false, samples };
       if (content) {
         if (!mayDragFrom(target, el)) return;
         g.current = s;
@@ -124,7 +134,7 @@ export function useSheetDrag(
       g.current = s;
       lock(el, e.currentTarget, e, s);
     },
-    [contentRef, content],
+    [contentRef, content, isLeaving],
   );
 
   const onPointerMove = useCallback(
@@ -132,6 +142,7 @@ export function useSheetDrag(
       const s = g.current;
       const el = contentRef.current;
       if (!s || !el || s.id !== e.pointerId) return;
+      addSample(s.samples, e.clientY, e.timeStamp);
       const dy = e.clientY - s.y;
       if (!s.locked) {
         const dx = e.clientX - s.x;
@@ -154,11 +165,16 @@ export function useSheetDrag(
       if (!s.locked) return;
       el.style.userSelect = "";
       const dist = e.clientY - s.y;
-      const velocity = dist / Math.max(performance.now() - s.t, 1);
-      if (!cancelled && (dist > CLOSE_DISTANCE || (dist > MIN_FLICK_DISTANCE && velocity > CLOSE_VELOCITY))) {
+      addSample(s.samples, e.clientY, e.timeStamp);
+      const speed = recentSpeed(s.samples);
+      if (!cancelled && (dist > CLOSE_DISTANCE || (dist > MIN_FLICK_DISTANCE && speed > CLOSE_VELOCITY))) {
         el.style.transition = "";
-        close();
-        if (content) swallowNextClick(); // after close(): its programmatic click must get through
+        if (content) swallowNextClick();
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return close();
+        exit.current = startSheetExit(el, overlayRef?.current ?? null, Math.max(0, dist), Math.max(0, speed), close, () => {
+          exit.current = null;
+          onReset?.();
+        });
         return;
       }
       // Snap back.
@@ -167,11 +183,13 @@ export function useSheetDrag(
       el.style.setProperty("--sheet-dy", "0px");
       el.addEventListener("transitionend", () => (el.style.transition = ""), { once: true });
     },
-    [contentRef, close, content],
+    [contentRef, close, content, overlayRef, onReset],
   );
 
   return {
     attach,
+    isLeaving,
+    cancelExit,
     dragProps: {
       onPointerDown,
       onPointerMove,

@@ -247,15 +247,57 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Without outline",
+      description: "bordered={false} leaves out the sheet's outline; the corners stay.",
+      render: () => (
+        <div className="flex justify-center">
+          <Drawer>
+            <DrawerTrigger asChild>
+              <Button variant="secondary">Open borderless sheet</Button>
+            </DrawerTrigger>
+            <DrawerContent side="bottom" bordered={false}>
+              <DrawerHeader divider={false}>
+                <DrawerTitle>Sleep timer</DrawerTitle>
+              </DrawerHeader>
+              <DrawerBody>
+                <p className="text-sm text-muted">The music stops after 30 minutes.</p>
+              </DrawerBody>
+            </DrawerContent>
+          </Drawer>
+        </div>
+      ),
+    },
+    {
+      name: "Full width",
+      description: "size=\"full\" stops at 42rem; width=\"full\" also fills a wider window.",
+      render: () => (
+        <div className="flex justify-center">
+          <Drawer>
+            <DrawerTrigger asChild>
+              <Button variant="secondary">Open full-width sheet</Button>
+            </DrawerTrigger>
+            <DrawerContent side="bottom" size="full" width="full">
+              <DrawerHeader divider={false}>
+                <DrawerTitle>Route overview</DrawerTitle>
+              </DrawerHeader>
+              <DrawerBody>
+                <p className="text-sm text-muted">12.4 km along the river, two stops.</p>
+              </DrawerBody>
+            </DrawerContent>
+          </Drawer>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
-      description: "Long title, unbroken token and empty body in a bottom sheet, triggered from a w-80 container.",
+      description: "Long title, unbroken token and empty body in a full-width, borderless bottom sheet.",
       render: () => (
         <div className="mx-auto w-80">
           <Drawer>
             <DrawerTrigger asChild>
               <Button className="w-full">Open stress sheet</Button>
             </DrawerTrigger>
-            <DrawerContent side="bottom" size="auto">
+            <DrawerContent side="bottom" size="auto" width="full" bordered={false}>
               <DrawerHeader>
                 <DrawerTitle className="wrap-anywhere pe-8">
                   Add this extraordinarily long track title to one of your many playlists right now
