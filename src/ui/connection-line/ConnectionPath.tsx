@@ -10,6 +10,7 @@ import { resolveArrowhead } from "./arrowheads";
 import type { ArrowheadProp, ArrowheadShape } from "./arrowheads";
 import type { AnchoredEnd, AnchorName, AnchorRect, EdgeEnd } from "./anchors";
 import { clamp01 } from "../../lib/math";
+import { viewOf } from "../../lib/view-of";
 
 export type { Point, ObstacleRect, ConnectionKind, ConnectionVariant };
 export type { AnchoredEnd, AnchorName, AnchorRect, EdgeEnd };
@@ -220,7 +221,7 @@ function ConnectionPath({
       setLabelSize((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
     };
     measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new (viewOf(el).ResizeObserver)(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, [label]);

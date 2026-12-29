@@ -5,6 +5,7 @@ import { cn } from "../../lib/cn";
 import { nodeHeightPx, portY, snap, HEADER, ROW, FOOTER, GRID } from "./grid";
 import { Port } from "../port";
 import { Progress } from "../progress";
+import { viewOf } from "../../lib/view-of";
 
 // Accent bar color, literal class names (not template interpolation) so
 // Tailwind's build-time scanner picks them up — same rule as
@@ -167,7 +168,7 @@ const GraphNode = forwardRef<HTMLDivElement, GraphNodeProps>(
       // would spread the ports across zoom× the node's real height.
       const update = () => setMeasuredHeight(el.offsetHeight);
       update();
-      const ro = new ResizeObserver(update);
+      const ro = new (viewOf(el).ResizeObserver)(update);
       ro.observe(el);
       return () => ro.disconnect();
     }, [hasLegacyPorts]);

@@ -109,7 +109,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
       case "Home": e.preventDefault(); move(0); break;
       case "End": e.preventDefault(); move(nav.length - 1); break;
       case "ArrowRight": {
-        const input = e.target instanceof HTMLInputElement ? e.target : null; // null: the list itself has the focus
+        // Not `instanceof`: in a second window the input is that window's HTMLInputElement.
+        const input = (e.target as Element).tagName === "INPUT" ? (e.target as HTMLInputElement) : null; // null: the list itself has the focus
         if (activeAction && !onAction && (!input || input.selectionStart === input.value.length)) {
           e.preventDefault();
           setActionKey(activeNav!.key);

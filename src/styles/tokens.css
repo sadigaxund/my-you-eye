@@ -185,6 +185,10 @@
   --height-field-inset-sm: 3rem;
   --height-field-inset-md: 3.25rem;
   --height-field-inset-line: 1.625rem;
+  /* Width of the fade at the end of a value that does not fit (Input `overflow`). */
+  --input-overflow-fade: 1.75rem;
+  /* NumberStepper number slot: fixed, so a changing number never moves the buttons. */
+  --width-number-stepper-value: 5rem;
   --spacing-icon-sm: 0.75rem;
   --spacing-icon: 0.875rem;
   --spacing-dot: 0.375rem;
@@ -265,6 +269,8 @@
   --spacing-progress-ring-xs: 1rem;
   --spacing-progress-ring-sm: 1.25rem;
   --spacing-progress-ring-md: 1.5rem;
+  /* lg: a ring with two short lines of text in its middle (112px at a 16px root). */
+  --spacing-progress-ring-lg: 7rem;
   /* ProgressRing halo: how far the ring sits outside the control it wraps, and the hairline
      stroke width of thickness="thin" (a px token: the stroke is non-scaling). */
   /* MediaCard coverBadge on a circle cover: (1 - 1/sqrt(2)) / 2 of the cover size in from the
@@ -548,6 +554,13 @@
   /* Position-aware edge fade on horizontal scrollers (useEdgeFade): length of the
      fade at an edge that has more content past it. */
   --fade-edge: 2rem;
+
+  /* Button `progress`: the strength of the cover over the part of a primary/danger button that is
+     not done yet, and of the label-colour tint on the done part of the other variants. The cover
+     colour is derived (away from the label's lightness) unless --button-progress-cover (both) or
+     --button-progress-primary-cover (primary only) is set. */
+  --button-progress-rest: 45%;
+  --button-progress-tint: 15%;
 
   /* ---- Texture (Phase 4): overlay-only, off by default. A theme opts in
      by raising --texture-opacity above 0 in its own token block; the image

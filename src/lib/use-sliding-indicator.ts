@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
+import { viewOf } from "./view-of";
 
 export interface SlidingIndicatorOptions {
   /** Attach the observers; `false` detaches and hides the indicator. */
@@ -148,7 +149,7 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
         bar.style.opacity = "0";
         return;
       }
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduce = viewOf(root).matchMedia("(prefers-reduced-motion: reduce)").matches;
       const run = animate && settled.current && !reduce;
       const token = ++glideToken;
       gliding = 0;
@@ -188,7 +189,7 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
         void Promise.allSettled(anims.map((a) => a.finished)).then(done);
       }
     };
-    const ro = new ResizeObserver(() => {
+    const ro = new (viewOf(root).ResizeObserver)(() => {
       const key = sizeKey();
       if (key === lastSize) return;
       if (gliding) {
@@ -212,7 +213,7 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
       measure(false);
     });
     ro.observe(root);
-    const mo = new MutationObserver(() => measure(true));
+    const mo = new (viewOf(root).MutationObserver)(() => measure(true));
     mo.observe(root, { attributes: true, subtree: true, attributeFilter: ["data-state", "data-current", "aria-current"] });
     measure(false);
     cleanup.current = () => {

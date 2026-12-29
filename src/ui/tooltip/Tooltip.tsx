@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import { Provider, Root, Trigger, Portal, Content } from "@radix-ui/react-tooltip";
 import { cn } from "../../lib/cn";
+import { useWindowRef, usePopupWindowState } from "../../lib/popup-window";
 import { useTooltipGuard } from "./Tooltip.guard";
 import { EscapeContent } from "./Tooltip.escape";
 
@@ -21,11 +22,15 @@ interface TooltipProps {
 
 const Tooltip = ({ content, side = "top", children }: TooltipProps) => {
   const { onEscapeKeyDown, ...guard } = useTooltipGuard();
+  const popup = usePopupWindowState();
+  const triggerRef = useWindowRef<HTMLButtonElement>(undefined, popup);
   if (!content) return <>{children}</>; // zero state: nothing to show
   return (
-  <Root>
-    <Trigger asChild {...guard}>{children}</Trigger>
-    <Portal>
+  // Radix tracks the pointer's way to the bubble on the main document only, so in another window the
+  // bubble would never close: there it closes as soon as the pointer leaves the trigger.
+  <Root disableHoverableContent={popup.body ? true : undefined}>
+    <Trigger asChild {...guard} ref={triggerRef}>{children}</Trigger>
+    <Portal container={popup.body}>
       <TooltipContent side={side} onEscapeKeyDown={onEscapeKeyDown}>{content}</TooltipContent>
     </Portal>
   </Root>

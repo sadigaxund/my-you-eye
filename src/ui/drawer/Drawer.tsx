@@ -1,53 +1,12 @@
 import { forwardRef, useCallback, useRef } from "react";
-import { Root, Trigger, Portal, Overlay, Content, Title, Description, Close } from "@radix-ui/react-dialog";
-import { cva, type VariantProps } from "class-variance-authority";
+import { Root, Trigger, Overlay, Content, Title, Description, Close } from "@radix-ui/react-dialog";
+import type { VariantProps } from "class-variance-authority";
 import { ScrollArea } from "../scroll-area";
 import { cn } from "../../lib/cn";
 import { guardEscape } from "../../lib/escape-guard";
+import { OverlayPortal, useOutsidePressGuard } from "../../lib/overlay-portal";
+import { drawerContentVariants, drawerOverlay } from "./Drawer.styles";
 import { SheetContext, useSheet, useSheetDrag, withDrag } from "./Drawer.sheet";
-
-const drawerOverlay = "fixed inset-0 z-[var(--z-overlay)] bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out";
-
-const drawerContentVariants = cva(
-  // outline-none: the sheet is a container that may take the focus itself (onOpenAutoFocus prevented), not a control (#204).
-  "fixed z-[var(--z-overlay)] flex flex-col bg-surface-elevated shadow-lg outline-none",
-  {
-    variants: {
-      side: {
-        left: "left-0 top-0 bottom-0 transition-transform duration-[var(--duration-slow)] ease-[var(--ease-standard)] data-[state=open]:translate-x-0 data-[state=closed]:-translate-x-full",
-        right: "right-0 top-0 bottom-0 transition-transform duration-[var(--duration-slow)] ease-[var(--ease-standard)] data-[state=open]:translate-x-0 data-[state=closed]:translate-x-full",
-        // Bottom sheet: slides via the sheet-in/out keyframes (so Radix waits
-        // for the exit animation); --sheet-dy is the swipe offset, which the
-        // exit keyframe starts from. Safe-area bottom padding lives here so
-        // body/footer sit above the home indicator.
-        bottom:
-          "inset-x-0 bottom-0 mx-auto w-full max-w-2xl overflow-hidden [transform:translateY(var(--sheet-dy,0px))] data-[state=open]:animate-sheet-in data-[state=closed]:animate-sheet-out",
-      },
-      size: {
-        sm: "",
-        md: "",
-        lg: "",
-        auto: "",
-        full: "",
-        screen: "",
-      },
-    },
-    compoundVariants: [
-      { side: ["left", "right"], size: "sm", className: "w-72" },
-      { side: ["left", "right"], size: ["md", "auto", "full"], className: "w-96" },
-      { side: ["left", "right"], size: "lg", className: "w-120" },
-      { side: "bottom", size: ["sm", "md", "lg", "auto", "full"], className: "rounded-t-ui-lg border border-b-0 border-border pb-safe-bottom" },
-      { side: "bottom", size: ["sm", "md", "lg", "auto"], className: "max-h-[85dvh]" },
-      { side: "bottom", size: "full", className: "h-[calc(100dvh-var(--spacing-safe-top))]" },
-      { side: ["left", "right"], size: "screen", className: "w-full" },
-      { side: "bottom", size: "screen", className: "h-dvh max-w-none" },
-    ],
-    defaultVariants: {
-      side: "right",
-      size: "md",
-    },
-  },
-);
 
 export interface DrawerContentProps
   extends React.ComponentPropsWithoutRef<typeof Content>,
@@ -61,6 +20,13 @@ export interface DrawerContentProps
    * edge, with no corners, border or safe-area padding: the content keeps clear of the insets itself.
    */
   side?: "left" | "right" | "bottom";
+  /**
+   * Bottom only: `"full"` removes the 42rem width cap and the centring, for every height (`size`).
+   * Default `"default"`. Does nothing for `left`/`right` (their width is `size`).
+   */
+  width?: "default" | "full";
+  /** Bottom only: draw the sheet's outline (top, left, right). Default true; corners stay either way. */
+  bordered?: boolean;
   /** Render the top-right close button. Default true; set false when a custom header owns it. */
   showClose?: boolean;
   /** Accessible name of the built-in close button. Default "Close". */
@@ -71,7 +37,11 @@ export interface DrawerContentProps
    * light edge, legible on any image or theme) so a full-bleed cover can run to the sheet's top edge.
    */
   grabber?: boolean | "overlay";
-  /** Bottom only: drag down to dismiss (>96px, or a fast flick). Default true. */
+  /**
+   * Bottom only: drag down to dismiss (>96px, or a flick: >24px and >0.6px/ms over the last 80ms).
+   * Default true. The sheet leaves at the finger's speed and `onOpenChange(false)` fires once it is
+   * off screen (120-280ms after release; at once with reduced motion). If the app keeps it open, it slides back.
+   */
   swipeToDismiss?: boolean;
   /**
    * Bottom only: where the dismiss drag may start. `"header"` (default): the handle and
@@ -88,7 +58,7 @@ export interface DrawerContentProps
 
 const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerContentProps>(
   (
-    { className, side = "right", size, children, showClose = true, closeLabel = "Close", grabber = true, swipeToDismiss = true, dragArea = "header", onEscapeKeyDown, ...props },
+    { className, side = "right", size, width, bordered = true, children, showClose = true, closeLabel = "Close", grabber = true, swipeToDismiss = true, dragArea = "header", onEscapeKeyDown, onPointerDownOutside, onInteractOutside, ...props },
     ref,
   ) => {
     const isBottom = side === "bottom";
@@ -102,15 +72,24 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
       },
       [ref],
     );
+    const overlayRef = useRef<HTMLDivElement | null>(null);
     const swipe = isBottom && swipeToDismiss;
     const contentDrag = swipe && dragArea === "content";
-    const { dragProps, attach } = useSheetDrag(innerRef, () => closeRef.current?.click(), contentDrag);
+    // The exit and the press guard need each other: the guard is reached through a ref.
+    const guardRef = useRef<{ touch: () => void }>(null);
+    const onReset = useCallback(() => guardRef.current?.touch(), []);
+    const close = useCallback(() => closeRef.current?.click(), []);
+    const { dragProps, attach, isLeaving, cancelExit } = useSheetDrag(innerRef, close, contentDrag, { overlayRef, onReset });
+    // Presses on a leaving sheet's overlay are ignored; reopening it cancels the exit.
+    const outside = useOutsidePressGuard({ ignore: isLeaving, onReopen: cancelExit });
+    guardRef.current = outside;
     const setNode = useCallback(
       (node: HTMLDivElement | null) => {
         setRef(node);
         attach(node);
+        outside.ref(node);
       },
-      [setRef, attach],
+      [setRef, attach, outside],
     );
     // Handle/header drag props; in content mode the whole sheet listens instead.
     const handleDrag = swipe && !contentDrag ? dragProps : undefined;
@@ -118,14 +97,16 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
     const overlayGrabber = grabber === "overlay";
 
     return (
-      <Portal>
-        <Overlay className={drawerOverlay} />
+      <OverlayPortal>
+        <Overlay ref={overlayRef} className={drawerOverlay} />
         <Content
           ref={setNode}
-          className={cn("backdrop-blur-ui", drawerContentVariants({ side, size }), contentDrag && "overscroll-contain", className)}
+          className={cn("backdrop-blur-ui", drawerContentVariants({ side, size, width }), isBottom && !bordered && "border-0", contentDrag && "overscroll-contain", className)}
           // Content mode: an <img> must never start the browser's native drag (it would swallow the swipe).
           onDragStart={contentDrag ? (e) => e.preventDefault() : undefined}
           onEscapeKeyDown={guardEscape(onEscapeKeyDown)}
+          onPointerDownOutside={outside.guard(onPointerDownOutside)}
+          onInteractOutside={outside.guard(onInteractOutside)}
           {...withDrag(sheetDrag, props)}
         >
           <SheetContext.Provider value={{ side, dragProps: handleDrag }}>
@@ -162,7 +143,7 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
             </Close>
           )}
         </Content>
-      </Portal>
+      </OverlayPortal>
     );
   },
 );

@@ -5,6 +5,7 @@ import { EmptyState } from "../../empty-state";
 import { Legend } from "../../legend";
 import { ChartGhost } from "./ChartGhost";
 import type { ChartFrameLegendItem, ChartFrameRenderCtx } from "./types";
+import { viewOf } from "../../../lib/view-of";
 
 const DEFAULT_HEIGHT = 280;
 const Y_AXIS_BAND = 44;
@@ -21,6 +22,8 @@ export interface ChartFrameProps {
   /** Category labels for the x-axis. Omit for charts with no category axis
    * (pie, gauge, funnel — those position everything from `plot` directly). */
   xLabels?: string[];
+  /** Index of the x label to mark as the current one (semibold, `fg`). */
+  currentX?: number;
   /** Clean, already-rounded tick values for the y-axis (0 / 1,000 / 2,000…).
    * Omit to hide the y-axis entirely (sparkline, pie, gauge). */
   yTicks?: number[];
@@ -57,6 +60,7 @@ function ChartFrame({
   subtitle,
   height = DEFAULT_HEIGHT,
   xLabels,
+  currentX,
   yTicks,
   yDomain,
   formatYTick,
@@ -82,7 +86,7 @@ function ChartFrame({
     // Camera's scaled containers (AGENTS.md §7 / this batch's brief).
     const measure = () => setWidth((w) => (w === el.offsetWidth ? w : el.offsetWidth));
     measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new (viewOf(el).ResizeObserver)(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -170,7 +174,7 @@ function ChartFrame({
                     x={xScale(i)}
                     y={plot.y + plot.height + 18}
                     textAnchor="middle"
-                    className="fill-muted text-xs"
+                    className={i === currentX ? "fill-fg text-xs font-semibold" : "fill-muted text-xs"}
                   >
                     {label}
                   </text>

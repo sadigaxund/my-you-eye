@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { RefObject } from "react";
+import { viewOf } from "../../lib/view-of";
 
 /** Resting bar height as a fraction of the row: small but visible. */
 export const REST = 0.3;
@@ -82,7 +83,9 @@ export function useMeterLoop(rootRef: RefObject<HTMLDivElement | null>, source: 
       els.forEach((el) => (boxes ? (el.style.height = `${(f * 100).toFixed(2)}%`) : (el.style.clipPath = lift(f))));
     };
     const setLive = (on: boolean) => (on ? root.setAttribute("data-live", "") : root.removeAttribute("data-live"));
-    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const view = viewOf(root);
+    const doc = root.ownerDocument;
+    const mq = view.matchMedia?.("(prefers-reduced-motion: reduce)");
     let onScreen = true;
     let raf = 0;
     let src: AnalyserNode | null = null;
@@ -102,7 +105,7 @@ export function useMeterLoop(rootRef: RefObject<HTMLDivElement | null>, source: 
     if (live && !attach()) grace = GRACE_FRAMES;
 
     const frame = () => {
-      raf = requestAnimationFrame(frame);
+      raf = view.requestAnimationFrame(frame);
       if (!src || !data) {
         if (attach()) sync();
         else if (--grace <= 0) sync();
@@ -120,28 +123,28 @@ export function useMeterLoop(rootRef: RefObject<HTMLDivElement | null>, source: 
       }
     };
     function sync() {
-      const run = live && onScreen && !document.hidden && !mq?.matches && (!!src || grace > 0);
-      if (run && !raf) raf = requestAnimationFrame(frame);
+      const run = live && onScreen && !doc.hidden && !mq?.matches && (!!src || grace > 0);
+      if (run && !raf) raf = view.requestAnimationFrame(frame);
       setLive(run && !!src);
       if (!run) {
-        if (raf) cancelAnimationFrame(raf);
+        if (raf) view.cancelAnimationFrame(raf);
         raf = 0;
         draw(rest);
       }
     }
 
-    const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((entries) => {
+    const io = typeof view.IntersectionObserver === "undefined" ? null : new view.IntersectionObserver((entries) => {
       onScreen = entries[entries.length - 1].isIntersecting;
       sync();
     });
     io?.observe(root);
-    document.addEventListener("visibilitychange", sync);
+    doc.addEventListener("visibilitychange", sync);
     mq?.addEventListener?.("change", sync);
     sync();
     return () => {
-      if (raf) cancelAnimationFrame(raf);
+      if (raf) view.cancelAnimationFrame(raf);
       io?.disconnect();
-      document.removeEventListener("visibilitychange", sync);
+      doc.removeEventListener("visibilitychange", sync);
       mq?.removeEventListener?.("change", sync);
     };
   }, [rootRef, node, live, bars, rest, mapping, curve, gain, startBin, restMode, boxes]);

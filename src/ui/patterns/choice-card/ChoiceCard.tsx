@@ -17,7 +17,7 @@ const choiceCardVariants = cva(
         surface: "[@media(hover:hover)]:has-[>[data-choice][data-state=unchecked]:enabled:hover]:[--choice-fill:var(--color-surface-hover)]",
       },
       radius: { ui: "rounded-ui", lg: "rounded-ui-lg", sm: "rounded-ui-sm" },
-      padding: { sm: "p-panel-sm", md: "p-panel", lg: "p-panel-lg", step: "p-(--choice-card-pad)" },
+      padding: { sm: "p-panel-sm", md: "p-panel", lg: "p-panel-lg", step: "p-(--choice-card-pad)", tile: "px-0 py-2.5" },
     },
     defaultVariants: { radius: "ui", padding: "md", hover: "secondary" },
   },
@@ -26,12 +26,16 @@ const choiceCardVariants = cva(
 // overlay: a press on the picture passes through to it, while a button or link inside the media keeps its own.
 const mediaVariants = cva("pointer-events-none relative block [&_:is(a,button,input,[role=slider])]:pointer-events-auto min-w-0 overflow-hidden rounded-t-[inherit] [&_img]:block [&_img]:size-full [&_img]:object-cover", {
   variants: {
-    padding: { sm: "-mx-panel-sm -mt-panel-sm", md: "-mx-panel -mt-panel", lg: "-mx-panel-lg -mt-panel-lg", step: "-mx-(--choice-card-pad) -mt-(--choice-card-pad)" },
+    padding: { sm: "-mx-panel-sm -mt-panel-sm", md: "-mx-panel -mt-panel", lg: "-mx-panel-lg -mt-panel-lg", step: "-mx-(--choice-card-pad) -mt-(--choice-card-pad)", tile: "-mt-2.5" },
     mediaGap: { sm: "", md: "mb-1" },
     aspect: { auto: "", video: "aspect-video", square: "aspect-square", wide: "aspect-[2/1]" },
   },
   defaultVariants: { padding: "md", aspect: "auto", mediaGap: "sm" },
 });
+// Tile head: the icon over the name. The icon lets the press through to the radio (its own controls keep it);
+// the text keeps 4px from the border, which has no side padding to give.
+const TILE_LEADING =
+  "pointer-events-none relative z-10 flex shrink-0 justify-center [&_:is(a,button,input,[role=slider])]:pointer-events-auto [&>svg:not([class*=size-])]:size-4";
 const OVERLAY =
   "absolute inset-0 cursor-pointer rounded-[inherit] text-start focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:cursor-not-allowed";
 
@@ -47,6 +51,13 @@ export interface ChoiceCardProps
   media?: ReactNode;
   /** Shape of the media box. Default "auto" (the media's own height). */
   mediaAspect?: "auto" | "video" | "square" | "wide";
+  /**
+   * "row" (default): `leading` beside the title. "tile": `leading` over the title, both centred 6px apart,
+   * 12px title, padding 10px above and below and 0 at the sides unless `padding` is given; for a row of
+   * three to five short choices. A tile's `leading` icon without a size class is 16px, `badge` and
+   * `description` stack under the title, `footer` and `media` stay; `badgePlacement` is ignored.
+   */
+  layout?: "row" | "tile";
   /** Card corner radius token. Default "ui". */
   radius?: "ui" | "lg" | "sm";
   /**
@@ -77,20 +88,21 @@ export interface ChoiceCardProps
 
 const ChoiceCard = forwardRef<ComponentRef<typeof Item>, ChoiceCardProps>(
   (
-    { leading, title, badge, badgePlacement = "end", description, footer, className, selected, onSelectedChange, media, mediaAspect, mediaGap, radius, padding, hover, titleWeight, ...props },
+    { leading, title, badge, badgePlacement = "end", description, footer, className, selected, onSelectedChange, media, mediaAspect, mediaGap, radius, padding, hover, titleWeight, layout = "row", ...props },
     ref,
   ) => {
     const id = useId();
     const titleId = `${id}-t`;
     const descId = `${id}-d`;
     const named = padding === undefined || padding === "sm" || padding === "md" || padding === "lg";
-    const padVariant = named ? padding : "step";
+    const tile = layout === "tile";
+    const padVariant = padding === undefined && tile ? "tile" : named ? padding : "step";
     // An own accessible name (aria-label) replaces the title; a caller's aria-labelledby wins over both
     // (the spread of `props` comes after and overrides this).
     const labelledBy = (props as { "aria-label"?: string })["aria-label"] ? undefined : titleId;
     return (
       <div
-        className={cn(cardVariants(), choiceCardVariants({ radius, padding: padVariant, hover }), className)}
+        className={cn(cardVariants(), choiceCardVariants({ radius, padding: padVariant, hover }), tile && "gap-1.5 text-center", className)}
         style={{ borderWidth: "var(--border-width)", ...(named ? null : ({ "--choice-card-pad": `calc(var(--spacing) * ${padding})` } as CSSProperties)) }}
       >
         {selected !== undefined ? (
@@ -122,21 +134,32 @@ const ChoiceCard = forwardRef<ComponentRef<typeof Item>, ChoiceCardProps>(
           />
         )}
         {media ? <div className={mediaVariants({ padding: padVariant, aspect: mediaAspect, mediaGap })}>{media}</div> : null}
-        <div className="flex min-w-0 items-center gap-inline">
-          {leading ? <div className="relative z-10 shrink-0">{leading}</div> : null}
-          {/* title: truncate (+title attr for plain text); badge never shrinks. */}
-          <div id={titleId} title={typeof title === "string" ? title : undefined} className={cn("min-w-0 truncate", badgePlacement === "end" && "flex-1", titleWeight === "semibold" ? "font-semibold" : "font-medium")}>
-            {title}
+        {tile ? (
+          <div className="flex min-w-0 flex-col items-center gap-1.5 px-1 text-xs">
+            {leading ? <div className={TILE_LEADING}>{leading}</div> : null}
+            {/* title: truncates, never touches the border. */}
+            <div id={titleId} title={typeof title === "string" ? title : undefined} className={cn("w-full min-w-0 truncate", titleWeight === "semibold" ? "font-semibold" : "font-medium")}>
+              {title}
+            </div>
+            {badge ? <div className="max-w-full">{badge}</div> : null}
           </div>
-          {badge ? <div className="shrink-0">{badge}</div> : null}
-        </div>
+        ) : (
+          <div className="flex min-w-0 items-center gap-inline">
+            {leading ? <div className="relative z-10 shrink-0">{leading}</div> : null}
+            {/* title: truncate (+title attr for plain text); badge never shrinks. */}
+            <div id={titleId} title={typeof title === "string" ? title : undefined} className={cn("min-w-0 truncate", badgePlacement === "end" && "flex-1", titleWeight === "semibold" ? "font-semibold" : "font-medium")}>
+              {title}
+            </div>
+            {badge ? <div className="shrink-0">{badge}</div> : null}
+          </div>
+        )}
         {/* description: wraps anywhere (never truncates). */}
         {description ? (
-          <div id={descId} className="min-w-0 text-sm text-muted wrap-anywhere text-wrap-prose">
+          <div id={descId} className={cn("min-w-0 text-sm text-muted wrap-anywhere text-wrap-prose", tile && "px-1 text-xs")}>
             {description}
           </div>
         ) : null}
-        {footer ? <div className="mt-auto min-w-0 pt-inline">{footer}</div> : null}
+        {footer ? <div className={cn("mt-auto min-w-0 pt-inline", tile && "px-1")}>{footer}</div> : null}
       </div>
     );
   },

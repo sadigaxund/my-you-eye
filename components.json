@@ -1,7 +1,7 @@
 {
   "package": "my-you-eye",
   "generated": "auto — do not edit by hand; run `npm run manifest`",
-  "count": 158,
+  "count": 159,
   "components": [
     {
       "name": "Beat",
@@ -1762,6 +1762,21 @@
           "optional": true,
           "doc": "Category label to spotlight — every other category's bars dim to `opacity-muted`."
         },
+        "bare": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Only the bars and their category labels, for a small card: full-width columns that fill the container's height (at least 7rem, or `height`), a stub for zero, a tooltip per column."
+        },
+        "current": {
+          "type": "string | number",
+          "optional": true,
+          "doc": "The category to mark as the current one (semibold label): its index, or its label (the first match, so use the index when labels repeat)."
+        },
+        "categoryLabels": {
+          "type": "string[]",
+          "optional": true,
+          "doc": "`bare` only: a full name per category (\"Tuesday\" for \"T\"), for screen readers and the tooltip."
+        },
         "className": {
           "type": "string",
           "optional": true
@@ -1774,11 +1789,15 @@
         "Horizontal",
         "Horizontal, grouped",
         "Long category label",
+        "Bare",
+        "Bare, several series",
+        "Current category",
+        "Stress",
         "Empty",
         "Draw-on progress (50%)",
         "Focus a category"
       ],
-      "description": "Vertical/horizontal, grouped/stacked. Bars grow from the baseline as `progress` sweeps 0→1."
+      "description": "Vertical/horizontal, grouped/stacked, or bare bars for a small card."
     },
     {
       "name": "CalendarHeatmap",
@@ -1959,6 +1978,11 @@
           "type": "string[]",
           "optional": true,
           "doc": "Category labels for the x-axis."
+        },
+        "currentX": {
+          "type": "number",
+          "optional": true,
+          "doc": "Index of the x label to mark as the current one (semibold, `fg`)."
         },
         "yTicks": {
           "type": "number[]",
@@ -2216,6 +2240,11 @@
           "type": "\"default\" | \"muted\"",
           "optional": true,
           "doc": "Ink of `item.value`. `default` = fg, medium, tabular; `muted` = muted, regular weight (reads as one run with the label)."
+        },
+        "columns": {
+          "type": "number",
+          "optional": true,
+          "doc": "Lay the entries out in this many equal columns (24px apart, rows 6px apart) instead of wrapping where the text ends: the label is cut with an ellipsis, the value sits at the column's end and never wraps, so nothing moves when a number gets longer."
         }
       },
       "demos": [
@@ -2224,6 +2253,8 @@
         "Dot swatches (scatter / points)",
         "Vertical orientation",
         "Compact, muted",
+        "Status tones",
+        "Even columns",
         "Stress"
       ],
       "description": "Standalone series-identity legend, shared by every chart and by diagrams.",
@@ -2394,7 +2425,7 @@
         "tone": {
           "type": "ChartToneToken",
           "optional": true,
-          "doc": "`chart-1..8`, or `primary` / `muted`."
+          "doc": "`chart-1..8`, `primary` / `muted`, or `success` / `warning` / `danger`."
         },
         "guides": {
           "type": "boolean",
@@ -2508,6 +2539,7 @@
         "Dot size, rail and halo",
         "Fixed columns, inline layout",
         "Empty",
+        "Status tone",
         "Stress"
       ],
       "description": "Dumbbell plot: a filled dot and a ring per row joined by a line, on a linear or log axis.",
@@ -4901,6 +4933,11 @@
           "optional": true,
           "doc": "Legend value ink: `default` (fg, medium) or `muted` (muted, regular: \"Kept 2.1 GB\" as one muted run)."
         },
+        "legendColumns": {
+          "type": "number",
+          "optional": true,
+          "doc": "Lay the legend out in this many equal columns, names cut and values at the column's end (Legend's `columns`)."
+        },
         "valueFormat": {
           "type": "(value: number) => string",
           "optional": true,
@@ -4927,6 +4964,8 @@
         "Custom heights",
         "Square segments",
         "Primary and muted tones",
+        "Status tones",
+        "Legend columns",
         "Tones and value format",
         "Empty",
         "Stress"
@@ -5016,6 +5055,7 @@
           "thin"
         ],
         "size": [
+          "lg",
           "md",
           "sm",
           "xs"
@@ -5044,6 +5084,16 @@
           "optional": true,
           "doc": "`thin` is a hairline stroke (token width, does not scale with the ring)."
         },
+        "size": {
+          "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | null",
+          "optional": true,
+          "doc": "`xs` 16px (default), `sm` 20px, `md` 24px, `lg` 112px. `lg` has its own look: a thinner stroke (7% of the width), round ends and an `fg` 15% track."
+        },
+        "center": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Text laid over the middle of the ring, e.g. a value and a caption (pass the lines as a fragment; each is cut with an ellipsis at the ring's inner width)."
+        },
         "children": {
           "type": "ReactNode",
           "optional": true,
@@ -5053,13 +5103,14 @@
       "demos": [
         "Values",
         "Sizes",
+        "Large with text",
         "Variants",
         "Halo around a control",
         "Thin vs regular",
         "In a list row",
         "Stress"
       ],
-      "description": "A compact determinate ring for inline status, sized to sit beside icon buttons in a list row.",
+      "description": "A determinate ring: compact beside icon buttons, or large with text in its middle.",
       "variantDefaults": {
         "size": "xs",
         "thickness": "regular",
@@ -5361,6 +5412,16 @@
           "type": "boolean | NonNullable<StatusDotProps[\"variant\"]> | ReactNode",
           "optional": true,
           "doc": "A corner mark for icon buttons (\"something is here\": unread items, an update): `true` is an `xs` `info` (primary) StatusDot, a StatusDot variant name picks its tone, any other node is placed as given."
+        },
+        "progress": {
+          "type": "number",
+          "optional": true,
+          "doc": "How far an action is, 0 to 100 (clamped), drawn in the button's own ground from the start edge: on `primary` and `danger` the part not done is shaded away from the label colour, so it stays readable (`--button-progress-rest`, `--button-progress-cover`); on `secondary` and the quiet variants the don…"
+        },
+        "reserveLabels": {
+          "type": "readonly ReactNode[]",
+          "optional": true,
+          "doc": "The other labels this button will show (\"Saving 100%\", \"Saved\"): its width is the widest one's from the start."
         }
       },
       "demos": [
@@ -5382,6 +5443,8 @@
         "On a tinted surface",
         "blur={false}",
         "Toggle (pressed)",
+        "progress",
+        "reserveLabels",
         "Disabled & loading"
       ],
       "description": "A clickable action trigger with primary, secondary, ghost, and danger variants, three sizes, and loading/disabled states.",
@@ -5852,6 +5915,11 @@
           "type": "LabelPlacement",
           "optional": true,
           "doc": "Only \"inset\" exists; `label` alone implies it."
+        },
+        "overflow": {
+          "type": "\"clip\" | \"fade\" | \"glide\"",
+          "optional": true,
+          "doc": "What a value longer than the field looks like while it is not focused (#232). `\"clip\"` (default): cut at the edge. `\"fade\"`: fades out at the end. `\"glide\"`: fades, and glides once to its end and back when the value changes or the pointer enters (not with reduced motion)."
         }
       },
       "demos": [
@@ -5860,6 +5928,7 @@
         "Leading & trailing",
         "Trailing menu trigger",
         "Conditional trailing",
+        "Overflow",
         "Stress",
         "States",
         "Inset label",
@@ -6051,6 +6120,100 @@
         "Disabled",
         "Close on scroll",
         "Stress"
+      ]
+    },
+    {
+      "name": "NumberStepper",
+      "group": "inputs",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/number-stepper",
+      "variants": {
+        "size": [
+          "md",
+          "sm"
+        ]
+      },
+      "props": {
+        "value": {
+          "type": "number",
+          "optional": true,
+          "doc": "Controlled number."
+        },
+        "defaultValue": {
+          "type": "number",
+          "optional": true,
+          "doc": "Initial number for uncontrolled use."
+        },
+        "onValueChange": {
+          "type": "(value: number) => void",
+          "optional": true,
+          "doc": "Called with the next number after a button, a held button or a key."
+        },
+        "min": {
+          "type": "number",
+          "optional": true,
+          "doc": "Lowest number; the minus button is disabled there."
+        },
+        "max": {
+          "type": "number",
+          "optional": true,
+          "doc": "Highest number; the plus button is disabled there."
+        },
+        "step": {
+          "type": "number",
+          "optional": true,
+          "doc": "One press or arrow key, counted from the current value."
+        },
+        "largeStep": {
+          "type": "number",
+          "optional": true,
+          "doc": "PageUp / PageDown."
+        },
+        "format": {
+          "type": "(value: number) => string",
+          "optional": true,
+          "doc": "The shown text, also read out (`aria-valuetext`)."
+        },
+        "label": {
+          "type": "string",
+          "optional": false,
+          "doc": "Accessible name of the number."
+        },
+        "size": {
+          "type": "\"sm\" | \"md\" | null",
+          "optional": true,
+          "doc": "\"sm\" (default): 24px buttons. \"md\": 32px buttons."
+        },
+        "disabled": {
+          "type": "boolean",
+          "optional": true
+        },
+        "decrementLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name of the minus button."
+        },
+        "incrementLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Accessible name of the plus button."
+        }
+      },
+      "demos": [
+        "In settings rows",
+        "Sizes",
+        "Format & decimal steps",
+        "Limits & disabled",
+        "Stress"
+      ],
+      "description": "A small number between a minus and a plus, with arrow keys and hold to repeat.",
+      "variantDefaults": {
+        "size": "sm"
+      },
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"onChange\" | \"defaultValue\" | \"children\">",
+        "VariantProps<typeof numberStepperVariants>"
       ]
     },
     {
@@ -6831,6 +6994,7 @@
         "Duplicate values",
         "Trailing slot",
         "suggestOnEmpty={false}",
+        "Beside other fields",
         "Stress"
       ],
       "description": "Chip input with async suggestions, creation, paste splitting and edit-on-click."
@@ -7384,21 +7548,7 @@
       "tier": "ui",
       "entry": "my-you-eye",
       "folder": "ui/drawer",
-      "variants": {
-        "side": [
-          "bottom",
-          "left",
-          "right"
-        ],
-        "size": [
-          "auto",
-          "full",
-          "lg",
-          "md",
-          "screen",
-          "sm"
-        ]
-      },
+      "variants": {},
       "props": {},
       "demos": [
         "Left & Right",
@@ -7409,12 +7559,10 @@
         "Drag from buttons",
         "Close label",
         "Whole window",
+        "Without outline",
+        "Full width",
         "Stress"
-      ],
-      "variantDefaults": {
-        "side": "right",
-        "size": "md"
-      }
+      ]
     },
     {
       "name": "DropdownMenu",
@@ -7529,6 +7677,7 @@
         "Default",
         "Positioning",
         "Close on scroll",
+        "Second window",
         "With close button"
       ],
       "description": "A click-triggered floating panel for secondary controls, positioned by Radix and portalled above the page."
@@ -7583,7 +7732,8 @@
           "lg",
           "md",
           "sm",
-          "step"
+          "step",
+          "tile"
         ],
         "mediaGap": [
           "md",
@@ -7620,6 +7770,11 @@
           "type": "\"auto\" | \"video\" | \"square\" | \"wide\"",
           "optional": true,
           "doc": "Shape of the media box."
+        },
+        "layout": {
+          "type": "\"row\" | \"tile\"",
+          "optional": true,
+          "doc": "\"row\" (default): `leading` beside the title. \"tile\": `leading` over the title, both centred 6px apart, 12px title, padding 10px above and below and 0 at the sides unless `padding` is given; for a row of three to five short choices."
         },
         "radius": {
           "type": "\"ui\" | \"lg\" | \"sm\"",
@@ -7689,6 +7844,7 @@
         "Padding step, mediaGap and aria-label",
         "Badge after the title",
         "Disabled",
+        "layout=\"tile\"",
         "Stress"
       ],
       "description": "Whole-card single choice on a radio group, with a leading mark, badge and bottom-pinned footer.",
@@ -8276,7 +8432,8 @@
         },
         "renderLeaf": {
           "type": "(leaf: SplitLeaf) => ReactNode",
-          "optional": false
+          "optional": false,
+          "doc": "Draws one pane."
         },
         "onResize": {
           "type": "(branchId: string, sizes: number[]) => void",
@@ -8293,7 +8450,8 @@
         }
       },
       "demos": [
-        "Nested grid"
+        "Nested grid",
+        "Stress"
       ],
       "description": "Recursively splittable pane grid with draggable dividers — a branch/direction/sizes tree, not a fixed split. ResizeHandle and DockOverlay export standalone for any single resizable dimension or drop-zone preview."
     },

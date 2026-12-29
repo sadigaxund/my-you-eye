@@ -1,8 +1,9 @@
-import { forwardRef } from "react";
-import { Root, Trigger, Portal, Overlay, Content, Title, Description, Close } from "@radix-ui/react-dialog";
+import { forwardRef, useCallback } from "react";
+import { Root, Trigger, Overlay, Content, Title, Description, Close } from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { guardEscape } from "../../lib/escape-guard";
+import { OverlayPortal, useOutsidePressGuard } from "../../lib/overlay-portal";
 
 const dialogOverlay =
   "fixed inset-0 z-[var(--z-overlay)] bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out";
@@ -35,10 +36,20 @@ export interface DialogContentProps
 const dialogOverlayWithBlur = `${dialogOverlay} backdrop-blur-ui`;
 
 const DialogContent = forwardRef<React.ComponentRef<typeof Content>, DialogContentProps>(
-  ({ className, size, children, showClose = true, closeLabel = "Close", onEscapeKeyDown, ...props }, ref) => (
-    <Portal>
+  ({ className, size, children, showClose = true, closeLabel = "Close", onEscapeKeyDown, onPointerDownOutside, onInteractOutside, ...props }, ref) => {
+    const outside = useOutsidePressGuard();
+    const setNode = useCallback(
+      (node: HTMLDivElement | null) => {
+        outside.ref(node);
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [outside, ref],
+    );
+    return (
+    <OverlayPortal>
       <Overlay className={dialogOverlayWithBlur} />
-      <Content ref={ref} className={cn("backdrop-blur-ui", dialogContentVariants({ size }), className)} style={{ borderWidth: "var(--border-width)" }} onEscapeKeyDown={guardEscape(onEscapeKeyDown)} {...props}>
+      <Content ref={setNode} className={cn("backdrop-blur-ui", dialogContentVariants({ size }), className)} style={{ borderWidth: "var(--border-width)" }} onEscapeKeyDown={guardEscape(onEscapeKeyDown)} onPointerDownOutside={outside.guard(onPointerDownOutside)} onInteractOutside={outside.guard(onInteractOutside)} {...props}>
         {children}
         {/* Icon-only control: the accessible name is mandatory (#29). Radix's
             DialogContent already warns when DialogTitle is missing — a title
@@ -55,8 +66,9 @@ const DialogContent = forwardRef<React.ComponentRef<typeof Content>, DialogConte
         </Close>
         )}
       </Content>
-    </Portal>
-  ),
+    </OverlayPortal>
+    );
+  },
 );
 DialogContent.displayName = "DialogContent";
 

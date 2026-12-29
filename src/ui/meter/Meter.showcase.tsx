@@ -124,6 +124,35 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Status tones",
+      description: "`warning` and `danger` for a quota that is nearly full or full; `success` for done.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-stack">
+          <Meter label="Disk" max={100} legend items={[{ label: "Used", value: 62, tone: "primary" }, { label: "Waiting", value: 21, tone: "warning" }]} />
+          <Meter label="Upload quota" max={100} legend items={[{ label: "Over limit", value: 97, tone: "danger" }]} />
+          <Meter label="Sync" max={100} legend items={[{ label: "Synced", value: 100, tone: "success" }]} />
+        </div>
+      ),
+    },
+    {
+      name: "Legend columns",
+      description: "`legendColumns={2}`: equal columns, values at each column's end. The width cap is the caller's.",
+      render: () => (
+        <div className="mx-auto w-full max-w-md">
+          <Meter
+            label="Storage"
+            max={8}
+            legend
+            legendColumns={2}
+            legendSize="compact"
+            legendTone="muted"
+            valueFormat={(v) => (v < 1 ? `${Math.round(v * 1000)} MB` : `${v.toFixed(2)} GB`)}
+            items={[{ label: "Kept", value: 1.93, tone: "primary" }, { label: "Automatic", value: 0.412, tone: "muted" }, { label: "Waiting", value: 0, tone: "warning" }, { label: "Podcasts", value: 1.2, tone: "chart-3" }]}
+          />
+        </div>
+      ),
+    },
+    {
       name: "Tones and value format",
       render: () => (
         <div className="mx-auto w-full max-w-md">
@@ -174,6 +203,7 @@ const entry: ShowcaseEntry = {
             items={[{ label: longToken, value: 612 }, { label: "Tiny", value: 1 }]}
           />
           <Meter label="Empty round" max={0} segmentShape="round" items={[]} />
+          <Meter label="Stress columns" max={1000} legend legendColumns={2} items={[{ label: longToken, value: 612 }, { label: "Downloaded for offline listening", value: 0 }, { label: "Tiny", value: 1 }]} />
         </div>
       ),
     },

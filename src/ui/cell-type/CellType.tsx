@@ -24,6 +24,7 @@ import {
   HashDisplay, UserDisplay, ProgressCellDisplay, SecretDisplay,
 } from "./CellType.misc-displays";
 import { useTruncated, ExpandIndicator, EXPAND_POPOVER_STYLE } from "./CellType.shared";
+import { viewOf } from "../../lib/view-of";
 
 export type CellValueType =
   | "text" | "boolean" | "email" | "url" | "json" | "null" | "badge" | "status"
@@ -178,13 +179,14 @@ function AudioDisplay({ value }: { value: unknown }) {
   // AGENTS.md §9c's "no wall-clock APIs" rule, which scopes to src/motion/.
   useEffect(() => {
     if (!p) return;
+    const view = viewOf(r.current);
     let raf: number;
     const tick = () => {
       setT(r.current?.currentTime ?? 0);
-      raf = requestAnimationFrame(tick);
+      raf = view.requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    raf = view.requestAnimationFrame(tick);
+    return () => view.cancelAnimationFrame(raf);
   }, [p]);
   const fmt = (s: number) => `${Math.floor(s / 60)}:${Math.floor(s % 60).toString().padStart(2, "0")}`;
   return (

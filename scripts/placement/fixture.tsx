@@ -6,7 +6,7 @@ import { createRoot } from "react-dom/client";
 import "../../src/styles/globals.css";
 import {
   AutocompleteInput, Avatar, Badge, Button, Checkbox, ColorField, FieldTrigger, FindWidget, Input, InputGroup,
-  Kbd, KeyValueEditor, LevelMeter, Meter, Pagination, Progress, RadioGroup, RadioGroupItem, RangeSlider,
+  Kbd, KeyValueEditor, LevelMeter, Meter, NumberStepper, Pagination, Progress, RadioGroup, RadioGroupItem, RangeSlider,
   SeekBar, SegmentedControl, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Slider, Stepper,
   StepperList, Switch, Tabs, TabsList, TabsTrigger, TagInput,
 } from "../../src";
@@ -106,6 +106,10 @@ function Fixture() {
       <Case name="Avatar md" kind="text" text="HH"><Avatar fallback="AB" /></Case>
       <Case name="Avatar lg" kind="text" text="HH"><Avatar size="lg" fallback="AB" /></Case>
 
+      <Case name="NumberStepper sm" kind="text" box="[role=spinbutton]" text="00"><NumberStepper label="a" defaultValue={25} /></Case>
+      <Case name="NumberStepper md" kind="text" box="[role=spinbutton]" text="00"><NumberStepper size="md" label="a" defaultValue={25} /></Case>
+      <Case name="NumberStepper sm icon" kind="centre" box="button" part="svg"><NumberStepper label="a" defaultValue={25} /></Case>
+      <Case name="NumberStepper md icon" kind="centre" box="button" part="svg"><NumberStepper size="md" label="a" defaultValue={25} /></Case>
       <Case name="Switch sm off" kind="gaps" part="button > span"><Switch size="sm" aria-label="a" /></Case>
       <Case name="Switch sm on" kind="gaps" part="button > span"><Switch size="sm" checked aria-label="a" /></Case>
       <Case name="Switch md off" kind="gaps" part="button > span"><Switch aria-label="a" /></Case>

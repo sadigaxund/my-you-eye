@@ -1,6 +1,8 @@
 import { forwardRef } from "react";
 import { Root, Trigger, Anchor, Portal, Content, Close } from "@radix-ui/react-popover";
 import { cn } from "../../lib/cn";
+import { useForeignPopup } from "../../lib/popup-foreign";
+import { PopupWindowProvider, PopupPortal, useWindowRef } from "../../lib/popup-window";
 import { guardEscape } from "../../lib/escape-guard";
 import { TriggerContext, useTriggerHolder, useTriggerRef, useCloseOnScroll, CloseClick } from "../../lib/close-on-scroll";
 
@@ -8,13 +10,15 @@ import { TriggerContext, useTriggerHolder, useTriggerRef, useCloseOnScroll, Clos
 function Popover(props: React.ComponentPropsWithoutRef<typeof Root>) {
   return (
     <TriggerContext.Provider value={useTriggerHolder()}>
-      <Root {...props} />
+      <PopupWindowProvider>
+        <Root {...props} />
+      </PopupWindowProvider>
     </TriggerContext.Provider>
   );
 }
 
 const PopoverTrigger = forwardRef<React.ComponentRef<typeof Trigger>, React.ComponentPropsWithoutRef<typeof Trigger>>(
-  (props, ref) => <Trigger {...props} ref={useTriggerRef(ref)} />,
+  (props, ref) => <Trigger {...props} ref={useTriggerRef(useWindowRef(ref))} />,
 );
 PopoverTrigger.displayName = "PopoverTrigger";
 
@@ -24,7 +28,7 @@ PopoverTrigger.displayName = "PopoverTrigger";
  * toggle the popover and focus stays where it was.
  */
 const PopoverAnchor = forwardRef<React.ComponentRef<typeof Anchor>, React.ComponentPropsWithoutRef<typeof Anchor>>(
-  (props, ref) => <Anchor {...props} ref={useTriggerRef(ref, true)} />,
+  (props, ref) => <Anchor {...props} ref={useTriggerRef(useWindowRef(ref), true)} />,
 );
 PopoverAnchor.displayName = "PopoverAnchor";
 
@@ -40,19 +44,26 @@ export interface PopoverContentProps extends React.ComponentPropsWithoutRef<type
  * `w-[var(--radix-popover-trigger-width)]` to match the trigger or
  * `PopoverAnchor`).
  *
+ * A trigger portalled into another window (`window.open`, picture-in-picture) gets its popup there,
+ * with no prop; the app copies the stylesheets into that window itself.
+ *
  * It follows its trigger on scroll and resize. A trigger that moves by a transform alone (a press
  * effect) does not move it; pass `updatePositionStrategy="always"` to track every frame.
  */
 const PopoverContent = forwardRef<React.ComponentRef<typeof Content>, PopoverContentProps>(
-  ({ className, children, onEscapeKeyDown, onCloseAutoFocus, closeOnScroll = false, ...props }, ref) => {
+  ({ className, children, onEscapeKeyDown, onCloseAutoFocus, onPointerDownOutside, onInteractOutside, onPointerDownCapture, closeOnScroll = false, ...props }, ref) => {
     const scroll = useCloseOnScroll(closeOnScroll, ref);
+    const foreign = useForeignPopup(scroll.content, { trigger: scroll.trigger, close: scroll.close, onPointerDownOutside, onInteractOutside });
     return (
-      <Portal>
+      <PopupPortal portal={Portal}>
         <Content
           ref={scroll.ref}
           sideOffset={4}
           onEscapeKeyDown={guardEscape(onEscapeKeyDown)}
-          onCloseAutoFocus={scroll.onCloseAutoFocus(onCloseAutoFocus)}
+          onCloseAutoFocus={foreign.onCloseAutoFocus(scroll.onCloseAutoFocus(onCloseAutoFocus))}
+          onPointerDownOutside={onPointerDownOutside}
+          onInteractOutside={onInteractOutside}
+          onPointerDownCapture={(e) => { foreign.onPointerDownCapture(); onPointerDownCapture?.(e); }}
           className={cn(
             "backdrop-blur-ui z-[var(--z-overlay)] w-72 rounded-ui border border-border bg-surface-elevated p-panel shadow-lg outline-none",
             "data-[state=open]:animate-in data-[state=closed]:animate-out",
@@ -69,7 +80,7 @@ const PopoverContent = forwardRef<React.ComponentRef<typeof Content>, PopoverCon
             </Close>
           )}
         </Content>
-      </Portal>
+      </PopupPortal>
     );
   },
 );

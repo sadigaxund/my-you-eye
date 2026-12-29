@@ -1,4 +1,4 @@
-import { Children, forwardRef, useEffect, useRef } from "react";
+import { Children, createContext, forwardRef, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Root,
@@ -17,6 +17,8 @@ import {
 } from "@radix-ui/react-select";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { useForeignPopup, useContentNode } from "../../lib/popup-foreign";
+import { PopupWindowProvider, PopupPortal, useWindowRef } from "../../lib/popup-window";
 import { WidestValue } from "./Select.Widest";
 import { MENU_LABEL, MENU_MARK_SLOT, MENU_SEPARATOR, menuItemClass } from "../dropdown-menu/DropdownMenu.styles";
 
@@ -30,6 +32,8 @@ const EMPTY = "\u0000my-you-eye-empty";
 const toInternal = (v: string | undefined) => (v === "" ? EMPTY : v);
 const fromInternal = (v: string) => (v === EMPTY ? "" : v);
 
+const CloseContext = /* @__PURE__ */ createContext<(() => void) | undefined>(undefined);
+
 export interface SelectProps extends React.ComponentPropsWithoutRef<typeof Root> {
   children?: ReactNode;
 }
@@ -39,14 +43,27 @@ export interface SelectProps extends React.ComponentPropsWithoutRef<typeof Root>
  * is selectable, shows its own label in the trigger (not the placeholder), and
  * `onValueChange("")` reports it back. Pass `value={undefined}` for the placeholder.
  */
-function Select({ value, defaultValue, onValueChange, ...props }: SelectProps) {
+function Select({ value, defaultValue, onValueChange, open: openProp, defaultOpen, onOpenChange, ...props }: SelectProps) {
+  // Held here so that a press outside can close the list in another window (#241).
+  const [openState, setOpenState] = useState(defaultOpen ?? false);
+  const open = openProp ?? openState;
+  const changeOpen = (next: boolean) => {
+    setOpenState(next);
+    if (next !== open) onOpenChange?.(next);
+  };
   return (
-    <Root
-      value={toInternal(value)}
-      defaultValue={toInternal(defaultValue)}
-      onValueChange={onValueChange ? (v) => onValueChange(fromInternal(v)) : undefined}
-      {...props}
-    />
+    <PopupWindowProvider>
+      <CloseContext.Provider value={() => changeOpen(false)}>
+      <Root
+        open={open}
+        onOpenChange={changeOpen}
+        value={toInternal(value)}
+        defaultValue={toInternal(defaultValue)}
+        onValueChange={onValueChange ? (v) => onValueChange(fromInternal(v)) : undefined}
+        {...props}
+      />
+      </CloseContext.Provider>
+    </PopupWindowProvider>
   );
 }
 
@@ -106,16 +123,21 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
           armedAt.current = performance.now();
         }
       };
-      document.addEventListener("pointerdown", onDown, true);
-      return () => document.removeEventListener("pointerdown", onDown, true);
+      const doc = el.current?.ownerDocument ?? document;
+      doc.addEventListener("pointerdown", onDown, true);
+      return () => doc.removeEventListener("pointerdown", onDown, true);
     }, []);
+    const windowRef = useWindowRef(ref);
+    const setRef = useCallback(
+      (node: HTMLButtonElement | null) => {
+        el.current = node;
+        windowRef(node);
+      },
+      [windowRef],
+    );
     return (
     <Trigger
-      ref={(node) => {
-        el.current = node;
-        if (typeof ref === "function") ref(node);
-        else if (ref) ref.current = node;
-      }}
+      ref={setRef}
       className={cn("backdrop-blur-ui", triggerVariants({ size, invalid }), className)}
       onClick={(e) => {
         const swallow = e.detail > 0 && performance.now() - armedAt.current < 1000;
@@ -174,10 +196,14 @@ export interface SelectContentProps extends React.ComponentPropsWithoutRef<typeo
 }
 
 const SelectContent = forwardRef<React.ComponentRef<typeof Content>, SelectContentProps>(
-  ({ className, children, position = "popper", width = "trigger", style, ...props }, ref) => (
-    <Portal>
+  ({ className, children, position = "popper", width = "trigger", style, onPointerDownOutside, onPointerDownCapture, onKeyDownCapture, ...props }, ref) => {
+    const [content, setRefs] = useContentNode<HTMLDivElement>(ref);
+    const close = useContext(CloseContext);
+    const foreign = useForeignPopup(content, { close, onPointerDownOutside, items: "[role=option]:not([data-disabled])", start: "[role=option][data-state=checked]" });
+    return (
+    <PopupPortal portal={Portal}>
       <Content
-        ref={ref}
+        ref={setRefs}
         position={position}
         data-slot="select-content"
         className={cn(
@@ -187,14 +213,18 @@ const SelectContent = forwardRef<React.ComponentRef<typeof Content>, SelectConte
           className,
         )}
         style={width !== "trigger" && width !== "content" ? { width, ...style } : style}
+        onPointerDownOutside={onPointerDownOutside}
+        onPointerDownCapture={(e) => { foreign.onPointerDownCapture(); onPointerDownCapture?.(e); }}
+        onKeyDownCapture={(e) => { foreign.onKeyDownCapture(e); onKeyDownCapture?.(e); }}
         {...props}
       >
         {/* No horizontal padding: the content's 1px border + the item's 12px inset (px-3, same as the
             trigger's px-3) put item text on the trigger's text left edge. */}
         <Viewport className="px-0 py-1">{children}</Viewport>
       </Content>
-    </Portal>
-  ),
+    </PopupPortal>
+    );
+  },
 );
 SelectContent.displayName = "SelectContent";
 

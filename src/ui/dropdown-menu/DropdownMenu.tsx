@@ -17,6 +17,8 @@ import {
 } from "@radix-ui/react-dropdown-menu";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { useForeignPopup, useContentNode, MENU_ROWS } from "../../lib/popup-foreign";
+import { PopupWindowProvider, PopupPortal, useWindowRef } from "../../lib/popup-window";
 import { TriggerContext, useTriggerHolder, useTriggerRef, useCloseOnScroll, CloseClick } from "../../lib/close-on-scroll";
 import { MENU_ICON_SIZE, MENU_LABEL, MENU_MARK_SLOT, MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "./DropdownMenu.styles";
 
@@ -24,13 +26,15 @@ import { MENU_ICON_SIZE, MENU_LABEL, MENU_MARK_SLOT, MENU_SEPARATOR, MENU_SURFAC
 function DropdownMenu(props: React.ComponentPropsWithoutRef<typeof Root>) {
   return (
     <TriggerContext.Provider value={useTriggerHolder()}>
-      <Root {...props} />
+      <PopupWindowProvider>
+        <Root {...props} />
+      </PopupWindowProvider>
     </TriggerContext.Provider>
   );
 }
 
 const DropdownMenuTrigger = forwardRef<React.ComponentRef<typeof Trigger>, React.ComponentPropsWithoutRef<typeof Trigger>>(
-  (props, ref) => <Trigger {...props} ref={useTriggerRef(ref)} />,
+  (props, ref) => <Trigger {...props} ref={useTriggerRef(useWindowRef(ref))} />,
 );
 DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
 
@@ -51,14 +55,19 @@ export interface DropdownMenuContentProps extends React.ComponentPropsWithoutRef
 // The same override applies to any sibling menu surface where an action
 // manages its own focus destination.
 const DropdownMenuContent = forwardRef<React.ComponentRef<typeof Content>, DropdownMenuContentProps>(
-  ({ className, children, onCloseAutoFocus, closeOnScroll = false, ...props }, ref) => {
+  ({ className, children, onCloseAutoFocus, onPointerDownOutside, onInteractOutside, onPointerDownCapture, onKeyDownCapture, closeOnScroll = false, ...props }, ref) => {
     const scroll = useCloseOnScroll(closeOnScroll, ref);
+    const foreign = useForeignPopup(scroll.content, { trigger: scroll.trigger, close: scroll.close, items: MENU_ROWS, onPointerDownOutside, onInteractOutside });
     return (
-      <Portal>
+      <PopupPortal portal={Portal}>
         <Content
           ref={scroll.ref}
           sideOffset={4}
-          onCloseAutoFocus={scroll.onCloseAutoFocus(onCloseAutoFocus)}
+          onCloseAutoFocus={foreign.onCloseAutoFocus(scroll.onCloseAutoFocus(onCloseAutoFocus))}
+          onPointerDownOutside={onPointerDownOutside}
+          onInteractOutside={onInteractOutside}
+          onPointerDownCapture={(e) => { foreign.onPointerDownCapture(); onPointerDownCapture?.(e); }}
+          onKeyDownCapture={(e) => { foreign.onKeyDownCapture(e); onKeyDownCapture?.(e); }}
           className={cn(
             MENU_SURFACE,
             // Capped at the space Radix measured between the trigger and the viewport edge, so a long menu scrolls.
@@ -75,7 +84,7 @@ const DropdownMenuContent = forwardRef<React.ComponentRef<typeof Content>, Dropd
             </Item>
           )}
         </Content>
-      </Portal>
+      </PopupPortal>
     );
   },
 );
@@ -258,22 +267,27 @@ const DropdownSubmenuTrigger = forwardRef<React.ComponentRef<typeof SubTrigger>,
 DropdownSubmenuTrigger.displayName = "DropdownSubmenuTrigger";
 
 const DropdownSubmenuContent = forwardRef<React.ComponentRef<typeof SubContent>, React.ComponentPropsWithoutRef<typeof SubContent>>(
-  ({ className, ...props }, ref) => (
-    <Portal>
-      <SubContent
-        ref={ref}
-        sideOffset={2}
-        alignOffset={-4}
-        className={cn(
-          MENU_SURFACE,
-          // Capped at the space Radix measured between the trigger and the viewport edge, so a long menu scrolls.
-          "max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem]",
-          className,
-        )}
-        {...props}
-      />
-    </Portal>
-  ),
+  ({ className, onKeyDownCapture, ...props }, ref) => {
+    const [content, setRefs] = useContentNode<HTMLDivElement>(ref);
+    const foreign = useForeignPopup(content, { items: MENU_ROWS });
+    return (
+      <PopupPortal portal={Portal}>
+        <SubContent
+          ref={setRefs}
+          sideOffset={2}
+          alignOffset={-4}
+          className={cn(
+            MENU_SURFACE,
+            // Capped at the space Radix measured between the trigger and the viewport edge, so a long menu scrolls.
+            "max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem]",
+            className,
+          )}
+          onKeyDownCapture={(e) => { foreign.onKeyDownCapture(e); onKeyDownCapture?.(e); }}
+          {...props}
+        />
+      </PopupPortal>
+    );
+  },
 );
 DropdownSubmenuContent.displayName = "DropdownSubmenuContent";
 

@@ -69,8 +69,8 @@ const SidebarContainer = forwardRef<HTMLElement, SidebarContainerProps>(
             startRef.current = { width, collapsed, max: clampMax() };
           }}
           onDrag={(delta) => {
-            const s = startRef.current;
-            if (!s) return;
+            // No press: a keyboard step from the width as it is now.
+            const s = startRef.current ?? { width, collapsed, max: clampMax() };
             if (s.collapsed) {
               if (delta > 16) {
                 onCollapsedChange(false);
@@ -81,6 +81,9 @@ const SidebarContainer = forwardRef<HTMLElement, SidebarContainerProps>(
             const next = Math.round(Math.min(Math.max(s.width + delta, MIN_WIDTH), s.max));
             if (next <= COLLAPSE_THRESHOLD) onCollapsedChange(true);
             else onWidthChange(next);
+          }}
+          onDragEnd={() => {
+            startRef.current = null;
           }}
         />
       </>

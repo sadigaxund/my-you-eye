@@ -4,6 +4,32 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- `NumberStepper`: a small number between a minus and a plus, with `spinbutton` keys and hold to repeat (#235).
+- Input `overflow="fade" | "glide"`: how a value longer than the field looks while it is not focused. Token `--input-overflow-fade` (#232).
+- Button `progress` (the surface fills as work advances; the button is not disabled by it) and `reserveLabels` (the button keeps the width of its longest label). Tokens `--button-progress-*` (#233).
+- ChoiceCard `layout="tile"`: a small picture above a centred name (#236).
+- BarChart `bare` (columns only), `current` and `categoryLabels`; ChartFrame `currentX`; `chartToneFill` is exported (#237).
+- Chart tones `success`, `warning` and `danger` for Meter, Legend, RangePlot and BarChart series (#229).
+- Legend `columns` and Meter `legendColumns` (#230). ProgressRing `size="lg"` and `center` (#234).
+- DrawerContent `bordered={false}` leaves out the bottom sheet's outline (#227); `width="full"` lifts its 42rem cap (#228).
+
+### Changed
+- **Drawer:** a swiped bottom sheet calls `onOpenChange(false)` once it is off screen, 120-280ms after release, not on release. An app that keeps it open gets it back (#238).
+- Edge fades of horizontal ScrollArea, SegmentedControl and Tabs grow with the scroll distance, up to `--fade-edge`, instead of appearing at once (#231).
+- SplitPane panes render again only when their leaf's data or `renderLeaf` changes: keep `renderLeaf` stable (`useCallback`) and list what it reads (#225).
+- `scripts/check-placement.mjs` lists its known cells and fails only for new or worse ones (#225).
+
+### Fixed
+- Tooltip, Popover, DropdownMenu, ContextMenu, Select, Combobox and MultiSelect open, close and take the focus in the window their trigger is in (`window.open`, picture-in-picture); components measure with that window's observers and frames (#241).
+- A Drawer or Dialog reopened while it closes no longer has its overlay on top, and the press that reopens it no longer closes it (#240).
+- A swiped sheet leaves at the finger's speed without stalling; a flick is measured over its last 80ms (#238).
+- TagInput with values is as high as an Input while it is not focused (#226).
+- Image with `previewSrc` no longer shows an empty picture for a moment when the preview is missing (#239).
+- SplitPane and SidebarContainer dividers no longer jump when pressed; the sidebar's keyboard resize works (#225).
+- A Popover, Combobox or MultiSelect with `closeOnScroll` opens again after a scroll closed it.
+- BarChart accepts two categories with the same name.
+
 ## [2026.12.8] - 2026-12-22
 
 ### Added

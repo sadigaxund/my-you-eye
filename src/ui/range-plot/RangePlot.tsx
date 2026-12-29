@@ -8,6 +8,7 @@ import type { RangeScale } from "./range-scale";
 import { FIXED_VARS, widthVars } from "./RangePlot.styles";
 import type { RangeWidth } from "./RangePlot.styles";
 import { flushCls, RangePlotRowView } from "./RangePlot.Row";
+import { viewOf } from "../../lib/view-of";
 
 export interface RangePlotRow {
   label: string;
@@ -31,7 +32,7 @@ export interface RangePlotProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   tickFormat?: (value: number) => string;
   /** Draw the ticks and faint guide lines. Default true. */
   showAxis?: boolean;
-  /** `chart-1..8`, or `primary` / `muted`. Default "chart-1". */
+  /** `chart-1..8`, `primary` / `muted`, or `success` / `warning` / `danger`. Default "chart-1". */
   tone?: ChartToneToken;
   /** Faint vertical guide lines behind the rows (the tick labels stay). Default true. */
   guides?: boolean;
@@ -93,9 +94,9 @@ const RangePlot = forwardRef<HTMLDivElement, RangePlotProps>(
     useEffect(() => {
       const el = trackRef.current;
       if (!el) return;
-      const read = (): void => setTrack({ width: el.clientWidth, font: parseFloat(getComputedStyle(el).fontSize) || 12 });
+      const read = (): void => setTrack({ width: el.clientWidth, font: parseFloat(viewOf(el).getComputedStyle(el).fontSize) || 12 });
       read();
-      const ro = new ResizeObserver(read);
+      const ro = new (viewOf(el).ResizeObserver)(read);
       ro.observe(el);
       return () => ro.disconnect();
     }, [rows.length]);

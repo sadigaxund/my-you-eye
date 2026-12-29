@@ -163,6 +163,23 @@ const entry: ShowcaseEntry = {
       render: () => <RangePlot rows={[]} />,
     },
     {
+      name: "Status tone",
+      description: '`tone="warning"` (also `success` / `danger`) for a plot that reports a problem.',
+      render: () => (
+        <div className="mx-auto w-full max-w-lg">
+          <RangePlot
+            label="Slow endpoints"
+            tone="warning"
+            tickFormat={(v) => `${v} ms`}
+            rows={[
+              { label: "search", from: 240, to: 910, value: "240 / 910 ms" },
+              { label: "export", from: 430, to: 780, value: "430 / 780 ms" },
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "Long labels and values, a 220-character token, a zero on a log axis, inside w-80.",
       render: () => (

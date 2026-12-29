@@ -6,7 +6,7 @@ import { Avatar } from "../avatar";
 const entry: ShowcaseEntry = {
   title: "ProgressRing",
   group: "feedback",
-  description: "A compact determinate ring for inline status, sized to sit beside icon buttons in a list row.",
+  description: "A determinate ring: compact beside icon buttons, or large with text in its middle.",
   demos: [
     {
       name: "Values",
@@ -27,6 +27,24 @@ const entry: ShowcaseEntry = {
           <ProgressRing size="xs" value={60} label="Extra small" />
           <ProgressRing size="sm" value={60} label="Small" />
           <ProgressRing size="md" value={60} label="Medium" />
+        </div>
+      ),
+    },
+    {
+      name: "Large with text",
+      description: 'size="lg" (112px) with `center`; a free size is a className such as size-40.',
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-6">
+          <ProgressRing
+            value={62}
+            size="lg"
+            label="1 h 15 of 2 h, 3 rounds"
+            center={<><b className="text-lg leading-tight">1 h 15</b><span className="text-xs text-muted">3 rounds</span></>}
+          />
+          <ProgressRing value={0} size="lg" label="Nothing yet today" center={<><b className="text-lg leading-tight">0 min</b><span className="text-xs text-muted">0 rounds</span></>} />
+          <ProgressRing value={100} size="lg" variant="success" label="Daily goal reached" center={<b className="text-lg">Done</b>} />
+          <ProgressRing value={78} className="size-40" label="Quota, 78% used" center={<><b className="text-2xl">78%</b><span className="text-xs text-muted">of 50 GB</span></>} />
+          <ProgressRing value={45} size="lg" thickness="thin" label="45%" center="45%" />
         </div>
       ),
     },
@@ -104,7 +122,7 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Stress",
-      description: "Zero, over-100 and negative values clamp; a long label inside a w-80 container.",
+      description: "Zero, over-100 and negative values clamp; long labels and centre text inside a w-80 container.",
       render: () => (
         <div className="mx-auto flex flex-col gap-3 w-80">
           <div className="flex items-center justify-center gap-inline">
@@ -121,6 +139,14 @@ const entry: ShowcaseEntry = {
               Rendering Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
             </span>
             <ProgressRing value={55} variant="warning" label="Rendering a very long mix name" />
+          </div>
+          <div className="flex items-center justify-center gap-4">
+            <ProgressRing
+              value={33}
+              label="Long centre text"
+              center={<><b className="text-lg">Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</b><span className="text-xs text-muted">rounds completed this calendar week</span></>}
+            />
+            <ProgressRing value={0} size="lg" label="Empty ring" />
           </div>
           <div className="flex items-center justify-center gap-4">
             <ProgressRing value={150} thickness="thin">

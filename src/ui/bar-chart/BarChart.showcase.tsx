@@ -1,5 +1,6 @@
 import type { ShowcaseEntry } from "../../showcase/types";
 import { BarChart } from ".";
+import { Card, CardContent } from "../card";
 
 const categories = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const series = [{ label: "Signups", data: [40, 62, 55, 80, 70, 30, 45] }];
@@ -12,10 +13,14 @@ const longLabels = [
   { label: "Enterprise plan renewals", data: [120, 98] },
 ];
 
+const week = ["M", "T", "W", "T", "F", "S", "S"];
+const weekNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const hours = (v: number) => `${v} h`;
+
 const entry: ShowcaseEntry = {
   title: "BarChart",
   group: "charts",
-  description: "Vertical/horizontal, grouped/stacked. Bars grow from the baseline as `progress` sweeps 0→1.",
+  description: "Vertical/horizontal, grouped/stacked, or bare bars for a small card.",
   demos: [
     {
       name: "Single series (vertical)",
@@ -65,6 +70,45 @@ const entry: ShowcaseEntry = {
           orientation="horizontal"
           title="Deal type"
         />
+      ),
+    },
+    {
+      name: "Bare",
+      description: "`bare` fills its card: no axis, a stub for zero; `current` marks today.",
+      render: () => (
+        <Card className="mx-auto flex h-48 w-75 flex-col">
+          <CardContent className="flex min-h-0 flex-1 flex-col p-4">
+            <BarChart bare categories={week} categoryLabels={weekNames} current={3} title="Time per day" valueFormat={hours}
+              series={[{ label: "Focus", token: "primary", data: [2.5, 4, 0, 5.5, 0.1, 1, 3] }]} />
+          </CardContent>
+        </Card>
+      ),
+    },
+    {
+      name: "Bare, several series",
+      description: "Grouped side by side, or stacked with mode=\"stacked\"; here with a fixed height.",
+      render: () => (
+        <div className="mx-auto grid w-full max-w-xl gap-6 sm:grid-cols-2">
+          <BarChart bare height={140} categories={week} categoryLabels={weekNames} series={grouped} />
+          <BarChart bare height={140} mode="stacked" categories={week} categoryLabels={weekNames} series={grouped} />
+        </div>
+      ),
+    },
+    {
+      name: "Current category",
+      description: "`current` also marks the axis label of the full chart.",
+      render: () => <BarChart categories={categories} series={series} current="Thu" title="Weekly signups" />,
+    },
+    {
+      name: "Stress",
+      description: "Long names and labels, huge and tiny values, all zero and empty inside w-80.",
+      render: () => (
+        <div className="mx-auto flex w-80 max-w-full flex-col gap-6">
+          <BarChart bare height={120} title="Downloads per source over the last complete calendar week" valueFormat={(v) => v.toLocaleString("en")}
+            categories={["Enterprise plan renewals", "A".repeat(220), "Tiny"]} series={[{ label: "Plays", data: [123456789, 98000000, 1] }]} />
+          <BarChart bare height={120} categories={week} categoryLabels={weekNames} series={[{ label: "Focus", data: [0, 0, 0, 0, 0, 0, 0] }]} />
+          <BarChart bare height={180} categories={[]} series={[]} />
+        </div>
       ),
     },
     {

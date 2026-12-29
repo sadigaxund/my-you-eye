@@ -11,6 +11,8 @@
  * A combobox that is itself the content of a Radix layer (Combobox's search
  * input) opts out with `data-owns-layer`: Radix must close that layer.
  */
+import { viewOf } from "./view-of";
+
 const OPEN_INLINE_COMBOBOX = '[role="combobox"][aria-expanded="true"]:not([data-owns-layer])';
 
 export function guardEscape(
@@ -18,7 +20,8 @@ export function guardEscape(
 ): (event: KeyboardEvent) => void {
   return (event) => {
     const target = event.target;
-    if (target instanceof Element && target.matches(OPEN_INLINE_COMBOBOX)) event.preventDefault();
+    // The target's own window: an element of a second window is no `instanceof` the main `Element`.
+    if (target instanceof viewOf(target as Node).Element && target.matches(OPEN_INLINE_COMBOBOX)) event.preventDefault();
     caller?.(event);
   };
 }

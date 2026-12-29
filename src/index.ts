@@ -64,6 +64,8 @@ export { Label, labelVariants } from "./ui/label";
 export type { LabelProps } from "./ui/label";
 export { MultiSelect } from "./ui/multi-select";
 export type { MultiSelectProps, MultiSelectOption } from "./ui/multi-select";
+export { NumberStepper, numberStepperVariants } from "./ui/number-stepper";
+export type { NumberStepperProps } from "./ui/number-stepper";
 export { RadioGroup, RadioGroupItem, radioGroupItemVariants } from "./ui/radio-group";
 export type { RadioGroupProps, RadioGroupItemProps } from "./ui/radio-group";
 export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue, SelectGroup, SelectLabel, SelectSeparator } from "./ui/select";
@@ -353,6 +355,7 @@ export {
   chartStroke,
   chartBg,
   chartToneBg,
+  chartToneFill,
   formatCompactNumber,
   formatTickNumber,
   formatTickPercentage,

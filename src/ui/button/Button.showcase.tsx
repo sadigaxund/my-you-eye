@@ -18,6 +18,22 @@ function ToggleDemo() {
   );
 }
 
+function SaveDemo() {
+  const [pct, setPct] = useState(44);
+  const label = pct === 0 ? "Save" : pct === 100 ? "Saved" : `Saving ${pct}%`;
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <Button data-save="" progress={pct === 0 ? undefined : pct} reserveLabels={["Save", "Saving 100%", "Saved"]} className="tabular-nums">
+        {label}
+      </Button>
+      <div className="flex gap-2">
+        <Button size="compact" variant="secondary" onClick={() => setPct(0)}>Reset</Button>
+        <Button size="compact" variant="secondary" onClick={() => setPct((p) => Math.min(100, p + 14))}>Advance</Button>
+      </div>
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "Button",
   group: "inputs",
@@ -130,6 +146,7 @@ const entry: ShowcaseEntry = {
           <Button variant="secondary" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M10 6H2.5M5.5 2.5L2 6l3.5 3.5" /></svg>} iconPlacement="edge" size="sm">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</Button>
           <Button variant="secondary" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M10 6H2.5M5.5 2.5L2 6l3.5 3.5" /></svg>} iconPlacement="edge" loading>Back</Button>
           <Button variant="ghost" icon={<svg viewBox="0 0 10 10" className="fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>}>Inline icon with a really long label that keeps going and going</Button>
+          <Button progress={55} reserveLabels={["Uploading the whole holiday photo library, 100%", "Uploaded"]} className="h-auto py-2">Upload</Button>
         </div>
       ),
     },
@@ -293,6 +310,27 @@ const entry: ShowcaseEntry = {
       name: "Toggle (pressed)",
       description: "pressed makes a Button a toggle: aria-pressed is always set, and the pressed state adds a brand label and inset edge, not just a fill.",
       render: () => <ToggleDemo />,
+    },
+    {
+      name: "progress",
+      description: "progress (0 to 100) fills the button's ground from the start edge and sets aria-busy. It does not disable the button.",
+      render: () => (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button progress={44}>Uploading 44%</Button>
+          <Button variant="secondary" progress={60}>Exporting 60%</Button>
+          <Button variant="danger" progress={25}>Deleting 25%</Button>
+          <Button variant="ghost" progress={70}>Syncing 70%</Button>
+          <Button variant="dashed" progress={35}>Importing 35%</Button>
+          <Button size="icon" shape="round" progress={50} aria-label="Cancel download">
+            <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M1 1l6 6M7 1l-6 6" /></svg>
+          </Button>
+        </div>
+      ),
+    },
+    {
+      name: "reserveLabels",
+      description: "reserveLabels lists the labels still to come, so the width is the widest one's from the start.",
+      render: () => <SaveDemo />,
     },
     {
       name: "Disabled & loading",

@@ -11,7 +11,8 @@ export interface MeterItem {
   label: string;
   /** Size of this part, in the same unit as `max`. Negative / non-finite values count as 0. */
   value: number;
-  /** Chart colour slot, or `primary` / `muted`. Default: the item's index through the categorical palette. */
+  /** Chart colour slot, `primary` / `muted`, or a status: `success` / `warning` / `danger`.
+   *  Default: the item's index through the categorical palette. */
   tone?: ChartToneToken;
 }
 
@@ -50,6 +51,9 @@ export interface MeterProps
   legendTone?: LegendProps["tone"];
   /** Legend value ink: `default` (fg, medium) or `muted` (muted, regular: "Kept 2.1 GB" as one muted run). */
   legendValueTone?: LegendProps["valueTone"];
+  /** Lay the legend out in this many equal columns, names cut and values at the column's end
+   *  (Legend's `columns`). No width cap of its own: limit it from outside. */
+  legendColumns?: number;
   /** Formats legend values and the accessible text. Default: locale number. */
   valueFormat?: (value: number) => string;
   /** Legend / accessible name of the remainder. Default "Free". */
@@ -65,10 +69,10 @@ const clean = (n: number): number => (Number.isFinite(n) && n > 0 ? n : 0);
  * 2px gaps never skew the proportions). Accessibility: ONE `role="meter"` whose `aria-valuenow`
  * is the sum of the parts and whose `aria-valuetext` lists every part ("Kept 19, Automatic 3,
  * Free 78") — a single announced widget instead of N unlabeled divs; segments are aria-hidden.
- * Text slots: legend labels wrap anywhere (see Legend); segment `title` shows "label: value".
+ * Text slots: legend labels wrap anywhere, or truncate with `legendColumns` (see Legend); segment `title` shows "label: value".
  */
 const Meter = forwardRef<HTMLDivElement, MeterProps>(
-  ({ items, max, legend = false, segmentShape = "flat", legendSize, legendTone, legendValueTone, valueFormat = formatTickNumber, remainderLabel = "Free", label, size, shape, height, className, ...props }, ref) => {
+  ({ items, max, legend = false, segmentShape = "flat", legendSize, legendTone, legendValueTone, legendColumns, valueFormat = formatTickNumber, remainderLabel = "Free", label, size, shape, height, className, ...props }, ref) => {
     const parts = items.map((item, i) => ({ ...item, value: clean(item.value), tone: item.tone ?? chartColorToken(i) }));
     const sum = parts.reduce((total, p) => total + p.value, 0);
     const whole = max !== undefined ? Math.max(clean(max), sum) : sum;
@@ -111,7 +115,7 @@ const Meter = forwardRef<HTMLDivElement, MeterProps>(
           {flat && rest > 0 && <div aria-hidden className="h-full basis-0 bg-secondary" style={{ flexGrow: rest }} />}
           {flat && empty && <div aria-hidden className="h-full flex-1 bg-secondary" />}
         </div>
-        {legend && keys.length > 0 && <Legend items={keys} size={legendSize} tone={legendTone} valueTone={legendValueTone} />}
+        {legend && keys.length > 0 && <Legend items={keys} size={legendSize} tone={legendTone} valueTone={legendValueTone} columns={legendColumns} />}
       </div>
     );
   },

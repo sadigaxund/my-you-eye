@@ -1,8 +1,8 @@
-import type { ChartColorToken } from "./chart-tokens";
+import type { ChartToneToken } from "./chart-tokens";
 
 export interface ChartFrameLegendItem {
   label: string;
-  token: ChartColorToken;
+  token: ChartToneToken;
 }
 
 /** Everything a chart's render-prop needs to draw its marks without

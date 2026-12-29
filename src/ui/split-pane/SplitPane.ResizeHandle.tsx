@@ -8,8 +8,8 @@ export interface ResizeHandleProps extends Omit<HTMLAttributes<HTMLDivElement>, 
    *  "vertical"). */
   direction: "row" | "column";
   onDragStart?: () => void;
-  /** Pointer drags report the cumulative px delta from gesture start along
-   *  the split axis — NOT a per-frame delta, so handlers can be pure
+  /** Pointer drags report the cumulative px delta from where the pointer was
+   *  pressed (0 at the press) along the split axis — NOT a per-frame delta, so handlers can be pure
    *  functions of the offset. Keyboard Arrow keys report one-shot ±8px
    *  (±32px with Shift) steps as the non-drag alternative. */
   onDrag: (deltaPx: number) => void;
@@ -26,31 +26,24 @@ const ResizeHandle = forwardRef<HTMLDivElement, ResizeHandleProps>(
   ({ className, direction, onDragStart, onDrag, onDragEnd, onDoubleClick, ...props }, ref) => {
     const origin = useRef<number | null>(null);
 
-    const axis = () => {
-      const el = ref && typeof ref === "object" ? ref.current : null;
-      return direction === "row"
-        ? { pos: el ? el.getBoundingClientRect().left : 0 }
-        : { pos: el ? el.getBoundingClientRect().top : 0 };
-    };
+    const at = (e: React.PointerEvent<HTMLDivElement>) => (direction === "row" ? e.clientX : e.clientY);
 
     const start = (e: React.PointerEvent<HTMLDivElement>) => {
       e.preventDefault();
       e.currentTarget.setPointerCapture(e.pointerId);
-      origin.current = axis().pos;
+      origin.current = at(e);
       onDragStart?.();
     };
 
     const move = (e: React.PointerEvent<HTMLDivElement>) => {
       if (origin.current === null) return;
-      const current = direction === "row" ? e.clientX : e.clientY;
-      // The handle's own left/top shifts as parents resize during the drag,
-      // so measure from the GESTURE-START anchor, not live geometry.
-      onDrag(current - origin.current);
+      // Measured from the press, not from the handle: the handle moves as the panes resize.
+      onDrag(at(e) - origin.current);
     };
 
-    const end = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Pointer up, cancel and lost capture all end the gesture, once.
+    const end = () => {
       if (origin.current === null) return;
-      e.currentTarget.releasePointerCapture(e.pointerId);
       origin.current = null;
       onDragEnd?.();
     };
@@ -77,9 +70,7 @@ const ResizeHandle = forwardRef<HTMLDivElement, ResizeHandleProps>(
         onPointerDown={start}
         onPointerMove={move}
         onPointerUp={end}
-        onLostPointerCapture={() => {
-          origin.current = null;
-        }}
+        onLostPointerCapture={end}
         onKeyDown={keyMove}
         onDoubleClick={onDoubleClick}
         className={cn(

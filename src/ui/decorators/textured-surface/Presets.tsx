@@ -3,6 +3,7 @@ import {
   paperSvg, metallicSvg, tileableMetallicSvg,
   fullFrostedSvg, dataUri,
 } from "./svg-utils";
+import { viewOf } from "../../../lib/view-of";
 
 /**
  * Hand-picked preset gallery — intentionally independent of the canonical
@@ -100,7 +101,7 @@ function PresetCard({ preset }: { preset: PresetDef }) {
     if (!el) return;
     const measure = () => setSz(2 * Math.max(el.offsetWidth, el.offsetHeight));
     measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new (viewOf(el).ResizeObserver)(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, [preset.rotated]);

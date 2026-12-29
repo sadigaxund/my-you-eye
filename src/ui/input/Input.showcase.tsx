@@ -112,10 +112,37 @@ const entry: ShowcaseEntry = {
       render: () => <ConditionalTrailingDemo />,
     },
     {
+      name: "Overflow",
+      description: "A value that does not fit fades out; glide also reads it once, on change and on pointer enter.",
+      render: () => (
+        <div className="mx-auto flex w-52 max-w-full flex-col gap-3">
+          <Input aria-label="File, clipped" defaultValue="Nocturne in E flat major, take 14.flac" />
+          <Input overflow="fade" aria-label="File, faded" defaultValue="Nocturne in E flat major, take 14.flac" />
+          <Input overflow="glide" label="Folder" defaultValue="Recordings/2026/Studio sessions" />
+          <Input
+            overflow="glide"
+            type="url"
+            dir="ltr"
+            aria-label="Address"
+            defaultValue="https://example.com/library/albums/nocturnes/tracks"
+            trailing={<Button size="compact">Copy</Button>}
+          />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "Long values truncate before the add-on; an empty field and a w-80 container.",
       render: () => (
         <div className="mx-auto flex flex-col gap-3 w-80">
+          <Input
+            overflow="glide"
+            aria-label="Output folder, faded"
+            defaultValue="Recordings_2026_StudioSessions_NocturneInEFlatMajor_Take14_FinalFinalMasteredRemasteredAlternate"
+            leading={<span>~/</span>}
+            trailing={<Kbd>⌘K</Kbd>}
+          />
+          <Input overflow="fade" aria-label="Output folder, empty" placeholder="Nothing chosen yet, and the placeholder is longer than the field" />
           <Input
             size="sm"
             defaultValue="Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"

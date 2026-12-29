@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { FocusEvent, PointerEvent } from "react";
+import { viewOf } from "../../lib/view-of";
 
 /**
  * Keeps a Tooltip shut when its trigger's own press (or an overlay the press opened) hands
@@ -24,42 +25,44 @@ const useTooltipGuard = () => {
     onEscapeKeyDown: (escape: globalThis.KeyboardEvent) => {
       release.current();
       pointerMode.current = true;
+      const doc = (escape.target as Node | null)?.ownerDocument ?? document;
       const done = (ev?: globalThis.KeyboardEvent) => {
         if (ev === escape) return;
         pointerMode.current = false;
-        document.removeEventListener("keydown", done, true);
+        doc.removeEventListener("keydown", done, true);
         release.current = () => {};
       };
       release.current = done;
-      document.addEventListener("keydown", done, true);
+      doc.addEventListener("keydown", done, true);
     },
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
       const el = e.currentTarget;
+      const doc = el.ownerDocument;
       release.current();
       shut.current = pointerMode.current = true;
       const move = (ev: globalThis.PointerEvent) => {
         const r = el.getBoundingClientRect();
         if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) {
           shut.current = false;
-          document.removeEventListener("pointermove", move);
+          doc.removeEventListener("pointermove", move);
         }
       };
       const done = () => {
         shut.current = pointerMode.current = false;
-        document.removeEventListener("pointermove", move);
-        document.removeEventListener("keydown", done, true);
+        doc.removeEventListener("pointermove", move);
+        doc.removeEventListener("keydown", done, true);
         release.current = () => {};
       };
       release.current = done;
-      document.addEventListener("pointermove", move);
-      document.addEventListener("keydown", done, true);
+      doc.addEventListener("pointermove", move);
+      doc.addEventListener("keydown", done, true);
     },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {
       if (shut.current) e.preventDefault();
     },
     onFocus: (e: FocusEvent<HTMLElement>) => {
       // `target`, not `currentTarget`: a trigger may wrap the focused control (SegmentedControl's label around its radio).
-      if (pointerMode.current || matchMedia("(hover: none)").matches || !(e.target as Element).matches(":focus-visible")) e.preventDefault();
+      if (pointerMode.current || viewOf(e.target as Node).matchMedia("(hover: none)").matches || !(e.target as Element).matches(":focus-visible")) e.preventDefault();
     },
   };
 };

@@ -7,6 +7,7 @@ import {
   formatTickPercentage,
   useReadableForeground,
 } from "../patterns/chart-frame";
+import { viewOf } from "../../lib/view-of";
 
 export interface FunnelStage {
   label: string;
@@ -61,7 +62,7 @@ function Funnel({ stages, title, subtitle, valueFormat = formatTickNumber, progr
     if (!el) return;
     const measure = () => setWidth((w) => (w === el.offsetWidth ? w : el.offsetWidth));
     measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new (viewOf(el).ResizeObserver)(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
