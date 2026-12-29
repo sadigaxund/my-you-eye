@@ -37,7 +37,11 @@ export interface DrawerContentProps
    * light edge, legible on any image or theme) so a full-bleed cover can run to the sheet's top edge.
    */
   grabber?: boolean | "overlay";
-  /** Bottom only: drag down to dismiss (>96px, or a fast flick). Default true. */
+  /**
+   * Bottom only: drag down to dismiss (>96px, or a flick: >24px and >0.6px/ms over the last 80ms).
+   * Default true. The sheet leaves at the finger's speed and `onOpenChange(false)` fires once it is
+   * off screen (120-280ms after release; at once with reduced motion). If the app keeps it open, it slides back.
+   */
   swipeToDismiss?: boolean;
   /**
    * Bottom only: where the dismiss drag may start. `"header"` (default): the handle and
@@ -68,10 +72,17 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
       },
       [ref],
     );
-    const outside = useOutsidePressGuard();
+    const overlayRef = useRef<HTMLDivElement | null>(null);
     const swipe = isBottom && swipeToDismiss;
     const contentDrag = swipe && dragArea === "content";
-    const { dragProps, attach } = useSheetDrag(innerRef, () => closeRef.current?.click(), contentDrag);
+    // The exit and the press guard need each other: the guard is reached through a ref.
+    const guardRef = useRef<{ touch: () => void }>(null);
+    const onReset = useCallback(() => guardRef.current?.touch(), []);
+    const close = useCallback(() => closeRef.current?.click(), []);
+    const { dragProps, attach, isLeaving, cancelExit } = useSheetDrag(innerRef, close, contentDrag, { overlayRef, onReset });
+    // Presses on a leaving sheet's overlay are ignored; reopening it cancels the exit.
+    const outside = useOutsidePressGuard({ ignore: isLeaving, onReopen: cancelExit });
+    guardRef.current = outside;
     const setNode = useCallback(
       (node: HTMLDivElement | null) => {
         setRef(node);
@@ -87,7 +98,7 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
 
     return (
       <OverlayPortal>
-        <Overlay className={drawerOverlay} />
+        <Overlay ref={overlayRef} className={drawerOverlay} />
         <Content
           ref={setNode}
           className={cn("backdrop-blur-ui", drawerContentVariants({ side, size, width }), isBottom && !bordered && "border-0", contentDrag && "overscroll-contain", className)}

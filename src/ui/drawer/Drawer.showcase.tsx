@@ -290,14 +290,14 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Stress",
-      description: "Long title, unbroken token and empty body in a bottom sheet, triggered from a w-80 container.",
+      description: "Long title, unbroken token and empty body in a full-width, borderless bottom sheet.",
       render: () => (
         <div className="mx-auto w-80">
           <Drawer>
             <DrawerTrigger asChild>
               <Button className="w-full">Open stress sheet</Button>
             </DrawerTrigger>
-            <DrawerContent side="bottom" size="auto">
+            <DrawerContent side="bottom" size="auto" width="full" bordered={false}>
               <DrawerHeader>
                 <DrawerTitle className="wrap-anywhere pe-8">
                   Add this extraordinarily long track title to one of your many playlists right now
