@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { viewOf } from "../../lib/view-of";
 
 // The drawn copy of a field's value (#232). Loaded only when Input's `overflow` is "fade" or "glide".
 // The real input stays as it is; while it is not focused and its value does not fit, this copy lies
@@ -29,6 +30,8 @@ interface Copy {
 
 /** Wires one input to its copy; returns `sync` (call after anything that may change the text) and a cleanup. */
 function attach(input: HTMLInputElement, box: HTMLSpanElement, glide: boolean): Copy & { detach: () => void } {
+  const view = viewOf(input);
+  const doc = input.ownerDocument;
   const clip = box.firstElementChild as HTMLSpanElement;
   const text = clip.firstElementChild as HTMLSpanElement;
   let last: string | null = null;
@@ -45,12 +48,12 @@ function attach(input: HTMLInputElement, box: HTMLSpanElement, glide: boolean): 
 
   const run = () => {
     const over = overflow();
-    if (over <= 0 || runs.some((r) => r.playState === "running") || document.activeElement === input) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || typeof text.animate !== "function") return;
+    if (over <= 0 || runs.some((r) => r.playState === "running") || doc.activeElement === input) return;
+    if (view.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof text.animate !== "function") return;
     stop();
     const move = (over / GLIDE_PX_PER_S) * 1000;
     const duration = 2 * move + GLIDE_HOLD_MS;
-    const there = getComputedStyle(input).direction === "rtl" ? over : -over;
+    const there = view.getComputedStyle(input).direction === "rtl" ? over : -over;
     const frames = (from: Keyframe, to: Keyframe): Keyframe[] => [
       { ...from, offset: 0, easing: "ease-in-out" },
       { ...to, offset: move / duration },
@@ -73,7 +76,7 @@ function attach(input: HTMLInputElement, box: HTMLSpanElement, glide: boolean): 
     text.textContent = usable ? value : "";
     let fits = true;
     if (usable) {
-      const style = getComputedStyle(input);
+      const style = view.getComputedStyle(input);
       for (const key of COPIED) box.style[key] = style[key];
       const at = input.getBoundingClientRect();
       const from = box.parentElement!.getBoundingClientRect();
@@ -94,7 +97,7 @@ function attach(input: HTMLInputElement, box: HTMLSpanElement, glide: boolean): 
     input.toggleAttribute("data-overflow", !fits);
     box.style.visibility = fits ? "hidden" : "visible";
     if (fits) stop();
-    else if (changed && glide && document.activeElement !== input) {
+    else if (changed && glide && doc.activeElement !== input) {
       clearTimeout(timer);
       timer = setTimeout(run, GLIDE_DELAY_MS);
     }
@@ -103,7 +106,7 @@ function attach(input: HTMLInputElement, box: HTMLSpanElement, glide: boolean): 
   // A press during a glide: scroll the input to where the copy is, so the caret lands where clicked.
   const press = () => {
     if (!runs.length) return;
-    const shift = new DOMMatrix(getComputedStyle(text).transform).m41;
+    const shift = new view.DOMMatrix(view.getComputedStyle(text).transform).m41;
     stop();
     input.scrollLeft = -shift;
   };
@@ -122,12 +125,12 @@ function attach(input: HTMLInputElement, box: HTMLSpanElement, glide: boolean): 
     ...(glide ? ([["pointerenter", run]] as [string, () => void][]) : []),
   ];
   listeners.forEach(([type, fn]) => input.addEventListener(type, fn));
-  document.addEventListener("reset", reset, true);
-  document.fonts?.addEventListener("loadingdone", sync);
+  doc.addEventListener("reset", reset, true);
+  doc.fonts?.addEventListener("loadingdone", sync);
 
   // `input.value = x` fires no event: wrap the element's own setter (React's tracker, if any).
   const own = Object.getOwnPropertyDescriptor(input, "value");
-  const base = own ?? Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!;
+  const base = own ?? Object.getOwnPropertyDescriptor(view.HTMLInputElement.prototype, "value")!;
   Object.defineProperty(input, "value", {
     configurable: true,
     enumerable: base.enumerable,
@@ -138,14 +141,14 @@ function attach(input: HTMLInputElement, box: HTMLSpanElement, glide: boolean): 
     },
   });
 
-  const size = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
+  const size = typeof view.ResizeObserver === "undefined" ? null : new view.ResizeObserver(sync);
   size?.observe(input);
   // Theme, font and direction switches restyle the input without resizing it.
-  const root = new MutationObserver(() => {
+  const root = new view.MutationObserver(() => {
     sync();
     soon(100); // once more, for styles that were still on their way
   });
-  root.observe(document.documentElement, { attributes: true });
+  root.observe(doc.documentElement, { attributes: true });
 
   const detach = () => {
     stop();
@@ -153,8 +156,8 @@ function attach(input: HTMLInputElement, box: HTMLSpanElement, glide: boolean): 
     size?.disconnect();
     root.disconnect();
     listeners.forEach(([type, fn]) => input.removeEventListener(type, fn));
-    document.removeEventListener("reset", reset, true);
-    document.fonts?.removeEventListener("loadingdone", sync);
+    doc.removeEventListener("reset", reset, true);
+    doc.fonts?.removeEventListener("loadingdone", sync);
     if (own) Object.defineProperty(input, "value", own);
     else delete (input as { value?: string }).value;
     input.removeAttribute("data-overflow");

@@ -3,6 +3,7 @@ import type { HTMLAttributes, KeyboardEvent } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Button } from "../button";
 import { cn } from "../../lib/cn";
+import { viewOf } from "../../lib/view-of";
 import { useHoldRepeat } from "./NumberStepper.useHold";
 
 // The number's slot. Fixed width (token), so a longer or shorter number never moves the buttons; a
@@ -87,7 +88,7 @@ const NumberStepper = forwardRef<HTMLDivElement, NumberStepperProps>(
     const onKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       // Left / right follow the writing direction; up / down do not.
-      const forward = getComputedStyle(e.currentTarget).direction === "rtl" ? "ArrowLeft" : "ArrowRight";
+      const forward = viewOf(e.currentTarget).getComputedStyle(e.currentTarget).direction === "rtl" ? "ArrowLeft" : "ArrowRight";
       const delta = { ArrowUp: step, ArrowDown: -step, PageUp: largeStep, PageDown: -largeStep }[e.key]
         ?? (e.key === "ArrowLeft" || e.key === "ArrowRight" ? (e.key === forward ? step : -step) : undefined);
       const edge = e.key === "Home" ? min : e.key === "End" ? max : undefined;
@@ -118,7 +119,7 @@ const NumberStepper = forwardRef<HTMLDivElement, NumberStepperProps>(
     );
 
     return (
-      <div ref={ref} className={cn("inline-flex shrink-0 items-center gap-1", disabled && "cursor-not-allowed opacity-50", className)} {...props}>
+      <div ref={ref} className={cn("inline-flex shrink-0 items-center gap-1", disabled && "cursor-not-allowed", className)} {...props}>
         {button(-1)}
         <span
           role="spinbutton"
@@ -129,7 +130,8 @@ const NumberStepper = forwardRef<HTMLDivElement, NumberStepperProps>(
           aria-valuemax={Number.isFinite(max) ? max : undefined}
           aria-valuetext={text}
           aria-disabled={disabled || undefined}
-          className={numberStepperVariants({ size })}
+          // The disabled buttons dim themselves; dimming the whole row would dim them twice.
+          className={cn(numberStepperVariants({ size }), disabled && "opacity-50")}
           onKeyDown={onKeyDown}
         >
           <span className="min-w-0 truncate text-trim-cap" title={text}>{text}</span>
