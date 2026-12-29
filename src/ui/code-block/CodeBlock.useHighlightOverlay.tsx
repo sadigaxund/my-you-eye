@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { MergedHighlight } from "./CodeBlock.merged-highlight";
 import type { Rect } from "./CodeBlock.merged-outline";
 import type { HighlightRangeDef } from "./CodeBlock";
+import { viewOf } from "../../lib/view-of";
 
 /** Sample length (character count) for the hidden monospace ruler used to
  * measure the current font's per-character width. Not a design value —
@@ -99,7 +100,7 @@ export function useHighlightOverlay(
       // incomprehensible parts of the code"). Read from computed style rather
       // than hardcoding the token's value: the padding is a theme variable and
       // this hook's whole premise is measuring real geometry (AGENTS.md A1).
-      const padLeft = parseFloat(getComputedStyle(lineEl).paddingLeft) || 0;
+      const padLeft = parseFloat(viewOf(lineEl).getComputedStyle(lineEl).paddingLeft) || 0;
       map.get(color)!.push({
         x: lineEl.offsetLeft + lineEl.clientLeft + padLeft + span.start * charW,
         y: lineEl.offsetTop,
@@ -118,7 +119,7 @@ export function useHighlightOverlay(
     if (!hasRanges) return;
     const ruler = rulerRef.current;
     if (!ruler) return;
-    const ro = new ResizeObserver(() => recomputeRects());
+    const ro = new (viewOf(ruler).ResizeObserver)(() => recomputeRects());
     ro.observe(ruler);
     return () => ro.disconnect();
   }, [hasRanges, recomputeRects]);

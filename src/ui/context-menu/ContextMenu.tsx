@@ -8,6 +8,8 @@ import {
   Separator,
 } from "@radix-ui/react-context-menu";
 import { cn } from "../../lib/cn";
+import { useForeignPopup, MENU_ROWS } from "../../lib/popup-foreign";
+import { PopupWindowProvider, PopupPortal, useWindowRef } from "../../lib/popup-window";
 import { TriggerContext, useTriggerHolder, useTriggerRef, useCloseOnScroll, CloseClick } from "../../lib/close-on-scroll";
 // Same menu styling as DropdownMenu, from one source.
 import { MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "../dropdown-menu/DropdownMenu.styles";
@@ -28,13 +30,15 @@ import { MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "../dropdown-menu/Dr
 function ContextMenu(props: React.ComponentPropsWithoutRef<typeof Root>) {
   return (
     <TriggerContext.Provider value={useTriggerHolder()}>
-      <Root {...props} />
+      <PopupWindowProvider>
+        <Root {...props} />
+      </PopupWindowProvider>
     </TriggerContext.Provider>
   );
 }
 
 const ContextMenuTrigger = forwardRef<React.ComponentRef<typeof Trigger>, React.ComponentPropsWithoutRef<typeof Trigger>>(
-  (props, ref) => <Trigger {...props} ref={useTriggerRef(ref)} />,
+  (props, ref) => <Trigger {...props} ref={useTriggerRef(useWindowRef(ref))} />,
 );
 ContextMenuTrigger.displayName = "ContextMenuTrigger";
 
@@ -45,13 +49,18 @@ export interface ContextMenuContentProps extends React.ComponentPropsWithoutRef<
 }
 
 const ContextMenuContent = forwardRef<React.ComponentRef<typeof Content>, ContextMenuContentProps>(
-  ({ className, children, onCloseAutoFocus, closeOnScroll = false, ...props }, ref) => {
+  ({ className, children, onCloseAutoFocus, onPointerDownOutside, onInteractOutside, onPointerDownCapture, onKeyDownCapture, closeOnScroll = false, ...props }, ref) => {
     const scroll = useCloseOnScroll(closeOnScroll, ref);
+    const foreign = useForeignPopup(scroll.content, { trigger: scroll.trigger, close: scroll.close, items: MENU_ROWS, onPointerDownOutside, onInteractOutside });
     return (
-      <Portal>
+      <PopupPortal portal={Portal}>
         <Content
           ref={scroll.ref}
-          onCloseAutoFocus={scroll.onCloseAutoFocus(onCloseAutoFocus)}
+          onCloseAutoFocus={foreign.onCloseAutoFocus(scroll.onCloseAutoFocus(onCloseAutoFocus))}
+          onPointerDownOutside={onPointerDownOutside}
+          onInteractOutside={onInteractOutside}
+          onPointerDownCapture={(e) => { foreign.onPointerDownCapture(); onPointerDownCapture?.(e); }}
+          onKeyDownCapture={(e) => { foreign.onKeyDownCapture(e); onKeyDownCapture?.(e); }}
           className={cn(
             MENU_SURFACE,
             "max-h-[var(--radix-context-menu-content-available-height)] min-w-[10rem]",
@@ -67,7 +76,7 @@ const ContextMenuContent = forwardRef<React.ComponentRef<typeof Content>, Contex
             </Item>
           )}
         </Content>
-      </Portal>
+      </PopupPortal>
     );
   },
 );

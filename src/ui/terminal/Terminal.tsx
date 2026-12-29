@@ -4,6 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { ScrollArea } from "../scroll-area";
 import { TerminalOutput } from "./Terminal.Output";
+import { viewOf } from "../../lib/view-of";
 
 const terminalVariants = cva(
   "w-full overflow-clip rounded-ui border border-border bg-code-bg text-code-fg flex flex-col",
@@ -222,12 +223,12 @@ function useLineHeight(active: boolean): { ref: React.RefObject<HTMLDivElement |
       setHeight((h) => (h === el.offsetHeight ? h : el.offsetHeight));
       const body = el.parentElement;
       if (!body) return;
-      const cs = getComputedStyle(body);
+      const cs = viewOf(body).getComputedStyle(body);
       const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
       setPadding((p) => (p === pad ? p : pad));
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    const observer = new (viewOf(el).ResizeObserver)(measure);
     observer.observe(el);
     return () => observer.disconnect();
   }, [active]);

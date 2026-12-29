@@ -5,6 +5,7 @@ import { generateGappedPath, getArrowAngle, getRouteLength, resolveArrowhead } f
 import type { ArrowheadShape } from "../connection-line";
 import type { ConnectionVariant, Point } from "../connection-line";
 import { clamp01 } from "../../lib/math";
+import { viewOf } from "../../lib/view-of";
 
 // Literal class names (not template interpolation) — same rule as
 // GraphGroup's GROUP_BORDER / connection-line's KIND_STYLES.
@@ -105,7 +106,7 @@ const Annotation = forwardRef<HTMLDivElement, AnnotationProps>(
       // offsetWidth, never getBoundingClientRect() — see AGENTS.md §7.
       const measure = () => setLabelWidth((w) => (w === el.offsetWidth ? w : el.offsetWidth));
       measure();
-      const ro = new ResizeObserver(measure);
+      const ro = new (viewOf(el).ResizeObserver)(measure);
       ro.observe(el);
       return () => ro.disconnect();
     }, [label]);

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { DependencyList, RefObject } from "react";
+import { viewOf } from "../../lib/view-of";
 
 /**
  * Detects whether an element's content is being clipped
@@ -17,7 +18,7 @@ export function useTruncated<T extends HTMLElement>(deps: DependencyList): [RefO
     if (!el) return;
     const check = () => setIsTruncated(el.scrollWidth > el.clientWidth);
     check();
-    const ro = new ResizeObserver(check);
+    const ro = new (viewOf(el).ResizeObserver)(check);
     ro.observe(el);
     return () => ro.disconnect();
     // deps is caller-supplied on purpose — each call site passes exactly

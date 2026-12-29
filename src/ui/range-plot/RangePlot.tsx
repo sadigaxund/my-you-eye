@@ -8,6 +8,7 @@ import type { RangeScale } from "./range-scale";
 import { FIXED_VARS, widthVars } from "./RangePlot.styles";
 import type { RangeWidth } from "./RangePlot.styles";
 import { flushCls, RangePlotRowView } from "./RangePlot.Row";
+import { viewOf } from "../../lib/view-of";
 
 export interface RangePlotRow {
   label: string;
@@ -93,9 +94,9 @@ const RangePlot = forwardRef<HTMLDivElement, RangePlotProps>(
     useEffect(() => {
       const el = trackRef.current;
       if (!el) return;
-      const read = (): void => setTrack({ width: el.clientWidth, font: parseFloat(getComputedStyle(el).fontSize) || 12 });
+      const read = (): void => setTrack({ width: el.clientWidth, font: parseFloat(viewOf(el).getComputedStyle(el).fontSize) || 12 });
       read();
-      const ro = new ResizeObserver(read);
+      const ro = new (viewOf(el).ResizeObserver)(read);
       ro.observe(el);
       return () => ro.disconnect();
     }, [rows.length]);

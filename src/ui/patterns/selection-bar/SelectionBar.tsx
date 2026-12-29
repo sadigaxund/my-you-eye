@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { BarAction, FoldedAction, type SelectionBarAction } from "./SelectionBar.Action";
 import { useOverflowCount } from "./SelectionBar.useOverflow";
 import { useToolbarKeys } from "./SelectionBar.useToolbarKeys";
+import { viewOf } from "../../../lib/view-of";
 
 export type { SelectionBarAction };
 
@@ -104,8 +105,9 @@ const SelectionBar = forwardRef<HTMLDivElement, SelectionBarProps>(
         if (t?.closest("input, textarea, select, [contenteditable='true'], [role='dialog'], [role='menu']")) return;
         onClear();
       };
-      document.addEventListener("keydown", onKey);
-      return () => document.removeEventListener("keydown", onKey);
+      const doc = rootRef.current?.ownerDocument ?? document;
+      doc.addEventListener("keydown", onKey);
+      return () => doc.removeEventListener("keydown", onKey);
     }, [escToClear, onClear]);
 
     const showSelectAll = !!onSelectAll && (total == null || count < total);
@@ -122,10 +124,11 @@ const SelectionBar = forwardRef<HTMLDivElement, SelectionBarProps>(
     const measureAvail = useCallback(() => {
       const root = rootRef.current, g = groupRef.current, r = regionRef.current;
       if (!root || !g || !r) return 0;
-      const rs = getComputedStyle(root);
+      const view = viewOf(root);
+      const rs = view.getComputedStyle(root);
       const inner = root.clientWidth - (parseFloat(rs.paddingLeft) || 0) - (parseFloat(rs.paddingRight) || 0);
-      const gaps = (parseFloat(rs.columnGap) || 0) + (parseFloat(getComputedStyle(r).marginInlineStart) || 0);
-      return inner - (parseFloat(getComputedStyle(g).minWidth) || 0) - gaps;
+      const gaps = (parseFloat(rs.columnGap) || 0) + (parseFloat(view.getComputedStyle(r).marginInlineStart) || 0);
+      return inner - (parseFloat(view.getComputedStyle(g).minWidth) || 0) - gaps;
     }, []);
     const fit = useOverflowCount(regionRef, all.length, hasExtra, free ? measureAvail : undefined, free ? rootRef : undefined);
     const shown = all.slice(0, fit);

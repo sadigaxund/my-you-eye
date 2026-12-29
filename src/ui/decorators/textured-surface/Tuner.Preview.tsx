@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, type CSSProperties } from "react";
+import { viewOf } from "../../../lib/view-of";
 
 const FEATHER_A = "repeating-linear-gradient(to bottom, transparent 0%, black 50%, transparent 100%)";
 const FEATHER_B = "repeating-linear-gradient(to bottom, black 0%, transparent 50%, black 100%)";
@@ -28,7 +29,7 @@ export function Preview({ bg, uri, tile, opacity, angle, seamBlend }: {
     if (!el) return;
     const measure = () => setSz(2 * Math.max(el.offsetWidth, el.offsetHeight));
     measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new (viewOf(el).ResizeObserver)(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, [rotated]);

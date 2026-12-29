@@ -3,6 +3,7 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { ScrollArea } from "../scroll-area";
 import { computeVirtualWindow, DEFAULT_OVERSCAN } from "./VirtualList.window";
+import { viewOf } from "../../lib/view-of";
 
 export interface VirtualListProps<T>
   extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
@@ -47,7 +48,7 @@ function VirtualListInner<T>(
     const el = rootRef.current;
     if (!el) return;
     setViewportHeight(el.clientHeight);
-    const observer = new ResizeObserver(() => setViewportHeight(el.clientHeight));
+    const observer = new (viewOf(el).ResizeObserver)(() => setViewportHeight(el.clientHeight));
     observer.observe(el);
     return () => observer.disconnect();
   }, []);

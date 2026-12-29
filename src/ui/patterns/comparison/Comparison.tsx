@@ -3,6 +3,7 @@ import type { HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode, Ref, RefOb
 import { cn } from "../../../lib/cn";
 import { Badge } from "../../badge";
 import { clamp } from "../../../lib/math";
+import { viewOf } from "../../../lib/view-of";
 
 export interface ComparisonProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange"> {
   before: ReactNode;
@@ -68,11 +69,11 @@ function useContainerMetrics(ref: RefObject<HTMLDivElement | null>, mode: string
     if (!el) return undefined;
     const measure = () => {
       const width = el.clientWidth;
-      const gap = Math.round(parseFloat(getComputedStyle(el).columnGap) || 0);
+      const gap = Math.round(parseFloat(viewOf(el).getComputedStyle(el).columnGap) || 0);
       setMetrics((prev) => (prev.width === width && prev.gap === gap ? prev : { width, gap }));
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    const observer = new (viewOf(el).ResizeObserver)(measure);
     observer.observe(el);
     return () => observer.disconnect();
     // `mode` is a dependency because the two branches below render different

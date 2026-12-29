@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent, PointerEvent } from "react";
+import { viewOf } from "../../lib/view-of";
 
 export type SliderSnap = "step" | "release";
 
@@ -62,10 +63,12 @@ export function useSliderValue(o: Options) {
   const reported = useRef(current);
   const rawRef = useRef(current);
   const frame = useRef(0);
+  /** The window of the slider being dragged: its pointer and frames, not the main window's. */
+  const view = useRef<Window & typeof globalThis>(undefined);
   const cb = useRef(o);
   cb.current = o;
 
-  const stopGlide = useCallback(() => cancelAnimationFrame(frame.current), []);
+  const stopGlide = useCallback(() => view.current?.cancelAnimationFrame(frame.current), []);
   useEffect(() => stopGlide, [stopGlide]);
 
   const commit = (v: number) => cb.current.onValueCommit?.(v);
@@ -77,21 +80,22 @@ export function useSliderValue(o: Options) {
   };
 
   const glideTo = (from: number, to: number) => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const win = view.current ?? window;
+    const reduce = win.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || from === to) { setDraft(null); return; }
     const t0 = performance.now();
     const tick = (now: number) => {
       const t = Math.min(1, (now - t0) / GLIDE_MS);
       setDraft(from + (to - from) * (1 - (1 - t) * (1 - t)));
-      if (t < 1) frame.current = requestAnimationFrame(tick);
+      if (t < 1) frame.current = win.requestAnimationFrame(tick);
       else setDraft(null);
     };
-    frame.current = requestAnimationFrame(tick);
+    frame.current = win.requestAnimationFrame(tick);
   };
 
   const endDrag = () => {
-    window.removeEventListener("pointerup", endDrag);
-    window.removeEventListener("pointercancel", endDrag);
+    view.current?.removeEventListener("pointerup", endDrag);
+    view.current?.removeEventListener("pointercancel", endDrag);
     if (!dragging.current) return;
     dragging.current = false;
     if (!dirty.current) { setDraft(null); return; }
@@ -107,8 +111,9 @@ export function useSliderValue(o: Options) {
     dirty.current = false;
     reported.current = current;
     rawRef.current = draft ?? current;
-    window.addEventListener("pointerup", endDrag);
-    window.addEventListener("pointercancel", endDrag);
+    view.current = viewOf(e.currentTarget);
+    view.current.addEventListener("pointerup", endDrag);
+    view.current.addEventListener("pointercancel", endDrag);
   };
 
   const onChange = (e: ChangeEvent<HTMLInputElement>) => {

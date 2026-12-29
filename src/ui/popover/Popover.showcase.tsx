@@ -2,6 +2,7 @@ import type { ShowcaseEntry } from "../../showcase/types";
 import { Popover, PopoverTrigger, PopoverAnchor, PopoverContent, PopoverClose } from ".";
 import { Button } from "../button";
 import { Input } from "../input";
+import { SecondWindowDemo } from "./Popover.window.demo";
 
 const entry: ShowcaseEntry = {
   title: "Popover",
@@ -113,6 +114,11 @@ const entry: ShowcaseEntry = {
           <div className="h-96 pt-3 text-sm text-muted">Scroll this panel while the popover is open.</div>
         </div>
       ),
+    },
+    {
+      name: "Second window",
+      description: "Portalled into another window, popups open there, beside their trigger.",
+      render: () => <SecondWindowDemo />,
     },
     {
       name: "With close button",

@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { viewOf } from "./view-of";
 
 /** Gap between trigger and popup (PopoverContent's `sideOffset`), and the margin kept to the window edge. */
 const GAP = 4;
@@ -30,11 +31,11 @@ function useListPlacement(open: boolean, minRows: number) {
       setPlacement(undefined);
       return;
     }
-    const view = content.ownerDocument.defaultView!;
+    const view = viewOf(content);
     // Measured uncapped, before the first paint: the height up to the last of the `minRows` rows.
     content.style.maxHeight = "";
     // The app's own cap (`popupClassName="max-h-60"`) stays an upper limit: the inline height must not lift it.
-    const own = parseFloat(getComputedStyle(content).maxHeight) || Infinity;
+    const own = parseFloat(view.getComputedStyle(content).maxHeight) || Infinity;
     const box = content.getBoundingClientRect();
     const rows = content.querySelectorAll("[role=option]");
     const last = rows[Math.min(minRows, rows.length) - 1];
@@ -50,13 +51,13 @@ function useListPlacement(open: boolean, minRows: number) {
     // Never below one row, so a trigger scrolled to the edge does not leave a sliver.
     const floor = rows[0] ? rows[0].getBoundingClientRect().bottom - box.top : 0;
     const update = (e?: Event) => {
-      if (e && e.target instanceof Node && content.contains(e.target)) return;
+      if (e && e.target instanceof view.Node && content.contains(e.target)) return;
       const maxHeight = Math.floor(Math.min(own, Math.max(room()[side], floor)));
       content.style.maxHeight = `${maxHeight}px`;
       setPlacement((p) => (p?.side === side && p.maxHeight === maxHeight ? p : { side, maxHeight }));
     };
     update();
-    const resized = new ResizeObserver(() => update());
+    const resized = new view.ResizeObserver(() => update());
     resized.observe(trigger);
     view.addEventListener("scroll", update, true);
     view.addEventListener("resize", update);

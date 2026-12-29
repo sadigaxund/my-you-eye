@@ -1,6 +1,7 @@
 import { forwardRef, useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { viewOf } from "../../lib/view-of";
 
 /** Overflow (px) below which the text is just ellipsized, not scrolled. */
 const THRESHOLD = 4;
@@ -90,7 +91,7 @@ const Marquee = forwardRef<HTMLDivElement, MarqueeProps>(
         setHasTargets(el.querySelector(FOCUSABLE) !== null);
       };
       measure();
-      const ro = new ResizeObserver(measure);
+      const ro = new (viewOf(el).ResizeObserver)(measure);
       ro.observe(el);
       return () => ro.disconnect();
     }, [children, loop]);
