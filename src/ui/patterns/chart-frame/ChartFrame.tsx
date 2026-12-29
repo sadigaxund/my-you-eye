@@ -21,6 +21,8 @@ export interface ChartFrameProps {
   /** Category labels for the x-axis. Omit for charts with no category axis
    * (pie, gauge, funnel — those position everything from `plot` directly). */
   xLabels?: string[];
+  /** Index of the x label to mark as the current one (semibold, `fg`). */
+  currentX?: number;
   /** Clean, already-rounded tick values for the y-axis (0 / 1,000 / 2,000…).
    * Omit to hide the y-axis entirely (sparkline, pie, gauge). */
   yTicks?: number[];
@@ -57,6 +59,7 @@ function ChartFrame({
   subtitle,
   height = DEFAULT_HEIGHT,
   xLabels,
+  currentX,
   yTicks,
   yDomain,
   formatYTick,
@@ -170,7 +173,7 @@ function ChartFrame({
                     x={xScale(i)}
                     y={plot.y + plot.height + 18}
                     textAnchor="middle"
-                    className="fill-muted text-xs"
+                    className={i === currentX ? "fill-fg text-xs font-semibold" : "fill-muted text-xs"}
                   >
                     {label}
                   </text>

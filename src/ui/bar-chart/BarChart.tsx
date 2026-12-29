@@ -3,19 +3,22 @@ import { cn } from "../../lib/cn";
 import {
   ChartFrame,
   chartColorToken,
-  chartFill,
+  chartToneFill,
   niceTicks,
   formatTickNumber,
   measureTextWidth,
   truncateToWidth,
 } from "../patterns/chart-frame";
-import type { ChartColorToken } from "../patterns/chart-frame";
+import type { ChartToneToken } from "../patterns/chart-frame";
+import { BarChartBare } from "./BarChart.Bare";
+import { currentIndex } from "./BarChart.current";
 
 export interface BarChartSeries {
   label: string;
   data: number[];
-  /** Explicit color slot. Omit to auto-assign in fixed order (index 0 -> chart-1, …). */
-  token?: ChartColorToken;
+  /** Explicit color slot, `primary` / `muted`, or `success` / `warning` / `danger`. Omit to
+   *  auto-assign in fixed order (index 0 -> chart-1, …). */
+  token?: ChartToneToken;
 }
 
 export interface BarChartProps {
@@ -36,6 +39,15 @@ export interface BarChartProps {
   /** Category label to spotlight — every other category's bars dim to
    * `opacity-muted`. Omitted (default) draws every bar at full opacity. */
   focus?: string;
+  /** Only the bars and their category labels, for a small card: full-width columns that fill the
+   *  container's height (at least 7rem, or `height`), a stub for zero, a tooltip per column. No
+   *  axis, grid or legend; vertical only (`orientation` is ignored). Negative values draw as 0. */
+  bare?: boolean;
+  /** The category to mark as the current one (semibold label): its index, or its label (the first
+   *  match, so use the index when labels repeat). */
+  current?: string | number;
+  /** `bare` only: a full name per category ("Tuesday" for "T"), for screen readers and the tooltip. */
+  categoryLabels?: string[];
   className?: string;
 }
 
@@ -56,7 +68,13 @@ interface HoverInfo {
   value: string;
 }
 
-function BarChart({
+function BarChart(props: BarChartProps) {
+  // `bare` is its own HTML rendering; the framed SVG chart below is untouched by it.
+  return props.bare ? <BarChartBare {...props} /> : <FramedBarChart {...props} />;
+}
+BarChart.displayName = "BarChart";
+
+function FramedBarChart({
   categories,
   series,
   orientation = "vertical",
@@ -67,8 +85,10 @@ function BarChart({
   valueFormat = formatTickNumber,
   progress = 1,
   focus,
+  current,
   className,
 }: BarChartProps) {
+  const now = currentIndex(current, categories);
   const [hover, setHover] = useState<HoverInfo | null>(null);
   const p = Math.max(0, Math.min(1, progress));
   const empty = categories.length === 0 || series.length === 0 || series.every((s) => s.data.length === 0);
@@ -104,6 +124,7 @@ function BarChart({
       emptyTitle="No data"
       emptyDescription="This chart has no series to display."
       xLabels={orientation === "vertical" ? categories : undefined}
+      currentX={now}
       yTicks={orientation === "vertical" ? ticks : undefined}
       yDomain={orientation === "vertical" ? [0, ticks[ticks.length - 1]] : undefined}
       yAxisWidth={labelGutter}
@@ -152,8 +173,8 @@ function BarChart({
                 const labelMaxWidth = Math.max(plot.x - 12, 0);
                 const labelText = truncateToWidth(cat, labelMaxWidth);
                 return (
-                  <g key={cat}>
-                    <text x={plot.x - 8} y={rowY + rowHeight / 2} textAnchor="end" dominantBaseline="middle" className="fill-muted text-xs">
+                  <g key={`${cat}-${ci}`}>
+                    <text x={plot.x - 8} y={rowY + rowHeight / 2} textAnchor="end" dominantBaseline="middle" className={ci === now ? "fill-fg text-xs font-semibold" : "fill-muted text-xs"}>
                       {labelText}
                       <title>{cat}</title>
                     </text>
@@ -174,7 +195,7 @@ function BarChart({
                           width={Math.max(w, 0)}
                           height={thickness}
                           rx={4}
-                          className={cn(chartFill(s.token ?? chartColorToken(si)), dimmed && "opacity-muted")}
+                          className={cn(chartToneFill(s.token ?? chartColorToken(si)), dimmed && "opacity-muted")}
                           onPointerEnter={(e) => showHover(s.label, value, e.nativeEvent.offsetX, e.nativeEvent.offsetY)}
                           onPointerLeave={hideHover}
                         />
@@ -197,7 +218,7 @@ function BarChart({
                 ? Math.min(MAX_BAR_THICKNESS, bandWidth * 0.6)
                 : Math.min(MAX_BAR_THICKNESS, (bandWidth * 0.7 - GAP * (series.length - 1)) / series.length);
               return (
-                <g key={cat}>
+                <g key={`${cat}-${ci}`}>
                   {series.map((s, si) => {
                     const value = s.data[ci] ?? 0;
                     const fullH = plot.y + plot.height - yScale(value);
@@ -215,7 +236,7 @@ function BarChart({
                         width={thickness}
                         height={Math.max(h, 0)}
                         rx={4}
-                        className={cn(chartFill(s.token ?? chartColorToken(si)), dimmed && "opacity-muted")}
+                        className={cn(chartToneFill(s.token ?? chartColorToken(si)), dimmed && "opacity-muted")}
                         onPointerEnter={(e) => showHover(s.label, value, e.nativeEvent.offsetX, e.nativeEvent.offsetY)}
                         onPointerLeave={hideHover}
                       />
@@ -230,6 +251,4 @@ function BarChart({
     </ChartFrame>
   );
 }
-BarChart.displayName = "BarChart";
-
 export { BarChart };

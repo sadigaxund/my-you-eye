@@ -353,6 +353,7 @@ export {
   chartStroke,
   chartBg,
   chartToneBg,
+  chartToneFill,
   formatCompactNumber,
   formatTickNumber,
   formatTickPercentage,

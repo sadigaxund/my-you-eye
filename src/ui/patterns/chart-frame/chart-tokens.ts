@@ -129,6 +129,18 @@ const TONE_BG: Record<ThemeTone, string> = {
   danger: "bg-danger",
 };
 
+const TONE_FILL: Record<ThemeTone, string> = {
+  primary: "fill-primary",
+  muted: "fill-muted",
+  success: "fill-success",
+  warning: "fill-warning",
+  danger: "fill-danger",
+};
+
+export function chartToneFill(token: ChartToneToken): string {
+  return token in TONE_FILL ? TONE_FILL[token as ThemeTone] : FILL[token as ChartColorToken];
+}
+
 export function chartToneBg(token: ChartToneToken): string {
   return token in TONE_BG ? TONE_BG[token as ThemeTone] : BG[token as ChartColorToken];
 }
