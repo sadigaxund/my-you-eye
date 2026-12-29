@@ -135,6 +135,24 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Legend columns",
+      description: "`legendColumns={2}`: equal columns, values at each column's end. The width cap is the caller's.",
+      render: () => (
+        <div className="mx-auto w-full max-w-md">
+          <Meter
+            label="Storage"
+            max={8}
+            legend
+            legendColumns={2}
+            legendSize="compact"
+            legendTone="muted"
+            valueFormat={(v) => (v < 1 ? `${Math.round(v * 1000)} MB` : `${v.toFixed(2)} GB`)}
+            items={[{ label: "Kept", value: 1.93, tone: "primary" }, { label: "Automatic", value: 0.412, tone: "muted" }, { label: "Waiting", value: 0, tone: "warning" }, { label: "Podcasts", value: 1.2, tone: "chart-3" }]}
+          />
+        </div>
+      ),
+    },
+    {
       name: "Tones and value format",
       render: () => (
         <div className="mx-auto w-full max-w-md">
@@ -185,6 +203,7 @@ const entry: ShowcaseEntry = {
             items={[{ label: longToken, value: 612 }, { label: "Tiny", value: 1 }]}
           />
           <Meter label="Empty round" max={0} segmentShape="round" items={[]} />
+          <Meter label="Stress columns" max={1000} legend legendColumns={2} items={[{ label: longToken, value: 612 }, { label: "Downloaded for offline listening", value: 0 }, { label: "Tiny", value: 1 }]} />
         </div>
       ),
     },

@@ -47,6 +47,19 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Even columns",
+      description: "`columns={2}` lines names and values up; `max-w-md` comes from the caller.",
+      render: () => (
+        <div className="mx-auto w-full max-w-md">
+          <Legend
+            columns={2}
+            swatch="dot"
+            items={[{ label: "Kept", token: "primary", value: "1.2 GB" }, { label: "Automatic", token: "muted", value: "340 MB" }, { label: "Waiting", token: "warning", value: "0 MB" }, { label: "Free", value: "6.5 GB" }]}
+          />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "itemMaxWidth truncates long entries (full text on hover); empty list renders nothing; inside w-80.",
       render: () => (
@@ -60,6 +73,8 @@ const entry: ShowcaseEntry = {
             ]}
           />
           <Legend itemMaxWidth="8rem" items={[]} />
+          <Legend columns={2} items={[{ label: "A".repeat(220), token: "chart-1", value: "1.93 GB" }, { label: "Direct", token: "chart-2", value: "0 MB" }]} />
+          <Legend columns={2} items={[]} />
           <Legend size="compact" tone="muted" valueTone="muted" items={[{ label: "A".repeat(220), token: "chart-1", value: "2.1 GB" }, { label: "Direct", token: "chart-2", value: "6%" }]} />
         </div>
       ),
