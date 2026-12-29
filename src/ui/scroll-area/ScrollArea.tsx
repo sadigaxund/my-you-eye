@@ -37,7 +37,8 @@ export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement>, Variant
    * from the `--scrollarea-fade-size` token. Fades on the axis/axes implied
    * by `orientation` (both axes when orientation is "both"). Horizontal
    * (`orientation="horizontal"`) is position-aware: an edge fades only while
-   * more content lies past it (length from `--fade-edge`, RTL-aware); with
+   * more content lies past it, as wide as what is hidden up to `--fade-edge`
+   * (RTL-aware); with
    * nothing overflowing there is no fade. Vertical and "both" keep the static
    * `--scrollarea-fade-size` fade on every scrollable edge.
    */
