@@ -167,6 +167,24 @@ function TypedOnlyDemo() {
   );
 }
 
+function RestingDemo() {
+  const [moods, setMoods] = useState(["Cheerful", "Elegant"]);
+  const [keys, setKeys] = useState(["F major"]);
+  return (
+    <div className="mx-auto flex w-full max-w-md flex-wrap items-start gap-3">
+      <div className="w-72 max-w-full">
+        <TagInput size="sm" value={moods} onChange={setMoods} aria-label="Mood" />
+      </div>
+      <div className="w-40 max-w-full">
+        <TagInput size="sm" value={keys} onChange={setKeys} aria-label="Key" />
+      </div>
+      <div className="w-72 max-w-full">
+        <Input size="sm" defaultValue="Adagio" aria-label="Tempo marking" />
+      </div>
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "TagInput",
   group: "inputs",
@@ -193,6 +211,11 @@ const entry: ShowcaseEntry = {
       name: "suggestOnEmpty={false}",
       description: "Stacked fields: the list opens only while text is typed, or on ArrowDown, never on focus.",
       render: () => <TypedOnlyDemo />,
+    },
+    {
+      name: "Beside other fields",
+      description: "Without focus the typing input takes no room, so a filled TagInput is as high as an Input.",
+      render: () => <RestingDemo />,
     },
     { name: "Stress", render: () => <StressDemo /> },
   ],

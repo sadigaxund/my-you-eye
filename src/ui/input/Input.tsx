@@ -1,10 +1,16 @@
-import { forwardRef, isValidElement, useId } from "react";
+import { forwardRef, isValidElement, lazy, Suspense, useCallback, useId, useState } from "react";
 import type { CSSProperties, InputHTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { useSlotWidth } from "../../lib/useSlotWidth";
 import { InsetField, isInset } from "./Input.Inset";
 import type { LabelPlacement } from "./Input.Inset";
+
+const InputOverflow = lazy(() => import("./Input.Overflow"));
+// Hides the input's own text while Input.Overflow draws it (it sets `data-overflow`). Plain `clip`
+// shows again on focus, on autofill and in forced-colors mode, so there is always exactly one text.
+const OVERFLOW =
+  "peer [@media(forced-colors:none)]:[&[data-overflow]:not(:focus):not(:autofill)]:[-webkit-text-fill-color:transparent]";
 
 // An <input> has no `text-box` trim, so its capitals sit low: the block padding is split unevenly by
 // --field-text-lift (the total, and so the height, is unchanged). A file input keeps py-2; monospace
@@ -55,6 +61,10 @@ export interface InputProps
   label?: string;
   /** Only "inset" exists; `label` alone implies it. */
   labelPlacement?: LabelPlacement;
+  /** What a value longer than the field looks like while it is not focused (#232). `"clip"` (default): cut at
+   * the edge. `"fade"`: fades out at the end. `"glide"`: fades, and glides once to its end and back when the
+   * value changes or the pointer enters (not with reduced motion). Text-like types only; others stay `"clip"`. */
+  overflow?: "clip" | "fade" | "glide";
 }
 
 // A plain-text slot: a string/number, or a host element holding only that (`<span>px</span>`).
@@ -70,13 +80,29 @@ const isText = (n: ReactNode): boolean =>
 const TEXT_SLOT = "leading-[normal] [&>*]:leading-[normal] -translate-y-[calc(var(--field-text-lift)*2)]";
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, variant, size, invalid, leading, trailing, label, labelPlacement, ...props }, ref) => {
+  ({ className, variant, size, invalid, leading, trailing, label, labelPlacement, overflow = "clip", ...props }, ref) => {
     // #161: any defined slot value (null and false included) keeps the wrapper, so
     // `trailing={text ? <Go/> : null}` / `trailing={text && <Go/>}` keep one element tree (and
     // focus) as the value flips. `undefined` means "no slot", so a wrapper component that
     // forwards an unset prop still renders the bare <input> it always did.
     const wrapped = leading !== undefined || trailing !== undefined;
     const autoId = useId();
+    const drawn = overflow !== "clip";
+    const [node, setNode] = useState<HTMLInputElement | null>(null);
+    const bothRefs = useCallback(
+      (el: HTMLInputElement | null) => {
+        setNode(el);
+        if (typeof ref === "function") ref(el);
+        else if (ref) ref.current = el;
+      },
+      [ref],
+    );
+    const inputRef = drawn ? bothRefs : ref;
+    const copy = drawn && (
+      <Suspense fallback={null}>
+        <InputOverflow input={node} glide={overflow === "glide"} />
+      </Suspense>
+    );
     // #88: the slots stay absolutely positioned, but the input's padding follows
     // the measured slot width. Padding = max(today's fixed value, slot width +
     // its inset + a gap), so Kbd/unit/copy usages are unchanged and a wide
@@ -107,39 +133,44 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           // With a label, className styles the box (layout), not the bare input.
           className={className}
         >
-          <input
-            ref={ref}
-            id={id}
-            disabled={disabled}
-            // `relative bottom-…`: the same lift as the boxed field, for a borderless line with no padding.
-            className="relative bottom-[var(--field-text-lift)] h-field-inset-line w-full min-w-0 bg-transparent p-0 outline-none placeholder:text-muted disabled:cursor-not-allowed"
-            {...rest}
-          />
+          {((input) => (drawn ? <span className="relative flex w-full min-w-0">{input}{copy}</span> : input))(
+            <input
+              ref={inputRef}
+              id={id}
+              disabled={disabled}
+              // `relative bottom-…`: the same lift as the boxed field, for a borderless line with no padding.
+              className={cn("relative bottom-[var(--field-text-lift)] h-field-inset-line w-full min-w-0 bg-transparent p-0 outline-none placeholder:text-muted disabled:cursor-not-allowed", drawn && OVERFLOW)}
+              {...rest}
+            />,
+          )}
         </InsetField>
       );
     }
     const control = (
       <input
-        ref={ref}
+        ref={inputRef}
         className={cn(
           "backdrop-blur-ui",
           inputVariants({ variant, size, invalid }),
           leading && "pl-[max(2.25rem,calc(var(--input-lead-w,0px)+1rem))]",
           trailing && "pr-[max(2.75rem,calc(var(--input-trail-w,0px)+0.875rem))]",
+          drawn && OVERFLOW,
           className,
         )}
         {...props}
       />
     );
-    if (!wrapped) return control;
+    if (!wrapped && !drawn) return control;
     return (
-      <span className="relative inline-flex w-full items-center" style={slotVars}>
+      // In an InputGroup the group sizes this box, not the input: pass the height on.
+      <span className={cn("relative inline-flex w-full items-center", drawn && "[[role=group]>&>input]:h-full")} style={slotVars}>
         {leading && (
           <span ref={leadRef} className={cn("pointer-events-none absolute left-3 z-10 inline-flex items-center", isText(leading) && TEXT_SLOT)}>
             {leading}
           </span>
         )}
         {control}
+        {copy}
         {trailing && (
           <span ref={trailRef} className={cn("absolute right-2.5 z-10 inline-flex items-center", isText(trailing) && TEXT_SLOT)}>
             {trailing}
