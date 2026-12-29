@@ -113,11 +113,22 @@ export function chartBg(token: ChartColorToken | ChartSequentialToken): string {
   return BG[token];
 }
 
-/** A chart slot or one of the two theme tones: `primary` (the accent, for a highlighted series) and
- *  `muted` (a quiet grey, for "everything else"). Used by the bar-shaped components (Meter, Legend,
- *  RangePlot) beside `chart-1..8`; the SVG charts keep the closed `ChartColorToken` set. */
-export type ChartToneToken = ChartColorToken | "primary" | "muted";
+/** A chart slot or a theme tone: `primary` (the accent, for a highlighted series), `muted` (a quiet
+ *  grey, for "everything else") and the statuses `success` / `warning` / `danger` (a quota that is
+ *  full or nearly full). Taken by Meter, Legend, RangePlot and BarChart beside `chart-1..8`; the
+ *  other SVG charts keep the closed `ChartColorToken` set. */
+export type ChartToneToken = ChartColorToken | "primary" | "muted" | "success" | "warning" | "danger";
+
+type ThemeTone = Exclude<ChartToneToken, ChartColorToken>;
+
+const TONE_BG: Record<ThemeTone, string> = {
+  primary: "bg-primary",
+  muted: "bg-muted",
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-danger",
+};
 
 export function chartToneBg(token: ChartToneToken): string {
-  return token === "primary" ? "bg-primary" : token === "muted" ? "bg-muted" : BG[token];
+  return token in TONE_BG ? TONE_BG[token as ThemeTone] : BG[token as ChartColorToken];
 }

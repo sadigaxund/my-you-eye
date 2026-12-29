@@ -31,7 +31,7 @@ export interface RangePlotProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   tickFormat?: (value: number) => string;
   /** Draw the ticks and faint guide lines. Default true. */
   showAxis?: boolean;
-  /** `chart-1..8`, or `primary` / `muted`. Default "chart-1". */
+  /** `chart-1..8`, `primary` / `muted`, or `success` / `warning` / `danger`. Default "chart-1". */
   tone?: ChartToneToken;
   /** Faint vertical guide lines behind the rows (the tick labels stay). Default true. */
   guides?: boolean;

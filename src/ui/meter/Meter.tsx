@@ -11,7 +11,8 @@ export interface MeterItem {
   label: string;
   /** Size of this part, in the same unit as `max`. Negative / non-finite values count as 0. */
   value: number;
-  /** Chart colour slot, or `primary` / `muted`. Default: the item's index through the categorical palette. */
+  /** Chart colour slot, `primary` / `muted`, or a status: `success` / `warning` / `danger`.
+   *  Default: the item's index through the categorical palette. */
   tone?: ChartToneToken;
 }
 

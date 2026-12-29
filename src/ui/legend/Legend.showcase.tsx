@@ -39,6 +39,14 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Status tones",
+      render: () => (
+        <div className="flex justify-center">
+          <Legend items={[{ label: "Healthy", token: "success" }, { label: "Nearly full", token: "warning" }, { label: "Full", token: "danger" }]} />
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "itemMaxWidth truncates long entries (full text on hover); empty list renders nothing; inside w-80.",
       render: () => (

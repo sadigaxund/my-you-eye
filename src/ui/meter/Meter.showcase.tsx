@@ -124,6 +124,17 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Status tones",
+      description: "`warning` and `danger` for a quota that is nearly full or full; `success` for done.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-stack">
+          <Meter label="Disk" max={100} legend items={[{ label: "Used", value: 62, tone: "primary" }, { label: "Waiting", value: 21, tone: "warning" }]} />
+          <Meter label="Upload quota" max={100} legend items={[{ label: "Over limit", value: 97, tone: "danger" }]} />
+          <Meter label="Sync" max={100} legend items={[{ label: "Synced", value: 100, tone: "success" }]} />
+        </div>
+      ),
+    },
+    {
       name: "Tones and value format",
       render: () => (
         <div className="mx-auto w-full max-w-md">
