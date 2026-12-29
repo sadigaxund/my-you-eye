@@ -6,6 +6,7 @@ import { InsetField, isInset } from "../input/Input.Inset";
 import type { LabelPlacement } from "../input/Input.Inset";
 import { TagChip } from "./TagInput.Chip";
 import { HintSlot } from "./TagInput.Hint";
+import { useRestingInput } from "./TagInput.useRest";
 import { SuggestList } from "../autocomplete-input/SuggestList";
 import { suggestOptionId, useSuggest } from "../autocomplete-input/useSuggest";
 import { cn } from "../../lib/cn";
@@ -64,11 +65,17 @@ export interface TagInputProps {
   "aria-invalid"?: boolean;
 }
 
+// The resting input (#226): no width, and `-ms-1` takes back the row's `gap-1`, so it never wraps to
+// a line of its own. Still rendered, so Tab and screen readers reach it.
+const COLLAPSED = "-ms-1 w-0 min-w-0 flex-none";
+
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * Chip input with async suggestions, creation, paste splitting and
- * edit-on-click. Ref points at the inner text input.
+ * edit-on-click. Ref points at the inner text input. With values, an empty
+ * draft and no focus, the text input takes no room, so the field is as high
+ * as its chips.
  *
  * Keyboard: Enter/Tab commit the draft (Enter picks a highlighted
  * suggestion), Backspace on an empty draft removes the last chip, and on a
@@ -264,6 +271,9 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     // Keep focus in the input while the pointer works the chips.
     const keepFocus = (e: MouseEvent) => e.preventDefault();
 
+    const { resting, wake, rest } = useRestingInput();
+    const collapsed = (resting || disabled) && value.length > 0 && draft === "";
+
     const atMax = max !== undefined && value.length >= max;
     const inset = isInset(label, labelPlacement);
     const autoId = useId();
@@ -300,13 +310,13 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
           className={cn(
             "bg-transparent p-0 outline-none placeholder:text-muted disabled:cursor-not-allowed",
             // With the hint the typing line is the HintSlot box, which carries the flex sizing.
-            enterHint ? "w-full min-w-0" : cn("flex-1", lineMin),
+            enterHint ? "w-full min-w-0" : collapsed ? COLLAPSED : cn("flex-1", lineMin),
           )}
           onChange={(e) => onType(e.target.value)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
-          onFocus={sg.focus}
-          onBlur={onBlur}
+          onFocus={() => { wake(); sg.focus(); }}
+          onBlur={() => { rest(); onBlur(); }}
         />
     );
     const fieldRow = (
@@ -325,7 +335,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
             onKeyDown={(e) => onChipKeyDown(e, i)}
           />
         ))}
-        {enterHint ? <HintSlot draft={draft} show={hintShown} className={cn("flex-1", lineMin)}>{input}</HintSlot> : input}
+        {enterHint ? <HintSlot draft={draft} show={hintShown} className={collapsed ? COLLAPSED : cn("flex-1", lineMin)}>{input}</HintSlot> : input}
       </>
     );
 
