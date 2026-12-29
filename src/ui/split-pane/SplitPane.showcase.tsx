@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
 import { SplitPane, DockOverlay, MIN_FRACTION } from ".";
-import type { SplitNode } from ".";
+import type { SplitLeaf, SplitNode } from ".";
 
 const initialTree: SplitNode = {
   type: "branch",
@@ -22,6 +22,29 @@ const initialTree: SplitNode = {
     },
   ],
 };
+
+const stressTree: SplitNode = {
+  type: "branch",
+  id: "stress",
+  direction: "row",
+  sizes: [0.5, 0.5],
+  children: [
+    { type: "leaf", id: "long", data: { name: "x".repeat(220) } },
+    { type: "leaf", id: "sentence", data: { name: "quarterly-revenue-forecast-final-reviewed-by-everyone.spreadsheet" } },
+  ],
+};
+const stressLeaf = (leaf: SplitLeaf) => (
+  <div className="w-full min-w-0 truncate bg-surface p-2 text-xs text-muted">{(leaf.data as { name: string }).name}</div>
+);
+
+function StressDemo() {
+  const [tree, setTree] = useState<SplitNode>(stressTree);
+  return (
+    <div className="mx-auto h-24 w-80">
+      <SplitPane node={tree} className="h-full rounded-ui border border-border" renderLeaf={stressLeaf} onResize={(_, sizes) => setTree((t) => (t.type === "branch" ? { ...t, sizes } : t))} />
+    </div>
+  );
+}
 
 function PaneFrame({ name, docked }: { name: string; docked: boolean }) {
   return (
@@ -47,17 +70,23 @@ function GridDemo() {
     });
   };
 
+  // Stable, so the panes are not rendered again while a divider moves.
+  const renderLeaf = useCallback(
+    (leaf: SplitLeaf) => (
+      <PaneFrame
+        name={(leaf.data as { name?: string } | undefined)?.name ?? "pane"}
+        docked={docked && leaf.id === "top"}
+      />
+    ),
+    [docked],
+  );
+
   return (
     <div className="mx-auto h-72 max-w-2xl">
       <SplitPane
         node={tree}
         className="h-full rounded-ui border border-border"
-        renderLeaf={(leaf) => (
-          <PaneFrame
-            name={(leaf.data as { name?: string } | undefined)?.name ?? "pane"}
-            docked={docked && leaf.id === "top"}
-          />
-        )}
+        renderLeaf={renderLeaf}
         onResize={resize}
       />
       <p className="mt-2 text-center text-xs text-muted">
@@ -82,6 +111,11 @@ const entry: ShowcaseEntry = {
       description:
         "A row branch holding a column branch. Controlled via onResize(branchId, sizes); fractions clamp at 12% per side.",
       render: () => <GridDemo />,
+    },
+    {
+      name: "Stress",
+      description: "Long names in two panes at w-80; the dividers still clamp.",
+      render: () => <StressDemo />,
     },
   ],
 };

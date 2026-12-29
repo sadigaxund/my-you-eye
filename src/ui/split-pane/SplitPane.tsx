@@ -1,4 +1,4 @@
-import { Fragment, useRef } from "react";
+import { Fragment, memo, useRef } from "react";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { ResizeHandle } from "./SplitPane.ResizeHandle";
@@ -30,6 +30,12 @@ export type SplitNode = SplitLeaf | SplitBranch;
 // pane from outside via className on branch roots / your own leaf wrapper.
 export interface SplitPaneProps {
   node: SplitNode;
+  /**
+   * Draws one pane. Give it a stable identity (`useCallback`) and a pane is not rendered again while a
+   * divider moves: it is skipped as long as its leaf's `id`, `data` and `renderLeaf` are the same, so
+   * content that depends on anything else must read it from context or a hook, or list it in the
+   * callback's dependencies. An inline function is a new one each time and cannot be skipped.
+   */
   renderLeaf: (leaf: SplitLeaf) => ReactNode;
   onResize: (branchId: string, sizes: number[]) => void;
   onEqualize?: (branchId: string) => void;
@@ -45,9 +51,23 @@ interface Ctx {
   className?: string;
 }
 
+// Memoised on what a pane is made of, not on the leaf object, which a tree update may recreate.
+const LeafView = memo(
+  function LeafView({ leaf, renderLeaf }: { leaf: SplitLeaf; renderLeaf: Ctx["renderLeaf"] }): ReactNode {
+    return renderLeaf(leaf);
+  },
+  (a, b) => a.leaf.id === b.leaf.id && a.leaf.data === b.leaf.data && a.renderLeaf === b.renderLeaf,
+);
+
 function NodeView({ node, ctx }: { node: SplitNode; ctx: Ctx }): ReactNode {
-  if (node.type === "leaf") return ctx.renderLeaf(node);
+  if (node.type === "leaf") return <LeafView leaf={node} renderLeaf={ctx.renderLeaf} />;
   return <BranchView node={node} ctx={ctx} />;
+}
+
+interface Grip {
+  sizes: number[];
+  /** Fraction per pointer pixel; negative when a row is mirrored (RTL). */
+  perPx: number;
 }
 
 // A branch renders as nested flex row/column with a draggable divider
@@ -56,13 +76,25 @@ function NodeView({ node, ctx }: { node: SplitNode; ctx: Ctx }): ReactNode {
 // arrows on a handle nudge ±8/32px and double-click equalizes.
 function BranchView({ node, ctx }: { node: SplitBranch; ctx: Ctx }) {
   const ref = useRef<HTMLDivElement | null>(null);
+  // Sizes and scale as they were at the press: the drag delta is counted from there.
+  const press = useRef<Grip | null>(null);
+
+  const grip = (i: number): Grip | null => {
+    const el = ref.current;
+    if (!el) return null;
+    // Children alternate pane, divider, pane: pane n is child 2n.
+    const span = (n: number) => el.children[2 * n].getBoundingClientRect()[node.direction === "row" ? "width" : "height"];
+    const px = span(i) + span(i + 1);
+    if (px <= 0) return null;
+    const mirrored = node.direction === "row" && getComputedStyle(el).direction === "rtl";
+    return { sizes: node.sizes, perPx: ((node.sizes[i] + node.sizes[i + 1]) / px) * (mirrored ? -1 : 1) };
+  };
 
   const drag = (i: number) => (deltaPx: number) => {
-    const el = ref.current;
-    if (!el) return;
-    const size = node.direction === "row" ? el.clientWidth : el.clientHeight;
-    if (size <= 0) return;
-    const next = resizePair(node.sizes, i, deltaPx / size);
+    // No press: a keyboard step from the sizes as they are now.
+    const from = press.current ?? grip(i);
+    if (!from) return;
+    const next = resizePair(from.sizes, i, deltaPx * from.perPx);
     if (next) ctx.onResize(node.id, next);
   };
 
@@ -78,7 +110,13 @@ function BranchView({ node, ctx }: { node: SplitBranch; ctx: Ctx }) {
             <ResizeHandle
               direction={node.direction}
               aria-label={`Resize panes ${i} and ${i + 1}`}
+              onDragStart={() => {
+                press.current = grip(i - 1);
+              }}
               onDrag={drag(i - 1)}
+              onDragEnd={() => {
+                press.current = null;
+              }}
               onDoubleClick={() =>
                 ctx.onEqualize
                   ? ctx.onEqualize(node.id)
