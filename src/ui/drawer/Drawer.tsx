@@ -1,9 +1,10 @@
 import { forwardRef, useCallback, useRef } from "react";
-import { Root, Trigger, Portal, Overlay, Content, Title, Description, Close } from "@radix-ui/react-dialog";
+import { Root, Trigger, Overlay, Content, Title, Description, Close } from "@radix-ui/react-dialog";
 import type { VariantProps } from "class-variance-authority";
 import { ScrollArea } from "../scroll-area";
 import { cn } from "../../lib/cn";
 import { guardEscape } from "../../lib/escape-guard";
+import { OverlayPortal, useOutsidePressGuard } from "../../lib/overlay-portal";
 import { drawerContentVariants, drawerOverlay } from "./Drawer.styles";
 import { SheetContext, useSheet, useSheetDrag, withDrag } from "./Drawer.sheet";
 
@@ -53,7 +54,7 @@ export interface DrawerContentProps
 
 const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerContentProps>(
   (
-    { className, side = "right", size, width, bordered = true, children, showClose = true, closeLabel = "Close", grabber = true, swipeToDismiss = true, dragArea = "header", onEscapeKeyDown, ...props },
+    { className, side = "right", size, width, bordered = true, children, showClose = true, closeLabel = "Close", grabber = true, swipeToDismiss = true, dragArea = "header", onEscapeKeyDown, onPointerDownOutside, onInteractOutside, ...props },
     ref,
   ) => {
     const isBottom = side === "bottom";
@@ -67,6 +68,7 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
       },
       [ref],
     );
+    const outside = useOutsidePressGuard();
     const swipe = isBottom && swipeToDismiss;
     const contentDrag = swipe && dragArea === "content";
     const { dragProps, attach } = useSheetDrag(innerRef, () => closeRef.current?.click(), contentDrag);
@@ -74,8 +76,9 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
       (node: HTMLDivElement | null) => {
         setRef(node);
         attach(node);
+        outside.ref(node);
       },
-      [setRef, attach],
+      [setRef, attach, outside],
     );
     // Handle/header drag props; in content mode the whole sheet listens instead.
     const handleDrag = swipe && !contentDrag ? dragProps : undefined;
@@ -83,7 +86,7 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
     const overlayGrabber = grabber === "overlay";
 
     return (
-      <Portal>
+      <OverlayPortal>
         <Overlay className={drawerOverlay} />
         <Content
           ref={setNode}
@@ -91,6 +94,8 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
           // Content mode: an <img> must never start the browser's native drag (it would swallow the swipe).
           onDragStart={contentDrag ? (e) => e.preventDefault() : undefined}
           onEscapeKeyDown={guardEscape(onEscapeKeyDown)}
+          onPointerDownOutside={outside.guard(onPointerDownOutside)}
+          onInteractOutside={outside.guard(onInteractOutside)}
           {...withDrag(sheetDrag, props)}
         >
           <SheetContext.Provider value={{ side, dragProps: handleDrag }}>
@@ -127,7 +132,7 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
             </Close>
           )}
         </Content>
-      </Portal>
+      </OverlayPortal>
     );
   },
 );
