@@ -65,7 +65,8 @@ export interface ImageProps
   /** Called when the fallback is shown because the image failed to load (not for an empty `src`). */
   onFallback?: () => void;
   /**
-   * A smaller version of the same picture (usually already cached, e.g. a list thumbnail). Shown at once in the
+   * A smaller version of the same picture (usually already cached, e.g. a list thumbnail). Shown as soon as it
+   * is known to have loaded (at once when cached; until then the box is empty, as without it) in the
    * same box and `fit`, replaced without an empty frame when `src` has loaded, and kept when `src` fails or
    * is empty; `fallback` then shows only if the preview fails too. Give the image a size (class, `aspect`
    * or `width`/`height`): the box cannot take its size from `src` before it loads. Follows `fit`, not an `object-*` class.
@@ -86,8 +87,11 @@ const Image = forwardRef<HTMLImageElement, ImageProps>(
     const [mainFailed, setMainFailed] = useState<string | null>(null);
     const standIn = !!previewSrc && (!mainSrc || mainFailed === mainSrc);
     const src = standIn ? previewSrc : mainSrc;
+    // Which preview is known to exist. Until it is, the <img> stays invisible: visible with a missing picture
+    // and nothing behind it, the browser may draw its broken-picture mark (#239).
+    const [previewOk, setPreviewOk] = useState<string | null>(null);
     // Behind the main picture: until it is decoded, so the change-over never paints an empty box.
-    const behind = !!previewSrc && !standIn && loaded !== src;
+    const behind = !!previewSrc && !standIn && loaded !== src && previewOk === previewSrc;
     const imgRef = useRef<HTMLImageElement | null>(null);
     const setRefs = useCallback(
       (el: HTMLImageElement | null) => {
@@ -118,6 +122,20 @@ const Image = forwardRef<HTMLImageElement, ImageProps>(
       else if (previewSrc && !standIn) setMainFailed(src);
       else if (fallback != null) setFailed(src);
     }, [src, fallback, previewSrc, standIn]);
+    // Probe the preview with a detached image of the element's own window. A cached one is complete at once,
+    // so it is still in the first painted frame. A failed one needs nothing: the <img> just stays hidden.
+    useIsoLayoutEffect(() => {
+      const el = imgRef.current;
+      if (!el || !previewSrc || standIn || (el.complete && el.naturalWidth > 0)) return;
+      const probe = new (el.ownerDocument.defaultView ?? window).Image();
+      const ok = () => setPreviewOk(previewSrc);
+      probe.src = previewSrc;
+      if (probe.complete && probe.naturalWidth > 0) ok();
+      else probe.onload = ok;
+      return () => {
+        probe.onload = null;
+      };
+    }, [previewSrc, standIn, mainSrc]);
     const box = cn(imageVariants({ fit, radius, aspect, bordered, shadowed }), className);
     const img = showFallback ? (
       <span
