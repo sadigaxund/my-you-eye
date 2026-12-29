@@ -20,6 +20,18 @@ const PauseIcon = (
   </svg>
 );
 
+function TileDemo() {
+  const [sound, setSound] = useState("radio");
+  return (
+    <ChoiceCardGroup value={sound} onValueChange={setSound} aria-label="Sound" className="mx-auto grid w-[332px] max-w-full grid-cols-4 gap-2">
+      <ChoiceCard layout="tile" value="radio" title="Radio" leading={<svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M2 6h12v8H2zM4 6l8-4M5 10h.01M9 9h3M9 11h3" /></svg>} />
+      <ChoiceCard layout="tile" value="rain" title="Rain" leading={<svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M4 9a3 3 0 010-6 4 4 0 017.5 1.5A2.5 2.5 0 0111.5 9H4zM5 12l-1 2M8.5 12l-1 2M12 12l-1 2" /></svg>} />
+      <ChoiceCard layout="tile" value="cafe" title="Café" leading={<svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h8v4a3 3 0 01-3 3H6a3 3 0 01-3-3V6zM11 7h1a2 2 0 010 4h-1M5 2v2M8 2v2" /></svg>} />
+      <ChoiceCard layout="tile" value="none" title="Silence" disabled leading={<svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round"><path d="M2 6h3l3-3v10l-3-3H2zM11 6l4 4M15 6l-4 4" /></svg>} />
+    </ChoiceCardGroup>
+  );
+}
+
 function BasicDemo() {
   const [plan, setPlan] = useState("pro");
   return (
@@ -132,6 +144,11 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "layout=\"tile\"",
+      description: "An icon over a short name, for three to five choices in a row. Arrow keys move and pick.",
+      render: () => <TileDemo />,
+    },
+    {
       name: "Stress",
       description: "220-character token, long copy, a group with no cards, all inside w-80.",
       render: () => (
@@ -141,6 +158,12 @@ const entry: ShowcaseEntry = {
             <ChoiceCard value="sentence" title="The longest realistic plan name we could imagine shipping" description={SENTENCE} footer={<span className="font-semibold">$40</span>} />
           </ChoiceCardGroup>
           <ChoiceCard selected={false} onSelectedChange={() => {}} aria-label="Play" padding="3.5" mediaGap="md" media={Thumb} title={LONG} description={LONG} />
+          <ChoiceCardGroup defaultValue="a" aria-label="Stress tiles" className="grid grid-cols-4 gap-2">
+            <ChoiceCard layout="tile" value="a" leading={PlayIcon} title={LONG} />
+            <ChoiceCard layout="tile" value="b" leading={PauseIcon} title="Instrumentals and ambience" />
+            <ChoiceCard layout="tile" value="c" leading={PlayIcon} title="Lo-fi" badge={<Badge>New</Badge>} />
+            <ChoiceCard layout="tile" value="d" leading={PauseIcon} title="Noise" description={SENTENCE} />
+          </ChoiceCardGroup>
           <ChoiceCardGroup aria-label="Empty" empty={<p className="text-sm text-muted">No choices available.</p>} />
         </div>
       ),

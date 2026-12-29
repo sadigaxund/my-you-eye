@@ -142,7 +142,7 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "previewSrc",
-      description: "A small version shows at once, gives way to the whole picture, and stays when that one fails.",
+      description: "A small version shows once it is known to exist, gives way to the whole picture, and stays when that one fails.",
       render: () => (
         <div className="flex flex-wrap items-start justify-center gap-4">
           <div className="flex flex-col items-center gap-1.5">

@@ -452,8 +452,10 @@ html {
 }
 
 /* Position-aware edge fade for horizontal scrollers (useEdgeFade sets the data
-   attributes). A mask, so it works over any background. Each edge fades by
-   --fade-edge only while content lies past it; no attribute = no mask at all.
+   attributes). A mask, so it works over any background. Each edge fades only
+   while content lies past it, by the hidden distance up to --fade-edge (the hook
+   writes --_fade-s/e inline, which wins over the values below); no attribute =
+   no mask at all.
    start/end are logical: the gradient flips under :dir(rtl). */
 .edge-fade-x[data-fade-start],
 .edge-fade-x[data-fade-end] {
