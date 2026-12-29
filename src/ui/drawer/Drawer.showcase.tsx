@@ -247,6 +247,27 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Without outline",
+      description: "bordered={false} leaves out the sheet's outline; the corners stay.",
+      render: () => (
+        <div className="flex justify-center">
+          <Drawer>
+            <DrawerTrigger asChild>
+              <Button variant="secondary">Open borderless sheet</Button>
+            </DrawerTrigger>
+            <DrawerContent side="bottom" bordered={false}>
+              <DrawerHeader divider={false}>
+                <DrawerTitle>Sleep timer</DrawerTitle>
+              </DrawerHeader>
+              <DrawerBody>
+                <p className="text-sm text-muted">The music stops after 30 minutes.</p>
+              </DrawerBody>
+            </DrawerContent>
+          </Drawer>
+        </div>
+      ),
+    },
+    {
       name: "Stress",
       description: "Long title, unbroken token and empty body in a bottom sheet, triggered from a w-80 container.",
       render: () => (
