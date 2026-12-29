@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.12.9] - 2026-12-29
+
 ### Added
 - `NumberStepper`: a small number between a minus and a plus, with `spinbutton` keys and hold to repeat (#235).
 - Input `overflow="fade" | "glide"`: how a value longer than the field looks while it is not focused. Token `--input-overflow-fade` (#232).
