@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
+import { viewOf } from "../../../lib/view-of";
 
 /**
  * How many of `total` equal-width action buttons fit in `regionRef`. Measured, not guessed: the
@@ -26,7 +27,7 @@ export function useOverflowCount(
       const btn = region.querySelector<HTMLElement>("[data-selection-bar-action]");
       if (btn) {
         const list = btn.parentElement;
-        unit.current = { w: btn.getBoundingClientRect().width, gap: list ? parseFloat(getComputedStyle(list).columnGap) || 0 : 0 };
+        unit.current = { w: btn.getBoundingClientRect().width, gap: list ? parseFloat(viewOf(list).getComputedStyle(list).columnGap) || 0 : 0 };
       }
       const u = unit.current;
       if (!u || u.w === 0) return setVisible(total);
@@ -37,7 +38,7 @@ export function useOverflowCount(
       setVisible(Math.max(0, Math.min(total, n)));
     };
     fit();
-    const ro = new ResizeObserver(fit);
+    const ro = new (viewOf(region).ResizeObserver)(fit);
     ro.observe(region);
     if (resizeRef?.current) ro.observe(resizeRef.current);
     return () => ro.disconnect();

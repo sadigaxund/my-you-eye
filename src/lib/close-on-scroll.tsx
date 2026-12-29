@@ -44,9 +44,10 @@ function useCloseOnScroll<T extends HTMLElement>(enabled: boolean, forwarded: Re
   );
 
   useEffect(() => {
+    // Also once the popup is gone, or the next one would mount its `CloseClick` and close at once.
+    setClosing(false);
     if (!content) return;
     byScroll.current = false;
-    setClosing(false);
     const view = content.ownerDocument.defaultView;
     if (!enabled || !view) return;
     const onScroll = (e: Event) => {
@@ -71,7 +72,15 @@ function useCloseOnScroll<T extends HTMLElement>(enabled: boolean, forwarded: Re
     trigger.focus({ preventScroll: true });
   };
 
-  return { ref, closing, onCloseAutoFocus };
+  return {
+    ref,
+    closing,
+    onCloseAutoFocus,
+    /** The mounted content, its trigger, and a way to close it: for `useForeignPopup`. */
+    content,
+    trigger: () => holder?.current,
+    close: () => setClosing(true),
+  };
 }
 
 /**

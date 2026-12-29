@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { toPercent } from "./RangeSlider.utils";
+import { viewOf } from "../../lib/view-of";
 
 interface MarkerSlotProps {
   value: number;
@@ -38,7 +39,8 @@ export function MarkerSlot({ value, min, max, glide = false, children }: MarkerS
     const setWidth = (w: number) => { width.current = w; el.style.setProperty("--marker-track", `${w}px`); };
     setWidth(track.offsetWidth);
     // Style (not layout) read, once: the glide length comes from the token, 0 under reduced motion.
-    ms.current = (parseFloat(getComputedStyle(el).transitionDuration) || 0) * 1000;
+    ms.current = (parseFloat(viewOf(el).getComputedStyle(el).transitionDuration) || 0) * 1000;
+    const { ResizeObserver } = viewOf(el);
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width));
     ro.observe(track);
