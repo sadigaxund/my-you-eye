@@ -83,7 +83,7 @@ export function useSliderValue(o: Options) {
     const win = view.current ?? window;
     const reduce = win.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || from === to) { setDraft(null); return; }
-    const t0 = performance.now();
+    const t0 = win.performance.now(); // each window's frames run on its own clock
     const tick = (now: number) => {
       const t = Math.min(1, (now - t0) / GLIDE_MS);
       setDraft(from + (to - from) * (1 - (1 - t) * (1 - t)));

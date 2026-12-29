@@ -1,4 +1,5 @@
 import { useCallback, useRef } from "react";
+import { viewOf } from "./view-of";
 
 /** Hidden distance (px) from which an edge counts as faded; less is fractional scroll noise. */
 const TOLERANCE = 1;
@@ -27,7 +28,7 @@ export function useEdgeFade<T extends HTMLElement>(enabled = true): (node: T | n
       cleanup.current = null;
       if (!el || !enabled) return;
       const update = () => {
-        const cs = getComputedStyle(el);
+        const cs = viewOf(el).getComputedStyle(el);
         // Distance scrolled from the logical start (scrollLeft is <= 0 in RTL, in every modern engine).
         const dist = Math.abs(el.scrollLeft);
         const rest = el.scrollWidth - el.clientWidth - dist;
@@ -45,13 +46,13 @@ export function useEdgeFade<T extends HTMLElement>(enabled = true): (node: T | n
         set("data-fade-start", "--_fade-s", dist - gutter - pad(cs.scrollPaddingInlineStart));
         set("data-fade-end", "--_fade-e", rest - gutter - pad(cs.scrollPaddingInlineEnd));
       };
-      const ro = new ResizeObserver(update);
+      const ro = new (viewOf(el).ResizeObserver)(update);
       const watch = () => {
         ro.disconnect();
         ro.observe(el);
         for (const child of Array.from(el.children)) ro.observe(child);
       };
-      const mo = new MutationObserver(() => {
+      const mo = new (viewOf(el).MutationObserver)(() => {
         watch();
         update();
       });

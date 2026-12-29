@@ -2,6 +2,7 @@ import { forwardRef, useCallback, useLayoutEffect, useRef, useState } from "reac
 import type { ReactNode, SVGAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { viewOf } from "../../lib/view-of";
 
 // Determinate ring: compact (list rows) in a fixed 24-unit viewBox, or large (`lg`, `center`) in a
 // 100-unit one with a thinner stroke, so in both the stroke scales proportionally with the ring.
@@ -116,7 +117,7 @@ const ProgressRing = forwardRef<SVGSVGElement, ProgressRingProps>(
       // Initial read before paint; the observer's contentRect is layout px (unaffected by ancestor scale).
       const rect = el.getBoundingClientRect();
       fit(rect.width, rect.height);
-      const ro = new ResizeObserver((e) => fit(e[0].contentRect.width, e[0].contentRect.height));
+      const ro = new (viewOf(el).ResizeObserver)((e) => fit(e[0].contentRect.width, e[0].contentRect.height));
       ro.observe(el);
       return () => ro.disconnect();
     }, [thin]);

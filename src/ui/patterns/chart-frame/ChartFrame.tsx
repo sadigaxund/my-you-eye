@@ -5,6 +5,7 @@ import { EmptyState } from "../../empty-state";
 import { Legend } from "../../legend";
 import { ChartGhost } from "./ChartGhost";
 import type { ChartFrameLegendItem, ChartFrameRenderCtx } from "./types";
+import { viewOf } from "../../../lib/view-of";
 
 const DEFAULT_HEIGHT = 280;
 const Y_AXIS_BAND = 44;
@@ -85,7 +86,7 @@ function ChartFrame({
     // Camera's scaled containers (AGENTS.md §7 / this batch's brief).
     const measure = () => setWidth((w) => (w === el.offsetWidth ? w : el.offsetWidth));
     measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new (viewOf(el).ResizeObserver)(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);

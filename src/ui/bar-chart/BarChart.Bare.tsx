@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { Portal, Root, Trigger } from "@radix-ui/react-tooltip";
 import { cn } from "../../lib/cn";
+import { usePopupWindowState } from "../../lib/popup-window";
 import { chartColorToken, chartToneBg, formatTickNumber } from "../patterns/chart-frame";
 import { EmptyState } from "../empty-state";
 import { TooltipContent, TooltipProvider } from "../tooltip";
@@ -22,6 +23,7 @@ export function BarChartBare({
   categories, series, mode, title, subtitle, height, valueFormat = formatTickNumber, progress = 1, focus, current, categoryLabels, className,
 }: BarChartProps): ReactNode {
   const [open, setOpen] = useState<number | null>(null);
+  const popup = usePopupWindowState(); // the tooltip opens in the window the chart is shown in (#241)
   const p = Math.max(0, Math.min(1, progress));
   const empty = categories.length === 0 || series.length === 0 || series.every((s) => s.data.length === 0);
   const stacked = mode === "stacked" && series.length > 1;
@@ -59,7 +61,7 @@ export function BarChartBare({
                     <li
                       aria-current={ci === now ? "true" : undefined}
                       className="relative flex min-h-0 min-w-0 flex-col gap-1.5"
-                      onPointerEnter={() => setOpen(ci)}
+                      onPointerEnter={(e) => { popup.note(e.currentTarget); setOpen(ci); }}
                       onPointerDown={(e) => e.preventDefault()}
                       onClick={(e) => { e.preventDefault(); setOpen(ci); }}
                       onPointerCancel={() => setOpen(null)}
@@ -88,7 +90,7 @@ export function BarChartBare({
                     </li>
                   </Trigger>
                   {/* Portalled, in the look of ChartFrame's tooltip. */}
-                  <Portal>
+                  <Portal container={popup.body}>
                     <TooltipContent className="bg-surface-elevated px-2 py-1.5 shadow-(shadow:--elevation-elevated)">
                     <span className="flex flex-col gap-0.5">
                       {col.values.map((v, si) => (

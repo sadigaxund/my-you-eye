@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { Tooltip } from "../tooltip";
 import { TabsFullWidthContext, TabsSlideContext, TabsMaxWidthContext, TabsScrollableContext, TabsVariantContext } from "./Tabs.context";
+import { viewOf } from "../../lib/view-of";
 
 const tabsTriggerVariants = cva(
   "relative inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-bg transition-[color,background-color,border-color,box-shadow,opacity] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
@@ -107,7 +108,7 @@ const TabsTrigger = forwardRef<React.ComponentRef<typeof Trigger>, TabsTriggerPr
       const el = trailRef.current;
       if (!hasTrailing || !el) return;
       measure();
-      const ro = new ResizeObserver(measure);
+      const ro = new (viewOf(el).ResizeObserver)(measure);
       ro.observe(el);
       if (labelRef.current) ro.observe(labelRef.current);
       return () => ro.disconnect();
