@@ -265,6 +265,8 @@
   --spacing-progress-ring-xs: 1rem;
   --spacing-progress-ring-sm: 1.25rem;
   --spacing-progress-ring-md: 1.5rem;
+  /* lg: a ring with two short lines of text in its middle (112px at a 16px root). */
+  --spacing-progress-ring-lg: 7rem;
   /* ProgressRing halo: how far the ring sits outside the control it wraps, and the hairline
      stroke width of thickness="thin" (a px token: the stroke is non-scaling). */
   /* MediaCard coverBadge on a circle cover: (1 - 1/sqrt(2)) / 2 of the cover size in from the
