@@ -2,6 +2,8 @@ import { forwardRef } from "react";
 import { Root, Thumb } from "@radix-ui/react-switch";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { withControlLabel } from "../label/Label.Control";
+import type { ControlLabelProps } from "../label/Label.Control";
 
 // #37: unchecked track needs a fill-independent edge in dark themes where
 // --color-secondary can sit close to --color-bg (near-zero contrast). A
@@ -44,14 +46,18 @@ const thumbVariants = cva(
 
 export interface SwitchProps
   extends React.ComponentPropsWithoutRef<typeof Root>,
-    VariantProps<typeof switchVariants> {}
+    VariantProps<typeof switchVariants>,
+    ControlLabelProps {}
 
 const Switch = forwardRef<React.ComponentRef<typeof Root>, SwitchProps>(
-  ({ className, size, ...props }, ref) => (
-    <Root ref={ref} className={cn(switchVariants({ size }), className)} {...props}>
-      <Thumb className={cn(thumbVariants({ size }))} />
-    </Root>
-  ),
+  ({ className, size, label, labelPosition, ...props }, ref) =>
+    withControlLabel(
+      <Root ref={ref} className={cn(switchVariants({ size }), className)} {...props}>
+        <Thumb className={cn(thumbVariants({ size }))} />
+      </Root>,
+      label,
+      labelPosition,
+    ),
 );
 Switch.displayName = "Switch";
 

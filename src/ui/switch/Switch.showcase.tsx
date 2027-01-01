@@ -36,6 +36,28 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "With label",
+      description: "label and labelPosition; a disabled name greys with its switch.",
+      render: () => (
+        <div className="flex flex-col gap-3 items-start w-max mx-auto">
+          <Switch label="Show hidden files" defaultChecked />
+          <Switch label="Sync over mobile data" labelPosition="start" />
+          <Switch label="Send crash reports" disabled />
+          <Switch label="Share usage data" labelPosition="start" disabled defaultChecked />
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      render: () => (
+        <div className="w-80 flex flex-col gap-3 items-start">
+          <Switch label="Keep a local copy of every shared folder, even when the device is offline" />
+          <Switch label="averyveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryverylongunbrokentoken" labelPosition="start" disabled />
+          <Switch aria-label="Without a name" />
+        </div>
+      ),
+    },
+    {
       name: "On a surface",
       render: () => (
         <Card className="p-panel">

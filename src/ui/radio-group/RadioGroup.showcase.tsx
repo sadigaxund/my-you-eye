@@ -6,6 +6,18 @@ const entry: ShowcaseEntry = {
   group: "inputs",
   demos: [
     {
+      name: "With label",
+      description: "RadioGroupItem takes label and labelPosition; disabled names grey too.",
+      render: () => (
+        <RadioGroup defaultValue="weekly" aria-label="Digest" className="w-max mx-auto">
+          <RadioGroupItem value="daily" label="Every day" />
+          <RadioGroupItem value="weekly" label="Every week" />
+          <RadioGroupItem value="monthly" label="Every month" labelPosition="start" />
+          <RadioGroupItem value="never" label="Never (set by your administrator)" disabled />
+        </RadioGroup>
+      ),
+    },
+    {
       name: "Default",
       render: () => (
         <div className="max-w-max mx-auto">
@@ -21,6 +33,15 @@ const entry: ShowcaseEntry = {
           </label>
         </RadioGroup>
         </div>
+      ),
+    },
+    {
+      name: "Stress",
+      render: () => (
+        <RadioGroup defaultValue="a" aria-label="Stress" className="w-80">
+          <RadioGroupItem value="a" label="Keep a local copy of every shared folder, even when the device is offline" />
+          <RadioGroupItem value="b" label="averyveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryverylongunbrokentoken" disabled />
+        </RadioGroup>
       ),
     },
   ],

@@ -2,6 +2,7 @@ import { cloneElement, forwardRef, isValidElement, useId } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "../../../lib/cn";
 import { Label } from "../../label";
+import { FIELD_NAME_OF_DISABLED } from "../../label/Label.styles";
 
 export interface FormFieldProps {
   label: string;
@@ -72,7 +73,7 @@ const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
         {/* Label text strategy: wrap-anywhere (long unbroken labels wrap in
             the label column instead of pushing the control). */}
         {layout !== "inset" && (
-          <Label htmlFor={id} className="min-w-0 wrap-anywhere">
+          <Label htmlFor={id} className={cn("min-w-0 wrap-anywhere", FIELD_NAME_OF_DISABLED)}>
             {label}
             {required && <span className="ml-1 text-danger">*</span>}
           </Label>

@@ -3,10 +3,13 @@ import type { ComponentPropsWithoutRef } from "react";
 import { Root } from "@radix-ui/react-label";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { LABEL_HOLDS_DISABLED } from "./Label.styles";
 
-const labelVariants = cva(
-  "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
-);
+// 50% is the controls' own `disabled:` opacity (#264).
+const labelVariants = cva([
+  "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+  LABEL_HOLDS_DISABLED,
+]);
 
 export interface LabelProps
   extends ComponentPropsWithoutRef<typeof Root>,

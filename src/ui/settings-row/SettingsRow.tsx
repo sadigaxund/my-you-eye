@@ -3,6 +3,7 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { Label } from "../label";
+import { ROW_NAME_OF_DISABLED } from "../label/Label.styles";
 import { useSettingsSection } from "../settings-section/SettingsSection.context";
 import { CONTROL_WIDTH_VAR, settingsRowLayout } from "./SettingsRow.styles";
 import type { SettingsControlSize, SettingsControlWidth, SettingsRowAlign } from "./SettingsRow.styles";
@@ -86,7 +87,7 @@ const SettingsRow = forwardRef<HTMLDivElement, SettingsRowProps>(
       ? ({ ...(sizedWidth && { "--settings-control-w": CONTROL_WIDTH_VAR[sizedWidth] }), ...(phoneVar && { "--settings-control-w-phone": phoneVar }) } as CSSProperties)
       : undefined;
 
-    const titleSpan = <span className={cn("min-w-0 wrap-anywhere text-sm font-medium text-fg", layout.title)}>{label}</span>;
+    const titleSpan = <span className={cn("min-w-0 wrap-anywhere text-sm font-medium text-fg", ROW_NAME_OF_DISABLED, layout.title)}>{label}</span>;
     const descriptionSpan = description && (
       <span className={cn("min-w-0 wrap-anywhere text-sm font-normal text-muted text-wrap-prose", layout.description)}>{description}</span>
     );
