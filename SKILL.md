@@ -45,6 +45,11 @@ entry gives you everything you need to call the component correctly:
   `className` and standard DOM props)
 - `entry` — the exact import subpath
 - `demos` — the named usage examples that exist in the showcase
+- `parts` — the other components of the same family (`DrawerContent`,
+  `TabsTrigger`, `TableCell`), each with its own `props` / `variants`
+
+The top-level `exports` list names everything else the entries export (hooks,
+helpers, constants, CVA variant objects) with its signature.
 
 Or run `npx my-you-eye list` for a terminal overview of all components.
 
