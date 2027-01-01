@@ -29,7 +29,7 @@ const ColorField = forwardRef<HTMLDivElement, ColorFieldProps>(
     return (
       <div ref={ref} className={cn("flex min-w-0 items-center gap-2", className)} {...props}>
         <label
-          className="relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-ui border border-border shadow-subtle"
+          className="relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-ui border border-border shadow-subtle has-[:focus-visible]:ring-[length:var(--focus-ring-width)] has-[:focus-visible]:ring-ring"
           style={{ backgroundColor: valid ? text : value }}
         >
           <input
