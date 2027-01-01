@@ -44,7 +44,8 @@ const ChevronIcon = ({ open }: { open: boolean }) => (
   <svg
     viewBox="0 0 8 8"
     aria-hidden="true"
-    className={cn("size-2.5 shrink-0 fill-none stroke-current strokeWidth-[1.25] text-muted transition-transform duration-[var(--duration-fast)]", open && "rotate-90")}
+    strokeWidth={1.25}
+    className={cn("size-2.5 shrink-0 fill-none stroke-current text-muted transition-transform duration-[var(--duration-fast)]", open && "rotate-90")}
   >
     <path d="M2.5 0.5l3.5 3.5-3.5 3.5" />
   </svg>

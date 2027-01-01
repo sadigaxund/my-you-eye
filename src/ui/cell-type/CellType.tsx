@@ -25,6 +25,7 @@ import {
 } from "./CellType.misc-displays";
 import { useTruncated, ExpandIndicator, EXPAND_POPOVER_STYLE } from "./CellType.shared";
 import { viewOf } from "../../lib/view-of";
+import { safeHref } from "../../lib/safe-href";
 
 export type CellValueType =
   | "text" | "boolean" | "email" | "url" | "json" | "null" | "badge" | "status"
@@ -101,7 +102,15 @@ function MailIcon() {
 // component with an icon slot instead of two near-identical hand-rolled
 // `<a>` tags, per the owner's ask to reuse the URL type's mechanism rather
 // than parallel it for Email.
-function LinkCellValue({ href, label, icon, external }: { href: string; label: string; icon: ReactNode; external?: boolean }) {
+function LinkCellValue({ href, label, icon, external }: { href: string | undefined; label: string; icon: ReactNode; external?: boolean }) {
+  // An address the policy refuses (safe-href) is shown as plain text: no link, colour or glyph.
+  if (href === undefined) {
+    return (
+      <span className="inline-flex items-center min-w-0 w-full">
+        <span dir="ltr" className="truncate">{label}</span>
+      </span>
+    );
+  }
   return (
     <a
       href={href}
@@ -249,7 +258,7 @@ export function CellType({
   switch (type) {
     case "boolean": return <BooleanDisplay value={value} />;
     case "email": return <LinkCellValue href={`mailto:${String(value)}`} label={String(value)} icon={<MailIcon />} />;
-    case "url": return <LinkCellValue href={String(value)} label={applyReplacements(String(value), replacements)} icon={<GoToIcon />} external />;
+    case "url": return <LinkCellValue href={safeHref(String(value))} label={applyReplacements(String(value), replacements)} icon={<GoToIcon />} external />;
     case "json": return <JsonDisplay value={value} />;
     // max-w-none: a DataTable cell is `table-fixed` + `overflow-hidden`, so the
     // cell (not the badge) is the containment boundary. Badge's own max-w-full

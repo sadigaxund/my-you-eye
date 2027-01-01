@@ -125,7 +125,7 @@ const EditorTabBar = forwardRef<HTMLDivElement, EditorTabBarProps>(
                       "hover:bg-sidebar-item-active hover:text-fg focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
                     )}
                   >
-                    <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current strokeWidth-[1.25]">
+                    <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 fill-none stroke-current" strokeWidth={1.25}>
                       <path d="M1 1l6 6M7 1L1 7" />
                     </svg>
                   </button>

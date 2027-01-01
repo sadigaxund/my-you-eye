@@ -8,7 +8,8 @@ function urlScheme(raw: string): string | undefined {
 /**
  * Schemes a link from outside the app (a markdown document, a CellType value, an API response) may
  * navigate to. Everything else, most importantly `javascript:` but also `data:` and `vbscript:`,
- * gives no href at all. React only WARNS about a `javascript:` href; it still sets the attribute.
+ * gives no href at all. React 19 (this library's peer range) replaces a `javascript:` href itself;
+ * React 18 only warned and set it. `data:`, `vbscript:` and custom schemes pass React either way.
  * Relative and anchor links are allowed: they can't change scheme.
  */
 function safeHref(raw: string): string | undefined {
