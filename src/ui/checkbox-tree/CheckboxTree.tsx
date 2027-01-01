@@ -106,7 +106,7 @@ const CheckboxTree = forwardRef<HTMLUListElement, CheckboxTreeProps>(
                   onCheckedChange={(next) => onNodeToggle(node, next === true)}
                   aria-label={node.name}
                 />
-                <span className="truncate">{node.name}</span>
+                <span className="truncate text-trim-line">{node.name}</span>
               </div>
             </li>
           );

@@ -130,7 +130,8 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
         <RowCover src={cover} shape={coverShape} sizeClass={cn(coverSize, dim)} playing={playing} fallbackIcon={fallbackIcon} />
         {/* Text strategy: truncate (+ title with the full string). */}
         <span className={cn("flex min-w-0 flex-1 flex-col text-start", dim)}>
-          <span className="truncate text-sm font-medium text-fg" title={titleHint(title, titleSuffix)}>
+          {/* A title that stands alone is cap-centred; above a subtitle the two lines centre as a block. */}
+          <span className={cn("truncate text-sm font-medium text-fg", !subtitle && subtitleLeading == null && "text-trim-line")} title={titleHint(title, titleSuffix)}>
             {hasLead(titleLead) && <TitleLead>{titleLead}</TitleLead>}
             <TitleText title={title} suffix={titleSuffix} />
             {hasLead(titleLead) && <TitleLeadLabel label={titleLeadLabel} />}

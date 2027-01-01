@@ -213,7 +213,7 @@ const TreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
               />
             ) : (
               <span className={cn(
-                "text-sm leading-normal truncate min-w-0",
+                "text-sm leading-normal truncate min-w-0 text-trim-line",
                 // A value present means the value wrapper below now claims
                 // the row's flexible space (flex-1); the key instead sizes
                 // to its own content and is capped at --width-tree-view-key-max
@@ -230,7 +230,7 @@ const TreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
                 against the row's right edge every time (git-history note:
                 varying trailing widths used to push badges off-alignment). */}
             {node.trailing && (
-              <span className="shrink-0 text-xs text-muted tabular-nums">{node.trailing}</span>
+              <span className="shrink-0 text-xs text-muted tabular-nums text-trim-line">{node.trailing}</span>
             )}
             {node.value && (
               <span

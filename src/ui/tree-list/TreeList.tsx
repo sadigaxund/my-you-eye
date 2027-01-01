@@ -163,7 +163,7 @@ const TreeList = forwardRef<HTMLDivElement, TreeListProps>(
                         <span className="size-3 shrink-0" />
                       )}
                       {node.icon && <span className="shrink-0 [&>svg]:size-3.5">{node.icon}</span>}
-                      <span className="truncate text-sm">{node.label}</span>
+                      <span className="truncate text-sm text-trim-line">{node.label}</span>
                     </span>
                   </TableCell>
                   {columns.map((col) => (

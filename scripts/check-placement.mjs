@@ -2,6 +2,12 @@
 //
 //   node scripts/check-placement.mjs [url] [--fonts=sans,serif,plus-jakarta] [--face=Inter=inter.woff2]
 //                                        [--only=Input] [--theme=glass] [--dark]
+//   node scripts/check-placement.mjs --auto [url] [--only=tree] [--record]
+//
+// `--auto` (#275) lists nothing by hand: it finds every single-line label beside an icon or control on
+// the showcase pages (scripts/placement/auto.mjs) and fails when the middle of its capitals is more than
+// 0.5px off, on average over 100, 125, 150 and 200%. Labels that stay off are in auto.known.json with
+// their value and fail only when new or worse; `--record` rewrites that file. It takes several minutes.
 //
 // Opens scripts/placement/index.html (from `url`, a running dev server, or one it starts itself) at
 // device scale 1, 1.25, 1.5, 2 and 3 and at a 16 and a 24px root font. Text is read from two
@@ -20,6 +26,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { measure } from "./placement/measure.mjs";
+import { checkShowcase } from "./placement/auto.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
@@ -80,6 +87,18 @@ if (!base) {
   server = await createServer({ server: { hmr: false, watch: null }, root: fileURLToPath(new URL("..", import.meta.url)), base: "/", logLevel: "error" });
   await server.listen(0);
   base = server.resolvedUrls.local[0].replace(/\/$/, "");
+}
+
+if (args.includes("--auto")) {
+  const browser = await chromium.launch();
+  let passed = false;
+  try {
+    passed = await checkShowcase(browser, base, { only: flag("only"), theme: flag("theme"), dark: args.includes("--dark"), font: flag("fonts"), faces, record: args.includes("--record") });
+  } finally {
+    await browser.close();
+    await server?.close();
+  }
+  process.exit(passed ? 0 : 1);
 }
 
 const SCALES = [1, 1.25, 1.5, 2, 3];
