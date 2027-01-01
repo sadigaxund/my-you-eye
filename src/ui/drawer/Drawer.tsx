@@ -209,7 +209,7 @@ export interface DrawerFooterProps extends React.HTMLAttributes<HTMLDivElement> 
 
 const DrawerFooter = forwardRef<HTMLDivElement, DrawerFooterProps>(
   ({ className, divider = true, ...props }, ref) => (
-    <div ref={ref} className={cn("flex items-center justify-end gap-inline p-panel", divider && "border-t border-border-subtle", className)} {...props} />
+    <div ref={ref} className={cn("flex flex-wrap items-center justify-end gap-inline p-panel", divider && "border-t border-border-subtle", className)} {...props} />
   ),
 );
 DrawerFooter.displayName = "DrawerFooter";

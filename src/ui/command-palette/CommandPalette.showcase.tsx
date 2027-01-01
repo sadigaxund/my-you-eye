@@ -102,7 +102,7 @@ function CommandPaletteStressDemo() {
   const [empty, setEmpty] = useState(false);
   return (
     <div className="mx-auto flex w-80 flex-col gap-3">
-      <div className="flex justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         <Button onClick={() => setOpen(true)}>Open stress palette</Button>
         <Button variant="secondary" onClick={() => setEmpty(true)}>Open empty palette</Button>
       </div>

@@ -95,7 +95,7 @@ DialogDescription.displayName = "DialogDescription";
 
 const DialogFooter = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex shrink-0 items-center justify-end gap-inline mt-6", className)} {...props} />
+    <div ref={ref} className={cn("flex shrink-0 flex-wrap items-center justify-end gap-inline mt-6", className)} {...props} />
   ),
 );
 DialogFooter.displayName = "DialogFooter";

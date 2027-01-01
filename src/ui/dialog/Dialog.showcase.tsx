@@ -216,7 +216,8 @@ const entry: ShowcaseEntry = {
                 <div className="mt-3 h-[1200px] rounded-ui border border-border-subtle" />
               </DialogBody>
               <DialogFooter>
-                <DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose>
+                <DialogClose asChild><Button variant="ghost">Discard the changes</Button></DialogClose>
+                <Button variant="secondary">Save as a copy</Button>
                 <Button>Apply to all workspaces</Button>
               </DialogFooter>
             </DialogContent>

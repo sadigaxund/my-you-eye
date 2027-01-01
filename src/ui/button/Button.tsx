@@ -18,7 +18,10 @@ const buttonVariants = cva(
   // ring never gets clipped by an ancestor's overflow-hidden, unlike an
   // outside ring). Transition timing is explicit token duration/ease rather
   // than Tailwind's un-tokenized `transition-colors` default.
-  "button-icons relative inline-flex items-center justify-center gap-inline font-medium transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50",
+  // One line (#268): the height is fixed. `max-w-full` lets a button wider than its container shrink
+  // and cut its label; in a row it otherwise keeps its whole label. For several lines pass
+  // `whitespace-normal` with a height (`h-auto py-2`).
+  "button-icons relative inline-flex max-w-full items-center justify-center gap-inline whitespace-nowrap font-medium transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {

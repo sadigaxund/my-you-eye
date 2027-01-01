@@ -139,14 +139,15 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Stress",
-      description: "Edge-icon labels truncate (never under the icon) at w-80; a 220-character token; loading keeps the layout.",
+      description: "Long labels end in an ellipsis at w-80; whitespace-normal wraps; loading keeps the layout.",
       render: () => (
         <div className="mx-auto flex w-80 flex-col gap-3">
           <Button icon={<svg viewBox="0 0 10 10" className="fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>} iconPlacement="edge">Play every track in this very long playlist name right now</Button>
           <Button variant="secondary" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M10 6H2.5M5.5 2.5L2 6l3.5 3.5" /></svg>} iconPlacement="edge" size="sm">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</Button>
           <Button variant="secondary" icon={<svg viewBox="0 0 12 12" className="fill-none stroke-current" strokeWidth="1.5"><path d="M10 6H2.5M5.5 2.5L2 6l3.5 3.5" /></svg>} iconPlacement="edge" loading>Back</Button>
           <Button variant="ghost" icon={<svg viewBox="0 0 10 10" className="fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>}>Inline icon with a really long label that keeps going and going</Button>
-          <Button progress={55} reserveLabels={["Uploading the whole holiday photo library, 100%", "Uploaded"]} className="h-auto py-2">Upload</Button>
+          <Button progress={55} reserveLabels={["Uploading the whole holiday photo library, 100%", "Uploaded"]} className="h-auto py-2 whitespace-normal">Upload</Button>
+          <Button variant="secondary" className="h-auto whitespace-normal py-2">Several lines on request: whitespace-normal with a height of its own</Button>
         </div>
       ),
     },

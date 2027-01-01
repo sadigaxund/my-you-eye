@@ -307,6 +307,11 @@ const entry: ShowcaseEntry = {
                 </DrawerDescription>
               </DrawerHeader>
               <DrawerBody />
+              <DrawerFooter>
+                <DrawerClose asChild><Button variant="ghost">Discard the changes</Button></DrawerClose>
+                <Button variant="secondary">Save as a copy</Button>
+                <Button>Save and close</Button>
+              </DrawerFooter>
             </DrawerContent>
           </Drawer>
         </div>
