@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import type { CodeToken, CodeTokenKind, HighlightedLine } from "./CodeBlock.tokens";
+import { tokenizeYaml } from "./CodeBlock.yaml";
 
 const KEYWORDS = new Set([
   "break", "case", "catch", "class", "const", "continue", "debugger", "default",
@@ -96,7 +97,8 @@ export function tokenizeBash(code: string): Token[] {
 }
 
 // ─── CSS ───
-const CSS_PSEUDO = /:(?:active|after|before|checked|disabled|empty|enabled|first-child|first-letter|first-line|focus|hover|invalid|last-child|link|nth-child|nth-last-child|required|root|target|valid|visited)\b/;
+// Sticky: match at the cursor only, never a later pseudo-class (which swallowed the text before it).
+const CSS_PSEUDO = /:(?:active|after|before|checked|disabled|empty|enabled|first-child|first-letter|first-line|focus|hover|invalid|last-child|link|nth-child|nth-last-child|required|root|target|valid|visited)\b/y;
 
 export function tokenizeCss(code: string): Token[] {
   const tokens: Token[] = [];
@@ -111,7 +113,9 @@ export function tokenizeCss(code: string): Token[] {
     }
     if (code[i] === "@") { let j = i + 1; while (j < code.length && /[a-zA-Z0-9_-]/.test(code[j])) j++; tokens.push({ text: code.slice(i, j), kind: "keyword" }); i = j; continue; }
     if (code[i] === "#" || code[i] === "." && /[a-zA-Z0-9]/.test(code[i + 1] || "")) { let j = i + 1; while (j < code.length && /[a-zA-Z0-9_-]/.test(code[j])) j++; tokens.push({ text: code.slice(i, j), kind: "tag" }); i = j; continue; }
-    if (CSS_PSEUDO.test(code.slice(i))) { const m = CSS_PSEUDO.exec(code.slice(i))!; tokens.push({ text: m[0], kind: "type" }); i += m[0].length; continue; }
+    CSS_PSEUDO.lastIndex = i;
+    const pseudo = CSS_PSEUDO.exec(code);
+    if (pseudo) { tokens.push({ text: pseudo[0], kind: "type" }); i += pseudo[0].length; continue; }
     if (/[a-zA-Z_-]/.test(code[i])) {
       let j = i; while (j < code.length && /[a-zA-Z0-9_-]/.test(code[j])) j++;
       const word = code.slice(i, j);
@@ -189,43 +193,6 @@ export function tokenizePython(code: string): Token[] {
   return tokens;
 }
 
-// ─── YAML ───
-export function tokenizeYaml(code: string): Token[] {
-  const tokens: Token[] = [];
-  const lines = code.split("\n");
-  for (let li = 0; li < lines.length; li++) {
-    const line = lines[li];
-    let i = 0;
-    // Leading indent
-    if (/^\s+/.test(line)) { const m = line.match(/^\s+/)!; tokens.push({ text: m[0], kind: "whitespace" }); i = m[0].length; }
-    if (i >= line.length) { if (li < lines.length - 1) tokens.push({ text: "\n", kind: "whitespace" }); continue; }
-    if (line[i] === "#") { tokens.push({ text: line.slice(i), kind: "comment" }); if (li < lines.length - 1) tokens.push({ text: "\n", kind: "whitespace" }); continue; }
-    if (line[i] === "-" && (line[i + 1] === " " || i + 1 >= line.length)) { tokens.push({ text: "-", kind: "punctuation" }); i++; while (i < line.length && line[i] === " ") i++; }
-    // Key (word before colon)
-    if (/[a-zA-Z_"]/.test(line[i])) {
-      if (line[i] === '"' || line[i] === "'") { const q = line[i]; let j = i + 1; while (j < line.length && line[j] !== q) j++; j++; tokens.push({ text: line.slice(i, j), kind: "key" }); i = j; }
-      else { let j = i; while (j < line.length && !/[:\s#]/.test(line[j])) j++; const word = line.slice(i, j); const after = line.slice(j).trimStart(); tokens.push({ text: word, kind: after.startsWith(":") ? "key" : "string" }); i = j; }
-      // Consume colon + space
-      while (i < line.length && /[:\s]/.test(line[i])) { tokens.push({ text: line[i], kind: line[i] === ":" ? "punctuation" : "whitespace" }); i++; }
-      // Value
-      if (i < line.length && line[i] !== "#") {
-        if (line[i] === '"' || line[i] === "'") { const q = line[i]; let j = i + 1; while (j < line.length && line[j] !== q) { if (line[j] === "\\") j++; j++; } j++; tokens.push({ text: line.slice(i, j), kind: "string" }); i = j; }
-        else if (/true|false|yes|no|null|on|off/i.test(line.slice(i).split(/#|\s/)[0])) { const w = line.slice(i).split(/#|\s/)[0]; tokens.push({ text: w, kind: "keyword" }); i += w.length; }
-        else if (/[0-9]/.test(line[i]) || line[i] === "-") { let j = i; if (line[j] === "-") j++; while (j < line.length && /[0-9.eE]/.test(line[j])) j++; tokens.push({ text: line.slice(i, j), kind: "number" }); i = j; }
-        else { let j = i; while (j < line.length && line[j] !== "#") j++; tokens.push({ text: line.slice(i, j).trimEnd(), kind: "string" }); i = j; }
-      }
-      if (i < line.length && line[i] === "#") tokens.push({ text: line.slice(i), kind: "comment" });
-      if (li < lines.length - 1) tokens.push({ text: "\n", kind: "whitespace" });
-      continue;
-    }
-    // Pipe / angle (block scalar indicators)
-    if (line[i] === "|" || line[i] === ">") { tokens.push({ text: line[i], kind: "operator" }); i++; }
-    while (i < line.length) { tokens.push({ text: line[i], kind: "punctuation" }); i++; }
-    if (li < lines.length - 1) tokens.push({ text: "\n", kind: "whitespace" });
-  }
-  return tokens;
-}
-
 // ─── SQL ───
 const SQL_KEYWORDS = new Set([
   "SELECT", "FROM", "WHERE", "INSERT", "INTO", "VALUES", "UPDATE", "SET",
@@ -283,17 +250,7 @@ export function tokenize(code: string, language?: string): Token[] | null {
   return TOKENIZERS[lang](code);
 }
 
-export function renderHighlighted(tokens: Token[]): ReactElement {
-  return (
-    <>
-      {tokens.map((t, i) => (
-        <span key={i} className={!t.kind || t.kind === "whitespace" ? undefined : `hl-${t.kind}`}>{t.text}</span>
-      ))}
-    </>
-  );
-}
-
-/** Split flat tokens into per-line arrays, removing newline whitespace. */
+/** Flat tokens to per-line arrays: one per source line, trailing blanks too, so numbers match. */
 export function splitTokensByLine(tokens: Token[]): Token[][] {
   const result: Token[][] = [];
   let current: Token[] = [];
@@ -309,7 +266,7 @@ export function splitTokensByLine(tokens: Token[]): Token[][] {
       current.push(t);
     }
   }
-  if (current.length > 0) result.push(current);
+  result.push(current);
   return result;
 }
 

@@ -483,6 +483,7 @@ Runs, in order — ALL must pass:
 | Motion tier | `node scripts/check-motion.mjs` | wall-clock/nondeterministic APIs and CSS animation in `src/motion`/`src/scenes`/`src/present`; every tier-boundary import ban in §9b; a motion folder missing from `src/motion/index.ts` |
 | Theme tokens | `node scripts/check-themes.mjs` | theme files missing required token set |
 | Contrast | `node scripts/check-contrast.mjs` | WCAG AA contrast ratio failures; a checked token pair carrying alpha (contrast is undefined without a composite) |
+| Tokenizers | `node scripts/check-tokenizers.mjs` | a built-in highlighter dropping, inventing or reordering a character (flat or per line, CRLF and unterminated input included); wrong YAML token kinds |
 | Manifest | `node scripts/gen-manifest.mjs` (prebuild hook of `build:lib`) | stale components.json / COMPONENTS.md |
 | Build | `npm run build:lib && vite build` | broken exports, unresolvable imports |
 | Utility emission | `node scripts/check-tokens.mjs` | a literal Tailwind class in `src/` that the build emitted no rule for (e.g. `bg-info/70`, where no `--color-info` token exists) — it renders unstyled with no other error |
