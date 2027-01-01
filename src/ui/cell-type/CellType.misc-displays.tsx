@@ -56,7 +56,7 @@ export function CodeDisplay({ value, language }: { value: unknown; language?: st
   return (
     <Popover>
       <PopoverTrigger className="font-mono text-xs cursor-pointer hover:text-primary transition-colors flex w-full max-w-full min-w-0 items-center gap-1.5">
-        <span ref={previewRef} className="block min-w-0 flex-1 overflow-hidden whitespace-nowrap text-left">{firstLine}</span>
+        <span ref={previewRef} className="block min-w-0 flex-1 overflow-hidden whitespace-nowrap text-start">{firstLine}</span>
         {hasMore && <ExpandIndicator />}
       </PopoverTrigger>
       <PopoverContent side="bottom" align="start" className="p-2 overflow-hidden" style={EXPAND_POPOVER_STYLE}>

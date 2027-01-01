@@ -300,7 +300,8 @@ const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
             <CopyButton state={copyState} onCopy={copy} />
           </div>
         )}
-        <div className="flex flex-col flex-1 min-h-0">
+        {/* Code reads left to right whatever the page does. */}
+        <div dir="ltr" className="flex flex-col flex-1 min-h-0">
           <ScrollArea orientation="horizontal" className="flex flex-1 min-h-0 rounded-b-[inherit]">
             {showGutter && (
               <div

@@ -6,10 +6,10 @@ type Hue = "primary" | "success" | "warning" | "danger";
 const HUE: Record<AlertTone, Hue> = { info: "primary", note: "primary", success: "success", tip: "success", warning: "warning", danger: "danger" };
 
 const STRIPE: Record<Hue, string> = {
-  primary: "border-border border-l-4 border-l-primary/60 bg-surface text-fg",
-  success: "border-border border-l-4 border-l-success/60 bg-surface text-fg",
-  warning: "border-border border-l-4 border-l-warning/60 bg-surface text-fg",
-  danger: "border-border border-l-4 border-l-danger/60 bg-surface text-fg",
+  primary: "border-border border-s-4 border-s-primary/60 bg-surface text-fg",
+  success: "border-border border-s-4 border-s-success/60 bg-surface text-fg",
+  warning: "border-border border-s-4 border-s-warning/60 bg-surface text-fg",
+  danger: "border-border border-s-4 border-s-danger/60 bg-surface text-fg",
 };
 // The status variants' own default recipe.
 const TINT: Record<Hue, string> = {

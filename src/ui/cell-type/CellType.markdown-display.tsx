@@ -25,7 +25,7 @@ export function MarkdownDisplay({ value }: { value: unknown }) {
   return (
     <Popover>
       <PopoverTrigger className="text-xs cursor-pointer hover:text-primary transition-colors flex w-full max-w-full min-w-0 items-center gap-1.5">
-        <span ref={previewRef} className="block min-w-0 flex-1 overflow-hidden whitespace-nowrap text-left">
+        <span ref={previewRef} className="block min-w-0 flex-1 overflow-hidden whitespace-nowrap text-start">
           {renderInline(firstLine)}
         </span>
         {hasMore && <ExpandIndicator />}

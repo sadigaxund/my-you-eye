@@ -1,6 +1,7 @@
 import { Children, forwardRef } from "react";
 import type { ComponentPropsWithoutRef, ComponentRef, ReactNode } from "react";
 import { Root } from "@radix-ui/react-radio-group";
+import { useInheritedDirection } from "../../../lib/use-direction";
 
 export interface ChoiceCardGroupProps extends ComponentPropsWithoutRef<typeof Root> {
   /** Shown instead of the group when it has no cards. Default: renders nothing. */
@@ -13,14 +14,16 @@ export interface ChoiceCardGroupProps extends ComponentPropsWithoutRef<typeof Ro
  * put `aria-label` or `aria-labelledby` on it. Zero state: `empty` slot, else nothing at all.
  */
 const ChoiceCardGroup = forwardRef<ComponentRef<typeof Root>, ChoiceCardGroupProps>(
-  ({ empty = null, children, ...props }, ref) =>
-    Children.count(children) === 0 ? (
+  ({ empty = null, children, dir, ...props }, ref) => {
+    const [setRef, inherited] = useInheritedDirection(ref);
+    return Children.count(children) === 0 ? (
       empty
     ) : (
-      <Root ref={ref} {...props}>
+      <Root ref={setRef} dir={dir ?? inherited} {...props}>
         {children}
       </Root>
-    ),
+    );
+  },
 );
 ChoiceCardGroup.displayName = "ChoiceCardGroup";
 

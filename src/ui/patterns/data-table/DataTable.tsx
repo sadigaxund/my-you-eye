@@ -13,7 +13,8 @@ export interface DataTableColumn {
   key: string;
   header: string;
   type?: CellValueType;
-  align?: "left" | "right" | "center";
+  /** Text alignment of the column. Default `"start"`; `"start"` / `"end"` follow `dir`, `"left"` / `"right"` do not. */
+  align?: "start" | "end" | "left" | "right" | "center";
   /** Relative width hint for table-fixed layout. Omit for equal share of remaining space. */
   width?: "xs" | "sm" | "md" | "lg" | "xl";
   badgeVariant?: "neutral" | "primary" | "success" | "warning" | "danger";

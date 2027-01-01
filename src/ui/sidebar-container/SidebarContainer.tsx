@@ -49,14 +49,14 @@ const SidebarContainer = forwardRef<HTMLElement, SidebarContainerProps>(
           aria-label={label}
           aria-hidden={collapsed || undefined}
           className={cn(
-            "flex shrink-0 flex-col overflow-hidden border-r border-sidebar-border bg-sidebar",
-            collapsed && "border-r-0",
+            "flex shrink-0 flex-col overflow-hidden border-e border-sidebar-border bg-sidebar",
+            collapsed && "border-e-0",
             className,
           )}
           style={{ width: collapsed ? 0 : width }}
           {...props}
         >
-          <div className="flex h-8 shrink-0 items-center justify-between gap-2 pl-3 pr-1">
+          <div className="flex h-8 shrink-0 items-center justify-between gap-2 ps-3 pe-1">
             <span className="truncate font-mono text-xs uppercase tracking-wider text-muted">{label}</span>
             {headerActions && <div className="flex shrink-0 items-center gap-0.5">{headerActions}</div>}
           </div>

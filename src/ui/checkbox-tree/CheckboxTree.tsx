@@ -44,7 +44,7 @@ const ChevronIcon = ({ open }: { open: boolean }) => (
   <svg
     viewBox="0 0 8 8"
     aria-hidden="true"
-    className={cn("size-2.5 shrink-0 fill-none stroke-current strokeWidth-[1.25] text-muted transition-transform duration-[var(--duration-fast)]", open && "rotate-90")}
+    className={cn("size-2.5 shrink-0 fill-none stroke-current strokeWidth-[1.25] text-muted transition-transform duration-[var(--duration-fast)]", open ? "rotate-90" : "rtl:rotate-180")}
   >
     <path d="M2.5 0.5l3.5 3.5-3.5 3.5" />
   </svg>
@@ -77,10 +77,10 @@ const CheckboxTree = forwardRef<HTMLUListElement, CheckboxTreeProps>(
             <li key={node.id} role="treeitem" aria-expanded={isFolder ? open : undefined} data-checkbox-state={state}>
               <div
                 className={cn(
-                  "flex h-[var(--spacing-tree-row)] items-center gap-1.5 pr-2 text-sm",
+                  "flex h-[var(--spacing-tree-row)] items-center gap-1.5 pe-2 text-sm",
                   state === "unchecked" && "opacity-55",
                 )}
-                style={{ paddingLeft: `calc(var(--grid-unit) * ${depth} + 2px)` }}
+                style={{ paddingInlineStart: `calc(var(--grid-unit) * ${depth} + 2px)` }}
               >
                 <button
                   type="button"

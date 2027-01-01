@@ -138,7 +138,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
           disabled={disabled}
           ref={ref}
           className={cn(
-            "flex w-full items-center gap-1 flex-wrap rounded-ui border border-border bg-bg px-3 py-2 text-sm text-left ring-offset-bg min-h-10",
+            "flex w-full items-center gap-1 flex-wrap rounded-ui border border-border bg-bg px-3 py-2 text-sm text-start ring-offset-bg min-h-10",
             "focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset",
             "disabled:cursor-not-allowed disabled:opacity-50",
             selectedLabels.length === 0 && "text-muted",

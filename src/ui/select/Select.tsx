@@ -1,4 +1,4 @@
-import { Children, createContext, forwardRef, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Children, createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Root,
@@ -17,6 +17,8 @@ import {
 } from "@radix-ui/react-select";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { TriggerDirectionContext, useReportDirection } from "../../lib/use-direction";
+import type { Direction } from "../../lib/use-direction";
 import { useForeignPopup, useContentNode } from "../../lib/popup-foreign";
 import { PopupWindowProvider, PopupPortal, useWindowRef } from "../../lib/popup-window";
 import { WidestValue } from "./Select.Widest";
@@ -43,7 +45,7 @@ export interface SelectProps extends React.ComponentPropsWithoutRef<typeof Root>
  * is selectable, shows its own label in the trigger (not the placeholder), and
  * `onValueChange("")` reports it back. Pass `value={undefined}` for the placeholder.
  */
-function Select({ value, defaultValue, onValueChange, open: openProp, defaultOpen, onOpenChange, ...props }: SelectProps) {
+function Select({ value, defaultValue, onValueChange, open: openProp, defaultOpen, onOpenChange, dir, ...props }: SelectProps) {
   // Held here so that a press outside can close the list in another window (#241).
   const [openState, setOpenState] = useState(defaultOpen ?? false);
   const open = openProp ?? openState;
@@ -51,10 +53,15 @@ function Select({ value, defaultValue, onValueChange, open: openProp, defaultOpe
     setOpenState(next);
     if (next !== open) onOpenChange?.(next);
   };
+  // The root has no element: the trigger reads the direction, and again whenever the list opens.
+  const [inherited, report] = useState<Direction>();
+  const direction = useMemo(() => ({ report, revision: open }), [open]);
   return (
     <PopupWindowProvider>
       <CloseContext.Provider value={() => changeOpen(false)}>
+      <TriggerDirectionContext.Provider value={direction}>
       <Root
+        dir={dir ?? inherited}
         open={open}
         onOpenChange={changeOpen}
         value={toInternal(value)}
@@ -62,6 +69,7 @@ function Select({ value, defaultValue, onValueChange, open: openProp, defaultOpe
         onValueChange={onValueChange ? (v) => onValueChange(fromInternal(v)) : undefined}
         {...props}
       />
+      </TriggerDirectionContext.Provider>
       </CloseContext.Provider>
     </PopupWindowProvider>
   );
@@ -127,7 +135,7 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
       doc.addEventListener("pointerdown", onDown, true);
       return () => doc.removeEventListener("pointerdown", onDown, true);
     }, []);
-    const windowRef = useWindowRef(ref);
+    const windowRef = useWindowRef(useReportDirection(ref));
     const setRef = useCallback(
       (node: HTMLButtonElement | null) => {
         el.current = node;
@@ -155,7 +163,7 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
       {fitOptions?.length ? (
         <WidestValue
           labels={fitOptions}
-          className="flex min-w-0 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full [&>span:not(:has(.text-trim-line))]:text-trim-line [&>span:has(.text-trim-line)]:flex"
+          className="flex min-w-0 items-center text-start [&>span]:min-w-0 [&>span]:max-w-full [&>span:not(:has(.text-trim-line))]:text-trim-line [&>span:has(.text-trim-line)]:flex"
           onMouseEnter={(e) => {
             e.currentTarget.title = e.currentTarget.textContent ?? "";
           }}
@@ -164,7 +172,7 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
         </WidestValue>
       ) : (
       <span
-        className="flex min-w-0 flex-1 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full [&>span:not(:has(.text-trim-line))]:text-trim-line [&>span:has(.text-trim-line)]:flex"
+        className="flex min-w-0 flex-1 items-center text-start [&>span]:min-w-0 [&>span]:max-w-full [&>span:not(:has(.text-trim-line))]:text-trim-line [&>span:has(.text-trim-line)]:flex"
         onMouseEnter={(e) => {
           e.currentTarget.title = e.currentTarget.textContent ?? "";
         }}
@@ -173,7 +181,7 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
       </span>
       )}
       {/* 16px slot (same as the item's trailing check slot) so the chevron and the selected check share a centre. */}
-      <Icon className="ml-2 flex size-4 shrink-0 items-center justify-center opacity-50">
+      <Icon className="ms-2 flex size-4 shrink-0 items-center justify-center opacity-50">
         <svg viewBox="0 0 8 8" className="size-3 fill-current">
           <path d="M0 2l4 4 4-4" />
         </svg>

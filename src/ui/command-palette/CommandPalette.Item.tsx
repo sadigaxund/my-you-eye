@@ -20,7 +20,7 @@ export function CommandItem({
   const row = {
     "data-active": active ? "true" : undefined,
     className: cn(
-      "flex min-h-8 w-full items-center gap-3 rounded-ui-sm px-2 py-1.5 text-sm text-left",
+      "flex min-h-8 w-full items-center gap-3 rounded-ui-sm px-2 py-1.5 text-sm text-start",
       active ? "bg-secondary text-secondary-fg" : "text-fg",
     ),
     onClick: (e: React.MouseEvent) => onActivate(e, !!href),

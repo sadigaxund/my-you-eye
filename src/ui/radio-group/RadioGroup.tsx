@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import { Root, Item, Indicator } from "@radix-ui/react-radio-group";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { useInheritedDirection } from "../../lib/use-direction";
 import { withControlLabel } from "../label/Label.Control";
 import type { ControlLabelProps } from "../label/Label.Control";
 
@@ -12,9 +13,11 @@ const radioGroupItemVariants = cva(
 export type RadioGroupProps = React.ComponentPropsWithoutRef<typeof Root>;
 
 const RadioGroup = forwardRef<React.ComponentRef<typeof Root>, RadioGroupProps>(
-  ({ className, ...props }, ref) => (
-    <Root ref={ref} className={cn("grid gap-inline", className)} {...props} />
-  ),
+  ({ className, dir, ...props }, ref) => {
+    // Radix writes `dir="ltr"` unless told otherwise, which would turn a right-to-left page back.
+    const [setRef, inherited] = useInheritedDirection(ref);
+    return <Root ref={setRef} dir={dir ?? inherited} className={cn("grid gap-inline", className)} {...props} />;
+  },
 );
 RadioGroup.displayName = "RadioGroup";
 

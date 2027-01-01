@@ -10,7 +10,7 @@ function Chevron({ expanded }: { expanded: boolean }) {
   return (
     <svg viewBox="0 0 12 12" className={cn(
       "size-3.5 fill-none stroke-current text-muted shrink-0 transition-transform duration-[var(--duration-normal)] ease-[var(--ease-standard)]",
-      expanded && "rotate-90",
+      expanded ? "rotate-90" : "rtl:rotate-180",
     )}>
       <path d="M4 2l4 4-4 4" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -38,7 +38,7 @@ function ElbowColumn({ indent, isLast, highlight }: { indent: number; isLast: bo
         highlight ? "bg-primary/40" : "bg-border",
       )} style={{ height: isLast ? "50%" : "100%" }} />
       <span className={cn(
-        "absolute left-1/2 top-1/2 h-px -translate-y-1/2 transition-colors duration-[var(--duration-fast)]",
+        "absolute start-1/2 top-1/2 h-px -translate-y-1/2 transition-colors duration-[var(--duration-fast)]",
         highlight ? "bg-primary/40" : "bg-border",
       )} style={{ width: indent / 2 }} />
     </span>
@@ -176,7 +176,7 @@ const TreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
           ))}
           {depth > 0 && <ElbowColumn indent={indent} isLast={isLast} highlight={guideHighlight} />}
           <div className={cn(
-            "flex items-center gap-1.5 min-w-0 min-h-0 flex-1 pr-2",
+            "flex items-center gap-1.5 min-w-0 min-h-0 flex-1 pe-2",
             // Fixed grid-unit row heights (--spacing-tree-row(-compact)); see
             // AGENTS.md §7 ("never content-driven") for why this isn't
             // intrinsic. Tall values overflow past the row instead of
@@ -234,7 +234,7 @@ const TreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
             )}
             {node.value && (
               <span
-                className="flex-1 min-w-0 truncate text-right"
+                className="flex-1 min-w-0 truncate text-end"
                 title={typeof node.value.value === "string" ? node.value.value : undefined}
                 // Compact rows override the chip-height tokens so badges fit
                 // inside --spacing-tree-row-compact instead of overlapping

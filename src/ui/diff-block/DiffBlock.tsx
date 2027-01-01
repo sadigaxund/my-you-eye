@@ -198,7 +198,7 @@ const DiffBlock = forwardRef<HTMLDivElement, DiffBlockProps>(
             )}
           </div>
         )}
-        <ScrollArea orientation="both" className="flex-1 min-h-0 py-1.5">
+        <ScrollArea dir="ltr" orientation="both" className="flex-1 min-h-0 py-1.5">
           {mode === "unified"
             ? <UnifiedView rows={rows} language={language} highlight={highlight} wordDiff={wd} />
             : <SplitView rows={rows} language={language} highlight={highlight} wordDiff={wd} />}

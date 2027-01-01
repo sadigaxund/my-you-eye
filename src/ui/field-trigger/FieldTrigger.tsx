@@ -54,7 +54,7 @@ const FieldTrigger = forwardRef<HTMLButtonElement, FieldTriggerProps>(
             <span {...slotProps}>{empty ? placeholder : shown}</span>
           );
         })()}
-        <span aria-hidden className="ml-2 flex size-4 shrink-0 items-center justify-center opacity-50">
+        <span aria-hidden className="ms-2 flex size-4 shrink-0 items-center justify-center opacity-50">
           <svg viewBox="0 0 8 8" className="size-3 fill-current">
             <path d="M0 2l4 4 4-4" />
           </svg>

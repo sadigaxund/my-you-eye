@@ -27,7 +27,7 @@ export const ComboboxTrigger = forwardRef<HTMLButtonElement, ComboboxTriggerProp
       aria-expanded={open}
       aria-controls={listId}
       className={cn(
-        "flex w-full items-center justify-between rounded-ui border border-border bg-bg px-3 py-2 text-sm text-left ring-offset-bg",
+        "flex w-full items-center justify-between rounded-ui border border-border bg-bg px-3 py-2 text-sm text-start ring-offset-bg",
         "focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset",
         "disabled:cursor-not-allowed disabled:opacity-50",
         !label && "text-muted",
