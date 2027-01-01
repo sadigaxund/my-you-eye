@@ -3,7 +3,7 @@ import type { HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 import { CodeBlock } from "../code-block";
 import { renderSegments } from "./Markdown.inline";
-import { parseBlocks, type Block } from "./Markdown.parse";
+import { headingIndex, parseBlocks, type Block } from "./Markdown.parse";
 
 export interface MarkdownProps extends HTMLAttributes<HTMLDivElement> {
   content: string;
@@ -13,6 +13,10 @@ export interface MarkdownProps extends HTMLAttributes<HTMLDivElement> {
   /** Load pictures (`![alt](src)`; http, https and relative sources only). Default `true`. Set `false`
    *  for untrusted text: a remote picture is a request its author can track. */
   images?: boolean;
+  /** Give every heading an `id` from its text (`#install`), repeats numbered. A string is a prefix,
+   *  which keeps two documents on one page apart. Default off, so a document cannot claim ids of the
+   *  page. `markdownHeadings(content)` lists the same ids. */
+  headingIds?: boolean | string;
 }
 
 const SIZES = {
@@ -30,18 +34,20 @@ const SIZES = {
 interface RenderContext {
   size: (typeof SIZES)[keyof typeof SIZES];
   images: boolean;
+  ids?: Map<Block, string>;
 }
 
 const classes = (...parts: string[]) => parts.filter(Boolean).join(" ");
 
 function renderBlock(block: Block, key: number, context: RenderContext) {
-  const { size, images } = context;
+  const { size, images, ids } = context;
   const inline = (text: string) => renderSegments(text, { images, codeClass: size.code });
   switch (block.type) {
     case "heading": {
       const Tag = `h${block.level}` as "h1";
+      const id = ids?.get(block);
       return (
-        <Tag key={key} className={cn(size.heading[block.level - 1], "font-semibold text-fg")}>
+        <Tag key={key} id={id} className={cn(size.heading[block.level - 1], "font-semibold text-fg", id && "scroll-mt-[var(--heading-scroll-margin)]")}>
           {inline(block.text)}
         </Tag>
       );
@@ -104,9 +110,12 @@ function renderBlock(block: Block, key: number, context: RenderContext) {
 
 /** Renders a markdown document: headings, paragraphs, nested lists, quotes, pictures, code fences,
  *  tables and rules. No raw HTML is ever passed through. */
-export function Markdown({ content, className, size = "sm", images = true, ...props }: MarkdownProps) {
+export function Markdown({ content, className, size = "sm", images = true, headingIds = false, ...props }: MarkdownProps) {
   const blocks = useMemo(() => parseBlocks(content), [content]);
-  const context: RenderContext = { size: SIZES[size], images };
+  const prefix = typeof headingIds === "string" ? headingIds : "";
+  const withIds = headingIds !== false;
+  const ids = useMemo(() => (withIds ? headingIndex(blocks, prefix).ids : undefined), [blocks, withIds, prefix]);
+  const context: RenderContext = { size: SIZES[size], images, ids };
 
   return (
     <div className={cn("space-y-3", size !== "sm" && "wrap-anywhere", className)} {...props}>

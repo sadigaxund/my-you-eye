@@ -1,5 +1,7 @@
-// The block parser. Every line is looked at a bounded number of times (nesting is
+// The block parser and heading ids. Every line is looked at a bounded number of times (nesting is
 // capped) and no pattern backtracks super-linearly: the document is untrusted input.
+import { inlineText } from "./Markdown.inline";
+
 export type Block =
   | { type: "heading"; level: number; text: string }
   | { type: "paragraph"; text: string }
@@ -168,4 +170,48 @@ export function parseBlocks(content: string): Block[] {
   // Leading tabs count as four columns, so tab-indented nesting works.
   const lines = content.split(/\r?\n/).map((line) => (line.startsWith("\t") ? line.replace(/^\t+/, (t) => "    ".repeat(t.length)) : line));
   return parseLines(lines, 0);
+}
+
+export interface MarkdownHeading {
+  id: string;
+  /** The heading's visible text, inline markup stripped. */
+  text: string;
+  level: number;
+}
+
+function slug(text: string) {
+  return text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, "").trim().replace(/\s/g, "-") || "section";
+}
+
+/** Ids for every heading, in document order (headings inside lists and quotes included). */
+export function headingIndex(blocks: Block[], prefix: string) {
+  const list: MarkdownHeading[] = [];
+  const ids = new Map<Block, string>();
+  const taken = new Set<string>();
+  const counters = new Map<string, number>();
+  const walk = (group: Block[]) => {
+    for (const block of group) {
+      if (block.type === "quote") walk(block.blocks);
+      else if (block.type === "list") block.items.forEach(walk);
+      else if (block.type === "heading") {
+        const text = inlineText(block.text);
+        const base = slug(text);
+        let n = counters.get(base) ?? 0;
+        let id = base;
+        while (taken.has(id)) id = `${base}-${++n}`;
+        counters.set(base, n);
+        taken.add(id);
+        ids.set(block, prefix + id);
+        list.push({ id: prefix + id, text, level: block.level });
+      }
+    }
+  };
+  walk(blocks);
+  return { list, ids };
+}
+
+/** The headings of a document with exactly the ids `<Markdown headingIds>` gives them. Pass the same
+ *  string as `prefix` when `headingIds` is a string. */
+export function markdownHeadings(content: string, { prefix = "" }: { prefix?: string } = {}): MarkdownHeading[] {
+  return headingIndex(parseBlocks(content), prefix).list;
 }

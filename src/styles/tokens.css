@@ -397,6 +397,10 @@
   --tracking-normal: 0em;
   --tracking-wide: 0.02em;
 
+  /* Space kept above a heading jumped to by its `#id` (Markdown `headingIds`). An app with a sticky
+     header sets it to the header's height. */
+  --heading-scroll-margin: 1rem;
+
   /* ---- Motion ---- */
   /* Bottom-sheet slide (Drawer side="bottom"). The exit starts from the swipe
      offset --sheet-dy. prefers-reduced-motion is handled globally (globals.css). */

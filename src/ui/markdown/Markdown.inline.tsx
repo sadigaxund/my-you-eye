@@ -95,6 +95,13 @@ function scanInline(text: string): Segment[] {
   return out;
 }
 
+/** The visible text of a line, markup stripped. */
+export function inlineText(text: string): string {
+  return scanInline(text)
+    .map((s) => (typeof s === "string" ? s : s.type === "image" ? s.alt : s.type === "link" ? (s.image?.alt ?? s.label) : s.text))
+    .join("");
+}
+
 /** Browsers drop control characters before reading a scheme (`java\tscript:`), so the test must too. */
 function schemeOf(url: string) {
   return /^([a-z][a-z0-9+.-]*):/i.exec(url.replace(/\p{Cc}/gu, "").trim())?.[1].toLowerCase();

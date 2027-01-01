@@ -150,8 +150,8 @@ export { Image, imageVariants } from "./ui/image";
 export type { ImageProps } from "./ui/image";
 export { Kbd } from "./ui/kbd";
 export type { KbdProps } from "./ui/kbd";
-export { Markdown, renderInline } from "./ui/markdown";
-export type { MarkdownProps } from "./ui/markdown";
+export { Markdown, renderInline, markdownHeadings } from "./ui/markdown";
+export type { MarkdownProps, MarkdownHeading } from "./ui/markdown";
 export { Marquee } from "./ui/marquee";
 export type { MarqueeProps } from "./ui/marquee";
 export { MediaCard, mediaCardVariants } from "./ui/patterns/media-card";
@@ -272,6 +272,8 @@ export type {
   StepperPanelTitleProps,
   StepperActionsProps,
 } from "./ui/stepper";
+export { TableOfContents, useScrollSpy } from "./ui/table-of-contents";
+export type { TableOfContentsProps, ScrollSpyOptions } from "./ui/table-of-contents";
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./ui/tabs";
 export type { TabsProps, TabsListProps, TabsTriggerProps, TabsContentProps } from "./ui/tabs";
 
