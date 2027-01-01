@@ -84,6 +84,33 @@ const entry: ShowcaseEntry = {
       render: () => <DataList items={numericItems} />,
     },
     {
+      name: "Between",
+      description: "justify=\"between\" puts values at the end; stacked puts a longer one under its label.",
+      render: () => (
+        <div className="mx-auto w-72">
+          <DataList
+            justify="between"
+            items={[
+              { label: "Last backup", value: "Today, 04:10" },
+              { label: "Size", value: "2.4 GB" },
+              { label: "Destination", value: "Backups on the study's network drive, second folder", stacked: true },
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      description: "Unbroken 220-character tokens, an empty list and a w-80 container.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-3">
+          <DataList justify="between" items={[{ label: "x".repeat(220), value: "y".repeat(220) }, { label: "Path", value: "z".repeat(220), stacked: true }, { label: "Missing" }]} />
+          <DataList items={[{ label: "x".repeat(220), value: "y".repeat(220), stacked: true }, { label: "Path", value: "z".repeat(220) }]} />
+          <DataList justify="between" items={[]} />
+        </div>
+      ),
+    },
+    {
       name: "Scrolling",
       render: () => (
         <DataList items={manyItems} className="rounded-ui border border-border max-h-48" />

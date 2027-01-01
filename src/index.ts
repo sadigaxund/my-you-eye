@@ -166,6 +166,8 @@ export { ScrollArea, scrollAreaVariants } from "./ui/scroll-area";
 export type { ScrollAreaProps } from "./ui/scroll-area";
 export { Separator, separatorVariants } from "./ui/separator";
 export type { SeparatorProps } from "./ui/separator";
+export { StatusButton } from "./ui/status-button";
+export type { StatusButtonProps } from "./ui/status-button";
 export { StatusDot, statusDotVariants } from "./ui/status-dot";
 export type { StatusDotProps } from "./ui/status-dot";
 export { Terminal, terminalVariants } from "./ui/terminal";

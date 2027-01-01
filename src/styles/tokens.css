@@ -242,6 +242,8 @@
      here instead of running across the screen. Callers cap it at the
      viewport minus a margin; override per tooltip via className. */
   --width-tooltip-max: 18rem;
+  /* StatusButton's popover (#262): room for a name and a value on one line. */
+  --width-status-popup: 18rem;
   /* Toaster shape="pill": widest a pill grows before its text wraps (also capped at 92vw);
      the Toaster `maxWidth` prop overrides it per Toaster. */
   --width-toast-pill-max: 28rem;
