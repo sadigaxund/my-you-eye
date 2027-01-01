@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2027.1.0] - 2027-01-01
+
 ### Added
 - `Steps` and `Step`: a numbered list of things to do, each with room for text, code and pictures (#247).
 - `StatusButton`: a button with a light and a word that opens its details. DataList `justify="between"`, `stacked` items and elements as values; `DataListItem.value` is now typed `ReactNode` (#262).
