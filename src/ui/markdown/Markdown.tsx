@@ -65,14 +65,14 @@ function renderBlock(block: Block, key: number, context: RenderContext) {
       // Room for the widest number: markers hang into the padding.
       const wide = block.start + block.items.length > 100;
       return (
-        <ol key={key} start={block.start === 1 ? undefined : block.start} className={cn("list-decimal space-y-0.5 wrap-anywhere", wide ? "ps-12" : "ps-7")}>
+        <ol key={key} start={block.start === 1 ? undefined : block.start} className={cn("list-decimal space-y-0.5", wide ? "ps-12" : "ps-7")}>
           {items}
         </ol>
       );
     }
     case "quote":
       return (
-        <blockquote key={key} className="border-s-4 border-border ps-3 space-y-3 wrap-anywhere">
+        <blockquote key={key} className="border-s-4 border-border ps-3 space-y-3">
           {block.blocks.map((child, j) => renderBlock(child, j, context))}
         </blockquote>
       );
@@ -118,7 +118,8 @@ export function Markdown({ content, className, size = "sm", images = true, headi
   const context: RenderContext = { size: SIZES[size], images, ids };
 
   return (
-    <div className={cn("space-y-3", size !== "sm" && "wrap-anywhere", className)} {...props}>
+    // break-word, not anywhere: a long token wraps in text, while a table keeps its columns and scrolls.
+    <div className={cn("space-y-3 wrap-break-word", className)} {...props}>
       {blocks.map((block, i) => renderBlock(block, i, context))}
     </div>
   );

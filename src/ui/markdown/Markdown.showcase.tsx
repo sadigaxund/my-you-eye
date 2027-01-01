@@ -129,7 +129,7 @@ const entry: ShowcaseEntry = {
       description: "A 220-character token, deep nesting, a broken picture and empty content, in 20rem.",
       render: () => (
         <div className="w-80">
-          <Markdown content={stress} className="wrap-anywhere" />
+          <Markdown content={stress} />
           <Markdown content="" />
         </div>
       ),
