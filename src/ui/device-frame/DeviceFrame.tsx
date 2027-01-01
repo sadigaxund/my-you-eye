@@ -1,7 +1,8 @@
-import { forwardRef } from "react";
-import type { HTMLAttributes, ReactNode } from "react";
+import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { viewOf } from "../../lib/view-of";
 
 const deviceFrameVariants = cva(
   "flex flex-col overflow-hidden bg-surface border border-border",
@@ -10,7 +11,8 @@ const deviceFrameVariants = cva(
       variant: {
         browser: "rounded-ui-lg shadow-card",
         window: "rounded-ui-lg shadow-card",
-        phone: "rounded-ui-lg shadow-elevated p-2",
+        // Corners follow the frame's short side (`--device-side`, measured; 16rem until then).
+        phone: "[--device-radius:calc(var(--device-side,16rem)*var(--device-radius-ratio))] rounded-[var(--device-radius)] shadow-elevated p-2",
       },
     },
     defaultVariants: {
@@ -28,6 +30,11 @@ export interface DeviceFrameProps
   url?: string;
   /** Title shown in the window variant's centered title bar (and the browser tab, if given alongside `url`). */
   title?: string;
+  /**
+   * The drawn device parts: the browser or window title bar, the phone's notch and home bar. `false`
+   * leaves only the frame around the content, for pictures that already show their own. Default `true`.
+   */
+  chrome?: boolean;
   children: ReactNode;
 }
 
@@ -68,8 +75,9 @@ function WindowChrome({ title }: { title?: string }) {
   return (
     <div className="flex items-center h-9 px-3 border-b border-border shrink-0">
       <TrafficLights />
-      <span className="flex-1 text-center text-xs text-muted truncate">{title}</span>
-      <span className="shrink-0" aria-hidden><TrafficLights /></span>
+      <span title={title} className="min-w-0 flex-1 truncate px-2 text-center text-xs text-muted">{title}</span>
+      {/* A spacer only: keeps the title in the middle of the bar. */}
+      <span className="invisible shrink-0" aria-hidden><TrafficLights /></span>
     </div>
   );
 }
@@ -90,18 +98,51 @@ function PhoneHomeIndicator() {
   );
 }
 
+/** The phone's short side in layout px (its width, upright), for the corner radius. Null until measured. */
+function usePhoneSide(node: { current: HTMLElement | null }, active: boolean): number | null {
+  const [side, setSide] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = node.current;
+    if (!active || !el) return undefined;
+    // 0 = hidden (`display: none`): keep the last value.
+    const measure = () => {
+      const next = Math.min(el.offsetWidth, el.offsetHeight);
+      if (next > 0) setSide(next);
+    };
+    measure();
+    const { ResizeObserver } = viewOf(el);
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [node, active]);
+  return side;
+}
+
 const DeviceFrame = forwardRef<HTMLDivElement, DeviceFrameProps>(
-  ({ className, variant = "browser", url, title, children, ...props }, ref) => (
-    <div ref={ref} className={cn(deviceFrameVariants({ variant }), className)} {...props}>
-      {variant === "browser" && <BrowserChrome url={url} title={title} />}
-      {variant === "window" && <WindowChrome title={title} />}
-      {variant === "phone" && <PhoneNotch />}
-      <div className={cn("flex-1 min-h-0 overflow-auto bg-bg", variant === "phone" && "rounded-ui")}>
-        {children}
+  ({ className, variant = "browser", url, title, chrome = true, style, children, ...props }, ref) => {
+    const node = useRef<HTMLDivElement>(null);
+    useImperativeHandle(ref, () => node.current as HTMLDivElement, []);
+    const phone = variant === "phone";
+    const side = usePhoneSide(node, phone);
+    return (
+      <div
+        ref={node}
+        className={cn(deviceFrameVariants({ variant }), className)}
+        style={phone && side !== null ? ({ "--device-side": `${side}px`, ...style } as CSSProperties) : style}
+        {...props}
+      >
+        {chrome && variant === "browser" && <BrowserChrome url={url} title={title} />}
+        {chrome && variant === "window" && <WindowChrome title={title} />}
+        {chrome && phone && <PhoneNotch />}
+        {/* Phone screen: parallel to the outer edge, so its radius is less the padding and the 1px `border`. */}
+        <div className={cn("flex-1 min-h-0 overflow-auto bg-bg", phone && "rounded-[calc(var(--device-radius)-var(--spacing)*2-1px)]")}>
+          {children}
+        </div>
+        {chrome && phone && <PhoneHomeIndicator />}
       </div>
-      {variant === "phone" && <PhoneHomeIndicator />}
-    </div>
-  ),
+    );
+  },
 );
 DeviceFrame.displayName = "DeviceFrame";
 

@@ -1,27 +1,10 @@
 import { forwardRef } from "react";
 import type { OlHTMLAttributes } from "react";
-import { cva } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { stepperMarkerVariants } from "./Stepper.styles";
 import { useStepperContext } from "./Stepper";
 import type { StepperStep } from "./Stepper";
 import { StepperSegments } from "./Stepper.Segments";
-
-const stepperMarkerVariants = cva(
-  "size-6 shrink-0 rounded-full border text-xs font-medium inline-flex items-center justify-center",
-  {
-    variants: {
-      state: {
-        upcoming: "border-border bg-surface text-muted",
-        current: "border-primary bg-primary text-primary-fg",
-        completed: "border-primary bg-primary text-primary-fg",
-        error: "border-danger bg-danger text-danger-fg",
-      },
-    },
-    defaultVariants: {
-      state: "upcoming",
-    },
-  },
-);
 
 export interface StepperListProps extends OlHTMLAttributes<HTMLOListElement> {
   /**

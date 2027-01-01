@@ -272,6 +272,8 @@ export type {
   StepperPanelTitleProps,
   StepperActionsProps,
 } from "./ui/stepper";
+export { Step, Steps } from "./ui/steps";
+export type { StepProps, StepsProps } from "./ui/steps";
 export { TableOfContents, useScrollSpy } from "./ui/table-of-contents";
 export type { TableOfContentsProps, ScrollSpyOptions } from "./ui/table-of-contents";
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./ui/tabs";

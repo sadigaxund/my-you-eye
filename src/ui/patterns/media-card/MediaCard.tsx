@@ -80,6 +80,12 @@ export interface MediaCardProps
    * edge (`tab` top-centre, `edge` top-end corner, `scrim` rising from the top, `inset` top-end).
    */
   coverBadgePlacement?: "inset" | "edge" | "tab" | "scrim";
+  /**
+   * Keeps the room a hanging `coverBadge` takes on a card that has none, so names line up in a row that
+   * mixes both. Same place and conditions as with a badge (`tab`, or `edge` on a square; above the cover
+   * with `overlayAction`); nothing for `scrim` and `inset`. Default `false`.
+   */
+  reserveBadge?: boolean;
   /** Alignment of title and subtitle under the cover. Default `start`; `center` suits cover grids with a `tab` badge. Truncation is unchanged. */
   align?: "start" | "center";
   /**
@@ -111,7 +117,7 @@ export interface MediaCardProps
  * covers the card, so no interactive element is nested. `overlayAction` sits above it (`z-10`).
  */
 const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
-  ({ title, titleSuffix, titleLead, titleLeadLabel, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", align = "start", active, disabled, selectable, selecting, selected, selectedBorder, tickSize, tickShape, tickRestTone, onSelectedChange, selectLabel, onSelect, className, ...props }, ref) => {
+  ({ title, titleSuffix, titleLead, titleLeadLabel, subtitle, cover, fallbackIcon, shape = "square", overlayAction, coverBadge, coverBadgePlacement = "tab", reserveBadge = false, align = "start", active, disabled, selectable, selecting, selected, selectedBorder, tickSize, tickShape, tickRestTone, onSelectedChange, selectLabel, onSelect, className, ...props }, ref) => {
     const subId = useId();
     const textAlign = align === "center" ? "text-center" : "text-start";
     const lead = hasLead(titleLead);
@@ -134,6 +140,8 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
     ) : text;
     const dim = disabled && "opacity-50";
     const hint = titleHint(title, titleSuffix);
+    // A chip that hangs past the cover edge needs room so it never meets the title.
+    const hangs = (!!coverBadge || reserveBadge) && (coverBadgePlacement === "tab" || (coverBadgePlacement === "edge" && shape === "square"));
     return (
       <div
         ref={ref}
@@ -146,9 +154,7 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
         <div
           className={cn(
             "relative",
-            // Reserve room for a chip that hangs past the cover edge so it never meets the title.
-            coverBadge && !overlayAction && (coverBadgePlacement === "tab" || (coverBadgePlacement === "edge" && shape === "square")) && "mb-cover-badge-reserve",
-            coverBadge && overlayAction && (coverBadgePlacement === "tab" || (coverBadgePlacement === "edge" && shape === "square")) && "mt-cover-badge-reserve",
+            hangs && (overlayAction ? "mt-cover-badge-reserve" : "mb-cover-badge-reserve"),
           )}
         >
           <Image

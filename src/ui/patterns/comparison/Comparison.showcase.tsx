@@ -30,7 +30,7 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Wipe (draggable)",
-      description: "Drag the handle, or focus it and use the arrow keys.",
+      description: "Before on the left, after on the right. Press, drag or use the arrow keys.",
       render: () => (
         <div className="max-w-xl mx-auto">
           <Comparison
@@ -46,11 +46,21 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Wipe — progress-driven",
-      description: "progress (0→1) locks the divider to a pure function of the prop and hides the drag handle, which is how a video scene animates the reveal.",
+      description: "progress 0→1 goes from only before to only after, revealed from the right.",
       render: () => (
         <div className="flex flex-col gap-4 max-w-xl mx-auto">
           <Comparison mode="wipe" progress={0.25} before={<Panel tone="before" text="Old layout" />} after={<Panel tone="after" text="New layout" />} />
           <Comparison mode="wipe" progress={0.75} before={<Panel tone="before" text="Old layout" />} after={<Panel tone="after" text="New layout" />} />
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      description: "220-character and long labels inside w-80; each stays on its own side.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-stack">
+          <Comparison mode="wipe" beforeLabel={"x".repeat(220)} afterLabel="The redesigned checkout with saved addresses and one-press payment" before={<Panel tone="before" text="Old layout" />} after={<Panel tone="after" text="New layout" />} />
+          <Comparison mode="wipe" defaultValue={4} beforeLabel="Before" afterLabel="After" before={<Panel tone="before" text="Old layout" />} after={<Panel tone="after" text="New layout" />} />
         </div>
       ),
     },

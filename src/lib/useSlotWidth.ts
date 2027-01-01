@@ -10,7 +10,10 @@ export function useSlotWidth(active: boolean) {
       setWidth(null);
       return;
     }
-    const read = () => setWidth(el.getBoundingClientRect().width);
+    // Hidden (`display: none`) reads 0: keep the last width.
+    const read = () => {
+      if (el.getClientRects().length > 0) setWidth(el.getBoundingClientRect().width);
+    };
     read();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(read);

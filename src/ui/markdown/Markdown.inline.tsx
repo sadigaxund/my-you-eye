@@ -1,6 +1,7 @@
 // Inline formatting. A hand-written scanner rather than one regex: `[^\]]+` and `.+?` restart from
 // every `[` or `*`, which is quadratic on hostile input. Every search below only moves forward.
 import type { ReactNode } from "react";
+import { safeHref, urlScheme } from "../../lib/safe-href";
 import { Image } from "../image";
 
 type Segment =
@@ -102,27 +103,10 @@ export function inlineText(text: string): string {
     .join("");
 }
 
-/** Browsers drop control characters before reading a scheme (`java\tscript:`), so the test must too. */
-function schemeOf(url: string) {
-  return /^([a-z][a-z0-9+.-]*):/i.exec(url.replace(/\p{Cc}/gu, "").trim())?.[1].toLowerCase();
-}
-
-/**
- * Schemes a markdown link is allowed to navigate to. Everything else — most
- * importantly `javascript:`, but also `data:` and `vbscript:` — collapses to
- * no href at all, leaving inert text. The target comes from the rendered
- * document, which is untrusted input. Relative and anchor links are allowed.
- */
-function safeHref(raw: string): string | undefined {
-  const url = raw.trim();
-  const scheme = schemeOf(url);
-  return scheme === undefined || ["http", "https", "mailto", "tel"].includes(scheme) ? url : undefined;
-}
-
 /** Splits `src "title"` and allows only http, https and relative sources. */
 function imageTarget(target: string) {
   const [, src, double, single] = /^(\S*)(?:\s+(?:"([^"]*)"|'([^']*)'))?$/.exec(target.trim()) ?? [];
-  const scheme = src ? schemeOf(src) : undefined;
+  const scheme = src ? urlScheme(src) : undefined;
   return src && (scheme === undefined || scheme === "http" || scheme === "https") ? { src, title: double ?? single } : null;
 }
 

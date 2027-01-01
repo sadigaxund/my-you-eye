@@ -1,0 +1,20 @@
+/** The URL's scheme, lower-case, as the browser reads it: tabs and newlines anywhere and leading
+ * control characters are dropped first, so "java\tscript:" is caught. Undefined for a relative URL. */
+function urlScheme(raw: string): string | undefined {
+  const read = raw.replace(/[\t\n\r]/g, "").replace(/^[\u0000-\u0020]+/, "");
+  return /^([a-z][a-z0-9+.-]*):/i.exec(read)?.[1].toLowerCase();
+}
+
+/**
+ * Schemes a link from outside the app (a markdown document, a CellType value, an API response) may
+ * navigate to. Everything else, most importantly `javascript:` but also `data:` and `vbscript:`,
+ * gives no href at all. React only WARNS about a `javascript:` href; it still sets the attribute.
+ * Relative and anchor links are allowed: they can't change scheme.
+ */
+function safeHref(raw: string): string | undefined {
+  const url = raw.trim();
+  const scheme = urlScheme(url);
+  return scheme === undefined || ["http", "https", "mailto", "tel"].includes(scheme) ? url : undefined;
+}
+
+export { safeHref, urlScheme };

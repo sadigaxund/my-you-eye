@@ -484,6 +484,9 @@
   --media-grid-min: 7.375rem;
   --media-grid-min-sm: 6rem;
 
+  /* DeviceFrame phone: corner radius as a share of the frame's short side (32px at 256px wide). */
+  --device-radius-ratio: 0.125;
+
   /* ---- Touch target ----
      Minimum hit-area edge for coarse pointers (44px, WCAG 2.5.5 / Apple HIG).
      Used by `min-h-touch-target` and the `touch-target` utility in globals.css.

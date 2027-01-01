@@ -1,27 +1,35 @@
-import { forwardRef, useLayoutEffect, useRef, useState } from "react";
-import type { HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode, Ref, RefObject } from "react";
+import { forwardRef, useRef, useState } from "react";
+import type { HTMLAttributes, KeyboardEvent, ReactNode, Ref } from "react";
 import { cn } from "../../../lib/cn";
 import { Badge } from "../../badge";
 import { clamp } from "../../../lib/math";
-import { viewOf } from "../../../lib/view-of";
+import { revealClip, useContainerMetrics, wipeClips } from "./Comparison.reveal";
+import { useWipeDrag } from "./Comparison.useWipeDrag";
 
 export interface ComparisonProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange"> {
   before: ReactNode;
   after: ReactNode;
   beforeLabel?: string;
   afterLabel?: string;
-  /** "side-by-side" (default): two columns. "wipe": before/after stacked with a draggable reveal divider. */
+  /**
+   * "side-by-side" (default): two columns. "wipe": both stacked in one box with a draggable divider,
+   * `before` shown left of it and `after` right of it (physical sides, also under `dir="rtl"`), each
+   * under its own label. A press on a pane moves the divider there (not on a link, button or field
+   * inside the pane); on touch a horizontal drag moves it and a vertical one scrolls the page.
+   * The box takes its height from `before`.
+   */
   mode?: "side-by-side" | "wipe";
-  /** Controlled divider position, 0-100 (wipe mode only). */
+  /** Controlled divider position, 0-100 percent from the left, i.e. how much of `before` shows (wipe mode only). */
   value?: number;
-  /** Uncontrolled initial divider position, 0-100. Default 50. */
+  /** Uncontrolled initial divider position, 0-100 percent from the left. Default 50. */
   defaultValue?: number;
   onValueChange?: (value: number) => void;
   /**
    * 0→1 animation-in progress (TODO.md D4's progress-in convention) — lets
    * a video/live scene animate the reveal without ever importing
-   * src/motion/. In "wipe" mode it takes over the divider position
-   * entirely (`pct = progress * 100`) and disables dragging, since the
+   * src/motion/. 0 shows only `before`, 1 only `after`. In "wipe" mode it
+   * takes over the divider position entirely (`(1 - progress) * 100`, so
+   * `after` is revealed from the right) and disables dragging, since the
    * divider is then a pure function of this prop rather than of drag
    * state. In "side-by-side" mode it WIPES the `after` column in with a
    * left-to-right `clip-path` — never an opacity fade, so no border in
@@ -39,56 +47,6 @@ function GripIcon() {
       <path d="M5 5 2 8l3 3M11 5l3 3-3 3" />
     </svg>
   );
-}
-
-/**
- * The container's own content width and column gap, in whole pixels,
- * measured off the real element with a `ResizeObserver` — the same
- * "measure, never assume" pattern `CodeBlock.useHighlightOverlay` and
- * `CodeDiff`'s line metrics already use.
- *
- * It exists because everything this component reveals is bounded by a 1px
- * `border-border` hairline, and a hairline only survives rasterisation when
- * the edge it sits on lands on a whole pixel. Two things here put it on a
- * fraction: a `clip-path` expressed as a percentage of a container whose
- * width is not a multiple of 100, and a `grid-cols-2` whose `1fr` tracks
- * split an odd pixel count in half. Both produce a seam that cuts straight
- * through a code pane's header separator, so it draws for part of its
- * length and vanishes for the rest.
- *
- * `clientWidth` (not `offsetWidth`) is the number both consumers need: the
- * wipe layer is `absolute inset-0`, so it spans the padding box, and the
- * grid lays its tracks in the content box. Zero means "nothing measured
- * yet" — server render, first client frame — and every caller falls back to
- * the percentage form until a real number arrives.
- */
-function useContainerMetrics(ref: RefObject<HTMLDivElement | null>, mode: string): { width: number; gap: number } {
-  const [metrics, setMetrics] = useState({ width: 0, gap: 0 });
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const measure = () => {
-      const width = el.clientWidth;
-      const gap = Math.round(parseFloat(viewOf(el).getComputedStyle(el).columnGap) || 0);
-      setMetrics((prev) => (prev.width === width && prev.gap === gap ? prev : { width, gap }));
-    };
-    measure();
-    const observer = new (viewOf(el).ResizeObserver)(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-    // `mode` is a dependency because the two branches below render different
-    // elements: without it, switching mode would leave the observer attached
-    // to the unmounted container from the previous branch.
-  }, [ref, mode]);
-  return metrics;
-}
-
-/** `inset(0 …% 0 0)` snapped to a whole pixel once the pane has been
- * measured, so the clip edge never lands mid-pixel. Falls back to the
- * percentage form while `width` is still 0. */
-function revealClip(width: number, pct: number): string {
-  if (width <= 0) return `inset(0 ${100 - pct}% 0 0)`;
-  return `inset(0 ${Math.round(width - (width * pct) / 100)}px 0 0)`;
 }
 
 function setRefs<T>(...refs: (Ref<T> | undefined)[]) {
@@ -110,10 +68,11 @@ const Comparison = forwardRef<HTMLDivElement, ComparisonProps>(
   ) => {
     const [internal, setInternal] = useState(defaultValue);
     const containerRef = useRef<HTMLDivElement>(null);
-    const draggingRef = useRef(false);
 
     const animated = progress !== undefined;
-    const pct = animated ? clamp(progress * 100, 0, 100) : (value ?? internal);
+    const shown = animated ? clamp(progress * 100, 0, 100) : 0;
+    // Wipe: the divider, in percent from the left (= how much of `before` shows).
+    const pct = clamp(animated ? 100 - shown : (value ?? internal), 0, 100);
     const { width, gap } = useContainerMetrics(containerRef, mode);
 
     function setPct(next: number) {
@@ -122,22 +81,10 @@ const Comparison = forwardRef<HTMLDivElement, ComparisonProps>(
       onValueChange?.(clamped);
     }
 
-    function onPointerDown(e: PointerEvent<HTMLDivElement>) {
-      if (animated) return;
-      draggingRef.current = true;
-      e.currentTarget.setPointerCapture(e.pointerId);
-    }
-    function onPointerMove(e: PointerEvent<HTMLDivElement>) {
-      if (!draggingRef.current || !containerRef.current) return;
-      const width = containerRef.current.offsetWidth || 1;
-      setPct(pct + (e.movementX / width) * 100);
-    }
-    function onPointerUp(e: PointerEvent<HTMLDivElement>) {
-      draggingRef.current = false;
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
+    const drag = useWipeDrag(pct, setPct, !animated && mode === "wipe", props);
+
     function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-      if (animated) return;
+      // Physical directions, also under `dir="rtl"`: the picture sides do not mirror.
       if (e.key === "ArrowLeft") { setPct(pct - 2); e.preventDefault(); }
       else if (e.key === "ArrowRight") { setPct(pct + 2); e.preventDefault(); }
       else if (e.key === "Home") { setPct(0); e.preventDefault(); }
@@ -181,7 +128,7 @@ const Comparison = forwardRef<HTMLDivElement, ComparisonProps>(
               every pixel that is drawn is drawn at full strength. */}
           <div
             className="flex flex-col gap-tight min-w-0"
-            style={animated ? { clipPath: revealClip(pane, pct) } : undefined}
+            style={animated ? { clipPath: revealClip(pane, shown) } : undefined}
           >
             {afterLabel && <Badge variant="primary" className="self-start">{afterLabel}</Badge>}
             <div className="overflow-hidden rounded-ui border border-border">{after}</div>
@@ -190,11 +137,18 @@ const Comparison = forwardRef<HTMLDivElement, ComparisonProps>(
       );
     }
 
+    const clips = wipeClips(width, pct);
     return (
       <div
         ref={setRefs(ref, containerRef)}
-        className={cn("relative select-none overflow-hidden rounded-ui border border-border", className)}
+        className={cn(
+          "relative select-none overflow-hidden rounded-ui border border-border",
+          // Touch: the browser keeps vertical scrolling and pinch zoom, a horizontal drag is ours.
+          !animated && "touch-pan-y touch-pinch-zoom",
+          className,
+        )}
         {...props}
+        {...drag}
       >
         <div className="relative">{before}</div>
         {/* `bg-surface-opaque` (the same token TableHeader's sticky background
@@ -202,11 +156,20 @@ const Comparison = forwardRef<HTMLDivElement, ComparisonProps>(
             — without it this layer has no background of its own, so `before`
             shows straight through wherever `after`'s own content doesn't fully
             paint over it (e.g. a lighter surface, gaps around text). */}
-        <div className="absolute inset-0 bg-surface-opaque" style={{ clipPath: revealClip(width, pct) }}>
+        <div className="absolute inset-0 bg-surface-opaque" style={{ clipPath: clips.after }}>
           {after}
         </div>
-        {beforeLabel && <Badge variant="neutral" className="absolute left-2 top-2 z-10">{beforeLabel}</Badge>}
-        {afterLabel && <Badge variant="primary" className="absolute right-2 top-2 z-10">{afterLabel}</Badge>}
+        {/* Each label is clipped with its own pane, so it never stands over the other one. */}
+        {beforeLabel && (
+          <div className="pointer-events-none absolute inset-0 z-10" style={{ clipPath: clips.before }}>
+            <Badge variant="neutral" className="absolute left-2 top-2 max-w-[calc(50%-1rem)]">{beforeLabel}</Badge>
+          </div>
+        )}
+        {afterLabel && (
+          <div className="pointer-events-none absolute inset-0 z-10" style={{ clipPath: clips.after }}>
+            <Badge variant="primary" className="absolute right-2 top-2 max-w-[calc(50%-1rem)]">{afterLabel}</Badge>
+          </div>
+        )}
         {!animated && (
           <div
             role="slider"
@@ -215,11 +178,10 @@ const Comparison = forwardRef<HTMLDivElement, ComparisonProps>(
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(pct)}
+            aria-valuetext={`${Math.round(pct)}% ${beforeLabel ?? "before"}`}
+            data-wipe-handle=""
             className="absolute inset-y-0 z-20 flex w-6 -translate-x-1/2 cursor-ew-resize flex-col items-center justify-center focus-ring"
             style={{ left: `${pct}%` }}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
             onKeyDown={onKeyDown}
           >
             <span className="absolute inset-y-0 w-0.5 bg-surface shadow-elevated" aria-hidden />
