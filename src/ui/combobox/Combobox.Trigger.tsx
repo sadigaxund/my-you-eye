@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import { WidestValue } from "../select/Select.Widest";
 import { cn } from "../../lib/cn";
+import { CHEVRON_SLOT, ChevronGlyph } from "../select/Select.Chevron";
 
 interface ComboboxTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   open: boolean;
@@ -47,9 +48,9 @@ export const ComboboxTrigger = forwardRef<HTMLButtonElement, ComboboxTriggerProp
       ) : (
         <span className="min-w-0 truncate text-trim-line" title={label || undefined}>{label || placeholder}</span>
       )}
-      <svg viewBox="0 0 8 8" className="size-3 shrink-0 fill-current opacity-dim">
-        <path d="M0 2l4 4 4-4" />
-      </svg>
+      <span aria-hidden className={cn("ml-2", CHEVRON_SLOT)}>
+        <ChevronGlyph />
+      </span>
     </button>
   );
 });

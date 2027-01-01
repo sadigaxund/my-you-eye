@@ -15,28 +15,29 @@ import type { SliderSnap } from "./Slider.useValue";
 const THUMB_WEBKIT = "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-bg [&::-webkit-slider-thumb]:shadow-control";
 const THUMB_MOZ = "[&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-bg [&::-moz-range-thumb]:shadow-control [&::-moz-range-track]:bg-transparent";
 
-// On touch the input itself is 44px high (a range input draws no ::after): the track stays its own height
-// (padding, clipped background, ends kept round) and the margins give the extra room back, so nothing moves.
-// The default focus outline would be drawn around that 44px box, so on touch it goes around the knob instead.
-const TOUCH_FOCUS_WEBKIT = "pointer-coarse:focus-visible:outline-hidden pointer-coarse:[&:focus-visible::-webkit-slider-thumb]:[outline:var(--focus-outline-width)_solid_var(--color-ring)]";
-const TOUCH_FOCUS_MOZ = "pointer-coarse:[&:focus-visible::-moz-range-thumb]:[outline:var(--focus-outline-width)_solid_var(--color-ring)]";
-const TOUCH = {
-  sm: "pointer-coarse:[border-radius:calc(var(--spacing)/2)/calc(var(--spacing-touch-target)/2)] pointer-coarse:h-touch-target pointer-coarse:py-[calc((var(--spacing-touch-target)-var(--spacing))/2)] pointer-coarse:my-[calc((var(--spacing)-var(--spacing-touch-target))/2)] pointer-coarse:align-[calc((var(--spacing)-var(--spacing-touch-target))/2)] pointer-coarse:bg-clip-content",
-  md: "pointer-coarse:[border-radius:var(--spacing)/calc(var(--spacing-touch-target)/2)] pointer-coarse:h-touch-target pointer-coarse:py-[calc((var(--spacing-touch-target)-var(--spacing)*2)/2)] pointer-coarse:my-[calc((var(--spacing)*2-var(--spacing-touch-target))/2)] pointer-coarse:align-[calc((var(--spacing)*2-var(--spacing-touch-target))/2)] pointer-coarse:bg-clip-content",
+// On touch the engine's own track box, which is invisible, is 44px high and reaches out of the input evenly: a
+// press there counts, and the input's box, margins and drawn track stay as they are. Sliders stacked closer
+// than that can set a smaller --slider-touch-height. (A range input draws no ::after.)
+const TOUCH_WEBKIT = "pointer-coarse:[&::-webkit-slider-runnable-track]:h-[var(--slider-touch-height,var(--spacing-touch-target))]";
+const TOUCH_MOZ = "pointer-coarse:[&::-moz-range-track]:h-[var(--slider-touch-height,var(--spacing-touch-target))]";
+// WebKit/Blink put the knob at the top of that box.
+const TOUCH_THUMB = {
+  sm: "pointer-coarse:[&::-webkit-slider-thumb]:mt-[calc((var(--slider-touch-height,var(--spacing-touch-target))-var(--spacing-slider-thumb-sm))/2)]",
+  md: "pointer-coarse:[&::-webkit-slider-thumb]:mt-[calc((var(--slider-touch-height,var(--spacing-touch-target))-var(--spacing-slider-thumb-md))/2)]",
 };
 
 // Pure IIFE: the template literal interpolates module constants, which bundlers cannot prove
 // side-effect free, so a bare `cva(...)` would stay in a consumer bundle that never imports Slider.
 const sliderTrackVariants = /* @__PURE__ */ (() => cva(
-  `w-full rounded-full bg-[var(--color-slider-track,var(--color-secondary))] appearance-none cursor-pointer accent-primary ${THUMB_WEBKIT} ${THUMB_MOZ} ${TOUCH_FOCUS_WEBKIT} ${TOUCH_FOCUS_MOZ}`,
+  `w-full rounded-full bg-[var(--color-slider-track,var(--color-secondary))] appearance-none cursor-pointer accent-primary ${THUMB_WEBKIT} ${THUMB_MOZ} ${TOUCH_WEBKIT} ${TOUCH_MOZ}`,
   {
     variants: {
       // "sm" is the compact/unlabelled track used when a Slider is composed
       // inline (e.g. CellType's AudioDisplay seek bar) rather than shown as
       // its own labelled control.
       size: {
-        sm: `${TOUCH.sm} h-1 [&::-webkit-slider-thumb]:size-slider-thumb-sm [&::-moz-range-thumb]:size-slider-thumb-sm [&::-moz-range-track]:h-1`,
-        md: `${TOUCH.md} h-2 [&::-webkit-slider-thumb]:size-slider-thumb-md [&::-moz-range-thumb]:size-slider-thumb-md [&::-moz-range-track]:h-2`,
+        sm: `${TOUCH_THUMB.sm} h-1 [&::-webkit-slider-thumb]:size-slider-thumb-sm [&::-moz-range-thumb]:size-slider-thumb-sm [&::-moz-range-track]:h-1`,
+        md: `${TOUCH_THUMB.md} h-2 [&::-webkit-slider-thumb]:size-slider-thumb-md [&::-moz-range-thumb]:size-slider-thumb-md [&::-moz-range-track]:h-2`,
       },
     },
     defaultVariants: {
