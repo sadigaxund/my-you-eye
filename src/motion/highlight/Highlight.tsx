@@ -6,6 +6,7 @@ export type HighlightMode = "fill" | "underline" | "box" | "glow" | "strike";
 export type HighlightColor = "primary" | "success" | "warning" | "danger";
 
 export type HighlightProps = Timing & {
+  /** Content to highlight. */
   children: ReactNode;
   /** Default "fill". */
   mode?: HighlightMode;
@@ -13,6 +14,7 @@ export type HighlightProps = Timing & {
   color?: HighlightColor;
   /** Host element. Default "span" (inline, so it drops into running text without breaking the line). */
   as?: "span" | "div";
+  /** Extra classes for the host element. */
   className?: string;
 };
 

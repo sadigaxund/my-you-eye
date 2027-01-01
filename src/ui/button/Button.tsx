@@ -94,6 +94,7 @@ export interface ButtonProps
   touch?: boolean;
   /** Text sizes are `compact`, `sm`, `row`, `md` (default) and `lg`; icon-only sizes are `icon-xs` (20px; `xs` is a deprecated alias of `icon-xs`, for a text use `compact`), `icon-sm`, `icon` and `icon-lg`. */
   size?: VariantProps<typeof buttonVariants>["size"];
+  /** Show a spinner over the hidden content and disable the button; default false. */
   loading?: boolean;
   /**
    * Makes the button an independent on/off toggle. When defined (true OR

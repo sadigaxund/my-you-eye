@@ -18,20 +18,29 @@ export interface ScatterSeries {
 }
 
 export interface ScatterPlotProps {
+  /** Point sets; each point has `x`, `y` and an optional `label`. */
   series: ScatterSeries[];
   /** Draw a linear least-squares trend line through every point (all series pooled). */
   trendLine?: boolean;
+  /** Heading above the plot, also its accessible name. */
   title?: string;
+  /** Muted line under the title. */
   subtitle?: string;
+  /** Plot height in px; default 280. */
   height?: number;
+  /** Plot width in px, default 480; it does not shrink with its container. */
   width?: number;
+  /** Formats x ticks and hovered x; default the locale number format. */
   xFormat?: (value: number) => string;
+  /** Formats y ticks and hovered y; default the locale number format. */
   yFormat?: (value: number) => string;
+  /** Show a pulsing placeholder instead of the points; default false. */
   loading?: boolean;
   /** 0→1 draw-on progress. Omitted or 1 = fully drawn. Points fade + scale
    * in by index order as `progress` sweeps 0→1 — a pure function of this
    * value. */
   progress?: number;
+  /** Extra classes for the chart's root. */
   className?: string;
 }
 

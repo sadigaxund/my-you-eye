@@ -24,13 +24,19 @@ export interface BarChartSeries {
 export interface BarChartProps {
   /** One label per data point — the category axis. */
   categories: string[];
+  /** Data sets; each `data[i]` belongs to `categories[i]`. */
   series: BarChartSeries[];
+  /** Bar direction, default "vertical"; ignored with `bare`. */
   orientation?: "vertical" | "horizontal";
   /** Only meaningful with 2+ series. Default "grouped". */
   mode?: "grouped" | "stacked";
+  /** Heading above the chart. */
   title?: string;
+  /** Muted line under the title. */
   subtitle?: string;
+  /** Chart height in px, axis labels included; with `bare` it defaults to filling the container. */
   height?: number;
+  /** Formats axis ticks and shown values; default the locale number format. */
   valueFormat?: (value: number) => string;
   /** 0→1 draw-on progress. Omitted or 1 = fully drawn. Bars grow from the
    * baseline (0) toward their final length — a pure function of this value,
@@ -48,6 +54,7 @@ export interface BarChartProps {
   current?: string | number;
   /** `bare` only: a full name per category ("Tuesday" for "T"), for screen readers and the tooltip. */
   categoryLabels?: string[];
+  /** Extra classes for the chart's root. */
   className?: string;
 }
 

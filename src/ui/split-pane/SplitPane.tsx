@@ -29,6 +29,7 @@ export type SplitNode = SplitLeaf | SplitBranch;
 // rendered leaf has no single "the element" for a ref to land on. Size the
 // pane from outside via className on branch roots / your own leaf wrapper.
 export interface SplitPaneProps {
+  /** Root of the pane tree: a leaf, or a row or column branch with relative `sizes`. */
   node: SplitNode;
   /**
    * Draws one pane. Give it a stable identity (`useCallback`) and a pane is not rendered again while a
@@ -37,7 +38,9 @@ export interface SplitPaneProps {
    * callback's dependencies. An inline function is a new one each time and cannot be skipped.
    */
   renderLeaf: (leaf: SplitLeaf) => ReactNode;
+  /** Called with a branch id and its new `sizes`; store them in `node` or nothing moves. */
   onResize: (branchId: string, sizes: number[]) => void;
+  /** Called on a divider double-click; without it `onResize` gets equal sizes. */
   onEqualize?: (branchId: string) => void;
   /** Applied to every BRANCH root (leaves are consumer-rendered). Size the
    *  pane from outside (e.g. h-full w-full). */

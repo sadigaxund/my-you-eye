@@ -8,6 +8,7 @@ import type { SequenceScene as SequenceSceneData } from "../schema";
 import { clamp01 } from "../../lib/math";
 
 export interface SequenceSceneProps {
+  /** A `kind: "sequence"` scene: participants and messages, shown one step each. */
   scene: SequenceSceneData;
 }
 

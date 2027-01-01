@@ -4,14 +4,23 @@ import { DomDriver } from "./DomDriver";
 import type { DomDriverHandle } from "./DomDriver";
 
 export interface MotionRootLiveProps {
+  /** "live" runs a browser clock (DomDriver); "video" takes the Remotion driver passed as `driver`. */
   mode: "live";
+  /** Motion content driven by this root. */
   children: ReactNode;
+  /** Live mode frames per second; default 30. */
   fps?: number;
+  /** Live mode clock length in frames; playback and seeking stop at it. */
   durationInFrames?: number;
+  /** Live mode: start playing on mount; default true. */
   autoPlay?: boolean;
+  /** Live mode: wrap around at the end (or start, when reversed) instead of stopping; default false. */
   loop?: boolean;
+  /** Live mode playback speed multiplier; default 1. */
   rate?: number;
+  /** Live mode: start playing backwards; default false. */
   reverse?: boolean;
+  /** Live mode: called with the frame number on every frame update. */
   onFrame?: (frame: number) => void;
 }
 

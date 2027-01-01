@@ -7,15 +7,21 @@ import { viewOf } from "../../lib/view-of";
 
 export interface VirtualListProps<T>
   extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+  /** The whole list; only the visible slice is rendered. */
   items: readonly T[];
   /** Required, never inferred: fixed-height virtualization needs no
    *  measurement pass, and the caller reads the value off its own layout
    *  tokens so it cannot drift from the real row height. */
   rowHeight: number;
+  /** Extra rows rendered above and below the visible ones; default 8. */
   overscan?: number;
+  /** Draws one row, given the item and its index in `items`. */
   renderRow: (item: T, index: number) => ReactNode;
+  /** Returns a stable unique key for an item. */
   getKey: (item: T, index: number) => string;
+  /** Extra classes for the scroll container. */
   className?: string;
+  /** Style of the scroll container; give it a height here or by class. */
   style?: CSSProperties;
 }
 

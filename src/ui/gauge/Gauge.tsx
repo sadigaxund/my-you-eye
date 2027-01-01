@@ -11,19 +11,26 @@ export interface GaugeThresholdBand {
 }
 
 export interface GaugeProps {
+  /** Reading to show; clamped to `min`..`max`, also in the printed number. */
   value: number;
+  /** Start of the scale; default 0. */
   min?: number;
+  /** End of the scale; default 100. */
   max?: number;
   /** Threshold bands, ascending by `upTo`. Defaults to a single "success"
    * band spanning the whole range (no threshold coloring). */
   bands?: GaugeThresholdBand[];
+  /** Caption under the value, also the gauge's accessible name. */
   label?: string;
+  /** Formats the printed value; default the locale number format. */
   valueFormat?: (value: number) => string;
+  /** Width of the gauge in px; the height is 0.7 of it. */
   size?: number;
   /** 0→1 draw-on progress. Omitted or 1 = fully drawn. The needle arc
    * sweeps from `min` toward the clamped `value` scaled by this fraction —
    * a pure function of progress. */
   progress?: number;
+  /** Extra classes for the gauge's root. */
   className?: string;
 }
 

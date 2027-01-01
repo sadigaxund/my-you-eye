@@ -78,10 +78,15 @@ export type HighlightRangeDef = {
 export interface CodeBlockProps
   extends HTMLAttributes<HTMLPreElement>,
     VariantProps<typeof codeBlockVariants> {
+  /** Source text shown and copied by the copy button. */
   code: string;
+  /** Language badge text and highlighter choice (with `highlight`). */
   language?: string;
+  /** Title in the header bar, typically a file name; the bar also appears when only `language` is set. */
   header?: string;
+  /** Wrap long lines (default true); forced off when `highlightRanges` is used. */
   wrap?: boolean;
+  /** Show the line-number gutter; default false, implied by `highlightLines`. */
   showLineNumbers?: boolean;
   /**
    * Enable syntax highlighting via the built-in tokenizer — see

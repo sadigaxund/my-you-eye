@@ -10,6 +10,7 @@ import type { Timing } from "../core";
 export type ShakeAxis = "x" | "y" | "rotate";
 
 export type ShakeProps = Timing & {
+  /** Content that shakes. */
   children: ReactNode;
   /** Default "x". */
   axis?: ShakeAxis;
@@ -17,8 +18,11 @@ export type ShakeProps = Timing & {
   cycles?: number;
   /** Deterministic jitter seed — same seed always produces the same shake. Default "shake". */
   seed?: string | number;
+  /** Apply the motion to the single element child instead of adding a wrapper; default false. */
   asChild?: boolean;
+  /** Wrapper element when `asChild` is off; default "div". */
   as?: "div" | "span";
+  /** Extra classes for the wrapper, or the child with `asChild`. */
   className?: string;
 };
 

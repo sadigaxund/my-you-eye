@@ -26,9 +26,13 @@ export interface StatusButtonProps
   children?: ReactNode;
   /** Controlled open state of the popover. */
   open?: boolean;
+  /** Initial popover state when uncontrolled; default false. */
   defaultOpen?: boolean;
+  /** Called when the popover asks to open or close. */
   onOpenChange?: (open: boolean) => void;
+  /** Popover alignment against the button. */
   align?: PopoverContentProps["align"];
+  /** Side of the button the popover opens on. */
   side?: PopoverContentProps["side"];
   /** Classes for the popover panel (18rem wide by default). */
   popupClassName?: string;

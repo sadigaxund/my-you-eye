@@ -13,7 +13,9 @@ import { cn } from "../../lib/cn";
 import { useSlotWidth } from "../../lib/useSlotWidth";
 
 export interface TagInputProps {
+  /** The chips, in order; controlled only. */
   value: string[];
+  /** Called with the whole new list after a chip is added, removed or edited. */
   onChange: (next: string[]) => void;
   /** Async suggestions for the current draft text (called with "" on focus). The caller owns fetching. */
   suggest?: (query: string) => Promise<string[]>;
@@ -28,17 +30,25 @@ export interface TagInputProps {
   creatable?: boolean;
   /** Commit pending text on blur. Default true. */
   commitOnBlur?: boolean;
+  /** Badge variant of the chips. */
   tone?: BadgeProps["variant"];
+  /** Field height: "md" (default, 40px) or "sm" (32px); more rows of chips grow it. */
   size?: "sm" | "md";
+  /** Shown only while there are no chips. */
   placeholder?: string;
+  /** Disable typing and chip removal; default false. */
   disabled?: boolean;
+  /** Delay in ms before `suggest` runs after typing; default 150. */
   debounceMs?: number;
+  /** Cap on listed suggestions; default 10. */
   maxSuggestions?: number;
   /** Cap on the number of chips. */
   max?: number;
   /** Called for each value typed or pasted into existence (not for picked suggestions). */
   onCreate?: (value: string) => void;
+  /** Extra classes for the field's root. */
   className?: string;
+  /** Id of the text input, for an external `<label htmlFor>`. */
   id?: string;
   /** Inset label (#96): the box becomes two lines, this small muted label above
    * the chips + text input. A real `<label for>` on the text input (the field's
@@ -59,9 +69,13 @@ export interface TagInputProps {
    * aria-hidden; the instruction ("Press Enter to add") reaches screen readers once, on
    * focus, through an always-present sr-only `aria-describedby` target. */
   enterHint?: boolean;
+  /** Accessible name of the text input. */
   "aria-label"?: string;
+  /** Ids of the elements naming the text input. */
   "aria-labelledby"?: string;
+  /** Ids of help or error text for the text input. */
   "aria-describedby"?: string;
+  /** Marks the input invalid and draws the error edge. */
   "aria-invalid"?: boolean;
 }
 

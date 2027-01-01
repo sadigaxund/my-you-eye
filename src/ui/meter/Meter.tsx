@@ -31,6 +31,7 @@ const meterVariants = cva("flex w-full gap-0.5 overflow-hidden", {
 export interface MeterProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "children">,
     VariantProps<typeof meterVariants> {
+  /** Segments of the bar, drawn in order. */
   items: MeterItem[];
   /** Custom bar height, any CSS length ("0.375rem", "var(--spacing-3)"); overrides `size`'s height. Keep it rem-based so it scales with text. */
   height?: string;

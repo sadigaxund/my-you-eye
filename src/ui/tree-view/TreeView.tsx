@@ -51,6 +51,7 @@ export interface TreeNode {
 
 /** On touch: rows are 24px high and touch each other, so they keep that height. */
 export interface TreeViewProps {
+  /** Root nodes; each may have `children`. */
   data: TreeNode[];
   /** "sm" | "md" | "lg", mapped to --grid-unit multiples (12 / 16 / 24px).
    *  A raw number is still accepted as a deprecated fallback for callers
@@ -60,11 +61,17 @@ export interface TreeViewProps {
    */
   indent?: IndentSize | number;
   /** @deprecated use `density` instead — "condensed" maps to density="compact". */
+  /** Deprecated row spacing alias; use `density`. */
   variant?: "default" | "condensed";
+  /** Row spacing; default "normal", wins over `variant`. */
   density?: "normal" | "compact";
+  /** Levels open on first render when uncontrolled; default 1. */
   defaultExpandedDepth?: number;
+  /** Controlled set of open node ids; update it from `onToggle`. */
   expandedKeys?: Set<string>;
+  /** Called with the id of the folder being opened or closed. */
   onToggle?: (id: string) => void;
+  /** Patterns that change how "url" and "tree" values are displayed, not where links go. */
   replacements?: UrlReplacement[];
   /** Merged onto the root `<ul>`. Every other component in the library takes
    * one; without it a caller can only style a tree by wrapping it in a spare
@@ -75,11 +82,14 @@ export interface TreeViewProps {
   /** Controlled selection, decoupled from internal keyboard-focus state.
    *  aria-selected reports this; focus stays internal. */
   selectedId?: string;
+  /** Called with the node the user clicks or activates by keyboard. */
   onSelect?: (node: TreeNode) => void;
   /** Render this row's label as an inline Input; commit on Enter/blur,
    *  cancel on Escape. */
   renamingId?: string | null;
+  /** On Enter or blur with a new non-empty name, trimmed; otherwise `onRenameCancel` runs instead. Clear `renamingId` yourself. */
   onRenameCommit?: (node: TreeNode, newName: string) => void;
+  /** Called on Escape, or a commit with an empty or unchanged name; clear `renamingId` yourself. */
   onRenameCancel?: () => void;
   /** Enable HTML5 drag-and-drop of rows onto folder rows ("into" moves). */
   draggable?: boolean;

@@ -8,13 +8,17 @@ export interface HeatmapProps {
   yLabels: string[];
   /** Row-major values: `values[row][col]`. */
   values: number[][];
+  /** Heading above the grid. */
   title?: string;
+  /** Muted line under the title. */
   subtitle?: string;
+  /** Formats the hovered cell's value; default the locale number format. */
   valueFormat?: (value: number) => string;
   /** 0→1 draw-on progress. Omitted or 1 = fully drawn. Cells fade in by
    * rank (lowest value first) as `progress` sweeps 0→1 — a pure function
    * of this value. */
   progress?: number;
+  /** Extra classes for the chart's root. */
   className?: string;
 }
 

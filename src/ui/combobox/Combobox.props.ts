@@ -13,6 +13,7 @@ export interface ComboboxProps {
   value?: string;
   /** Initial selection for uncontrolled use. Ignored when `value` is provided. */
   defaultValue?: string;
+  /** Called with the value of the option the user picks. */
   onChange?: (value: string) => void;
   /** Shown on the built-in trigger when nothing is selected. */
   placeholder?: string;
@@ -20,7 +21,9 @@ export interface ComboboxProps {
   searchPlaceholder?: string;
   /** Zero state when nothing matches. */
   emptyText?: string;
+  /** Extra classes for the built-in trigger. */
   className?: string;
+  /** Disable the trigger so the popup cannot open; default false. */
   disabled?: boolean;
   /** Built-in trigger only: "md" (default, 40px) or "sm" (32px), as `SelectTrigger`'s. "md" is the size for touch. */
   size?: "sm" | "md";

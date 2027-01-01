@@ -35,14 +35,19 @@ export const trackVariants = cva("absolute inset-x-0 top-1/2 -translate-y-1/2 ro
 export interface RangeSliderProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue" | "children">,
     Omit<VariantProps<typeof rangeSliderVariants>, "disabled"> {
+  /** Lowest value of the track. */
   min: number;
+  /** Highest value of the track. */
   max: number;
   /** Default 1. */
   step?: number;
+  /** The two thumb positions `[start, end]`; controlled only. */
   value: [number, number];
+  /** Called with the new pair while a thumb moves. */
   onValueChange: (value: [number, number]) => void;
   /** Minimum distance kept between the two thumbs. Default 0. */
   minGap?: number;
+  /** Ignore pointer and keyboard input and dim the slider; default false. */
   disabled?: boolean;
   /** Shaded spans drawn behind the thumbs (e.g. silent regions). */
   overlays?: RangeSliderOverlay[];
@@ -65,6 +70,7 @@ export interface RangeSliderProps
   markerDraggable?: boolean;
   /** Step of the draggable marker (snapping, keys, its label). Default `step`. */
   markerStep?: number;
+  /** Called once with the value where a draggable marker was released. */
   onMarkerCommit?: (value: number) => void;
   /** Accessible name of the draggable marker. Default "Position". */
   markerLabel?: string;

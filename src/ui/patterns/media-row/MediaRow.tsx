@@ -35,6 +35,7 @@ export interface MediaRowProps
     Pick<VariantProps<typeof mediaRowVariants>, "size">,
     SelectionLook,
     RowSelectionLook {
+  /** Main line of the row, truncated. */
   title: string;
   /**
    * A part that belongs to the title but reads secondary (movement, version, featured artist),
@@ -52,15 +53,18 @@ export interface MediaRowProps
   titleLead?: ReactNode;
   /** What `titleLead` means, in words ("Pinned"): screen-reader text read after the title and suffix. Ignored without `titleLead`. */
   titleLeadLabel?: string;
+  /** Muted second line, truncated. */
   subtitle?: string;
   /**
    * Inline mark before the subtitle text (a status ring, an "explicit" glyph, a verified badge),
    * vertically centred on it. It never shrinks or truncates; only the subtitle text does.
    */
   subtitleLeading?: ReactNode;
+  /** Cover image URL; `fallbackIcon` shows when empty or failing. */
   cover?: string | null;
   /** Shown when there is no cover or it fails to load. Default: a music note. */
   fallbackIcon?: ReactNode;
+  /** Cover shape; default "square". */
   coverShape?: "square" | "circle";
   /** Leading position number. */
   index?: number;

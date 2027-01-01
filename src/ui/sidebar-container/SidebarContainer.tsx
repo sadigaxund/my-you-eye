@@ -7,17 +7,22 @@ const MIN_WIDTH = 160;
 const COLLAPSE_THRESHOLD = 96;
 
 export interface SidebarContainerProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+  /** Header text and accessible name of the sidebar. */
   label: string;
   /** Trailing header icons (new-file, refresh…). */
   headerActions?: ReactNode;
   /** Controlled width in px — a property of the REGION, not of any one view,
    *  so views mounted into the shell share one width (#13). */
   width: number;
+  /** Called with the new width in px while the edge is dragged or keyed. */
   onWidthChange: (width: number) => void;
+  /** Whether the sidebar is hidden (width 0); controlled. */
   collapsed: boolean;
+  /** Called when resizing collapses or reopens the sidebar. */
   onCollapsedChange: (collapsed: boolean) => void;
   /** Resize ceiling. Default min(50vw, fallback). */
   maxWidth?: number;
+  /** Sidebar content. */
   children: ReactNode;
 }
 

@@ -8,7 +8,9 @@ export interface BreadcrumbItem {
 }
 
 export interface BreadcrumbsProps extends HTMLAttributes<HTMLElement> {
+  /** Crumbs from root to current page; the last one is marked as current. */
   items: BreadcrumbItem[];
+  /** Shown between crumbs; default "/". */
   separator?: ReactNode;
   /** Optional cap on each crumb's label width (any CSS length, e.g. "10rem"). A longer label
    *  truncates with an ellipsis and shows the full text on hover (`title`). The row then never

@@ -26,7 +26,9 @@ export type CountUpProps = Timing & {
   to: number;
   /** Default "number". */
   format?: CountUpFormat;
+  /** Currency, locale, unit and decimal settings used by the chosen `format`. */
   formatOptions?: CountUpFormatOptions;
+  /** Classes for the `<span>` holding the number. */
   className?: string;
 };
 

@@ -17,15 +17,21 @@ export interface LineChartSeries {
 }
 
 export interface LineChartProps {
+  /** X axis labels, one per data point. */
   categories: string[];
+  /** Lines to draw; each `data[i]` belongs to `categories[i]`. */
   series: LineChartSeries[];
   /** Fill the area under each line at a light wash. Default false. */
   area?: boolean;
   /** Show a marker dot at every data point. Default true. */
   showPoints?: boolean;
+  /** Heading above the chart. */
   title?: string;
+  /** Muted line under the title. */
   subtitle?: string;
+  /** Chart height in px, axis labels included. */
   height?: number;
+  /** Formats axis ticks and tooltip values; default the locale number format. */
   valueFormat?: (value: number) => string;
   /** 0→1 draw-on progress. Omitted or 1 = fully drawn. The plot reveals
    * left-to-right (line + area together, via a clip rect whose width tracks
@@ -36,6 +42,7 @@ export interface LineChartProps {
    * every category, stay at full opacity). Omitted (default) draws every
    * point at full opacity. */
   focus?: string;
+  /** Extra classes for the chart's root. */
   className?: string;
 }
 

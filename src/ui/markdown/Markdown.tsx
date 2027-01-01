@@ -6,6 +6,7 @@ import { renderSegments } from "./Markdown.inline";
 import { headingIndex, parseBlocks, type Block } from "./Markdown.parse";
 
 export interface MarkdownProps extends HTMLAttributes<HTMLDivElement> {
+  /** Markdown source text to render. */
   content: string;
   /** Text size. `"sm"` (default) is the compact panel size; `"md"` is for reading a page (`text-base`
    *  body, headings stepping above it); `"inherit"` follows the container's font size. */

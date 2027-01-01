@@ -13,10 +13,13 @@ export interface ActivityBarItem {
 }
 
 export interface ActivityBarProps extends Omit<HTMLAttributes<HTMLElement>, "onSelect"> {
+  /** Buttons from the top of the bar, in order. */
   items: ActivityBarItem[];
+  /** Called with the id of a pressed `items` button; the active state stays yours. */
   onSelect?: (id: string) => void;
   /** Bottom-pinned item (Settings-class), same shape, its own handler. */
   footer?: ActivityBarItem;
+  /** Called with the id of the pressed `footer` button; `onSelect` is not called for it. */
   onFooterSelect?: (id: string) => void;
 }
 

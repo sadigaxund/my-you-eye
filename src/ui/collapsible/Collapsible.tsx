@@ -29,8 +29,11 @@ export interface CollapsibleProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   children: ReactNode;
   /** Controlled open state. */
   open?: boolean;
+  /** Initial open state when uncontrolled; default false. */
   defaultOpen?: boolean;
+  /** Called with the requested state when the header is pressed. */
   onOpenChange?: (open: boolean) => void;
+  /** Disable the header button so it cannot be toggled; default false. */
   disabled?: boolean;
   /**
    * Header size, matching the Button tiers: "sm" (default, 32px, text-xs) or "md" (40px, text-sm,

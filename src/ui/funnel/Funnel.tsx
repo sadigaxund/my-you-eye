@@ -19,13 +19,17 @@ export interface FunnelProps {
    * the ordinal ramp (dataviz skill: swapping the order would change the
    * meaning), never the categorical 8-hue palette. */
   stages: FunnelStage[];
+  /** Heading above the chart, also its accessible name. */
   title?: string;
+  /** Muted line under the title. */
   subtitle?: string;
+  /** Formats stage values; default the locale number format. */
   valueFormat?: (value: number) => string;
   /** 0→1 draw-on progress. Omitted or 1 = fully drawn. Stages reveal
    * top-to-bottom, each width settling to its final proportion — a pure
    * function of this value. */
   progress?: number;
+  /** Extra classes for the chart's root. */
   className?: string;
 }
 

@@ -21,6 +21,7 @@ export interface RangePlotRow {
 }
 
 export interface RangePlotProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+  /** One labelled range per row; an empty list shows a "no ranges" message. */
   rows: RangePlotRow[];
   /** Axis scale. Log needs values > 0; others are not drawn. Default "linear". */
   scale?: RangeScale;
@@ -60,16 +61,19 @@ export interface RangePlotProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   columns?: "auto" | "fixed";
   /** With `columns="fixed"`: any CSS length, or `{ base, sm }` (`sm` from a 24rem container up). Defaults to auto. */
   labelWidth?: RangeWidth;
+  /** With `columns="fixed"`: width of the value column, a CSS length or `{ base, sm }`. */
   valueWidth?: RangeWidth;
   /** Gap between the label, plot and value columns: `default` 12px, `sm` 10px. */
   columnGap?: "default" | "sm";
   /** Text size of the label / value column: `xs` 12px, `sm` 13px, `md` 14px (default). */
   labelSize?: "xs" | "sm" | "md";
+  /** Text size of the value column: "xs", "sm" or "md"; default follows `labelSize`. */
   valueSize?: "xs" | "sm" | "md";
   /** Label ink: `secondary` (default), `fg` or `muted`. */
   labelTone?: "secondary" | "fg" | "muted";
   /** Names of the two dots, shown as a key and used in the accessible text ("Median", "p95"). */
   fromLabel?: string;
+  /** Name of the range's end dot, shown in the key and read out. */
   toLabel?: string;
   /** Accessible name of the whole plot. */
   label?: string;

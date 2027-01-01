@@ -12,11 +12,17 @@ import { GraphNodeRenderer } from "./GraphNodeRenderer";
 export type { PortRef, EditorNode, EditorEdge };
 
 export interface GraphProps {
+  /** Nodes on first render; later changes to this prop are ignored. */
   initialNodes: EditorNode[];
+  /** Edges on first render, default none; later changes are ignored. */
   initialEdges?: EditorEdge[];
+  /** Snap a dragged node to the grid when it is released; default false. */
   snapToGrid?: boolean;
+  /** Extra classes for the canvas. */
   className?: string;
+  /** Extra buttons added to the canvas zoom controls. */
   controls?: ReactNode;
+  /** Called with all nodes and edges on mount and after every change to them, drags included. */
   onChange?: (state: { nodes: EditorNode[]; edges: EditorEdge[] }) => void;
 }
 

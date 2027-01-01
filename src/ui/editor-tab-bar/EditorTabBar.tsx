@@ -14,9 +14,13 @@ export interface EditorTab {
 }
 
 export interface EditorTabBarProps extends Omit<HTMLAttributes<HTMLDivElement>, "onSelect"> {
+  /** Open documents, in display order. */
   tabs: EditorTab[];
+  /** Id of the selected tab; controlled only. */
   activeId?: string;
+  /** Called with the id of a tab chosen by click or arrow keys. */
   onSelect?: (id: string) => void;
+  /** Called with a tab's id from its close button or Delete; without it tabs cannot be closed. */
   onClose?: (id: string) => void;
   /** Within-bar drag reorder: dragged tab dropped onto targetId. */
   onMove?: (draggedId: string, targetId: string) => void;

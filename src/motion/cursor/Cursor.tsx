@@ -26,6 +26,7 @@ export interface CursorEvent {
 export type CursorProps = Timing & {
   /** Timed positions/actions, in frame order. Position between events is linearly interpolated in time, but eased in motion (see `easing`/`spring` below) — never a raw constant-speed slide. */
   events: CursorEvent[];
+  /** Token colour of the pointer and click ripple; default "primary". */
   color?: MotionColor;
   /** Pointer appearance. Default "arrow". Ignored when `children` is supplied. */
   shape?: CursorShape;
@@ -42,6 +43,7 @@ export type CursorProps = Timing & {
    * offset it if you need a different hotspot.
    */
   children?: ReactNode;
+  /** Extra classes for the cursor element. */
   className?: string;
 };
 

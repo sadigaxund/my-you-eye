@@ -65,12 +65,14 @@ export interface ConnectionLineProps extends VariantProps<typeof connectionLineV
    * that side's normal, so the stroke never runs into the node and the
    * arrowhead touches instead of penetrating. See `anchors.ts`. */
   from: EdgeEnd;
+  /** End of the route: a point, or a shape `{ rect, anchor?, inset? }` to attach to. */
   to: EdgeEnd;
   /** `true` draws the default solid triangle; a shape name selects another
    * terminator (`"open"`, `"circle"`, `"diamond"`, `"bar"`, `"crow"`, …).
    * Each shape declares how far the route must stop short of the endpoint,
    * so the stroke never protrudes through or past it — see arrowheads.tsx. */
   arrowhead?: ArrowheadProp;
+  /** Text badge drawn on the line. */
   label?: string;
   /** Position along the actual rendered path (0–100), default 50 (midpoint).
    * Evaluated in closed form on the cubic for `bezier`, walked by cumulative
@@ -105,6 +107,7 @@ export interface ConnectionLineProps extends VariantProps<typeof connectionLineV
    * a label badge or an arrowhead pointing at empty air mid-draw would read
    * as broken, not "drawing on". */
   progress?: number;
+  /** Extra classes for the stroke. */
   className?: string;
 }
 

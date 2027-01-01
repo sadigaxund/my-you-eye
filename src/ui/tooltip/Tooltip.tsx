@@ -25,7 +25,9 @@ const contentClass = [
 ].join(" ");
 
 interface TooltipProps {
+  /** Bubble text; an empty string renders the child without a tooltip. */
   content: string;
+  /** Side of the trigger the bubble opens on; default "top". */
   side?: "top" | "right" | "bottom" | "left";
   /** Where along `side` the bubble sits. Default "center"; "start" lines up with the trigger's start edge. */
   align?: ContentProps["align"];
@@ -35,6 +37,7 @@ interface TooltipProps {
   sideOffset?: ContentProps["sideOffset"];
   /** Shift along `side` away from the `align` edge, in px (not with "center"). Default 0. */
   alignOffset?: ContentProps["alignOffset"];
+  /** The trigger element; it needs a `TooltipProvider` higher up. */
   children: React.ReactNode;
 }
 

@@ -47,7 +47,9 @@ const sliderTrackVariants = /* @__PURE__ */ (() => cva(
 ))();
 
 export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size">, VariantProps<typeof sliderTrackVariants> {
+  /** Text above the track and the input's accessible name. */
   label?: string;
+  /** Show the current value beside the label; default false. */
   showValue?: boolean;
   /**
    * `"step"` (default): the knob jumps between steps while dragging, as a
@@ -75,6 +77,7 @@ export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
    * `onValueChange` and `onValueCommit` once each, then calls `onReset`.
    */
   resetValue?: number;
+  /** Called after the reset button restored `resetValue`. */
   onReset?: () => void;
   /**
    * Keep the reset button's column even when `resetValue` is not set, so the

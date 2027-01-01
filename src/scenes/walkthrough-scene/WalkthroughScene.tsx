@@ -10,6 +10,7 @@ import { spotlightPlan } from "./WalkthroughScene.spotlight";
 import type { WalkthroughScene as WalkthroughSceneData, WalkthroughStep, PercentPoint, PercentRect } from "../schema";
 
 export interface WalkthroughSceneProps {
+  /** A `kind: "walkthrough"` scene: a screenshot in a device frame and steps that spotlight parts of it. */
   scene: WalkthroughSceneData;
 }
 

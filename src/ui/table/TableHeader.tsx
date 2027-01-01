@@ -3,6 +3,7 @@ import type { HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 
 export interface TableHeaderProps extends HTMLAttributes<HTMLTableSectionElement> {
+  /** Keep the header at the top of the scroll container; default false. */
   sticky?: boolean;
 }
 

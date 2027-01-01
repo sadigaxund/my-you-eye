@@ -5,7 +5,9 @@ import type { TimelineValue } from "./types";
 const TimelineContext = createContext<TimelineValue | null>(null);
 
 export interface TimelineProviderProps {
+  /** Frame, fps and related clock values that `useTimeline` returns below this provider. */
   value: TimelineValue;
+  /** Subtree that reads the timeline. */
   children: ReactNode;
 }
 

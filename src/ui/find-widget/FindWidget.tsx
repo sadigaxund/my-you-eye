@@ -41,7 +41,9 @@ const LABELS: Required<FindWidgetLabels> = {
 };
 
 export interface FindWidgetProps extends Omit<HTMLAttributes<HTMLDivElement>, "onClose"> {
+  /** Search text; controlled only. */
   query: string;
+  /** Called as the search text is typed. */
   onQueryChange: (query: string) => void;
   /** Total matches for the current query; omit renders no counter. */
   matchCount?: number;
@@ -49,14 +51,23 @@ export interface FindWidgetProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
   activeMatch?: number;
   /** Render the replace row (gate it off yourself for read-only surfaces). */
   replaceable?: boolean;
+  /** Replacement text; controlled, shown when `replaceable`. */
   replaceValue?: string;
+  /** Called as the replacement text is typed. */
   onReplaceValueChange?: (value: string) => void;
+  /** Which of case-sensitive, whole-word and regex are on. */
   options: FindOptions;
+  /** Called with the new options when a toggle is pressed. */
   onOptionsChange?: (options: FindOptions) => void;
+  /** Called by the next button and Enter in the search field. */
   onNext?: () => void;
+  /** Called by the previous button and Shift+Enter in the search field. */
   onPrevious?: () => void;
+  /** Called to replace the active match; without it the button is disabled. */
   onReplace?: () => void;
+  /** Called to replace every match; without it the button is disabled. */
   onReplaceAll?: () => void;
+  /** Called by the close button and Escape. */
   onClose: () => void;
   /** Words to show and read in place of the English ones. */
   labels?: FindWidgetLabels;

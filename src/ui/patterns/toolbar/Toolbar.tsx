@@ -11,12 +11,19 @@ export interface ToolbarFilterChip {
 }
 
 export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
+  /** Content at the start of the row, such as a title. */
   leading?: ReactNode;
+  /** Search field slot, full width on narrow containers. */
   search?: ReactNode;
+  /** Filter controls slot after the search. */
   filters?: ReactNode;
+  /** Action buttons slot at the end of the row. */
   actions?: ReactNode;
+  /** Count text in the second row, announced politely when it changes. */
   resultCount?: ReactNode;
+  /** Active filters shown as removable chips in the second row. */
   chips?: ToolbarFilterChip[];
+  /** Shows a "Clear all" button beside the chips and is called by it. */
   onClearAll?: () => void;
   /** Search slot grows (`flex-1 min-w-56`) from the container breakpoint to fill spare row width. Default false. */
   searchGrow?: boolean;

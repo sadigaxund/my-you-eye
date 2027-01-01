@@ -45,10 +45,14 @@ const LABEL_WIDTH = {
 export interface DataListProps
   extends HTMLAttributes<HTMLDListElement>,
     VariantProps<typeof dataListVariants> {
+  /** Label and value pairs, one row each. */
   items: DataListItem[];
+  /** Patterns that change how "url" and "tree" values are displayed, not where links go. */
   replacements?: UrlReplacement[];
   /** @deprecated use `density` instead — "compact" maps to density="compact". */
+  /** Deprecated row spacing alias; use `density`. */
   variant?: "default" | "compact";
+  /** Row spacing; default "normal", wins over `variant`. */
   density?: "normal" | "compact";
   /**
    * "start" (default): a label column, values after it. "between": label at the start, value at the

@@ -49,6 +49,7 @@ export interface NavListItemProps extends Omit<HTMLAttributes<HTMLElement>, "onS
    *  kept, and a plain-string label becomes the `title` while hidden. Leave undefined for a label that
    *  is simply always shown (today's markup). */
   collapsed?: boolean;
+  /** The item's label. */
   children?: ReactNode;
 }
 

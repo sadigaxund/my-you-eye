@@ -83,12 +83,19 @@ export interface GraphNodeRow {
 export interface GraphNodeProps
   extends HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof graphNodeVariants> {
+  /** Left position in canvas px; not snapped to the grid. */
   x: number;
+  /** Top position in canvas px; not snapped to the grid. */
   y: number;
+  /** Title content; without it no header bar is drawn. */
   header?: ReactNode;
+  /** Coloured bar on top of the header, in `accentColor`; default false, ignored on simple shapes. */
   accent?: boolean;
+  /** Free-floating connection dots, ignored when `rows` is given or on simple shapes. */
   ports?: PortDef[];
+  /** Footer text; ignored on simple shapes. */
   footer?: ReactNode;
+  /** Body rows with optional side ports; they fix the node height to whole grid cells. */
   rows?: GraphNodeRow[];
   /** Icon shown at the start of the header, before the title — rendered in a
    * small tinted tile in `accentColor`. This is the node's type mark: what a

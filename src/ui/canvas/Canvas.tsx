@@ -4,16 +4,27 @@ import { cn } from "../../lib/cn";
 import { GRID } from "../graph-node/grid";
 
 export interface CanvasProps extends HTMLAttributes<HTMLDivElement> {
+  /** Spacing of the background grid in px; default 16. */
   gridSize?: number;
+  /** Zoom factor on mount when `zoom` is not controlled; default 1. */
   initialZoom?: number;
+  /** Lowest zoom the buttons and Ctrl/Cmd+wheel reach; default 0.25. */
   minZoom?: number;
+  /** Highest zoom the buttons and Ctrl/Cmd+wheel reach; default 3. */
   maxZoom?: number;
+  /** Zoom change per button press or wheel notch; default 0.1. */
   zoomStep?: number;
+  /** Extra buttons added after the built-in zoom controls. */
   controls?: ReactNode;
+  /** Called on primary-button mouse down that starts a pan, even if the pointer then drags. */
   onBackgroundClick?: () => void;
+  /** Controlled pan in screen px; update it from `onOffsetChange` or the view will not stay panned. */
   offset?: { x: number; y: number };
+  /** Controlled zoom factor (1 = 100%); update it from `onZoomChange`. */
   zoom?: number;
+  /** Called with the new pan offset while dragging, wheel zooming or resetting. */
   onOffsetChange?: (o: { x: number; y: number }) => void;
+  /** Called with the new zoom factor from the buttons or Ctrl/Cmd+wheel. */
   onZoomChange?: (z: number) => void;
 }
 

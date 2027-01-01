@@ -20,7 +20,9 @@ export interface KeyValuePreset {
 }
 
 export interface KeyValueEditorProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "children"> {
+  /** The name and value pairs; controlled only. */
   rows: KeyValueRow[];
+  /** Called with the whole new list after an edit, add or removal. */
   onChange: (rows: KeyValueRow[]) => void;
   /** Chips that add several well-known names at once. A chip is pressed while all its names are present. */
   presets?: KeyValuePreset[];
@@ -41,6 +43,7 @@ export interface KeyValueEditorProps extends Omit<HTMLAttributes<HTMLDivElement>
   duplicates?: "allow" | "flag";
   /** Shown in place of the rows when there are none. Default: a muted "Nothing added yet." */
   emptyState?: ReactNode;
+  /** Disable every field, chip and button; default false. */
   disabled?: boolean;
 }
 

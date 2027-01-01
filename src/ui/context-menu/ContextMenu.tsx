@@ -82,7 +82,12 @@ const ContextMenuContent = forwardRef<React.ComponentRef<typeof Content>, Contex
 );
 ContextMenuContent.displayName = "ContextMenuContent";
 
-const ContextMenuItem = forwardRef<React.ComponentRef<typeof Item>, React.ComponentPropsWithoutRef<typeof Item> & { destructive?: boolean; /** Size bare svg icons to 16px, non-shrinking; an icon with its own size class keeps it. Default true. */ sizeIcons?: boolean }>(
+const ContextMenuItem = forwardRef<React.ComponentRef<typeof Item>, React.ComponentPropsWithoutRef<typeof Item> & {
+  /** Draw the item in the danger colour; default false. */
+  destructive?: boolean;
+  /** Size bare svg icons to 16px, non-shrinking; an icon with its own size class keeps it. Default true. */
+  sizeIcons?: boolean;
+}>(
   ({ className, destructive, sizeIcons = true, children, ...props }, ref) => (
     <Item
       ref={ref}

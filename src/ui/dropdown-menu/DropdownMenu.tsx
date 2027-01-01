@@ -112,6 +112,7 @@ function ItemBody({ children, trailing }: { children?: ReactNode; trailing?: Rea
 }
 
 export interface DropdownMenuItemProps extends React.ComponentPropsWithoutRef<typeof Item> {
+  /** Draw the row in the danger colour; default false. */
   destructive?: boolean;
   /** Size bare svg icons inside the row to 16px (`size-4`, non-shrinking), so an icon needs no class of its own. An icon
    *  with its own size class (`size-5`, `h-*`/`w-*`) keeps it. Default true (false on rows with `media`); `false` leaves icons as the library draws them. */
@@ -167,9 +168,11 @@ DropdownMenuItem.displayName = "DropdownMenuItem";
 const indicatorCol = MENU_MARK_SLOT;
 
 export interface DropdownMenuCheckboxItemProps extends React.ComponentPropsWithoutRef<typeof CheckboxItem> {
+  /** Draw the row in the danger colour; default false. */
   destructive?: boolean;
   /** Size bare svg icons to 16px, non-shrinking (default true, see DropdownMenuItem). */
   sizeIcons?: boolean;
+  /** Content at the end of the row, such as a shortcut. */
   trailing?: ReactNode;
   /** Keep the menu open after toggling (default true = close, the Radix default). */
   closeOnSelect?: boolean;
@@ -202,9 +205,11 @@ DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem";
 const DropdownMenuRadioGroup = RadioGroup;
 
 export interface DropdownMenuRadioItemProps extends React.ComponentPropsWithoutRef<typeof RadioItem> {
+  /** Draw the row in the danger colour; default false. */
   destructive?: boolean;
   /** Size bare svg icons to 16px, non-shrinking (default true, see DropdownMenuItem). */
   sizeIcons?: boolean;
+  /** Content at the end of the row, such as a shortcut. */
   trailing?: ReactNode;
 }
 

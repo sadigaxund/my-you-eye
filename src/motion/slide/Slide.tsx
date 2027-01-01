@@ -6,11 +6,13 @@ export type SlideDirection = "left" | "right" | "up" | "down";
 export type SlideMode = "in" | "out";
 
 export type SlideProps = Timing & {
+  /** Content that slides. */
   children: ReactNode;
   /** Default "left". */
   direction?: SlideDirection;
   /** "in" slides content from offscreen to its resting place; "out" slides it from resting place offscreen. Default "in". */
   mode?: SlideMode;
+  /** Extra classes for the sliding element. */
   className?: string;
 };
 
@@ -39,10 +41,15 @@ export function Slide({ children, direction = "left", mode = "in", className, ..
 
 /** @deprecated Use `Slide` instead — kept only so existing call sites keep compiling. Always behaves like `Slide` with `mode="in"`. */
 export interface SlideTransitionProps {
+  /** Content that slides in. */
   children: ReactNode;
+  /** Which offscreen side the content comes from; default "left". */
   direction?: SlideDirection;
+  /** Length in frames; default 15. */
   duration?: number;
+  /** Frames to wait before starting; default 0. */
   delay?: number;
+  /** Extra classes for the sliding element. */
   className?: string;
 }
 

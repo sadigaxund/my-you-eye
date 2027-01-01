@@ -27,6 +27,7 @@ const statusDotVariants = cva("inline-block shrink-0 rounded-full", {
 export interface StatusDotProps
   extends HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof statusDotVariants> {
+  /** Animate the dot with a pulse; default false. */
   pulse?: boolean;
 }
 

@@ -5,6 +5,7 @@ import { sceneSteps } from "../timing";
 import type { TitleScene as TitleSceneData } from "../schema";
 
 export interface TitleSceneProps {
+  /** A `kind: "title"` scene: chapter label, title and subtitle, centred by default. */
   scene: TitleSceneData;
 }
 

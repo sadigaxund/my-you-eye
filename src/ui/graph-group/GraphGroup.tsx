@@ -58,9 +58,13 @@ export interface GraphGroupProps
    * `x`/`y`. Snapped to `GRID` (from `graph-node/grid.ts`) so a group's
    * edges land on the same grid lines as the nodes it encloses. */
   x: number;
+  /** Top edge in canvas px, snapped to the 16px grid. */
   y: number;
+  /** Width in px, snapped to the 16px grid. */
   width: number;
+  /** Height in px, snapped to the 16px grid. */
   height: number;
+  /** Title chip of the region; no chip when omitted. */
   label?: ReactNode;
   /** Icon shown before the label text. */
   icon?: ReactNode;
@@ -70,6 +74,7 @@ export interface GraphGroupProps
    * for when the group's own top-left corner needs to stay clear (e.g. a
    * node is positioned flush against it). */
   labelPlacement?: "top-left" | "top-center" | "top-right" | "outside-top";
+  /** Token colour of fill, border and label; default "muted". */
   accentColor?: "primary" | "success" | "warning" | "danger" | "muted";
 }
 

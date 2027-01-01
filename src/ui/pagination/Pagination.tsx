@@ -4,8 +4,11 @@ import { cn } from "../../lib/cn";
 import { Button } from "../button";
 
 export interface PaginationProps extends HTMLAttributes<HTMLElement> {
+  /** The active page, starting at 1; controlled only. */
   currentPage: number;
+  /** Number of the last page. */
   totalPages: number;
+  /** Called with the page number to show next. */
   onPageChange: (page: number) => void;
   /** Text of the previous-page button. Default "Prev". */
   prevLabel?: string;

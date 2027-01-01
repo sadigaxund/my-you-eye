@@ -36,9 +36,13 @@ const COLUMN_WIDTH_SCALE: Record<NonNullable<DataTableColumn["width"]>, string> 
 };
 
 export interface DataTableProps extends HTMLAttributes<HTMLDivElement>, VariantProps<typeof dataTableVariants> {
+  /** Column definitions in display order. */
   columns: DataTableColumn[];
+  /** Row objects, each cell read by its column's `key`. */
   rows: Record<string, unknown>[];
+  /** Keep the header at the top while the scroll container scrolls; default false. */
   stickyHeader?: boolean;
+  /** Patterns that change how "url" and "tree" cells are displayed, not where links go. */
   replacements?: UrlReplacement[];
   /** "fixed" locks columns to width hints/equal share (default). "auto" sizes columns
    *  to content and enables horizontal scroll — use for rows with divergent content

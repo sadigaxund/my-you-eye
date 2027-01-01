@@ -9,6 +9,7 @@ export type TypeTextMode = "char" | "word" | "line";
 export type TypeTextCaret = "bar" | "block" | "underline" | "none";
 
 export type TypeTextProps = Timing & {
+  /** Text typed out; "line" mode splits it at newlines. */
   text: string;
   /** Reveal unit. Default "char". */
   mode?: TypeTextMode;
@@ -20,6 +21,7 @@ export type TypeTextProps = Timing & {
   blinkRate?: Beat;
   /** Reserve the fully-typed box size up front so surrounding content never reflows while typing — critical for video, where a reflowing neighbour is a visible pop. Default true. */
   preserveLayout?: boolean;
+  /** Extra classes for the text element. */
   className?: string;
 };
 

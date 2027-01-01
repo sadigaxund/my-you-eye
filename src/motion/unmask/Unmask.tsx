@@ -5,11 +5,13 @@ import type { Timing } from "../core";
 export type UnmaskDirection = "left" | "right" | "up" | "down";
 
 export type UnmaskProps = Timing & {
+  /** Content uncovered by a soft-edged sweep. */
   children: ReactNode;
   /** Sweep direction. Default "left". */
   direction?: UnmaskDirection;
   /** Softness of the leading edge, as a 0-1 fraction of the sweep. Default 0.25. */
   softness?: number;
+  /** Extra classes for the masked wrapper. */
   className?: string;
 };
 

@@ -38,8 +38,11 @@ export interface DiffLine {
 export interface DiffBlockProps
   extends HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof diffBlockVariants> {
+  /** Diff lines in order, each typed as added, removed or context. */
   lines: DiffLine[];
+  /** Badge in the header bar and highlighter choice (with `highlight`); the badge needs `header`. */
   language?: string;
+  /** Title bar text, typically a file name; no bar without it. */
   header?: string;
   /** "unified" (default): single column with +/- markers. "split": two-column side-by-side. */
   mode?: "unified" | "split";

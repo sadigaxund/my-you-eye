@@ -35,14 +35,23 @@ export type CellValueType =
 export type UrlReplacement = { pattern: string | RegExp; label: string };
 
 export interface CellTypeProps {
+  /** How `value` is read and drawn; default "text". */
   type?: CellValueType;
+  /** Raw value; `null` or `undefined` shows a dash whatever the type. */
   value?: unknown;
+  /** Colour of a "badge" cell; default "neutral". */
   badgeVariant?: BadgeProps["variant"];
+  /** Fill style of a "badge" cell; default "solid". */
   badgeStyle?: BadgeProps["tone"];
+  /** Dot colour of a "status" cell; default "neutral". */
   statusVariant?: StatusDotProps["variant"];
+  /** Pulse the dot of a "status" cell. */
   statusPulse?: boolean;
+  /** Patterns that change how "url" and "tree" values are displayed, not where links go. */
   replacements?: UrlReplacement[];
+  /** `Intl` options for "date-system" cells; default year, short month, day. */
   dateFormat?: Intl.DateTimeFormatOptions;
+  /** Denser form of "number", "currency" and "bytes" values, and a smaller "image" thumbnail. */
   compact?: boolean;
   /** Fraction digits (0-20). Controls minimumFractionDigits and maximumFractionDigits. */
   fractionDigits?: number;

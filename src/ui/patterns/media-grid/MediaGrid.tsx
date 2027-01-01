@@ -10,6 +10,7 @@ const mediaGridVariants = cva(
 );
 
 export interface MediaGridProps extends HTMLAttributes<HTMLDivElement> {
+  /** The cards; with none, `empty` is shown instead. */
   children?: ReactNode;
   /** Shown instead of the grid when there are no children. */
   empty?: ReactNode;

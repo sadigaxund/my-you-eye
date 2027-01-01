@@ -55,10 +55,12 @@ export interface SequenceActivation {
 }
 
 export interface SequenceDiagramProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+  /** Lanes from left to right. */
   participants: SequenceParticipant[];
   /** Ordered messages and notes — order is both the vertical stacking order
    * and the order `progress` reveals them in. */
   items: SequenceItem[];
+  /** Busy bars drawn on lanes between two items. */
   activations?: SequenceActivation[];
   /** Lane (participant column) width in px. Must be a GRID (16) multiple —
    * default 192 (12 × GRID). */

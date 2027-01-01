@@ -5,11 +5,15 @@ import { Slot } from "../core/Slot";
 import type { Timing } from "../core";
 
 export type PulseProps = Timing & {
+  /** Content that scales and fades with each breath. */
   children: ReactNode;
   /** Finite number of breaths. Omit for an infinite loop (the default). */
   loop?: number;
+  /** Apply the animation to the single element child instead of adding a wrapper; default false. */
   asChild?: boolean;
+  /** Wrapper element when `asChild` is off; default "div". */
   as?: "div" | "span";
+  /** Extra classes for the wrapper, or the child with `asChild`. */
   className?: string;
 };
 

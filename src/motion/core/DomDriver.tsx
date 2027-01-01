@@ -14,6 +14,7 @@ export interface DomDriverHandle {
 }
 
 export interface DomDriverProps {
+  /** Motion content that reads this live clock through `useTimeline`. */
   children: ReactNode;
   /** Frames per second the exposed `frame` value advances at. Default 30 — matches this library's default video fps, so mode="live" and mode="video" agree without extra config. */
   fps?: number;

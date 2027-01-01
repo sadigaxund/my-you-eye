@@ -21,13 +21,17 @@ export interface MultiSelectOption {
 }
 
 export interface MultiSelectProps {
+  /** Choices listed in the popup. */
   options: MultiSelectOption[];
   /** Controlled selection. Pass `onChange` with it. Omit for uncontrolled use. */
   value?: string[];
   /** Initial selection for uncontrolled use. Ignored when `value` is provided. */
   defaultValue?: string[];
+  /** Called with all selected values after each pick or removal. */
   onChange?: (value: string[]) => void;
+  /** Shown when nothing is selected and in the search field; default "Select...". */
   placeholder?: string;
+  /** Shown when the search matches nothing; default "No results found". */
   emptyText?: string;
   /** Search row in the popup: "bare" (default) or "boxed" (a bordered input inset in the row). */
   searchVariant?: MenuSearchVariant;
@@ -48,7 +52,9 @@ export interface MultiSelectProps {
   closeOnScroll?: boolean;
   /** "optimized" (default) follows the trigger on scroll and resize; "always" re-places every frame, for a trigger moved by a transform alone. */
   updatePositionStrategy?: "optimized" | "always";
+  /** Extra classes for the trigger. */
   className?: string;
+  /** Disable the trigger so the popup cannot open; default false. */
   disabled?: boolean;
   /** "md" (default): at least 40px high. "sm": at least 32px, with `text-xs`. "md" is the size for touch. */
   size?: "sm" | "md";

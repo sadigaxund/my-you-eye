@@ -6,10 +6,13 @@ import type { Timing } from "../core";
 export type TextSwapMode = "fade" | "roll";
 
 export type TextSwapProps = Timing & {
+  /** Text shown at the start. */
   from: string;
+  /** Text shown at the end. */
   to: string;
   /** "fade" cross-fades; "roll" translates old text out / new text in (an odometer look). Default "fade". */
   mode?: TextSwapMode;
+  /** Extra classes for the text wrapper. */
   className?: string;
 };
 

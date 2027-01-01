@@ -7,9 +7,13 @@ import { revealClip, useContainerMetrics, wipeClips } from "./Comparison.reveal"
 import { useWipeDrag } from "./Comparison.useWipeDrag";
 
 export interface ComparisonProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange"> {
+  /** First content: the left column, or the part left of the divider. */
   before: ReactNode;
+  /** Second content: the right column, or the part right of the divider. */
   after: ReactNode;
+  /** Badge over `before`; none when omitted. */
   beforeLabel?: string;
+  /** Badge over `after`; none when omitted. */
   afterLabel?: string;
   /**
    * "side-by-side" (default): two columns. "wipe": both stacked in one box with a draggable divider,
@@ -23,6 +27,7 @@ export interface ComparisonProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
   value?: number;
   /** Uncontrolled initial divider position, 0-100 percent from the left. Default 50. */
   defaultValue?: number;
+  /** Wipe mode: called with the divider position (0-100) as the user moves it. */
   onValueChange?: (value: number) => void;
   /**
    * 0→1 animation-in progress (TODO.md D4's progress-in convention) — lets
