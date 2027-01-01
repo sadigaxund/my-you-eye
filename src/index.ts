@@ -179,7 +179,7 @@ export type { ThreadProps, ThreadStopProps } from "./ui/thread";
 // Feedback — transient status: loading, progress, alerts, toasts.
 // ---------------------------------------------------------------------------
 export { Alert, alertVariants } from "./ui/alert";
-export type { AlertProps } from "./ui/alert";
+export type { AlertProps, AlertAccent } from "./ui/alert";
 export { LevelMeter, levelMeterVariants } from "./ui/level-meter";
 export type { LevelMeterBarRadius, LevelMeterProps, LevelMeterSource } from "./ui/level-meter";
 export { Meter, meterVariants } from "./ui/meter";

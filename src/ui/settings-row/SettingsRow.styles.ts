@@ -61,7 +61,11 @@ const SIZED = {
 // control are all items of the one row, ordered title -> control -> description. `phone`, `phone-short` and
 // `phone-wide` are custom variants (globals.css) keyed on the row's `data-phone`; for `auto` they classify the
 // control by itself. The description's negative offset cancels the row gap, keeping the original `mt-tight`.
-const PHONE_ROW = "phone:flex-row phone:flex-wrap phone:items-start phone:gap-x-panel phone:gap-y-inline";
+const PHONE_ROW = "phone:flex-row phone:flex-wrap phone:gap-x-panel phone:gap-y-inline";
+// `align` holds in the phone layout too (#263). Items align per wrapped line: "center" levels the name (or, with
+// `descriptionBeside`, the name + description block) with a short control; a description or wide control that
+// sits on its own line is not affected.
+const PHONE_ALIGN = { start: "phone:items-start", center: "phone:items-center" } as const;
 const PHONE_DESC_GAP = "phone:mt-[calc(var(--spacing-tight)-var(--spacing-inline))]";
 const PHONE_LABEL = "phone:contents";
 const PHONE_TITLE = "phone:order-1 phone:min-w-0 phone-short:flex-[1_1_var(--width-settings-label-min-phone)] phone-wide:basis-full";
@@ -102,6 +106,7 @@ export function settingsRowLayout({ stackAt, align, controlSize, width, descript
       ALIGN[bp][align],
       JUSTIFY_BETWEEN[bp],
       controlSize && PHONE_ROW,
+      controlSize && PHONE_ALIGN[align],
     ),
     label: cn(
       "flex min-w-0 flex-1 flex-col gap-tight",

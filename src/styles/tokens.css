@@ -25,6 +25,9 @@
   --color-success-fg: oklch(1 0 0);
   --color-warning: oklch(0.7 0.18 80);
   --color-warning-fg: oklch(0.145 0 0);
+  /* Warning used AS TEXT (a FormField hint, #252): 4.5:1 on bg and surface-opaque, which the fill
+     colour --color-warning does not reach in light palettes. */
+  --color-warning-text: oklch(0.55 0.18 80);
   --color-surface: oklch(1 0 0);
   --color-surface-hover: oklch(0.97 0 0);
   --color-surface-active: oklch(0.95 0 0);

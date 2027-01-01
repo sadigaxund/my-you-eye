@@ -166,6 +166,9 @@ const PAIRS = [
   ["danger-text", "surface-opaque"],
   // CodeBlock line numbers, language label and comments (#258); highlighted lines are below.
   ["code-muted", "code-bg"],
+  // Warning as text (#252: a FormField hint, Alert's warning icon).
+  ["warning-text", "bg"],
+  ["warning-text", "surface-opaque"],
 ];
 
 // Base tokens.css may define a color as a var() alias of another token
