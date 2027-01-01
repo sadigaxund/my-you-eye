@@ -1,5 +1,6 @@
 import type { ShowcaseEntry } from "../../showcase/types";
 import { CodeBlock } from ".";
+import { configDemos } from "./CodeBlock.showcase.config";
 import { tokensDemos } from "./CodeBlock.showcase.tokens";
 import { sizeDemos } from "./CodeBlock.showcase.sizes";
 
@@ -251,6 +252,7 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    ...configDemos,
     ...sizeDemos,
     ...tokensDemos,
   ],

@@ -46,7 +46,7 @@ export interface DiffBlockProps
   /**
    * Syntax-highlight line content via CodeBlock's built-in tokenizer — see
    * `tokenizeCode` for the built-in language set (JS/TS, JSON, shell, CSS,
-   * HTML, Python, YAML, SQL, with aliases).
+   * HTML, Python, YAML, SQL, TOML, ini and env files, with aliases).
    */
   highlight?: boolean;
   /**

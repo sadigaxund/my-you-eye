@@ -86,7 +86,7 @@ export interface CodeBlockProps
   /**
    * Enable syntax highlighting via the built-in tokenizer — see
    * `tokenizeCode` for the full built-in language set (JS/TS, JSON, shell,
-   * CSS, HTML, Python, YAML, SQL, with aliases). For any other language,
+   * CSS, HTML, Python, YAML, SQL, TOML, ini and env files, with aliases). For any other language,
    * pre-tokenise and pass `tokens` instead.
    */
   highlight?: boolean;
