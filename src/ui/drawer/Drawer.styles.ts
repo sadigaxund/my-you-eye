@@ -33,6 +33,8 @@ export const drawerContentVariants = cva(
       },
     },
     compoundVariants: [
+      // A strip of the page stays to press on when the screen is narrower than the drawer (#270).
+      { side: ["left", "right"], size: ["sm", "md", "lg", "auto", "full"], className: "max-w-[calc(100%-var(--spacing-drawer-strip))]" },
       { side: ["left", "right"], size: "sm", className: "w-72" },
       { side: ["left", "right"], size: ["md", "auto", "full"], className: "w-96" },
       { side: ["left", "right"], size: "lg", className: "w-120" },
