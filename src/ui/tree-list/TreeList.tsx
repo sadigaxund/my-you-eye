@@ -1,10 +1,10 @@
-import { forwardRef, useMemo, useState } from "react";
+import { forwardRef, useMemo, useRef, useState } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../table";
 import { CellType } from "../cell-type";
-import type { CellValueType, UrlReplacement } from "../cell-type";
+import type { CellTypeLabels, CellValueType, UrlReplacement } from "../cell-type";
 
 export interface TreeListColumn {
   key: string;
@@ -46,6 +46,10 @@ export interface TreeListProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
   onSelect?: (node: TreeListNode) => void;
   stickyHeader?: boolean;
   replacements?: UrlReplacement[];
+  /** Header of the first (tree) column. Default "Name". */
+  nameHeader?: string;
+  /** Words of the typed cells, in place of the English ones (see CellType `labels`). */
+  cellLabels?: CellTypeLabels;
 }
 
 interface FlatRow {
@@ -54,14 +58,17 @@ interface FlatRow {
   hasChildren: boolean;
   isLast: boolean;
   ancestorLines: boolean[];
+  parentId?: string;
+  pos: number;
+  size: number;
 }
 
-function flatten(nodes: TreeListNode[], expanded: Set<string>, depth: number, ancestorLines: boolean[], acc: FlatRow[]): FlatRow[] {
+function flatten(nodes: TreeListNode[], expanded: Set<string>, depth: number, ancestorLines: boolean[], acc: FlatRow[], parentId?: string): FlatRow[] {
   nodes.forEach((node, i) => {
     const isLast = i === nodes.length - 1;
     const hasChildren = !!node.children?.length;
-    acc.push({ node, depth, hasChildren, isLast, ancestorLines });
-    if (hasChildren && expanded.has(node.id)) flatten(node.children!, expanded, depth + 1, [...ancestorLines, !isLast], acc);
+    acc.push({ node, depth, hasChildren, isLast, ancestorLines, parentId, pos: i + 1, size: nodes.length });
+    if (hasChildren && expanded.has(node.id)) flatten(node.children!, expanded, depth + 1, [...ancestorLines, !isLast], acc, node.id);
   });
   return acc;
 }
@@ -71,9 +78,13 @@ function flatten(nodes: TreeListNode[], expanded: Set<string>, depth: number, an
 // can expand" that neither DataTable (flat) nor TreeView (label-only) covers.
 // Expansion follows TreeView's model: controlled via expandedIds/onToggle or
 // uncontrolled from defaultExpandedDepth.
+//
+// Keyboard (treegrid, rows only): one Tab stop — the selected row or the first, then the row last
+// focused. Up/Down/Home/End move, Right expands or steps in, Left collapses or goes to the parent,
+// Enter/Space do what a click does. Keys from a control inside a cell stay with that control.
 const TreeList = forwardRef<HTMLDivElement, TreeListProps>(
   (
-    { className, columns, nodes, density, defaultExpandedDepth = 1, expandedIds, onExpandedChange, selectedId, onSelect, stickyHeader, replacements, ...props },
+    { className, columns, nodes, density, defaultExpandedDepth = 1, expandedIds, onExpandedChange, selectedId, onSelect, stickyHeader, replacements, nameHeader = "Name", cellLabels, ...props },
     ref,
   ) => {
     const [internalExpanded, setInternalExpanded] = useState(() => {
@@ -106,12 +117,48 @@ const TreeList = forwardRef<HTMLDivElement, TreeListProps>(
 
     const rows = useMemo(() => flatten(nodes, expanded, 0, [], []), [nodes, expanded]);
 
+    // The row last focused holds the Tab stop, until the app selects another one.
+    const [focus, setFocus] = useState<{ id?: string; selectedId?: string }>({});
+    const items = useRef(new Map<string, HTMLTableRowElement>());
+    const shown = (id: string | undefined) => rows.some((r) => r.node.id === id);
+    const stopId =
+      focus.selectedId === selectedId && shown(focus.id) ? focus.id : shown(selectedId) ? selectedId : rows[0]?.node.id;
+    const selectable = selectedId !== undefined || onSelect !== undefined;
+    const focusRow = (id: string | undefined) => {
+      if (id !== undefined) items.current.get(id)?.focus();
+    };
+
+    const activate = (node: TreeListNode) => {
+      if (node.children?.length) toggle(node.id);
+      onSelect?.(node);
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTableRowElement>, index: number) => {
+      if (e.target !== e.currentTarget || e.ctrlKey || e.altKey || e.metaKey) return;
+      const { node, hasChildren, parentId } = rows[index];
+      const open = hasChildren && expanded.has(node.id);
+      if (e.key === "ArrowDown") focusRow(rows[index + 1]?.node.id);
+      else if (e.key === "ArrowUp") focusRow(rows[index - 1]?.node.id);
+      else if (e.key === "Home") focusRow(rows[0].node.id);
+      else if (e.key === "End") focusRow(rows[rows.length - 1].node.id);
+      else if (e.key === "ArrowRight") {
+        if (hasChildren && !open) toggle(node.id);
+        else if (open) focusRow(rows[index + 1]?.node.id);
+      } else if (e.key === "ArrowLeft") {
+        if (open) toggle(node.id);
+        else focusRow(parentId);
+      } else if (e.key === "Enter" || e.key === " ") {
+        if (!e.repeat) activate(node);
+      } else return;
+      e.preventDefault();
+    };
+
     return (
       <div ref={ref} className={cn("w-full overflow-x-auto", className)} {...props}>
-        <Table>
+        <Table role="treegrid" aria-label={props["aria-label"]} aria-labelledby={props["aria-labelledby"]}>
           <TableHeader sticky={stickyHeader}>
             <TableRow>
-              <TableHead density={density}>Name</TableHead>
+              <TableHead density={density}>{nameHeader}</TableHead>
               {columns.map((col) => (
                 <TableHead key={col.key} density={density} align={col.align}>
                   {col.header}
@@ -120,18 +167,29 @@ const TreeList = forwardRef<HTMLDivElement, TreeListProps>(
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.map(({ node, depth, hasChildren, isLast, ancestorLines }) => {
+            {rows.map(({ node, depth, hasChildren, isLast, ancestorLines, pos, size }, index) => {
               const open = hasChildren && expanded.has(node.id);
               return (
                 <TableRow
                   key={node.id}
-                  aria-expanded={hasChildren ? open : undefined}
-                  aria-selected={node.id === selectedId || undefined}
-                  onClick={() => {
-                    if (hasChildren) toggle(node.id);
-                    onSelect?.(node);
+                  ref={(el) => {
+                    if (el) items.current.set(node.id, el);
+                    else items.current.delete(node.id);
                   }}
-                  className={cn("cursor-pointer", node.id === selectedId && "bg-surface-active")}
+                  aria-level={depth + 1}
+                  aria-setsize={size}
+                  aria-posinset={pos}
+                  aria-expanded={hasChildren ? open : undefined}
+                  aria-selected={selectable ? node.id === selectedId : undefined}
+                  tabIndex={node.id === stopId ? 0 : -1}
+                  onFocus={() => setFocus({ id: node.id, selectedId })}
+                  onKeyDown={(e) => handleKeyDown(e, index)}
+                  onClick={() => activate(node)}
+                  // The ring is drawn inwards: the wrapper scrolls sideways and would clip an outer one.
+                  className={cn(
+                    "cursor-pointer focus-visible:outline-solid focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                    node.id === selectedId && "bg-surface-active",
+                  )}
                 >
                   <TableCell density={density}>
                     <span className="flex min-w-0 items-center gap-1.5">
@@ -169,7 +227,7 @@ const TreeList = forwardRef<HTMLDivElement, TreeListProps>(
                   {columns.map((col) => (
                     <TableCell key={col.key} density={density} align={col.align}>
                       {node.cells?.[col.key] !== undefined ? (
-                        <CellType type={col.type ?? "text"} value={node.cells[col.key]} replacements={replacements} />
+                        <CellType type={col.type ?? "text"} value={node.cells[col.key]} replacements={replacements} labels={cellLabels} />
                       ) : null}
                     </TableCell>
                   ))}

@@ -1,3 +1,4 @@
+import type { CellTypeLabels } from "./CellType.labels";
 import { useState } from "react";
 import { cn } from "../../lib/cn";
 import { Badge } from "../badge";
@@ -132,7 +133,7 @@ export function ProgressCellDisplay({ value }: { value: unknown }) {
 // that shouldn't be plaintext-visible by default (shoulder-surfing during
 // a screen share is the actual threat model). Reuses Button for the
 // reveal toggle, same icon-button shape as CellType's AudioDisplay.
-export function SecretDisplay({ value }: { value: unknown }) {
+export function SecretDisplay({ value, labels }: { value: unknown; labels: Required<CellTypeLabels> }) {
   const s = String(value);
   const [revealed, setRevealed] = useState(false);
   return (
@@ -146,7 +147,7 @@ export function SecretDisplay({ value }: { value: unknown }) {
         size="icon-sm"
         className="shrink-0"
         onClick={() => setRevealed((r) => !r)}
-        aria-label={revealed ? "Hide" : "Reveal"}
+        aria-label={revealed ? labels.hide : labels.reveal}
       >
         {revealed ? (
           <svg aria-hidden="true" viewBox="0 0 12 12" className="size-icon-sm fill-none stroke-current" strokeWidth="1.3"><path d="M1 6s2-3.5 5-3.5S11 6 11 6s-2 3.5-5 3.5S1 6 1 6z" /><circle cx="6" cy="6" r="1.3" /></svg>

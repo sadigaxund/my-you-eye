@@ -1,6 +1,7 @@
-import { forwardRef, useRef } from "react";
+import { forwardRef, useCallback, useRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { useTabFocus } from "./EditorTabBar.focus";
 
 export interface EditorTab {
   id: string;
@@ -26,52 +27,86 @@ export interface EditorTabBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   dragPayload?: (tab: EditorTab) => Record<string, unknown>;
   /** Trailing slot after the tabs (the home for a "…" overflow trigger). */
   actions?: ReactNode;
+  /** Accessible name of the unsaved-changes dot. Default "Unsaved changes". */
+  unsavedLabel?: string;
+  /** Accessible name of a tab's close button, given the tab's label. Default "Close {label}". */
+  closeLabel?: (label: string) => string;
 }
 
 // Document tab strip (#5) — closeable/draggable open-document tabs, distinct
 // from `Tabs` (content-switching nav with one active panel). Shares Tabs'
 // visual language: underline active state, filing-style scroll behavior.
 //
-// Keyboard contract: roving tabindex + Left/Right moves selection,
-// Enter/Space is a no-op (selection IS activation), Delete closes the
-// focused tab when onClose is provided.
+// Keyboard contract: one Tab stop; Left/Right (mirrored under RTL) and Home/End move focus and
+// selection together, Enter/Space is a no-op (selection IS activation), Delete closes the focused
+// tab when onClose is provided. The close buttons are out of the Tab order.
 //
 // Right-click pairing: wrap this bar's rows in ContextMenu at the call site
 // for per-tab menus ("Split left/right", …) — see the ContextMenu docblock.
 const EditorTabBar = forwardRef<HTMLDivElement, EditorTabBarProps>(
-  ({ className, tabs, activeId, onSelect, onClose, onMove, dragPayload, actions, "aria-label": ariaLabel, ...props }, ref) => {
+  ({ className, tabs, activeId, onSelect, onClose, onMove, dragPayload, actions, unsavedLabel = "Unsaved changes", closeLabel = (label) => `Close ${label}`, "aria-label": ariaLabel, ...props }, ref) => {
     const draggedId = useRef<string | null>(null);
+    const focus = useTabFocus(tabs, activeId);
+    const setRefs = useCallback(
+      (node: HTMLDivElement | null) => {
+        focus.barRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [focus.barRef, ref],
+    );
 
-    const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
-      if (e.key === "ArrowRight" && index < tabs.length - 1) {
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>, index: number) => {
+      // Ctrl/Alt/Meta chords belong to the app (history back, tab switching).
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.key === "Delete" && onClose) {
         e.preventDefault();
-        onSelect?.(tabs[index + 1].id);
-      } else if (e.key === "ArrowLeft" && index > 0) {
-        e.preventDefault();
-        onSelect?.(tabs[index - 1].id);
-      } else if (e.key === "Delete" && onClose && tabs[index]) {
-        e.preventDefault();
+        focus.closing(index);
         onClose(tabs[index].id);
+        return;
       }
+      const view = e.currentTarget.ownerDocument.defaultView;
+      const step = view?.getComputedStyle(e.currentTarget).direction === "rtl" ? -1 : 1;
+      let next: number;
+      if (e.key === "ArrowRight") next = index + step;
+      else if (e.key === "ArrowLeft") next = index - step;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      const tab = tabs[next];
+      if (!tab || next === index) return;
+      focus.focusTab(tab.id);
+      onSelect?.(tab.id);
     };
 
     return (
       <div
-        ref={ref}
+        ref={setRefs}
         role="tablist"
         aria-label={ariaLabel ?? "Open documents"}
-        className={cn("flex min-h-9 items-stretch border-b border-sidebar-border bg-sidebar", className)}
+        // With no tab left the bar itself takes the focus that the closed tab had.
+        tabIndex={tabs.length ? undefined : -1}
+        className={cn("flex min-h-9 items-stretch border-b border-sidebar-border bg-sidebar focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset", className)}
         {...props}
       >
-        <div className="flex min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-gutter:stable]">
+        <div
+          className="flex min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-gutter:stable]"
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) focus.left();
+          }}
+        >
           {tabs.map((tab, i) => {
             const active = tab.id === activeId;
             return (
               <div
                 key={tab.id}
+                ref={focus.tabRef(tab.id)}
                 role="tab"
                 aria-selected={active ? true : undefined}
-                tabIndex={active ? 0 : -1}
+                aria-keyshortcuts={onClose ? "Delete" : undefined}
+                tabIndex={tab.id === focus.stopId ? 0 : -1}
+                onFocus={() => focus.entered(tab.id)}
                 draggable
                 onDragStart={(e) => {
                   draggedId.current = tab.id;
@@ -110,18 +145,24 @@ const EditorTabBar = forwardRef<HTMLDivElement, EditorTabBarProps>(
                 {/* The dirty dot never replaces the close button — it sits
                     beside it so closing stays discoverable while dirty. */}
                 {tab.dirty && (
-                  <span aria-label="Unsaved changes" role="img" className="size-1.5 shrink-0 rounded-full bg-warning" />
+                  <span aria-label={unsavedLabel} role="img" className="size-1.5 shrink-0 rounded-full bg-warning" />
                 )}
                 {onClose && (
                   <button
                     type="button"
-                    aria-label={`Close ${tab.label}`}
+                    tabIndex={-1}
+                    aria-label={closeLabel(tab.label)}
                     onClick={(e) => {
                       e.stopPropagation();
                       onClose(tab.id);
                     }}
                     className={cn(
                       "flex size-4 shrink-0 items-center justify-center rounded-full text-muted",
+                      // Touch area: to the tab's own edge at the end (never into the neighbour), the tab's
+                      // height (more would scroll the strip) and back over the dot or label end: 16px, or 8px
+                      // beside a label of up to three characters, which keeps most of itself.
+                      "pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-y-2.5 pointer-coarse:after:-end-3 pointer-coarse:after:content-['']",
+                      tab.label.length > 3 ? "pointer-coarse:after:-start-4" : "pointer-coarse:after:-start-2",
                       "hover:bg-sidebar-item-active hover:text-fg focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
                     )}
                   >

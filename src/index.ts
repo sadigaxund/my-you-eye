@@ -401,7 +401,7 @@ export type { SparklineProps } from "./ui/sparkline";
 // Data — tabular and hierarchical data presentation.
 // ---------------------------------------------------------------------------
 export { CellType } from "./ui/cell-type";
-export type { CellTypeProps, CellValueType, UrlReplacement } from "./ui/cell-type";
+export type { CellTypeProps, CellTypeLabels, CellValueType, UrlReplacement } from "./ui/cell-type";
 export { DataList } from "./ui/data-list";
 export type { DataListProps, DataListItem } from "./ui/data-list";
 export { DataTable, dataTableVariants } from "./ui/patterns/data-table";

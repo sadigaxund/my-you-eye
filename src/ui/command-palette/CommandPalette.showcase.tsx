@@ -112,6 +112,16 @@ function CommandPaletteStressDemo() {
   );
 }
 
+function CommandPaletteTranslatedDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex justify-center">
+      <Button variant="secondary" onClick={() => setOpen(true)}>Befehle öffnen</Button>
+      <CommandPalette open={open} onOpenChange={setOpen} actions={actions} label="Befehle" placeholder="Suchen..." emptyText="Nichts gefunden" resultsLabel={(count) => `${count} Treffer`} onSelect={() => {}} />
+    </div>
+  );
+}
+
 const entry: ShowcaseEntry = {
   title: "CommandPalette",
   group: "overlay",
@@ -133,6 +143,11 @@ const entry: ShowcaseEntry = {
       name: "Stress",
       description: "A long sentence and a 220-character token truncate in the list; the empty palette shows its empty text.",
       render: () => <CommandPaletteStressDemo />,
+    },
+    {
+      name: "Translated",
+      description: "label names the dialog and field; resultsLabel words the count read aloud.",
+      render: () => <CommandPaletteTranslatedDemo />,
     },
   ],
 };
