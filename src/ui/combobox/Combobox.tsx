@@ -21,7 +21,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   {
     options, groups, value, defaultValue, onChange, placeholder = "Search...", searchPlaceholder,
     emptyText = "No results found", className, disabled, trigger, popupClassName, fitOptions,
-    searchVariant, selectedStyle = "check", matchTriggerWidth, popupWidth, listHeight = "picker", density = "default", groupSeparator = true, searchFocus = "always", align = "start",
+    searchVariant, selectedStyle = "check", matchTriggerWidth, popupWidth, listHeight = "picker", density = "default", groupSeparator = true, moreLabel, searchFocus = "always", align = "start",
     minRows = 4, closeOnScroll, updatePositionStrategy, size, invalid,
     id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid,
     ...rest
@@ -226,6 +226,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
             accentMark={selectedStyle === "plain"}
             compact={compact}
             groupSeparator={groupSeparator}
+            moreLabel={moreLabel}
             actionKey={onAction ? activeNav?.key : undefined}
             emptyText={emptyText}
             activeId={activeId}

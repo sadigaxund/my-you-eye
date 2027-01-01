@@ -45,7 +45,9 @@ const alertVariants = cva(
 export interface AlertProps
   extends HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof alertVariants> {
+  /** Bold heading above the body; this replaces the native hover `title` attribute. */
   title?: string;
+  /** Leading icon before the text; none by default. */
   icon?: ReactNode;
   /** The look, for any variant. "stripe": a card with a 4px line in the variant's colour. "icon": an even border,
    * only the icon coloured. "tint": a light ground and border in the variant's colour. "none": no box or padding,

@@ -11,6 +11,7 @@ export interface SpotlightRect {
 }
 
 export type SpotlightProps = Timing & {
+  /** Content that is dimmed everywhere except the `focus` rect. */
   children: ReactNode;
   /** Focused rect, in the wrapping container's own layout coordinates — Spotlight doesn't measure the DOM itself (same "caller supplies the rect" convention as Camera/Morph). */
   focus: SpotlightRect;
@@ -18,6 +19,7 @@ export type SpotlightProps = Timing & {
   feather?: BlurToken;
   /** Maximum dim strength, 0-1. Default 0.6. */
   dim?: number;
+  /** Extra classes for the wrapping container. */
   className?: string;
 };
 

@@ -6,7 +6,9 @@ import type { ChartColorToken } from "../patterns/chart-frame";
 export interface SparklineProps {
   /** Plain numeric series — no axes, no categories (feeds StatCard's inline trend slot). */
   data: number[];
+  /** Chart colour token of the line; default "chart-1". */
   token?: ChartColorToken;
+  /** Fill under the line with a light wash; default false. */
   area?: boolean;
   /** SVG pixel width. Default 96. */
   width?: number;
@@ -15,6 +17,7 @@ export interface SparklineProps {
   /** 0→1 draw-on progress. Omitted or 1 = fully drawn — the line reveals
    * left-to-right via a clip rect, same mechanism as LineChart. */
   progress?: number;
+  /** Extra classes for the `<svg>`. */
   className?: string;
 }
 

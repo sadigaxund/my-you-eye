@@ -45,9 +45,13 @@ export interface FileDropProps extends Omit<HTMLAttributes<HTMLDivElement>, "onD
   onReject?: (rejected: FileDropRejection[]) => void;
   /** HTML `accept` format: comma list of `.ext`, `type/*` or `type/subtype`. Applied identically to drop and picker. */
   accept?: string;
+  /** Accept several files (default true); false rejects a batch of more than one entirely. */
   multiple?: boolean;
+  /** Largest file size in bytes; bigger files are rejected. No limit by default. */
   maxSize?: number;
+  /** Drop zone size step; default "md". */
   size?: "sm" | "md" | "lg";
+  /** Ignore drops and clicks and dim the zone; default false. */
   disabled?: boolean;
   /** Main line. Default "Drop files here or click to browse". */
   label?: ReactNode;

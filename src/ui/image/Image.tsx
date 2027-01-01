@@ -49,6 +49,7 @@ const PREVIEW_SIZE = { cover: "cover", contain: "contain", fill: "100% 100%", no
 export interface ImageProps
   extends ImgHTMLAttributes<HTMLImageElement>,
     VariantProps<typeof imageVariants> {
+  /** Text under the picture; wraps the image in a `<figure>`. */
   caption?: string;
   /**
    * Shown in place of the image when `src` is empty or the image fails to load.

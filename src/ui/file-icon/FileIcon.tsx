@@ -21,6 +21,7 @@ export interface FileIconProps extends Omit<HTMLAttributes<HTMLSpanElement>, "ch
   open?: boolean;
   /** Square icon size in px (default 16). */
   size?: number;
+  /** Returns your own icon for a name; return nothing to keep the built-in one. */
   resolve?: FileIconResolver;
 }
 

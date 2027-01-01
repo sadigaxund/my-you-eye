@@ -22,6 +22,7 @@ import { useLiveInteraction } from "../interaction";
 import type { DiagramScene as DiagramSceneData } from "../schema";
 
 export interface DiagramSceneProps {
+  /** A `kind: "diagram"` scene: nodes, edges, groups and the steps that reveal and connect them. */
   scene: DiagramSceneData;
 }
 

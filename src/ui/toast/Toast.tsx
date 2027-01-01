@@ -72,6 +72,7 @@ interface ToastProps {
    * re-render). Do NOT include the safe-area inset: it is always added.
    */
   offset?: { top?: string; bottom?: string };
+  /** Content the Toaster wraps; toasts can be raised from inside it with `useToast`. */
   children?: ReactNode;
 }
 

@@ -6,6 +6,7 @@ import { sceneSteps, stepName } from "../timing";
 import type { BulletScene as BulletSceneData, BulletItem } from "../schema";
 
 export interface BulletSceneProps {
+  /** A `kind: "bullets"` scene: optional heading and the bullets, revealed one per step. */
   scene: BulletSceneData;
 }
 

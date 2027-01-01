@@ -9,12 +9,14 @@ import { useElapsedSeconds } from "./SpeakerView.useElapsed";
 import type { Video } from "../../scenes";
 
 export interface SpeakerViewProps {
+  /** The Video whose notes, narration and upcoming step are shown. */
   video: Video;
   /** Currently-showing scene, as an index into `video.scenes` — the same
    * position `Presenter` (or a consumer's own `useSteps`-driven UI) is at. */
   sceneIndex: number;
   /** Currently-showing step, as an index into that scene's own step list. */
   stepIndex: number;
+  /** Extra classes for the speaker view's root. */
   className?: string;
 }
 

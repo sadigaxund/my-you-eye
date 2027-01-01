@@ -13,6 +13,7 @@ export interface ComboboxProps {
   value?: string;
   /** Initial selection for uncontrolled use. Ignored when `value` is provided. */
   defaultValue?: string;
+  /** Called with the value of the option the user picks. */
   onChange?: (value: string) => void;
   /** Shown on the built-in trigger when nothing is selected. */
   placeholder?: string;
@@ -20,7 +21,9 @@ export interface ComboboxProps {
   searchPlaceholder?: string;
   /** Zero state when nothing matches. */
   emptyText?: string;
+  /** Extra classes for the built-in trigger. */
   className?: string;
+  /** Disable the trigger so the popup cannot open; default false. */
   disabled?: boolean;
   /** Built-in trigger only: "md" (default, 40px) or "sm" (32px), as `SelectTrigger`'s. "md" is the size for touch. */
   size?: "sm" | "md";
@@ -68,6 +71,8 @@ export interface ComboboxProps {
   density?: MenuPopupDensity;
   /** Draw a 1px rule (4px above and below) between non-empty groups. Default true; `false` removes it. */
   groupSeparator?: boolean;
+  /** Label of a collapsible group that has none; default "More". */
+  moreLabel?: string;
   /** What takes the focus on opening: "always" (default) the search field; "fine-pointer" the search field, except on a
    *  touch screen (`hover: none`), where the list takes it so no on-screen keyboard covers it (a tap on the field still types). */
   searchFocus?: SearchFocus;

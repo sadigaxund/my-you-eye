@@ -13,7 +13,12 @@ import { cn } from "../../lib/cn";
 
 /** The uppercase language pill. `floating` is the no-header placement,
  * where it sits over the code rather than in a bar. */
-export function LanguageBadge({ language, floating }: { language: string; floating?: boolean }) {
+export function LanguageBadge({ language, floating }: {
+  /** Language name shown in the badge. */
+  language: string;
+  /** Position the badge absolutely in the corner, ignoring pointer events; default in-flow. */
+  floating?: boolean;
+}) {
   return (
     <span
       className={cn(

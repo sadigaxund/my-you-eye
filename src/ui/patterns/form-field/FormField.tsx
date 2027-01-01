@@ -6,7 +6,9 @@ import { FIELD_NAME_OF_DISABLED } from "../../label/Label.styles";
 import { FormFieldHint } from "./FormField.Hint";
 
 export interface FormFieldProps {
+  /** Visible label of the control. */
   label: string;
+  /** Error message under the control; also marks the control invalid and hides `hint`. */
   error?: string;
   /** Help under the control, linked through `aria-describedby`; may hold a link or other markup. Not shown
    * while there is an `error`. */
@@ -15,6 +17,7 @@ export interface FormFieldProps {
   hintTone?: "muted" | "warning";
   /** Icon before the hint. `hintTone="warning"` shows a warning triangle when unset. */
   hintIcon?: ReactNode;
+  /** Add a " *" to the label; does not set `required` on the control. */
   required?: boolean;
   /** "stacked" (default): label above control. "inline": from the `sm`
    * breakpoint the field becomes a two-column subgrid row (label | control,
@@ -24,7 +27,9 @@ export interface FormFieldProps {
    * the child as `label` + `labelPlacement="inset"`, so the child must be an
    * Input, TagInput or AutocompleteInput. Hint/error still render below. */
   layout?: "stacked" | "inline" | "inset";
+  /** Extra classes for the field's wrapper. */
   className?: string;
+  /** A single control element, which receives `id` and the ARIA attributes. */
   children: ReactNode;
 }
 

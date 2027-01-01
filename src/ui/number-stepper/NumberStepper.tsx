@@ -45,6 +45,7 @@ export interface NumberStepperProps
   label: string;
   /** "sm" (default): 24px buttons. "md": 32px buttons. Both have a 44px press area on touch. */
   size?: "sm" | "md" | null;
+  /** Disable both buttons and keyboard stepping; default false. */
   disabled?: boolean;
   /** Accessible name of the minus button. Default "Less {label}". */
   decrementLabel?: string;

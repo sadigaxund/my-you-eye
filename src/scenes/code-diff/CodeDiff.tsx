@@ -13,9 +13,11 @@ export type CodeDiffProps = Timing & {
   from: string;
   /** Source after this diff. */
   to: string;
+  /** Highlight language for both sides; omit for plain text. */
   language?: string;
   /** Filename shown in the header tab, matching CodeBlock's header. */
   header?: string;
+  /** Extra classes for the code block. */
   className?: string;
 };
 

@@ -34,6 +34,7 @@ export interface SeekBarProps
   onValueChange?: (value: number) => void;
   /** Called exactly once when a scrub is released (or a track is clicked), and once per key step. */
   onValueCommit?: (value: number) => void;
+  /** Ignore pointer and keyboard seeking and dim the bar; default false. */
   disabled?: boolean;
   /** Accessible name of the playhead slider. Default "Position". */
   "aria-label"?: string;

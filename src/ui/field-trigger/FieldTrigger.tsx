@@ -12,6 +12,7 @@ export interface FieldTriggerProps
     VariantProps<typeof triggerVariants> {
   /** The chosen value to show. Nothing (null / undefined / "") shows `placeholder` in the muted colour. */
   value?: ReactNode;
+  /** Muted text shown while `value` is empty. */
   placeholder?: string;
   /** Labels of every value this field can show; the trigger keeps the width of the widest (same recipe
    *  as `SelectTrigger`'s `fitOptions`, invisible `aria-hidden` copies in one grid cell). A custom

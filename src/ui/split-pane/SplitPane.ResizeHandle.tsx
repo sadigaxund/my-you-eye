@@ -7,12 +7,14 @@ export interface ResizeHandleProps extends Omit<HTMLAttributes<HTMLDivElement>, 
    *  side by side and the handle is a vertical line (aria-orientation
    *  "vertical"). */
   direction: "row" | "column";
+  /** Called when a pointer press starts a drag. */
   onDragStart?: () => void;
   /** Pointer drags report the cumulative px delta from where the pointer was
    *  pressed (0 at the press) along the split axis — NOT a per-frame delta, so handlers can be pure
    *  functions of the offset. Keyboard Arrow keys report one-shot ±8px
    *  (±32px with Shift) steps as the non-drag alternative. */
   onDrag: (deltaPx: number) => void;
+  /** Called when the drag is released or cancelled. */
   onDragEnd?: () => void;
   /** Conventionally "equalize the two neighbors". */
   onDoubleClick?: () => void;

@@ -27,7 +27,9 @@ import type { Video } from "../scenes";
 import { computeVideoDuration } from "../video";
 
 export interface PlayerEmbedProps {
+  /** The Video to play; its `meta` sets size, fps, theme and font. */
   video: Video;
+  /** Extra classes for the player's wrapper. */
   className?: string;
   /** Show the built-in scrub bar / play-pause / fullscreen controls. Default true. */
   controls?: boolean;

@@ -19,13 +19,21 @@ export interface FunnelProps {
    * the ordinal ramp (dataviz skill: swapping the order would change the
    * meaning), never the categorical 8-hue palette. */
   stages: FunnelStage[];
+  /** Heading above the chart, also its accessible name. */
   title?: string;
+  /** Muted line under the title. */
   subtitle?: string;
+  /** Formats stage values; default the locale number format. */
   valueFormat?: (value: number) => string;
   /** 0→1 draw-on progress. Omitted or 1 = fully drawn. Stages reveal
    * top-to-bottom, each width settling to its final proportion — a pure
    * function of this value. */
   progress?: number;
+  /** Heading shown when there is no data; default "No data". */
+  emptyTitle?: string;
+  /** Line under that heading; default "This funnel has no stages to display". */
+  emptyDescription?: string;
+  /** Extra classes for the chart's root. */
   className?: string;
 }
 
@@ -40,7 +48,7 @@ const GAP = 6;
 const EMPTY_GHOST_FRACTIONS = [0.9, 0.68, 0.48, 0.3];
 const EMPTY_GHOST_HEIGHT = EMPTY_GHOST_FRACTIONS.length * (ROW_HEIGHT + GAP);
 
-function Funnel({ stages, title, subtitle, valueFormat = formatTickNumber, progress = 1, className }: FunnelProps) {
+function Funnel({ stages, title, subtitle, valueFormat = formatTickNumber, progress = 1, emptyTitle = "No data", emptyDescription = "This funnel has no stages to display.", className }: FunnelProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const p = Math.max(0, Math.min(1, progress));
@@ -100,7 +108,7 @@ function Funnel({ stages, title, subtitle, valueFormat = formatTickNumber, progr
                 })}
               </svg>
               <div className="absolute inset-0 flex items-center justify-center">
-                <EmptyState title="No data" description="This funnel has no stages to display." />
+                <EmptyState title={emptyTitle} description={emptyDescription} />
               </div>
             </>
           )

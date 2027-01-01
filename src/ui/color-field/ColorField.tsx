@@ -6,6 +6,7 @@ import { Input } from "../input";
 export interface ColorFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   /** Hex color, e.g. "#7c3aed". */
   value: string;
+  /** Called on swatch, preset or valid hex input; partly typed hex is not reported. */
   onChange: (hex: string) => void;
   /** Quick-pick swatches rendered beside the trigger. */
   presets?: string[];

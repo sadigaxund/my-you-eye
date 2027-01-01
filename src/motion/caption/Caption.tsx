@@ -4,10 +4,13 @@ import type { Timing } from "../core";
 export type CaptionPosition = "bottom-left" | "bottom-center" | "bottom-right";
 
 export type CaptionProps = Timing & {
+  /** Main caption line. */
   text: string;
+  /** Smaller muted line under `text`; omit for a single line. */
   subtitle?: string;
   /** Default "bottom-left". */
   position?: CaptionPosition;
+  /** Extra classes for the absolutely positioned wrapper, which needs a `position: relative` ancestor. */
   className?: string;
 };
 

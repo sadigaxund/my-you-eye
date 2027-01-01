@@ -28,6 +28,7 @@ export interface SelectionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   total?: number;
   /** The × button, and Esc while focus is inside the bar (or anywhere, with `escToClear`). */
   onClear: () => void;
+  /** Main actions as icon buttons, folded into the overflow menu when the bar is narrow. */
   actions?: SelectionBarAction[];
   /**
    * Main actions: icon buttons with tooltips, folded into the overflow menu when the bar is narrow.
@@ -41,8 +42,11 @@ export interface SelectionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   onSelectAll?: () => void;
   /** Text of the count. Default "N selected" / "Nothing selected". Also the polite live-region message. */
   label?: (count: number, total?: number) => string;
+  /** Name and tooltip of the close button; default "Clear selection". */
   clearLabel?: string;
+  /** Text of the select-all action; default "Select all". */
   selectAllLabel?: string;
+  /** Name and tooltip of the overflow button; default "More actions". */
   moreLabel?: string;
   /**
    * Also clear on Esc from anywhere in the document (not only with focus in the bar). Ignored while

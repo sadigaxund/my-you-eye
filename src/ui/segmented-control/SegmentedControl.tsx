@@ -79,8 +79,11 @@ const segmentedSegmentVariants = cva(
 export interface SegmentedControlProps<T extends string>
   extends React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof segmentedControlVariants> {
+  /** The segments, in order. */
   options: ReadonlyArray<SegmentedOption<T>>;
+  /** Value of the checked segment; controlled only, `undefined` checks none. */
   value: T | undefined;
+  /** Called with the value of the segment the user picks. */
   onValueChange?: (value: T) => void;
   /** Hide label text; each label moves into its segment's Tooltip instead.
    *  Requires <TooltipProvider> like any Tooltip usage. */

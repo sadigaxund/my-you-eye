@@ -2,8 +2,11 @@ import { cloneElement, isValidElement } from "react";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 
 export interface SlotProps {
+  /** Exactly one element child, which receives `style` and `className`; anything else throws. */
   children: ReactNode;
+  /** Merged over the child's own style; these keys win. */
   style?: CSSProperties;
+  /** Appended to the child's own class names. */
   className?: string;
 }
 

@@ -28,7 +28,9 @@ export interface SortableHandleProps {
 }
 
 export interface SortableHandleElementProps extends Omit<ButtonProps, keyof SortableHandleProps | "variant" | "size" | "children"> {
+  /** The `handleProps` that `renderItem` receives for this row. */
   handleProps: SortableHandleProps;
+  /** Merged over the handle's own style. */
   style?: CSSProperties;
 }
 

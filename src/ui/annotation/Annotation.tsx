@@ -27,6 +27,7 @@ export interface AnnotationProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
    * `position: relative` ancestor (e.g. a `Canvas`'s canvas-space, or a
    * screenshot `Image`'s own pixel space). */
   target: Point;
+  /** Content of the callout box. */
   label: ReactNode;
   /** Preferred side the label sits on. "left"/"right" (default "right") are
    * auto-flipped near a container edge when `containerWidth` is given;
@@ -55,6 +56,7 @@ export interface AnnotationProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
    * transition/keyframes), then the label and marker fade in over the back
    * half. A pure function of this prop, per AGENTS.md §0 rule 6. */
   progress?: number;
+  /** Token colour of the leader line, marker and label; default "primary". */
   accentColor?: "primary" | "success" | "warning" | "danger" | "muted";
 }
 

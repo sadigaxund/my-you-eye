@@ -2,10 +2,12 @@ import { useMemo } from "react";
 import type { HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 import { CodeBlock } from "../code-block";
+import type { CodeBlockLabels } from "../code-block";
 import { renderSegments } from "./Markdown.inline";
 import { headingIndex, parseBlocks, type Block } from "./Markdown.parse";
 
 export interface MarkdownProps extends HTMLAttributes<HTMLDivElement> {
+  /** Markdown source text to render. */
   content: string;
   /** Text size. `"sm"` (default) is the compact panel size; `"md"` is for reading a page (`text-base`
    *  body, headings stepping above it); `"inherit"` follows the container's font size. */
@@ -17,6 +19,8 @@ export interface MarkdownProps extends HTMLAttributes<HTMLDivElement> {
    *  which keeps two documents on one page apart. Default off, so a document cannot claim ids of the
    *  page. `markdownHeadings(content)` lists the same ids. */
   headingIds?: boolean | string;
+  /** Words of the copy button on code fences, in place of the English ones. */
+  codeLabels?: CodeBlockLabels;
 }
 
 const SIZES = {
@@ -35,6 +39,7 @@ interface RenderContext {
   size: (typeof SIZES)[keyof typeof SIZES];
   images: boolean;
   ids?: Map<Block, string>;
+  codeLabels?: CodeBlockLabels;
 }
 
 const classes = (...parts: string[]) => parts.filter(Boolean).join(" ");
@@ -79,7 +84,7 @@ function renderBlock(block: Block, key: number, context: RenderContext) {
     case "rule":
       return <hr key={key} className="border-border" />;
     case "code":
-      return <CodeBlock key={key} code={block.code} language={block.language} />;
+      return <CodeBlock key={key} code={block.code} language={block.language} labels={context.codeLabels} />;
     case "table":
       return (
         <div key={key} className="overflow-x-auto">
@@ -110,12 +115,12 @@ function renderBlock(block: Block, key: number, context: RenderContext) {
 
 /** Renders a markdown document: headings, paragraphs, nested lists, quotes, pictures, code fences,
  *  tables and rules. No raw HTML is ever passed through. */
-export function Markdown({ content, className, size = "sm", images = true, headingIds = false, ...props }: MarkdownProps) {
+export function Markdown({ content, className, size = "sm", images = true, headingIds = false, codeLabels, ...props }: MarkdownProps) {
   const blocks = useMemo(() => parseBlocks(content), [content]);
   const prefix = typeof headingIds === "string" ? headingIds : "";
   const withIds = headingIds !== false;
   const ids = useMemo(() => (withIds ? headingIndex(blocks, prefix).ids : undefined), [blocks, withIds, prefix]);
-  const context: RenderContext = { size: SIZES[size], images, ids };
+  const context: RenderContext = { size: SIZES[size], images, ids, codeLabels };
 
   return (
     // break-word, not anywhere: a long token wraps in text, while a table keeps its columns and scrolls.

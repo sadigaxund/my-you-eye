@@ -3,7 +3,7 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { CellType } from "../cell-type";
-import type { CellValueType, UrlReplacement } from "../cell-type";
+import type { CellValueType, UrlReplacement, CellTypeLabels } from "../cell-type";
 
 export interface DataListItem {
   label: string;
@@ -45,10 +45,16 @@ const LABEL_WIDTH = {
 export interface DataListProps
   extends HTMLAttributes<HTMLDListElement>,
     VariantProps<typeof dataListVariants> {
+  /** Label and value pairs, one row each. */
   items: DataListItem[];
+  /** Patterns that change how "url" and "tree" values are displayed, not where links go. */
   replacements?: UrlReplacement[];
+  /** Words of the typed values, in place of the English ones (see CellType `labels`). */
+  cellLabels?: CellTypeLabels;
   /** @deprecated use `density` instead — "compact" maps to density="compact". */
+  /** Deprecated row spacing alias; use `density`. */
   variant?: "default" | "compact";
+  /** Row spacing; default "normal", wins over `variant`. */
   density?: "normal" | "compact";
   /**
    * "start" (default): a label column, values after it. "between": label at the start, value at the
@@ -61,7 +67,7 @@ export interface DataListProps
 }
 
 const DataList = forwardRef<HTMLDListElement, DataListProps>(
-  ({ className, variant, density, striped, justify, labelWidth = "md", items, replacements, ...props }, ref) => {
+  ({ className, variant, density, striped, justify, labelWidth = "md", items, replacements, cellLabels, ...props }, ref) => {
     const d = density ?? (variant === "compact" ? "compact" : "normal");
     const between = justify === "between";
     return (
@@ -118,6 +124,7 @@ const DataList = forwardRef<HTMLDListElement, DataListProps>(
                     statusVariant={item.statusVariant}
                     statusPulse={item.statusPulse}
                     replacements={replacements}
+                    labels={cellLabels}
                   />
                 )}
               </dd>

@@ -38,6 +38,7 @@ const fromInternal = (v: string) => (v === EMPTY ? "" : v);
 const CloseContext = /* @__PURE__ */ createContext<(() => void) | undefined>(undefined);
 
 export interface SelectProps extends React.ComponentPropsWithoutRef<typeof Root> {
+  /** The `SelectTrigger` and `SelectContent`. */
   children?: ReactNode;
   /** Field wiring (`FormField` sets these): the root has no element, so they go to its `SelectTrigger`, where a
    *  prop of the trigger's own wins. */
@@ -256,6 +257,7 @@ const SelectContent = forwardRef<React.ComponentRef<typeof Content>, SelectConte
 SelectContent.displayName = "SelectContent";
 
 export interface SelectItemProps extends React.ComponentPropsWithoutRef<typeof Item> {
+  /** Keep the check mark slot that marks the selected item; default true. */
   showIndicator?: boolean;
 }
 

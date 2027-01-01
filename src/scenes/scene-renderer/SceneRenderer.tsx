@@ -12,6 +12,7 @@ import { WalkthroughScene } from "../walkthrough-scene";
 import type { Scene } from "../schema";
 
 export interface SceneRendererProps {
+  /** Any scene; its `kind` picks the scene component, and an unknown kind throws. */
   scene: Scene;
 }
 

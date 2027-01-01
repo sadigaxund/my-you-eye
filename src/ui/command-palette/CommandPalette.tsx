@@ -21,8 +21,11 @@ export interface CommandAction {
 }
 
 export interface CommandPaletteProps {
+  /** Whether the palette dialog is shown; controlled only. */
   open: boolean;
+  /** Called with false on Escape, outside click or after a selection. */
   onOpenChange: (open: boolean) => void;
+  /** All commands that can be listed and selected. */
   actions: CommandAction[];
   /** `event` is the click or key press; on a row with `href`, `event.preventDefault()` stops the navigation. */
   onSelect: (action: CommandAction, event?: React.MouseEvent | React.KeyboardEvent) => void;
@@ -30,8 +33,11 @@ export interface CommandPaletteProps {
   onQueryChange?: (query: string) => void;
   /** Default true. `false` shows `actions` as given, unfiltered and in order: for results searched elsewhere. */
   filter?: boolean;
+  /** Hint in the search field; default "Search commands...". */
   placeholder?: string;
+  /** Shown when no action matches; default "No results found". */
   emptyText?: string;
+  /** Headed sections by action id; when given, actions in no group are not shown. */
   groups?: { label: string; actionIds: string[] }[];
   /** Accessible name of the dialog, the search field and the list. Default "Command palette". */
   label?: string;

@@ -20,7 +20,7 @@ const STUB = "h-1.5 rounded-ui-sm bg-fg/15";
  * anywhere. The tooltip is portalled, so a small or clipping card never cuts it.
  */
 export function BarChartBare({
-  categories, series, mode, title, subtitle, height, valueFormat = formatTickNumber, progress = 1, focus, current, categoryLabels, className,
+  categories, series, mode, title, subtitle, height, valueFormat = formatTickNumber, progress = 1, focus, current, categoryLabels, emptyTitle = "No data", emptyDescription = "This chart has no series to display.", className,
 }: BarChartProps): ReactNode {
   const [open, setOpen] = useState<number | null>(null);
   const popup = usePopupWindowState(); // the tooltip opens in the window the chart is shown in (#241)
@@ -49,7 +49,7 @@ export function BarChartBare({
       <div className={cn("flex flex-col", height === undefined && "min-h-28 flex-1")} style={height === undefined ? undefined : { height }}>
         {empty ? (
           <div className="flex flex-1 items-center justify-center">
-            <EmptyState className="py-0" title="No data" description="This chart has no series to display." />
+            <EmptyState className="py-0" title={emptyTitle} description={emptyDescription} />
           </div>
         ) : (
           <TooltipProvider>

@@ -38,14 +38,23 @@ export const treeListVariants = cva("", {
 
 export interface TreeListProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "onSelect">,
   VariantProps<typeof treeListVariants> {
+  /** Value columns after the name column. */
   columns: TreeListColumn[];
+  /** Root rows; each may have `children`. */
   nodes: TreeListNode[];
+  /** Levels open on first render when uncontrolled; default 1. */
   defaultExpandedDepth?: number;
+  /** Controlled set of open rows; update it from `onExpandedChange`. */
   expandedIds?: Set<string>;
+  /** Called with the id of the row whose arrow was toggled, not the new set. */
   onExpandedChange?: (id: string) => void;
+  /** Id of the highlighted row; controlled only. */
   selectedId?: string;
+  /** Called with the node of the row the user picks. */
   onSelect?: (node: TreeListNode) => void;
+  /** Keep the header at the top while the scroll container scrolls; default false. */
   stickyHeader?: boolean;
+  /** Patterns that change how "url" and "tree" cells are displayed, not where links go. */
   replacements?: UrlReplacement[];
   /** Header of the first (tree) column. Default "Name". */
   nameHeader?: string;

@@ -8,19 +8,27 @@ export interface HeatmapProps {
   yLabels: string[];
   /** Row-major values: `values[row][col]`. */
   values: number[][];
+  /** Heading above the grid. */
   title?: string;
+  /** Muted line under the title. */
   subtitle?: string;
+  /** Formats the hovered cell's value; default the locale number format. */
   valueFormat?: (value: number) => string;
   /** 0→1 draw-on progress. Omitted or 1 = fully drawn. Cells fade in by
    * rank (lowest value first) as `progress` sweeps 0→1 — a pure function
    * of this value. */
   progress?: number;
+  /** Heading shown when there is no data; default "No data". */
+  emptyTitle?: string;
+  /** Line under that heading; default "This heatmap has no cells to display". */
+  emptyDescription?: string;
+  /** Extra classes for the chart's root. */
   className?: string;
 }
 
 const CELL_GAP = 2;
 
-function Heatmap({ xLabels, yLabels, values, title, subtitle, valueFormat = formatTickNumber, progress = 1, className }: HeatmapProps) {
+function Heatmap({ xLabels, yLabels, values, title, subtitle, valueFormat = formatTickNumber, progress = 1, emptyTitle = "No data", emptyDescription = "This heatmap has no cells to display.", className }: HeatmapProps) {
   const [hover, setHover] = useState<{ x: number; y: number; row: number; col: number } | null>(null);
   const p = Math.max(0, Math.min(1, progress));
   const empty = xLabels.length === 0 || yLabels.length === 0 || values.length === 0;
@@ -52,8 +60,8 @@ function Heatmap({ xLabels, yLabels, values, title, subtitle, valueFormat = form
       title={title}
       subtitle={subtitle}
       empty={empty}
-      emptyTitle="No data"
-      emptyDescription="This heatmap has no cells to display."
+      emptyTitle={emptyTitle}
+      emptyDescription={emptyDescription}
       height={Math.max(160, yLabels.length * 32 + 40)}
       xLabels={xLabels}
       yAxisWidth={64}

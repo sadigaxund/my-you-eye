@@ -18,7 +18,9 @@ export interface PresenterStepInfo {
 }
 
 export interface PresenterProps {
+  /** The Video presented step by step; its `meta` sets theme, appearance and font. */
   video: Video;
+  /** Extra classes for the presenter's root. */
   className?: string;
   /** Called whenever the active step changes — for a consumer syncing their
    * own chrome (e.g. a `SpeakerView` they've opened some other way) to

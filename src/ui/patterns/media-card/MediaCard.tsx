@@ -36,6 +36,7 @@ export interface MediaCardProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "onSelect">,
     Pick<VariantProps<typeof mediaCardVariants>, "active">,
     SelectionLook {
+  /** Name under the cover, truncated to one line. */
   title: string;
   /** Secondary part of the title, drawn after it in the subtitle style; one shared truncation. See `MediaRow.titleSuffix`. */
   titleSuffix?: string;
@@ -48,10 +49,13 @@ export interface MediaCardProps
   titleLead?: ReactNode;
   /** What `titleLead` means, in words: screen-reader text read after the title and suffix. Ignored without `titleLead`. */
   titleLeadLabel?: string;
+  /** Muted second line, truncated. */
   subtitle?: string;
+  /** Cover image URL; `fallbackIcon` shows when empty or failing. */
   cover?: string | null;
   /** Shown when there is no cover or it fails to load. Default: a music note. */
   fallbackIcon?: ReactNode;
+  /** Cover shape; default "square". */
   shape?: "square" | "circle";
   /** Action over the cover (e.g. Play). Shown on hover/focus, always on touch; never triggers `onSelect`. */
   overlayAction?: ReactNode;
@@ -105,6 +109,7 @@ export interface MediaCardProps
   selecting?: boolean;
   /** Picked: tinted (distinct from `active`), filled tick, `aria-checked`. */
   selected?: boolean;
+  /** Called with the new state from the cover checkbox, or a card click while `selecting`. */
   onSelectedChange?: (selected: boolean, event: MouseEvent<HTMLElement>) => void;
   /** Accessible name of the cover checkbox. Default `Select <title>`. */
   selectLabel?: string;

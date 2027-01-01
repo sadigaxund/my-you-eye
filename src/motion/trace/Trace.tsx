@@ -18,10 +18,13 @@ export type TraceProps = Timing & {
   spacing?: number;
   /** Loop continuously (each token cycles start-to-end every `duration`) instead of running once and stopping. Default true. */
   loop?: boolean;
+  /** Token shape; default "dot". */
   shape?: TraceShape;
+  /** Token colour; default "primary". */
   color?: MotionColor;
   /** Token size, in the path's own SVG user-space units. Default 3. */
   size?: number;
+  /** Extra classes for the wrapping `<svg>`. */
   className?: string;
 };
 

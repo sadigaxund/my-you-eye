@@ -14,7 +14,9 @@ const TOP_PAD = 12;
 const RIGHT_PAD = 12;
 
 export interface ChartFrameProps {
+  /** Heading above the chart, also its accessible name. */
   title?: string;
+  /** Muted line under the title. */
   subtitle?: string;
   /** Total SVG height in px, INCLUDING the x-axis band (dataviz rule: a
    * fixed height must include the axis band, never just the plot). */
@@ -29,16 +31,22 @@ export interface ChartFrameProps {
   yTicks?: number[];
   /** [min, max] the y-axis spans. Defaults to [min(yTicks), max(yTicks)]. */
   yDomain?: [number, number];
+  /** Formats y-axis tick labels; default `String(value)`. */
   formatYTick?: (value: number) => string;
   /** Explicit left-band width (px), reserved regardless of `yTicks`. For
    * charts with a labeled-but-non-numeric y-axis (Heatmap's row labels)
    * that still need `plot`/`xScale` inset to make room. Defaults to the
    * standard numeric-tick band when `yTicks` is set, else 0. */
   yAxisWidth?: number;
+  /** Legend entries drawn under the chart; none when empty. */
   legend?: ChartFrameLegendItem[];
+  /** Show a pulsing placeholder instead of the plot; default false. */
   loading?: boolean;
+  /** Show the empty state instead of the plot; default false. */
   empty?: boolean;
+  /** Heading of the empty state; default "No data". */
   emptyTitle?: string;
+  /** Supporting line of the empty state. */
   emptyDescription?: string;
   /** Render-prop for the plot marks — the only per-chart-type code. Receives
    * the measured plot rect and scale helpers so no chart re-derives axis
@@ -52,6 +60,7 @@ export interface ChartFrameProps {
   /** Tooltip content for the current hover target; ChartFrame owns
    * positioning, the chart owns content and calls `onHover` from its marks. */
   tooltip?: ReactNode;
+  /** Extra classes for the chart's root. */
   className?: string;
 }
 

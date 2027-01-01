@@ -5,6 +5,7 @@ import { Badge } from "../badge";
 import { Avatar } from "../avatar";
 import { Sparkline } from "../sparkline";
 import { CodeBlock } from "../code-block";
+import type { CodeBlockLabels } from "../code-block";
 import { Progress } from "../progress";
 import { Button } from "../button";
 import { Popover, PopoverTrigger, PopoverContent } from "../popover";
@@ -45,7 +46,7 @@ export function TagsDisplay({ value }: { value: unknown }) {
 // An inline snippet reusing CodeBlock — same popover-on-click shape as
 // JsonDisplay, so a "code" column (a query, a small config fragment) gets
 // the exact same syntax highlighting CellType's "json" type does.
-export function CodeDisplay({ value, language }: { value: unknown; language?: string }) {
+export function CodeDisplay({ value, language, copyLabels }: { value: unknown; language?: string; copyLabels?: CodeBlockLabels }) {
   const code = String(value);
   const lines = code.split("\n");
   const firstLine = lines[0];
@@ -62,7 +63,7 @@ export function CodeDisplay({ value, language }: { value: unknown; language?: st
       </PopoverTrigger>
       <PopoverContent side="bottom" align="start" className="p-2 overflow-hidden" style={EXPAND_POPOVER_STYLE}>
         <ScrollArea className="max-h-72">
-          <CodeBlock code={code} language={language ?? "text"} highlight={Boolean(language)} wrap={false} bare />
+          <CodeBlock code={code} language={language ?? "text"} highlight={Boolean(language)} wrap={false} bare labels={copyLabels} />
         </ScrollArea>
       </PopoverContent>
     </Popover>

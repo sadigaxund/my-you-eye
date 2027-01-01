@@ -11,6 +11,7 @@ import type { TerminalScene as TerminalSceneData, TerminalStep } from "../schema
 import { clamp01 } from "../../lib/math";
 
 export interface TerminalSceneProps {
+  /** A `kind: "terminal"` scene: terminal entries typed in step order, plus prompt and window settings. */
   scene: TerminalSceneData;
 }
 

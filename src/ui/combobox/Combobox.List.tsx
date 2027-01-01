@@ -19,6 +19,7 @@ interface ListProps {
   compact?: boolean;
   /** Rule between groups (default true). */
   groupSeparator?: boolean;
+  moreLabel?: string;
   /** Element id of the active row, for when the list itself holds the focus (`searchFocus="fine-pointer"`). */
   activeId: string | undefined;
   onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
@@ -27,7 +28,7 @@ interface ListProps {
 }
 
 /** Listbox body: sections as role=group, option rows, deliberate zero state. */
-export function ComboboxList({ id, sections, selected, activeKey, actionKey, emptyText, accentMark, compact, groupSeparator = true, activeId, onKeyDown, onActivate, onPick }: ListProps) {
+export function ComboboxList({ id, sections, selected, activeKey, actionKey, emptyText, accentMark, compact, groupSeparator = true, moreLabel = "More", activeId, onKeyDown, onActivate, onPick }: ListProps) {
   if (sections.length === 0) {
     return <p role="status" className="px-compact-x py-panel text-center text-sm text-muted">{emptyText}</p>;
   }
@@ -44,7 +45,7 @@ export function ComboboxList({ id, sections, selected, activeKey, actionKey, emp
             {s.toggle ? (
               <ToggleRow
                 nav={s.toggle.nav}
-                label={s.label ?? "More"}
+                label={s.label ?? moreLabel}
                 count={s.toggle.count}
                 expanded={s.toggle.expanded}
                 labelId={labelId}

@@ -103,9 +103,13 @@ export type TextureName = "paper-grain" | "frosted-glass" | "brushed-aluminium" 
 export interface TexturedSurfaceProps
   extends VariantProps<typeof texturedSurfaceVariants>,
     Omit<HTMLAttributes<HTMLDivElement>, "color"> {
+  /** Name of the CSS variable painted as ground, e.g. "--color-surface" (the default), not a colour value. */
   color?: string;
+  /** "theme" (default) follows the active theme; a named texture is drawn regardless of theme. */
   texture?: TextureName;
+  /** Texture preset, default "medium"; with `texture="theme"` it changes the grain, not the opacity. */
   strength?: TextureStrength;
+  /** Depth tier: "page" (default) is coarsest, "surface" medium, "foreground" finest and faintest. */
   layer?: TextureLayer;
 }
 

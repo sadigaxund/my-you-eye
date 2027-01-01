@@ -11,6 +11,7 @@ export interface ChartGhostProps {
   /** Pulses via the same `animate-pulse` Skeleton already uses — true for
    * a loading state, omitted/false for a static empty state. */
   animate?: boolean;
+  /** Extra classes for the placeholder's SVG group. */
   className?: string;
 }
 

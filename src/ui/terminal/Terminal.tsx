@@ -89,6 +89,7 @@ export interface TerminalEntry {
 export interface TerminalProps
   extends HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof terminalVariants> {
+  /** Commands and their output, in order. */
   entries: TerminalEntry[];
   /** Prompt glyph before each command. Default "$". Per-entry `promptGlyph` overrides and persists from that entry on. */
   prompt?: TerminalPromptGlyph;

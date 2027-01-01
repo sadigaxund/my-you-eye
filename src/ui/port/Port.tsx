@@ -41,6 +41,7 @@ const SOCKET_STYLE: Record<NonNullable<PortProps["state"]>, { fill: string; stro
 export interface PortProps
   extends HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof portVariants> {
+  /** Small muted text beside the port. */
   label?: string;
   /**
    * "circle" (default) renders a full disc — the original look, unchanged,

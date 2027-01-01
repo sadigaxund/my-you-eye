@@ -13,11 +13,13 @@ export interface LegendItem {
 }
 
 export interface LegendProps extends Omit<HTMLAttributes<HTMLUListElement>, "children"> {
+  /** Legend entries; their labels must be unique. */
   items: LegendItem[];
   /** Swatch shape — "rect" for bar/area fills, "line" for line series, "dot"
    * for point/scatter series. Purely visual; never changes what the swatch
    * colors. Default "rect". */
   swatch?: "rect" | "line" | "dot";
+  /** Direction of the entries; default "horizontal", overridden by `columns`. */
   orientation?: "horizontal" | "vertical";
   /** Optional cap on each entry's label width (any CSS length, e.g. "8rem"). A longer label
    *  truncates with an ellipsis and shows the full text on hover (`title`). Default: no cap. */

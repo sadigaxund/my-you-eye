@@ -11,8 +11,11 @@ export interface MorphSnapshot {
 }
 
 export type MorphProps = Timing & {
+  /** Content that moves and resizes; the "from" content when `toChildren` is set. */
   children: ReactNode;
+  /** Position, and optional size and opacity, in px at the start. */
   from: MorphSnapshot;
+  /** Position, and optional size and opacity, in px at the end. */
   to: MorphSnapshot;
   /**
    * A second node cross-faded in as `children` cross-fades out, both sharing
@@ -24,6 +27,7 @@ export type MorphProps = Timing & {
    * snapshot can fade past its counterpart instead of only swapping at 1:1.
    */
   toChildren?: ReactNode;
+  /** Extra classes for the morphing box. */
   className?: string;
 };
 

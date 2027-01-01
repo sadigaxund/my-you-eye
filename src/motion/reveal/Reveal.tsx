@@ -7,6 +7,7 @@ import type { Timing, DistanceToken } from "../core";
 export type RevealFrom = "fade" | "up" | "down" | "left" | "right" | "scale" | "blur";
 
 export type RevealProps = Timing & {
+  /** Content that enters. */
   children: ReactNode;
   /** What the entrance animates from. Default "up". */
   from?: RevealFrom;
@@ -20,6 +21,7 @@ export type RevealProps = Timing & {
   asChild?: boolean;
   /** Host element when not using `asChild`. Default "div". */
   as?: "div" | "span";
+  /** Extra classes for the host element, or the child with `asChild`. */
   className?: string;
 };
 

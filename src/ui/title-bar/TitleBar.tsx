@@ -3,7 +3,9 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 export interface TitleBarProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
+  /** Window or document title; this replaces the native hover `title` attribute. */
   title: ReactNode;
+  /** Muted text beside the title. */
   subtitle?: ReactNode;
   /** App glyph rendered before the title (logo mark). */
   glyph?: ReactNode;

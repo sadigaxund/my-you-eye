@@ -2,9 +2,11 @@ import type { ReactNode } from "react";
 import type { Beat as BeatUnit } from "../core";
 
 export interface BeatProps {
+  /** Content held on screen, rendered unchanged. */
   children: ReactNode;
   /** Purely descriptive — documents how long this hold lasts in a step sequence. Beat renders children unchanged; it doesn't compute or apply any animation itself. */
   hold?: BeatUnit;
+  /** Classes for the wrapping `<div>`. */
   className?: string;
 }
 

@@ -12,18 +12,27 @@ export interface PieChartSlice {
 }
 
 export interface PieChartProps {
+  /** Parts of the whole, clockwise from 12 o'clock; a total of 0 shows the empty state. */
   slices: PieChartSlice[];
   /** Donut hole radius as a fraction of the outer radius (0 = pie, default 0). */
   innerRadius?: number;
   /** Text shown at the center — only meaningful with `innerRadius > 0`. */
   centerLabel?: string;
+  /** Large text in the donut hole, shown only when `innerRadius` > 0. */
   centerValue?: string;
+  /** Heading above the chart, also its accessible name. */
   title?: string;
+  /** Diameter of the chart box in px. */
   size?: number;
   /** 0→1 draw-on progress. Omitted or 1 = fully drawn. The arc sweeps from
    * 12 o'clock, each slice's angular span scaled by this value in order —
    * a pure function of progress, no internal timers. */
   progress?: number;
+  /** Heading shown when there is no data; default "No data". */
+  emptyTitle?: string;
+  /** Line under that heading; default "This chart has no slices to display". */
+  emptyDescription?: string;
+  /** Extra classes for the chart's root. */
   className?: string;
 }
 
@@ -67,7 +76,7 @@ function PieChart({
   title,
   size = SIZE,
   progress = 1,
-  className,
+  emptyTitle = "No data", emptyDescription = "This chart has no slices to display.", className,
 }: PieChartProps) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const p = Math.max(0, Math.min(1, progress));
@@ -118,7 +127,7 @@ function PieChart({
             />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
-            <EmptyState title="No data" description="This chart has no slices to display." />
+            <EmptyState title={emptyTitle} description={emptyDescription} />
           </div>
         </div>
       ) : (

@@ -7,17 +7,24 @@ const MIN_WIDTH = 160;
 const COLLAPSE_THRESHOLD = 96;
 
 export interface SidebarContainerProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+  /** Header text and accessible name of the sidebar. */
   label: string;
   /** Trailing header icons (new-file, refresh…). */
   headerActions?: ReactNode;
   /** Controlled width in px — a property of the REGION, not of any one view,
    *  so views mounted into the shell share one width (#13). */
   width: number;
+  /** Called with the new width in px while the edge is dragged or keyed. */
   onWidthChange: (width: number) => void;
+  /** Whether the sidebar is hidden (width 0); controlled. */
   collapsed: boolean;
+  /** Called when resizing collapses or reopens the sidebar. */
   onCollapsedChange: (collapsed: boolean) => void;
   /** Resize ceiling. Default min(50vw, fallback). */
   maxWidth?: number;
+  /** Accessible name of the resize handle, given `label`; default "Resize {label} sidebar". */
+  resizeLabel?: (label: string) => string;
+  /** Sidebar content. */
   children: ReactNode;
 }
 
@@ -29,7 +36,7 @@ export interface SidebarContainerProps extends Omit<HTMLAttributes<HTMLElement>,
 // back out auto-restores at MIN_WIDTH. Paints from --color-sidebar-*.
 const SidebarContainer = forwardRef<HTMLElement, SidebarContainerProps>(
   (
-    { className, label, headerActions, width, onWidthChange, collapsed, onCollapsedChange, maxWidth, children, ...props },
+    { className, label, headerActions, width, onWidthChange, collapsed, onCollapsedChange, maxWidth, resizeLabel, children, ...props },
     ref,
   ) => {
     // Gesture-start anchor: ResizeHandle reports cumulative deltas, so the
@@ -64,7 +71,7 @@ const SidebarContainer = forwardRef<HTMLElement, SidebarContainerProps>(
         </aside>
         <ResizeHandle
           direction="row"
-          aria-label={`Resize ${label} sidebar`}
+          aria-label={resizeLabel ? resizeLabel(label) : `Resize ${label} sidebar`}
           onDragStart={() => {
             startRef.current = { width, collapsed, max: clampMax() };
           }}

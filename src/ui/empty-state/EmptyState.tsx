@@ -3,9 +3,13 @@ import type { ReactNode, HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 
 export interface EmptyStateProps extends HTMLAttributes<HTMLDivElement> {
+  /** Muted icon above the title. */
   icon?: ReactNode;
+  /** Heading of the empty state; this replaces the native hover `title` attribute. */
   title: string;
+  /** Supporting text under the title. */
   description?: string;
+  /** Button or link placed under the text. */
   action?: ReactNode;
 }
 

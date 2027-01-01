@@ -54,6 +54,7 @@ export interface StatCardSparklineProps {
 }
 
 export interface StatCardProps extends HTMLAttributes<HTMLDivElement> {
+  /** What the number measures. */
   label: string;
   /**
    * Widened from `string` to `ReactNode` so a caller can drop in a live
@@ -63,7 +64,9 @@ export interface StatCardProps extends HTMLAttributes<HTMLDivElement> {
    * component, no motion import; the live number is the caller's problem).
    */
   value: ReactNode;
+  /** Change badge: a signed number, or text with a `direction`; `positiveIsGood: false` flips a number's colour. */
   delta?: StatCardDelta;
+  /** Decorative icon, placed by `align` and `iconPlacement`. */
   icon?: ReactNode;
   /**
    * Neutral third line after the value (and after `delta` when both are given): a plain fact

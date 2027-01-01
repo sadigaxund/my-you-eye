@@ -12,11 +12,13 @@ export interface CheckboxTreeNode {
 }
 
 export interface CheckboxTreeProps extends Omit<HTMLAttributes<HTMLUListElement>, "children"> {
+  /** Root folders and files. */
   data: CheckboxTreeNode[];
   /** Ids of every currently-included FILE. Folder state is never stored —
    *  it is derived fresh from this set on every render, so it can't drift
    *  from what the rows show (the checked-set owner stays external). */
   checked: ReadonlySet<string>;
+  /** Called with the toggled file or folder and its new state; add or remove the affected file ids in `checked`. */
   onNodeToggle: (node: CheckboxTreeNode, nextChecked: boolean) => void;
   /** Name of a closed folder's arrow button, given the folder name. Default "Expand {name}". */
   expandLabel?: (name: string) => string;
