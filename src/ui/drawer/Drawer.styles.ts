@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority";
 
-export const drawerOverlay = "fixed inset-0 z-[var(--z-overlay)] bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out";
+export const drawerOverlay = "fixed inset-0 z-[var(--z-overlay)] bg-overlay data-[state=open]:animate-in data-[state=closed]:animate-out";
 
 export const drawerContentVariants = cva(
   // outline-none: the sheet is a container that may take the focus itself (onOpenAutoFocus prevented), not a control (#204).
@@ -33,6 +33,8 @@ export const drawerContentVariants = cva(
       },
     },
     compoundVariants: [
+      // A strip of the page stays to press on when the screen is narrower than the drawer (#270).
+      { side: ["left", "right"], size: ["sm", "md", "lg", "auto", "full"], className: "max-w-[calc(100%-var(--spacing-drawer-strip))]" },
       { side: ["left", "right"], size: "sm", className: "w-72" },
       { side: ["left", "right"], size: ["md", "auto", "full"], className: "w-96" },
       { side: ["left", "right"], size: "lg", className: "w-120" },

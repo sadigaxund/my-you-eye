@@ -57,6 +57,7 @@ Or run `npx my-you-eye list` for a terminal overview of all components.
 | A diagram: architecture, dataflow, state machine, flowchart, sequence | **`references/diagrams.md`** — read it even if you think you know the schema |
 | A custom animation: entrance/attention effects, camera pans | `references/motion.md` |
 | A whole video or click-through presentation | **"Script → scenes" workflow below**, then `references/scenes.md` |
+| A sticky or fixed bar over scrolling content, or slow scrolling | `references/performance.md` |
 | Charts, `CodeBlock`/`Terminal`/`DiffBlock`, stat tiles, tables/lists/trees | `references/data-display.md` |
 | Frontend craft beyond this library: React perf, component API design, a11y, motion discipline, UX copy | **`references/skills-index.md`** — router over vendored third-party agent skills |
 

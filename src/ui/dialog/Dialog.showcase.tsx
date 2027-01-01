@@ -69,6 +69,20 @@ const entry: ShowcaseEntry = {
               </div>
             </DialogContent>
           </Dialog>
+          <Dialog>
+            <DialogTrigger asChild><Button variant="secondary">Extra large</Button></DialogTrigger>
+            <DialogContent size="xl">
+              <DialogHeader><DialogTitle>Compare two versions</DialogTitle></DialogHeader>
+              <p className="text-sm text-muted">48rem wide, for side-by-side content.</p>
+            </DialogContent>
+          </Dialog>
+          <Dialog>
+            <DialogTrigger asChild><Button variant="secondary">Full width</Button></DialogTrigger>
+            <DialogContent size="full">
+              <DialogHeader><DialogTitle>Review the whole timeline</DialogTitle></DialogHeader>
+              <p className="text-sm text-muted">The viewport less its side margins; the height still follows the content.</p>
+            </DialogContent>
+          </Dialog>
         </div>
       ),
     },
@@ -216,7 +230,8 @@ const entry: ShowcaseEntry = {
                 <div className="mt-3 h-[1200px] rounded-ui border border-border-subtle" />
               </DialogBody>
               <DialogFooter>
-                <DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose>
+                <DialogClose asChild><Button variant="ghost">Discard the changes</Button></DialogClose>
+                <Button variant="secondary">Save as a copy</Button>
                 <Button>Apply to all workspaces</Button>
               </DialogFooter>
             </DialogContent>

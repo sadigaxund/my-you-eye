@@ -131,7 +131,7 @@ export const PillToastItem = forwardRef<ComponentRef<typeof Root>, PillToastItem
               {description && <Description className={cn("text-muted wrap-anywhere", classNames?.description)}>{description}</Description>}
             </div>
             {showClose && (
-              <Close aria-label={closeLabel} className={cn("shrink-0 text-muted hover:text-fg", classNames?.close)}>
+              <Close aria-label={closeLabel} className={cn("shrink-0 rounded-ui-sm text-muted hover:text-fg focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring touch-target", classNames?.close)}>
                 <svg aria-hidden="true" viewBox="0 0 15 15" className="size-4 fill-current">
                   <path d="M2 2l11 11M13 2L2 13" stroke="currentColor" strokeWidth="1.5" fill="none" />
                 </svg>

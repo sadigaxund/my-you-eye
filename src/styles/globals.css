@@ -246,6 +246,16 @@ html {
   backdrop-filter: var(--backdrop-filter);
 }
 
+/* A bar that stands over scrolling content (#286): a solid ground and no backdrop blur, also in the
+   themes that have one (glass, frosted, neon). A blur is computed again on every scrolled frame, which
+   Firefox pays for in dropped frames. `!important` so it wins over the ground and the
+   `backdrop-blur-*` the component draws itself. See references/performance.md. */
+@utility bar-solid {
+  background-color: var(--color-bg) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* Focus style switch (#49). Default: the box-shadow ring (today's look).
    Opt in to an outline-based focus indicator for a whole subtree by setting
    `data-focus-style="outline"` on <html> (or any ancestor): the outline takes

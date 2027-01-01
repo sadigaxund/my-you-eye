@@ -143,6 +143,8 @@
   --spacing-safe-right: env(safe-area-inset-right, 0px);
   /* Gap kept between a viewport-capped overlay (Dialog) and the window edge, per side. */
   --spacing-viewport-margin: 2rem;
+  /* The strip of page a side Drawer leaves uncovered on a narrow screen, to press on (#270). */
+  --spacing-drawer-strip: 2.5rem;
   /* Extra Toaster distance from the top/bottom edge, ADDED to --spacing-panel
      and the safe-area inset (do not include the inset). Apps set these from
      CSS, e.g. to clear a fixed bottom bar. */
@@ -567,6 +569,8 @@
   /* ---- Scrollbar ---- */
   --color-scrollbar: oklch(0.87 0.01 260);
   --color-scrollbar-hover: oklch(0.55 0.01 260);
+  /* The dimming layer behind Dialog and Drawer (#284): black at half strength in every theme. */
+  --color-overlay: oklch(0 0 0 / 0.5);
   --color-grid-dot: oklch(0.77 0.01 260);
   --scrollbar-width: 6px;
   --scrollbar-radius: 3px;
