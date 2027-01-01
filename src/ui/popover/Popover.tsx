@@ -5,20 +5,23 @@ import { useForeignPopup } from "../../lib/popup-foreign";
 import { PopupWindowProvider, PopupPortal, useWindowRef } from "../../lib/popup-window";
 import { guardEscape } from "../../lib/escape-guard";
 import { TriggerContext, useTriggerHolder, useTriggerRef, useCloseOnScroll, CloseClick } from "../../lib/close-on-scroll";
+import { HintContext, useHintState, useHintTrigger, useHintContent } from "./Popover.hint";
 
 /** Radix's Root, plus a note of the trigger element for `closeOnScroll`. */
 function Popover(props: React.ComponentPropsWithoutRef<typeof Root>) {
   return (
     <TriggerContext.Provider value={useTriggerHolder()}>
       <PopupWindowProvider>
-        <Root {...props} />
+        <HintContext.Provider value={useHintState()}>
+          <Root {...props} />
+        </HintContext.Provider>
       </PopupWindowProvider>
     </TriggerContext.Provider>
   );
 }
 
 const PopoverTrigger = forwardRef<React.ComponentRef<typeof Trigger>, React.ComponentPropsWithoutRef<typeof Trigger>>(
-  (props, ref) => <Trigger {...props} ref={useTriggerRef(useWindowRef(ref))} />,
+  (props, ref) => <Trigger {...useHintTrigger(props)} ref={useTriggerRef(useWindowRef(ref))} />,
 );
 PopoverTrigger.displayName = "PopoverTrigger";
 
@@ -35,6 +38,13 @@ PopoverAnchor.displayName = "PopoverAnchor";
 export interface PopoverContentProps extends React.ComponentPropsWithoutRef<typeof Content> {
   /** Close when an ancestor of the trigger (the page included) scrolls; never for a scroll inside the popup. Default false. */
   closeOnScroll?: boolean;
+  /**
+   * "hint" is for text alone (an (i) that opens on a tap): `role="tooltip"`, the focus stays where it
+   * is, and the trigger is described by the text while it is open, with no `aria-haspopup`. Esc and a
+   * press outside close it as usual. Nothing in it can be reached by Tab, so put no control in it.
+   * Default "dialog".
+   */
+  kind?: "dialog" | "hint";
 }
 
 /**
@@ -51,16 +61,22 @@ export interface PopoverContentProps extends React.ComponentPropsWithoutRef<type
  * effect) does not move it; pass `updatePositionStrategy="always"` to track every frame.
  */
 const PopoverContent = forwardRef<React.ComponentRef<typeof Content>, PopoverContentProps>(
-  ({ className, children, onEscapeKeyDown, onCloseAutoFocus, onPointerDownOutside, onInteractOutside, onPointerDownCapture, closeOnScroll = false, ...props }, ref) => {
+  ({ className, children, kind = "dialog", onOpenAutoFocus, onEscapeKeyDown, onCloseAutoFocus, onPointerDownOutside, onInteractOutside, onPointerDownCapture, closeOnScroll = false, ...props }, ref) => {
     const scroll = useCloseOnScroll(closeOnScroll, ref);
     const foreign = useForeignPopup(scroll.content, { trigger: scroll.trigger, close: scroll.close, onPointerDownOutside, onInteractOutside });
+    const isHint = kind === "hint";
+    const hint = useHintContent(isHint, scroll.ref);
+    // Innermost, so neither the scroll close nor the second window's close moves a hint's focus.
+    const closeFocus = foreign.onCloseAutoFocus(scroll.onCloseAutoFocus(isHint ? hint.onCloseAutoFocus(onCloseAutoFocus) : onCloseAutoFocus));
     return (
       <PopupPortal portal={Portal}>
         <Content
-          ref={scroll.ref}
+          ref={hint.ref}
           sideOffset={4}
+          {...(isHint ? { role: "tooltip" } : {})}
+          onOpenAutoFocus={isHint ? hint.onOpenAutoFocus(onOpenAutoFocus) : onOpenAutoFocus}
           onEscapeKeyDown={guardEscape(onEscapeKeyDown)}
-          onCloseAutoFocus={foreign.onCloseAutoFocus(scroll.onCloseAutoFocus(onCloseAutoFocus))}
+          onCloseAutoFocus={closeFocus}
           onPointerDownOutside={onPointerDownOutside}
           onInteractOutside={onInteractOutside}
           onPointerDownCapture={(e) => { foreign.onPointerDownCapture(); onPointerDownCapture?.(e); }}
