@@ -292,7 +292,7 @@ export function Toaster({
                 "fixed z-[var(--z-toast)] flex flex-col",
                 pill
                   ? pillViewportClass(placement)
-                  : cn("gap-stack w-full max-w-sm", MOBILE_PLACEMENT[mobilePlacement], DESKTOP_PLACEMENT[placement]),
+                  : cn("gap-stack w-[calc(100%-2*var(--spacing-panel))] max-w-sm", MOBILE_PLACEMENT[mobilePlacement], DESKTOP_PLACEMENT[placement]),
               )}
             />
           );
