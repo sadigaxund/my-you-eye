@@ -30,6 +30,22 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Alignment",
+      description: "align lines the bubble up with an edge; collisionPadding keeps it off the window's edge.",
+      render: () => (
+        <TooltipProvider>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Tooltip content="Downloads pause below 1 GB of free space" align="start" collisionPadding={12}>
+              <Button variant="secondary">Offline storage</Button>
+            </Tooltip>
+            <Tooltip content="Downloads pause below 1 GB of free space" align="end" collisionPadding={12}>
+              <Button variant="secondary">Offline storage</Button>
+            </Tooltip>
+          </div>
+        </TooltipProvider>
+      ),
+    },
+    {
       name: "On a menu trigger",
       description: "Stays shut after the menu closes, until the pointer leaves and returns; keyboard focus still shows it.",
       render: () => (

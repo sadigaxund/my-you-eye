@@ -17,10 +17,20 @@ const contentClass = [
 interface TooltipProps {
   content: string;
   side?: "top" | "right" | "bottom" | "left";
+  /** Where along `side` the bubble sits. Default "center"; "start" lines up with the trigger's start edge. */
+  align?: ContentProps["align"];
+  /** Room kept between the bubble and the window's edges, in px. Default 0. */
+  collisionPadding?: ContentProps["collisionPadding"];
+  /** Distance from the trigger, in px. Default 4. */
+  sideOffset?: ContentProps["sideOffset"];
+  /** Shift along `side` away from the `align` edge, in px (not with "center"). Default 0. */
+  alignOffset?: ContentProps["alignOffset"];
   children: React.ReactNode;
 }
 
-const Tooltip = ({ content, side = "top", children }: TooltipProps) => {
+type ContentProps = React.ComponentPropsWithoutRef<typeof Content>;
+
+const Tooltip = ({ content, side = "top", align, collisionPadding, sideOffset = 4, alignOffset, children }: TooltipProps) => {
   const { onEscapeKeyDown, ...guard } = useTooltipGuard();
   const popup = usePopupWindowState();
   const triggerRef = useWindowRef<HTMLButtonElement>(undefined, popup);
@@ -31,7 +41,7 @@ const Tooltip = ({ content, side = "top", children }: TooltipProps) => {
   <Root disableHoverableContent={popup.body ? true : undefined}>
     <Trigger asChild {...guard} ref={triggerRef}>{children}</Trigger>
     <Portal container={popup.body}>
-      <TooltipContent side={side} onEscapeKeyDown={onEscapeKeyDown}>{content}</TooltipContent>
+      <TooltipContent {...{ side, align, collisionPadding, sideOffset, alignOffset, onEscapeKeyDown }}>{content}</TooltipContent>
     </Portal>
   </Root>
   );
