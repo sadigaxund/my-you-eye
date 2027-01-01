@@ -402,6 +402,48 @@ html {
   }
 }
 
+/* SegmentedControl segments under a coarse pointer (#259): a --spacing-touch-target tall hit area with no
+   change in look or layout. A middle segment reaches half the 2px gap on each side, so the border between two
+   neighbours stays between them; the outer two also grow outward to the target's width. */
+@utility touch-target-segment {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: -1px;
+      top: 50%;
+      height: max(100%, var(--spacing-touch-target));
+      transform: translateY(-50%);
+    }
+    &:first-of-type::after {
+      inset-inline-start: min(-1px, 100% - var(--spacing-touch-target));
+    }
+    &:last-of-type::after {
+      inset-inline-end: min(-1px, 100% - var(--spacing-touch-target));
+    }
+    &:first-of-type:last-of-type::after {
+      inset-inline: min(0px, (100% - var(--spacing-touch-target)) / 2);
+    }
+  }
+}
+
+/* The same inside a scrolling group, which clips at its padding box: the area stops there (label + 2px above
+   and below), since anything larger would give the group a scroll range of its own. */
+@utility touch-target-segment-clipped {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: -1px;
+      top: 50%;
+      height: calc(100% + var(--spacing));
+      transform: translateY(-50%);
+    }
+  }
+}
+
 /* ScrollArea edge-fade masks (opt-in via the `fade` prop). Token-sized via
    --scrollarea-fade-size so a scrollable region visibly reads as scrollable
    without any per-component scrollbar styling (AGENTS.md §0.10 — this masks
