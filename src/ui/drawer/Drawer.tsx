@@ -136,7 +136,7 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
           {/* Programmatic close target for swipe-to-dismiss (works controlled or not). */}
           {swipe && <Close ref={closeRef} hidden tabIndex={-1} aria-hidden="true" />}
           {showClose && (
-            <Close aria-label={closeLabel} className="absolute right-panel top-panel rounded-ui-sm opacity-70 hover:opacity-100">
+            <Close aria-label={closeLabel} className="absolute right-panel top-panel rounded-ui-sm opacity-70 hover:opacity-100 focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring touch-target pointer-coarse:absolute!">
               <svg aria-hidden="true" viewBox="0 0 15 15" className="size-4 fill-current">
                 <path d="M2 2l11 11M13 2L2 13" stroke="currentColor" strokeWidth="1.5" fill="none" />
               </svg>
