@@ -18,18 +18,21 @@ const spinnerVariants = cva("animate-spin rounded-full border-2 border-current b
 
 export interface SpinnerProps
   extends HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof spinnerVariants> {}
+    VariantProps<typeof spinnerVariants> {
+  /** What is read aloud. Default "Loading...". */
+  label?: string;
+}
 
 const Spinner = forwardRef<HTMLDivElement, SpinnerProps>(
-  ({ className, size, ...props }, ref) => (
+  ({ className, size, label, ...props }, ref) => (
     <div
       ref={ref}
       role="status"
-      aria-label="Loading"
+      aria-label={label ?? "Loading"}
       className={cn(spinnerVariants({ size }), className)}
       {...props}
     >
-      <span className="sr-only">Loading...</span>
+      <span className="sr-only">{label ?? "Loading..."}</span>
     </div>
   ),
 );

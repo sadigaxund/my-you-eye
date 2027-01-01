@@ -54,7 +54,7 @@ export { FieldTrigger } from "./ui/field-trigger";
 export type { FieldTriggerProps } from "./ui/field-trigger";
 export { FileDrop, fileDropVariants } from "./ui/file-drop";
 export { FindWidget } from "./ui/find-widget";
-export type { FindWidgetProps, FindOptions } from "./ui/find-widget";
+export type { FindWidgetProps, FindOptions, FindWidgetLabels } from "./ui/find-widget";
 export type { FileDropProps, FileDropRejection, FileDropRejectReason, FileDropState } from "./ui/file-drop";
 export { Input, inputVariants } from "./ui/input";
 export type { InputProps } from "./ui/input";

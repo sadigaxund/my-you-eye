@@ -75,6 +75,8 @@ export interface SelectionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   closeIcon?: ReactNode;
   /** Replaces the overflow (...) icon. Same sizing as `closeIcon`. */
   moreIcon?: ReactNode;
+  /** Accessible name of the bar (an `aria-label` does the same). Default "Selection actions". */
+  actionsLabel?: string;
 }
 
 const defaultLabel = (n: number): string => (n === 0 ? "Nothing selected" : `${n.toLocaleString()} selected`);
@@ -87,7 +89,7 @@ const MoreIcon = (
 
 const SelectionBar = forwardRef<HTMLDivElement, SelectionBarProps>(
   (
-    { count, total, onClear, actions = [], menu, onSelectAll, label = defaultLabel, clearLabel = "Clear selection", selectAllLabel = "Select all", moreLabel = "More actions", escToClear = false, selectAllIcon, countWeight = "medium", gap = "inline", countMaxWidth = "60%", closeIcon, moreIcon, variant, size = "md", className, onKeyDown, ...props },
+    { count, total, onClear, actions = [], menu, onSelectAll, label = defaultLabel, clearLabel = "Clear selection", selectAllLabel = "Select all", moreLabel = "More actions", escToClear = false, actionsLabel = "Selection actions", selectAllIcon, countWeight = "medium", gap = "inline", countMaxWidth = "60%", closeIcon, moreIcon, variant, size = "md", className, onKeyDown, ...props },
     ref,
   ) => {
     const rootRef = useRef<HTMLDivElement | null>(null);
@@ -143,7 +145,7 @@ const SelectionBar = forwardRef<HTMLDivElement, SelectionBarProps>(
         <div
           ref={(n) => { rootRef.current = n; if (typeof ref === "function") ref(n); else if (ref) ref.current = n; }}
           role="toolbar"
-          aria-label="Selection actions"
+          aria-label={actionsLabel}
           aria-orientation="horizontal"
           data-count={count}
           className={cn(selectionBarVariants({ variant, size }), responsive && "@container gap-0", className)}
