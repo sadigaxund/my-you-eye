@@ -8,8 +8,10 @@ export const drawerContentVariants = cva(
   {
     variants: {
       side: {
-        left: "left-0 top-0 bottom-0 transition-transform duration-[var(--duration-slow)] ease-[var(--ease-standard)] data-[state=open]:translate-x-0 data-[state=closed]:-translate-x-full",
-        right: "right-0 top-0 bottom-0 transition-transform duration-[var(--duration-slow)] ease-[var(--ease-standard)] data-[state=open]:translate-x-0 data-[state=closed]:translate-x-full",
+        // Sides: the drawer-in/out keyframes, so Radix waits for the exit (#250). `translate-x-0` moves
+        // nothing; it keeps the panel the containing block of its fixed descendants, as it always was.
+        left: "left-0 top-0 bottom-0 translate-x-0 [--drawer-off:-100%] data-[state=open]:animate-drawer-in data-[state=closed]:animate-drawer-out",
+        right: "right-0 top-0 bottom-0 translate-x-0 [--drawer-off:100%] data-[state=open]:animate-drawer-in data-[state=closed]:animate-drawer-out",
         // Bottom sheet: slides via the sheet-in/out keyframes (so Radix waits
         // for the exit animation); --sheet-dy is the swipe offset, which the
         // exit keyframe starts from. Safe-area bottom padding lives here so
