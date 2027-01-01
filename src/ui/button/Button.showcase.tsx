@@ -267,6 +267,20 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "touch",
+      description: "touch gives icon-sm and icon-xs a 44px press area; keep the neighbours that far apart.",
+      render: () => (
+        <div className="flex items-center justify-center gap-6">
+          <Button touch size="icon-sm" variant="ghost" aria-label="Play">
+            <svg viewBox="0 0 10 10" className="size-3 fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>
+          </Button>
+          <Button touch size="icon-xs" variant="ghost" aria-label="Dismiss">
+            <svg viewBox="0 0 10 10" className="size-3 stroke-current" strokeWidth="1.5"><path d="M2 2l6 6M8 2L2 8" /></svg>
+          </Button>
+        </div>
+      ),
+    },
+    {
       name: "Outline focus",
       description: "data-focus-style=\"outline\" swaps the focus ring for an outline across a subtree.",
       render: () => (

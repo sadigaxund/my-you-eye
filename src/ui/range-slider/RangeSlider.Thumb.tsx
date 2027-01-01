@@ -13,7 +13,8 @@ const thumbVariants = cva(
   "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary border-2 border-bg shadow-control touch-none before:absolute before:-inset-1.5 before:content-[''] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
   {
     variants: {
-      size: { sm: "size-3", md: "size-4" },
+      // On touch the area is 44px high; the width stays, so two close thumbs keep their own sides.
+      size: { sm: "size-3 pointer-coarse:before:-inset-y-4.5", md: "size-4 pointer-coarse:before:-inset-y-4" },
       disabled: { true: "pointer-events-none", false: "cursor-grab active:cursor-grabbing" },
     },
     defaultVariants: { size: "md", disabled: false },

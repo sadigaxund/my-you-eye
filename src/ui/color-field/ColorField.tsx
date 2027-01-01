@@ -33,7 +33,7 @@ const ColorField = forwardRef<HTMLDivElement, ColorFieldProps>(
     return (
       <div ref={ref} className={cn("flex min-w-0 items-center gap-2", className)} {...props}>
         <label
-          className="relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-ui border border-border shadow-subtle has-[:focus-visible]:ring-[length:var(--focus-ring-width)] has-[:focus-visible]:ring-ring"
+          className="touch-target relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-ui border border-border shadow-subtle has-[:focus-visible]:ring-[length:var(--focus-ring-width)] has-[:focus-visible]:ring-ring"
           style={{ backgroundColor: valid ? text : value }}
         >
           <input
@@ -73,7 +73,8 @@ const ColorField = forwardRef<HTMLDivElement, ColorFieldProps>(
                   onChange(preset);
                 }}
                 className={cn(
-                  "size-5 cursor-pointer rounded-ui-sm border",
+                  // 44px high on touch, 24 wide: half of the 4px gap to each neighbour.
+                  "touch-target-capped [--touch-max-x:calc(100%+var(--spacing)*1.5)] size-5 cursor-pointer rounded-ui-sm border",
                   value.toLowerCase() === preset.toLowerCase() ? "border-primary ring-[length:var(--focus-ring-width)] ring-ring" : "border-border",
                 )}
                 style={{ backgroundColor: preset }}

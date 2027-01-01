@@ -44,6 +44,8 @@ const inputVariants = cva(
 export interface InputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "size">,
     VariantProps<typeof inputVariants> {
+  /** "md" (default, 40px) or "sm" (32px). "md" is the size for touch: "sm" keeps its 32px there. */
+  size?: "sm" | "md" | null;
   /** Slot rendered inside the field's left edge (icon, unit prefix). Any defined value
    * (`null`/`false` included) keeps the wrapped element tree, so a slot that appears later
    * (`leading={text ? <Icon/> : null}`) never remounts the `<input>` or drops focus (#161).

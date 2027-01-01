@@ -6,7 +6,9 @@ import { withControlLabel } from "../label/Label.Control";
 import type { ControlLabelProps } from "../label/Label.Control";
 
 const radioGroupItemVariants = cva(
-  "aspect-square size-4 rounded-full border border-border bg-bg ring-offset-bg focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary",
+  // 44px wide on touch, no higher than the item plus the group's gap, so a list never overlaps.
+  // Radios right beside each other (no names between them) stop at half the gap sideways too.
+  "touch-target-capped [--touch-max-y:calc(100%+var(--spacing-inline)+var(--spacing)*0.5)] [[role=radio]~&]:[--touch-max-x:calc(100%+var(--spacing-inline)+var(--spacing)*0.5)] [&:has(~[role=radio])]:[--touch-max-x:calc(100%+var(--spacing-inline)+var(--spacing)*0.5)] aspect-square size-4 rounded-full border border-border bg-bg ring-offset-bg focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary",
 );
 
 export type RadioGroupProps = React.ComponentPropsWithoutRef<typeof Root>;

@@ -322,6 +322,9 @@ the "Stress" showcase demo (rule 11) proves it in the showcase. Cheap to check, 
     case in `scripts/placement/fixture.tsx`. `--face="Inter=<woff2>"` (and "JetBrains Mono=")
     measures the default stacks on a machine without them, `--fonts=` the other `data-font`s.
 
+    Touch: `node scripts/check-touch.mjs` (beside it, same Playwright rule) presses every showcase control
+    with a coarse pointer and fails for one under 44px that `scripts/touch/known.mjs` does not record.
+
 ### 3b. Sibling sweep — fix the pattern, not the instance (binding for §3)
 
 An issue names one component, but the defect usually lives in a *structure* that several
