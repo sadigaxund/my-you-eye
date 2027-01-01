@@ -3,11 +3,18 @@ import type { ReactElement, ReactNode } from "react";
 import { cn } from "../../../lib/cn";
 import { Label } from "../../label";
 import { FIELD_NAME_OF_DISABLED } from "../../label/Label.styles";
+import { FormFieldHint } from "./FormField.Hint";
 
 export interface FormFieldProps {
   label: string;
   error?: string;
-  hint?: string;
+  /** Help under the control, linked through `aria-describedby`; may hold a link or other markup. Not shown
+   * while there is an `error`. */
+  hint?: ReactNode;
+  /** "muted" (default) or "warning": warning-coloured text with an icon. The field is not marked invalid. */
+  hintTone?: "muted" | "warning";
+  /** Icon before the hint. `hintTone="warning"` shows a warning triangle when unset. */
+  hintIcon?: ReactNode;
   required?: boolean;
   /** "stacked" (default): label above control. "inline": from the `sm`
    * breakpoint the field becomes a two-column subgrid row (label | control,
@@ -28,11 +35,12 @@ export interface FormFieldProps {
 // moment it appears. Native semantics first: ids only where association
 // requires them; everything else is plain visible text.
 const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
-  ({ label, error, hint, required, layout = "stacked", className, children, ...props }, ref) => {
+  ({ label, error, hint, hintTone = "muted", hintIcon, required, layout = "stacked", className, children, ...props }, ref) => {
     const id = useId();
     const hintId = `${id}-hint`;
     const errorId = `${id}-error`;
-    const describedBy = error ? errorId : hint ? hintId : undefined;
+    const hasHint = hint != null && typeof hint !== "boolean" && hint !== "";
+    const describedBy = error ? errorId : hasHint ? hintId : undefined;
 
     const control = isValidElement(children)
       ? cloneElement(children as ReactElement<Record<string, unknown>>, {
@@ -47,11 +55,7 @@ const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
     const inline = layout === "inline";
     const message = (
       <>
-        {hint && !error && (
-          <p id={hintId} className="text-xs text-muted">
-            {hint}
-          </p>
-        )}
+        {hasHint && !error && <FormFieldHint id={hintId} tone={hintTone} icon={hintIcon}>{hint}</FormFieldHint>}
         {error && (
           <p id={errorId} role="alert" className="text-xs text-danger">
             {error}
@@ -82,7 +86,7 @@ const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
         {/* Inline: hint + error share ONE element in column 2, row 2 so the
             row stays two columns. */}
         {inline ? (
-          (hint || error) && <div className="flex min-w-0 flex-col gap-y-1.5 sm:col-start-2 wrap-anywhere">{message}</div>
+          (hasHint || error) && <div className="flex min-w-0 flex-col gap-y-1.5 sm:col-start-2 wrap-anywhere">{message}</div>
         ) : (
           message
         )}

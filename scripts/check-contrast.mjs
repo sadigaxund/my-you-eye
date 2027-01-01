@@ -164,6 +164,9 @@ const PAIRS = [
   // Quiet destructive ghost (#140): danger-coloured text/icon sits on the page and on panels.
   ["danger-text", "bg"],
   ["danger-text", "surface-opaque"],
+  // Warning as text (#252: a FormField hint, Alert's warning icon).
+  ["warning-text", "bg"],
+  ["warning-text", "surface-opaque"],
 ];
 
 // Base tokens.css may define a color as a var() alias of another token

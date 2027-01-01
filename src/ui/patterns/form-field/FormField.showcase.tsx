@@ -46,6 +46,23 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Warning and rich hints",
+      description: "hintTone=\"warning\" adds an icon without marking the field invalid; hint takes markup.",
+      render: () => (
+        <div className="flex w-full max-w-sm flex-col gap-4 mx-auto">
+          <FormField label="Retention (days)" hint="Anything under 7 days deletes older backups tonight" hintTone="warning">
+            <Input defaultValue="3" />
+          </FormField>
+          <FormField label="Webhook URL" hint={<>Requests are signed. <a href="#form-field" className="underline">How to verify them</a></>}>
+            <Input placeholder="https://example.com/hooks" />
+          </FormField>
+          <FormField label="API token" hint="Shown once, copy it now" hintIcon={<svg viewBox="0 0 16 16" aria-hidden="true" className="fill-none stroke-current" strokeWidth={1.5}><circle cx="8" cy="8" r="6" /><path d="M8 7.5v3.5M8 5v.01" strokeLinecap="round" /></svg>}>
+            <Input defaultValue="tok_8f2a91" readOnly />
+          </FormField>
+        </div>
+      ),
+    },
+    {
       name: "Inline layout",
       description: "layout=\"inline\" inside a FormGrid aligns every control on one left edge; hint and error sit under the control.",
       render: () => (
@@ -86,6 +103,11 @@ const entry: ShowcaseEntry = {
           <div className="w-80">
             <FormField layout="inset" label="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" hint="Hint under an inset field">
               <Input placeholder="Value" />
+            </FormField>
+          </div>
+          <div className="w-80">
+            <FormField label="Backup folder" hintTone="warning" hint={<p>/mnt/averyveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryverylongunbrokenpath is nearly full</p>}>
+              <Input placeholder="Path" />
             </FormField>
           </div>
           <div className="w-80">
