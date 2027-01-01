@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useRef } from "react";
+import { createContext, forwardRef, useCallback, useContext, useRef } from "react";
 import { Root, Trigger, Overlay, Content, Title, Description, Close } from "@radix-ui/react-dialog";
 import type { VariantProps } from "class-variance-authority";
 import { ScrollArea } from "../scroll-area";
@@ -7,6 +7,9 @@ import { guardEscape } from "../../lib/escape-guard";
 import { OverlayPortal, useOutsidePressGuard } from "../../lib/overlay-portal";
 import { drawerContentVariants, drawerOverlay } from "./Drawer.styles";
 import { SheetContext, useSheet, useSheetDrag, withDrag } from "./Drawer.sheet";
+
+/** True under a DrawerContent that draws the corner Close: the header keeps room for it (#282). */
+const CloseRoom = createContext(false);
 
 export interface DrawerContentProps
   extends React.ComponentPropsWithoutRef<typeof Content>,
@@ -108,31 +111,34 @@ const DrawerContent = forwardRef<React.ComponentRef<typeof Content>, DrawerConte
           onPointerDownOutside={outside.guard(onPointerDownOutside)}
           onInteractOutside={outside.guard(onInteractOutside)}
           {...withDrag(sheetDrag, props)}
+          data-close-room={showClose ? "" : undefined}
         >
-          <SheetContext.Provider value={{ side, dragProps: handleDrag }}>
-            {isBottom && grabber && (
-              <div
-                aria-hidden="true"
-                className={cn(
-                  "flex shrink-0 justify-center py-inline",
-                  swipe && "cursor-grab",
-                  handleDrag && "touch-none",
-                  // Overlay: out of the flow, over the content; only the pill itself takes pointer events.
-                  overlayGrabber && "pointer-events-none absolute inset-x-0 top-0 z-10 py-0",
-                )}
-                {...(overlayGrabber ? {} : handleDrag)}
-              >
-                {overlayGrabber ? (
-                  <div className={cn("pointer-events-auto px-panel py-inline", handleDrag && "touch-none")} {...handleDrag}>
-                    <div className="h-1 w-10 rounded-full bg-black/50 ring-1 ring-white/40" />
-                  </div>
-                ) : (
-                  <div className="h-1 w-10 rounded-full bg-muted" />
-                )}
-              </div>
-            )}
-            {children}
-          </SheetContext.Provider>
+          <CloseRoom.Provider value={showClose}>
+            <SheetContext.Provider value={{ side, dragProps: handleDrag }}>
+              {isBottom && grabber && (
+                <div
+                  aria-hidden="true"
+                  className={cn(
+                    "flex shrink-0 justify-center py-inline",
+                    swipe && "cursor-grab",
+                    handleDrag && "touch-none",
+                    // Overlay: out of the flow, over the content; only the pill itself takes pointer events.
+                    overlayGrabber && "pointer-events-none absolute inset-x-0 top-0 z-10 py-0",
+                  )}
+                  {...(overlayGrabber ? {} : handleDrag)}
+                >
+                  {overlayGrabber ? (
+                    <div className={cn("pointer-events-auto px-panel py-inline", handleDrag && "touch-none")} {...handleDrag}>
+                      <div className="h-1 w-10 rounded-full bg-black/50 ring-1 ring-white/40" />
+                    </div>
+                  ) : (
+                    <div className="h-1 w-10 rounded-full bg-muted" />
+                  )}
+                </div>
+              )}
+              {children}
+            </SheetContext.Provider>
+          </CloseRoom.Provider>
           {/* Programmatic close target for swipe-to-dismiss (works controlled or not). */}
           {swipe && <Close ref={closeRef} hidden tabIndex={-1} aria-hidden="true" />}
           {showClose && (
@@ -157,10 +163,11 @@ export interface DrawerHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
 const DrawerHeader = forwardRef<HTMLDivElement, DrawerHeaderProps>(
   ({ className, divider = true, ...props }, ref) => {
     const { dragProps } = useSheet();
+    const closeRoom = useContext(CloseRoom);
     return (
       <div
         ref={ref}
-        className={cn("flex flex-col gap-1.5 p-panel", divider && "border-b border-border-subtle", dragProps && "touch-none", className)}
+        className={cn("flex flex-col gap-1.5 p-panel", divider && "border-b border-border-subtle", closeRoom && "pe-12", dragProps && "touch-none", className)}
         {...withDrag(dragProps, props)}
       />
     );
@@ -170,7 +177,7 @@ DrawerHeader.displayName = "DrawerHeader";
 
 const DrawerTitle = forwardRef<React.ComponentRef<typeof Title>, React.ComponentPropsWithoutRef<typeof Title>>(
   ({ className, ...props }, ref) => (
-    <Title ref={ref} className={cn("text-lg font-semibold leading-tight text-balance", className)} {...props} />
+    <Title ref={ref} className={cn("text-lg font-semibold leading-tight text-balance [[data-close-room]>&]:pe-12", className)} {...props} />
   ),
 );
 DrawerTitle.displayName = "DrawerTitle";
