@@ -480,6 +480,7 @@ Runs, in order — ALL must pass:
 | Lint | `eslint .` | native elements outside `src/ui/`, files >250 lines, restricted imports, arbitrary Tailwind color values |
 | Showcase coverage | `node scripts/check-showcase.mjs` | any component folder under `src/ui/`, `src/motion/`, `src/scenes/`, `src/present/` missing a `*.showcase.tsx`; any `ui/` folder not exported from `src/index.ts` |
 | Export drift | `node scripts/check-exports.mjs` | a symbol a component folder's `index.ts` calls public that `src/index.ts` never re-exports (so consumers can't reach it), and any `export *` in either |
+| Manifest coverage | `node scripts/check-manifest.mjs` | a value any published entry exports that `components.json` does not name; a component prop declared in this repo without a JSDoc description (built in memory from the sources, no allow list) |
 | Motion tier | `node scripts/check-motion.mjs` | wall-clock/nondeterministic APIs and CSS animation in `src/motion`/`src/scenes`/`src/present`; every tier-boundary import ban in §9b; a motion folder missing from `src/motion/index.ts` |
 | Theme tokens | `node scripts/check-themes.mjs` | theme files missing required token set |
 | Contrast | `node scripts/check-contrast.mjs` | WCAG AA contrast ratio failures; a checked token pair carrying alpha (contrast is undefined without a composite) |

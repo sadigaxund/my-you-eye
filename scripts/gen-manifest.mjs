@@ -4,72 +4,16 @@
 // scripts/gen-manifest.schema.mjs (TODO.md Phase H item 9: "an agent in a
 // consuming project can author a video from the manifest alone"). The
 // showcase files and the schema source are the single sources of truth —
-// this script never hand-maintains a component list or a field list. Run on
+// this script never hand-maintains a component list or a field list. Parts and
+// other exported values come from the types (gen-manifest.build.mjs). Run on
 // pre-commit and prebuild.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { buildVideoSchema } from "./gen-manifest.schema.mjs";
-import { parseComponentApi, parseShowcaseEntry } from "./gen-manifest.parse.mjs";
+import { buildComponents, ROOT } from "./gen-manifest.build.mjs";
 
-const ROOT = new URL("..", import.meta.url).pathname;
-const UI_DIR = join(ROOT, "src/ui");
-const MOTION_DIR = join(ROOT, "src/motion");
-const SCENES_DIR = join(ROOT, "src/scenes");
-const PRESENT_DIR = join(ROOT, "src/present");
 const SCHEMA_DIR = join(ROOT, "src/scenes/schema");
-
-const TIER_ENTRY = {
-  ui: "my-you-eye",
-  motion: "my-you-eye/motion",
-  scenes: "my-you-eye/scenes",
-  present: "my-you-eye/present",
-};
-
-function walk(dir) {
-  const out = [];
-  if (!existsSync(dir)) return out;
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(p));
-    else if (entry.name.endsWith(".showcase.tsx")) out.push(p);
-  }
-  return out;
-}
-
-// One manifest record per showcase file. `title`/`group`/`demos` come from the
-// showcase's own `entry` object; `props`/`variants` come from the component
-// source it documents — never from scanning the demo JSX, which could only ever
-// report the values a demo happened to use.
-function parseShowcase(file, tier) {
-  const entry = parseShowcaseEntry(file);
-  if (!entry) return null;
-  const api = parseComponentApi(file);
-  const folder = relative(join(ROOT, "src"), file).replace(/\/[^/]+$/, "");
-  const record = {
-    name: entry.title,
-    group: entry.group,
-    tier,
-    entry: TIER_ENTRY[tier],
-    folder,
-    variants: api.variants,
-    props: api.props,
-    demos: entry.demos,
-  };
-  if (entry.description) record.description = entry.description;
-  if (entry.parent) record.parent = entry.parent;
-  if (Object.keys(api.variantDefaults).length > 0) record.variantDefaults = api.variantDefaults;
-  if (api.extends.length > 0) record.extends = api.extends;
-  return record;
-}
-
-const components = [
-  ...walk(UI_DIR).map((f) => parseShowcase(f, "ui")),
-  ...walk(MOTION_DIR).map((f) => parseShowcase(f, "motion")),
-  ...walk(SCENES_DIR).map((f) => parseShowcase(f, "scenes")),
-  ...walk(PRESENT_DIR).map((f) => parseShowcase(f, "present")),
-]
-  .filter(Boolean)
-  .sort((a, b) => a.tier.localeCompare(b.tier) || a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
+const { components, exports } = buildComponents();
 
 const videoSchema = buildVideoSchema(SCHEMA_DIR);
 
@@ -99,6 +43,7 @@ const manifest = {
   count: components.length,
   components,
   videoSchema,
+  exports,
 };
 
 writeFileSync(join(ROOT, "components.json"), JSON.stringify(manifest, null, 2) + "\n");
@@ -175,10 +120,9 @@ function variantSummary(c) {
     .join("<br>");
 }
 
-function propsBlock(c) {
+function propsTable(c) {
   const entries = Object.entries(c.props ?? {});
-  if (entries.length === 0 && !c.extends?.length) return "";
-  let out = `#### \`${c.name}\`\n\n`;
+  let out = "";
   if (c.extends?.length) {
     out += `Also accepts everything from ${c.extends.map((e) => "`" + esc(e) + "`").join(", ")}.\n\n`;
   }
@@ -188,6 +132,18 @@ function propsBlock(c) {
     out += `| \`${name}${p.optional ? "?" : ""}\` | \`${esc(p.type)}\` | ${p.doc ? esc(p.doc) : "—"} |\n`;
   }
   return out + "\n";
+}
+
+function partBlock(part) {
+  let out = `##### \`${part.name}\`\n\n`;
+  if (part.description) out += `${part.description}\n\n`;
+  if (part.variants) out += `Variants (**default**): ${variantSummary(part).replace(/<br>/g, "; ")}\n\n`;
+  return out + propsTable(part);
+}
+
+function propsBlock(c) {
+  const body = propsTable(c) + (c.parts ?? []).map(partBlock).join("");
+  return body ? `#### \`${c.name}\`\n\n${body}` : "";
 }
 
 for (const group of Object.keys(byGroup).sort()) {
@@ -205,6 +161,17 @@ for (const group of Object.keys(byGroup).sort()) {
   }
 }
 
+// --- Everything else the entries export ------------------------------------
+
+md += `## Other exports\n\nHooks, helpers, constants, variant objects, and components without a showcase page.\n\n`;
+md += `| Export | Entry | Kind | Signature | Description |\n|---|---|---|---|---|\n`;
+for (const e of exports) {
+  const signature = e.kind === "variants" ? variantSummary(e) : e.signature ? `\`${esc(e.signature)}\`` : "see below";
+  md += `| \`${e.name}\` | \`${e.entry}\` | ${e.kind} | ${signature} | ${e.description ? esc(e.description) : "—"} |\n`;
+}
+md += `\n`;
+md += exports.filter((e) => e.kind === "component").map(partBlock).join("");
+
 writeFileSync(join(ROOT, "COMPONENTS.md"), md);
 
-console.log(`✅ Wrote components.json + COMPONENTS.md (${components.length} components, ${videoSchema.scenes.length} scene kinds documented)`);
+console.log(`✅ Wrote components.json + COMPONENTS.md (${components.length} components, ${exports.length} other exports, ${videoSchema.scenes.length} scene kinds documented)`);

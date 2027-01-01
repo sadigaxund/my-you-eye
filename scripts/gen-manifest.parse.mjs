@@ -23,19 +23,27 @@ import { basename, dirname, join } from "node:path";
 const MAX_TYPE_LEN = 200;
 const MAX_DOC_LEN = 300;
 
+const parsed = new Map();
+
+/** Each file is read once: a folder's files are asked for several times. */
 function parse(file) {
-  return ts.createSourceFile(
-    file,
-    readFileSync(file, "utf-8"),
-    ts.ScriptTarget.Latest,
-    /* setParentNodes */ true,
-    ts.ScriptKind.TSX,
-  );
+  let source = parsed.get(file);
+  if (!source) {
+    source = ts.createSourceFile(
+      file,
+      readFileSync(file, "utf-8"),
+      ts.ScriptTarget.Latest,
+      /* setParentNodes */ true,
+      ts.ScriptKind.TSX,
+    );
+    parsed.set(file, source);
+  }
+  return source;
 }
 
 /** Node text with all internal whitespace collapsed, so a multi-line union or
  *  function type renders as one legible cell. */
-function compactType(node, source) {
+export function compactType(node, source) {
   const text = node.getText(source).replace(/\s+/g, " ").trim();
   return text.length > MAX_TYPE_LEN ? `${text.slice(0, MAX_TYPE_LEN - 1)}…` : text;
 }
@@ -45,7 +53,10 @@ function compactType(node, source) {
  *  don't truncate the summary. */
 function docFirstSentence(node) {
   const jsdoc = ts.getJSDocCommentsAndTags(node).find(ts.isJSDoc);
-  const raw = jsdoc && ts.getTextOfJSDocComment(jsdoc.comment);
+  return firstSentence(jsdoc && ts.getTextOfJSDocComment(jsdoc.comment));
+}
+
+export function firstSentence(raw) {
   if (!raw) return undefined;
   const flat = raw.replace(/\s+/g, " ").trim();
   const sentence = flat.match(/^.*?[.!?](?=\s+[A-Z]|\s*$)/)?.[0] ?? flat;
@@ -128,7 +139,7 @@ function objectKeys(node) {
     .filter(Boolean);
 }
 
-function objectProperty(node, key) {
+export function objectProperty(node, key) {
   if (!node || !ts.isObjectLiteralExpression(node)) return undefined;
   const match = node.properties.find(
     (p) => ts.isPropertyAssignment(p) && p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) && p.name.text === key,
@@ -136,45 +147,49 @@ function objectProperty(node, key) {
   return match?.initializer;
 }
 
+/** Adds the axes and defaults of one `cva()` call. Axes whose keys aren't
+ *  statically determinable are skipped rather than guessed. */
+export function readCva(call, variants, defaults) {
+  const config = call.arguments[1];
+  const axes = objectProperty(config, "variants");
+  if (axes && ts.isObjectLiteralExpression(axes)) {
+    for (const axis of axes.properties) {
+      if (!ts.isPropertyAssignment(axis) || !axis.name) continue;
+      if (!ts.isIdentifier(axis.name) && !ts.isStringLiteral(axis.name)) continue;
+      const values = objectKeys(axis.initializer);
+      if (values.length === 0) continue;
+      variants[axis.name.text] = [...new Set([...(variants[axis.name.text] ?? []), ...values])].sort();
+    }
+  }
+  const defaultAxes = objectProperty(config, "defaultVariants");
+  if (defaultAxes && ts.isObjectLiteralExpression(defaultAxes)) {
+    for (const axis of defaultAxes.properties) {
+      if (!ts.isPropertyAssignment(axis) || !axis.name || !ts.isIdentifier(axis.name)) continue;
+      // A boolean axis (`underline: { true: …, false: … }` on Link) keys
+      // its values as the strings "true"/"false" but writes the default
+      // as a real boolean literal, so a string-only read silently drops
+      // it and the manifest reports an axis with no default.
+      const init = axis.initializer;
+      if (ts.isStringLiteral(init)) defaults[axis.name.text] = init.text;
+      else if (init.kind === ts.SyntaxKind.TrueKeyword) defaults[axis.name.text] = "true";
+      else if (init.kind === ts.SyntaxKind.FalseKeyword) defaults[axis.name.text] = "false";
+    }
+  }
+}
+
 /** CVA variant axes and their literal values, merged across every `cva()` call
- *  in the component's own file (Switch declares two: root + thumb). Axes whose
- *  keys aren't statically determinable are skipped rather than guessed. */
+ *  in the component's own file (Switch declares two: root + thumb). */
 function variantsOf(mainFile) {
   const variants = {};
   const defaults = {};
   if (!existsSync(mainFile)) return { variants, defaults };
-  const source = parse(mainFile);
   const visit = (node) => {
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "cva") {
-      const config = node.arguments[1];
-      const axes = objectProperty(config, "variants");
-      if (axes && ts.isObjectLiteralExpression(axes)) {
-        for (const axis of axes.properties) {
-          if (!ts.isPropertyAssignment(axis) || !axis.name) continue;
-          if (!ts.isIdentifier(axis.name) && !ts.isStringLiteral(axis.name)) continue;
-          const values = objectKeys(axis.initializer);
-          if (values.length === 0) continue;
-          variants[axis.name.text] = [...new Set([...(variants[axis.name.text] ?? []), ...values])].sort();
-        }
-      }
-      const defaultAxes = objectProperty(config, "defaultVariants");
-      if (defaultAxes && ts.isObjectLiteralExpression(defaultAxes)) {
-        for (const axis of defaultAxes.properties) {
-          if (!ts.isPropertyAssignment(axis) || !axis.name || !ts.isIdentifier(axis.name)) continue;
-          // A boolean axis (`underline: { true: …, false: … }` on Link) keys
-          // its values as the strings "true"/"false" but writes the default
-          // as a real boolean literal, so a string-only read silently drops
-          // it and the manifest reports an axis with no default.
-          const init = axis.initializer;
-          if (ts.isStringLiteral(init)) defaults[axis.name.text] = init.text;
-          else if (init.kind === ts.SyntaxKind.TrueKeyword) defaults[axis.name.text] = "true";
-          else if (init.kind === ts.SyntaxKind.FalseKeyword) defaults[axis.name.text] = "false";
-        }
-      }
+      readCva(node, variants, defaults);
     }
     ts.forEachChild(node, visit);
   };
-  visit(source);
+  visit(parse(mainFile));
   return { variants, defaults };
 }
 

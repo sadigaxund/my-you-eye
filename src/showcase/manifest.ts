@@ -22,6 +22,16 @@ export interface ManifestProp {
   doc?: string;
 }
 
+/** Another component of the same folder (`DrawerContent`, `TabsTrigger`). */
+export interface ManifestPart {
+  name: string;
+  description?: string;
+  props: Record<string, ManifestProp>;
+  variants?: Record<string, string[]>;
+  variantDefaults?: Record<string, string>;
+  extends?: string[];
+}
+
 export interface ManifestComponent {
   name: string;
   group: string;
@@ -34,6 +44,7 @@ export interface ManifestComponent {
   description?: string;
   variantDefaults?: Record<string, string>;
   extends?: string[];
+  parts?: ManifestPart[];
 }
 
 // Through `unknown`: TypeScript infers a full literal type for the imported
@@ -50,7 +61,7 @@ export function findComponentApi(name: string): ManifestComponent | undefined {
 /** A record is worth an API section only if it documents something. */
 export function hasApi(api: ManifestComponent | undefined): api is ManifestComponent {
   if (!api) return false;
-  return Object.keys(api.variants).length > 0 || Object.keys(api.props).length > 0;
+  return Object.keys(api.variants).length > 0 || Object.keys(api.props).length > 0 || Boolean(api.parts?.length);
 }
 
 const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
