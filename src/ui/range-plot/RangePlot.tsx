@@ -94,7 +94,10 @@ const RangePlot = forwardRef<HTMLDivElement, RangePlotProps>(
     useEffect(() => {
       const el = trackRef.current;
       if (!el) return;
-      const read = (): void => setTrack({ width: el.clientWidth, font: parseFloat(viewOf(el).getComputedStyle(el).fontSize) || 12 });
+      // A width of 0 means hidden (`display: none`): keep the last one, so ticks stay thinned when shown.
+      const read = (): void => {
+        if (el.clientWidth > 0) setTrack({ width: el.clientWidth, font: parseFloat(viewOf(el).getComputedStyle(el).fontSize) || 12 });
+      };
       read();
       const ro = new (viewOf(el).ResizeObserver)(read);
       ro.observe(el);
