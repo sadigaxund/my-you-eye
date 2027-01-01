@@ -44,7 +44,7 @@ export function ExpandIndicator() {
     <svg
       viewBox="0 0 12 12"
       aria-hidden
-      className="ml-0.5 size-icon-sm shrink-0 text-muted opacity-60"
+      className="ms-0.5 size-icon-sm shrink-0 text-muted opacity-60"
     >
       <path d="M3 4.5l3 3 3-3" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>

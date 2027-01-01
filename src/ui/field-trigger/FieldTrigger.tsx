@@ -57,7 +57,7 @@ const FieldTrigger = forwardRef<HTMLButtonElement, FieldTriggerProps>(
             <span {...slotProps}>{empty ? placeholder : shown}</span>
           );
         })()}
-        <span aria-hidden className={cn("ml-2", CHEVRON_SLOT)}>
+        <span aria-hidden className={cn("ms-2", CHEVRON_SLOT)}>
           <ChevronGlyph />
         </span>
       </button>

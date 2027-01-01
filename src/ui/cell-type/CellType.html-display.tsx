@@ -56,7 +56,7 @@ export function HtmlDisplay({ value }: { value: unknown }) {
       <PopoverTrigger className="text-xs cursor-pointer hover:text-primary transition-colors flex w-full max-w-full min-w-0 items-center gap-1.5">
         {/* Collapsed: text only. A cell is one line high, so rendering block
             markup into it would break the row rather than inform anyone. */}
-        <span ref={previewRef} className="block min-w-0 flex-1 overflow-hidden whitespace-nowrap text-left">
+        <span ref={previewRef} className="block min-w-0 flex-1 overflow-hidden whitespace-nowrap text-start">
           {toPlainText(source)}
         </span>
         {hasMore && <ExpandIndicator />}

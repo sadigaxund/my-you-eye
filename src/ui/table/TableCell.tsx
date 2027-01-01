@@ -10,14 +10,19 @@ const cellVariants = cva("overflow-hidden min-w-0 align-middle", {
       normal: "p-3 text-sm",
     },
     align: {
+      // "start" / "end" follow the reading direction; "left" / "right" stay where they say.
+      start: "text-start",
+      // eslint-disable-next-line no-restricted-syntax -- reason: `align="left"` is a physical side the caller asks for
       left: "text-left",
       center: "text-center",
+      // eslint-disable-next-line no-restricted-syntax -- reason: `align="right"` is a physical side the caller asks for
       right: "text-right",
+      end: "text-end",
     },
   },
   defaultVariants: {
     density: "normal",
-    align: "left",
+    align: "start",
   },
 });
 

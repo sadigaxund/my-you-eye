@@ -30,7 +30,7 @@ export const ComboboxTrigger = forwardRef<HTMLButtonElement, ComboboxTriggerProp
       aria-expanded={open}
       aria-controls={listId}
       className={cn(
-        "flex w-full items-center justify-between rounded-ui border border-border bg-bg px-3 py-2 text-left ring-offset-bg",
+        "flex w-full items-center justify-between rounded-ui border border-border bg-bg px-3 py-2 text-start ring-offset-bg",
         // SelectTrigger's two tiers and its invalid edge.
         size === "sm" ? "h-8 text-xs" : "h-10 text-sm",
         invalid && "border-danger ring-danger/30",
@@ -48,7 +48,7 @@ export const ComboboxTrigger = forwardRef<HTMLButtonElement, ComboboxTriggerProp
       ) : (
         <span className="min-w-0 truncate text-trim-line" title={label || undefined}>{label || placeholder}</span>
       )}
-      <span aria-hidden className={cn("ml-2", CHEVRON_SLOT)}>
+      <span aria-hidden className={cn("ms-2", CHEVRON_SLOT)}>
         <ChevronGlyph />
       </span>
     </button>

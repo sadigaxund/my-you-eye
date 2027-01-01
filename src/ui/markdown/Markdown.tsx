@@ -66,7 +66,7 @@ function renderBlock(block: Block, key: number, context: RenderContext) {
           {rest.map((child, k) => renderBlock(child, k + 1, context))}
         </li>
       ));
-      if (!block.ordered) return <ul key={key} className="list-disc pl-5 space-y-0.5">{items}</ul>;
+      if (!block.ordered) return <ul key={key} className="list-disc ps-5 space-y-0.5">{items}</ul>;
       // Room for the widest number: markers hang into the padding.
       const wide = block.start + block.items.length > 100;
       return (
@@ -93,7 +93,7 @@ function renderBlock(block: Block, key: number, context: RenderContext) {
               <thead>
                 <tr>
                   {block.headers.map((h, j) => (
-                    <th key={j} className={classes("border border-border px-3 py-2 text-left font-semibold text-fg", size.th, "uppercase tracking-wider")}>{inline(h)}</th>
+                    <th key={j} className={classes("border border-border px-3 py-2 text-start font-semibold text-fg", size.th, "uppercase tracking-wider")}>{inline(h)}</th>
                   ))}
                 </tr>
               </thead>

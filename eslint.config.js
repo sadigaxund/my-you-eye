@@ -2,6 +2,12 @@ import tseslint from "typescript-eslint";
 
 const RESTRICTED_ELEMENTS = /^(button|input|select|textarea|table)$/;
 
+// A Tailwind class that names a physical side (#276). `left-1/2` (centring) and `translate-x` pass.
+// `\u002F` is "/", which an esquery regex literal cannot hold.
+const PHYSICAL_SIDE = String.raw`(^|\s|:|!)-?(text-(left|right)(?![\w-])|(ml|mr|pl|pr|scroll-ml|scroll-mr|scroll-pl|scroll-pr)-[\w\[]|(left|right)-(?!1\u002F2)(\d|\[|px|full|auto|panel)|border-[lr](?![a-z])|rounded-(l|r|tl|tr|bl|br)(?![a-z])|float-(left|right)|clear-(left|right))`;
+const PHYSICAL_MESSAGE =
+  "Physical side: use start/end (text-start, start-0, ms-, pe-, border-s, rounded-se) so that dir=\"rtl\" works. Where the side is geometry, disable this line with a reason.";
+
 export default tseslint.config(
   // skills/vendor/ holds gitignored third-party agent-skill bodies vendored at
   // pinned commits (`npm run skills:update`) — derived data like dist/, never
@@ -123,6 +129,30 @@ export default tseslint.config(
             },
           ],
         },
+      ],
+    },
+  },
+  // Reading direction (#276): src/ui uses logical sides. The folders listed as ignored are geometry that
+  // must NOT mirror: pointer maths, canvas and charts, named left/right placements, and code (always LTR).
+  {
+    files: ["src/ui/**"],
+    ignores: [
+      "src/ui/**/*.showcase*.tsx",
+      "src/ui/**/*Demo*.tsx",
+      "src/ui/**/*.demo.tsx",
+      "src/ui/toast/Toast.placement.ts", // placements are named left / right
+      "src/ui/drawer/Drawer.styles.ts", // side="left" / "right"
+      "src/ui/{slider,range-slider,range-plot,split-pane,canvas,graph-node,graph-group,connection-line,pie-chart}/**",
+      "src/ui/patterns/{comparison,sequence-diagram,chart-frame}/**",
+      "src/ui/timeline/Timeline.lanes.tsx", // a time axis
+      "src/ui/code-block/CodeBlock.tsx", // code is dir="ltr"
+      "src/ui/diff-block/**", // code is dir="ltr"
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: `Literal[value=/${PHYSICAL_SIDE}/]`, message: PHYSICAL_MESSAGE },
+        { selector: `TemplateElement[value.raw=/${PHYSICAL_SIDE}/]`, message: PHYSICAL_MESSAGE },
       ],
     },
   },

@@ -10,7 +10,7 @@ const navListItemVariants = cva(
   {
     variants: {
       orientation: {
-        vertical: "justify-start text-left",
+        vertical: "justify-start text-start",
         horizontal: "w-auto justify-center",
       },
     },
@@ -108,7 +108,7 @@ const NavListItem = forwardRef<HTMLElement, NavListItemProps>(
         className={cn(
           "absolute rounded-full bg-primary",
           orientation === "vertical"
-            ? "inset-y-1 left-0 w-0.5"
+            ? "inset-y-1 start-0 w-0.5"
             : "inset-x-2 bottom-0 h-0.5",
         )}
       />

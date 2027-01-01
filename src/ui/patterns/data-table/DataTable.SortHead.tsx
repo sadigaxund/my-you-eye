@@ -1,5 +1,6 @@
 import { cn } from "../../../lib/cn";
 import { TableHead } from "../../table";
+import type { DataTableColumn } from "./DataTable";
 
 /** Which column a DataTable's rows are sorted by, and which way. */
 export interface DataTableSort {
@@ -8,7 +9,7 @@ export interface DataTableSort {
 }
 
 interface SortHeadProps {
-  column: { key: string; header: string; align?: "left" | "right" | "center" };
+  column: { key: string; header: string; align?: DataTableColumn["align"] };
   density: "compact" | "normal" | null | undefined;
   sort: DataTableSort | null | undefined;
   onSortChange: ((sort: DataTableSort) => void) | undefined;
@@ -40,8 +41,9 @@ function SortIcon({ direction }: { direction: DataTableSort["direction"] | undef
 // where a plain header's does. The arrow follows the label; in a right-aligned column it leads, so
 // the label keeps the numbers' right edge. A centred label gets a blank of the arrow's size opposite.
 export function SortHead({ column, density, sort, onSortChange }: SortHeadProps) {
-  const { key, header, align = "left" } = column;
+  const { key, header, align = "start" } = column;
   const direction = sort?.key === key ? sort.direction : undefined;
+  const atEnd = align === "right" || align === "end";
   const icon = <SortIcon direction={direction} />;
   return (
     <TableHead density={density} align={align} className="p-0" aria-sort={direction && (direction === "asc" ? "ascending" : "descending")}>
@@ -52,13 +54,15 @@ export function SortHead({ column, density, sort, onSortChange }: SortHeadProps)
           "flex w-full min-w-0 cursor-pointer items-center gap-1 rounded-ui-sm hover:text-fg",
           "focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset",
           density === "compact" ? "p-2" : "p-3",
-          align === "right" ? "justify-end" : align === "center" ? "justify-center" : "justify-start",
+          atEnd ? "justify-end" : align === "center" ? "justify-center" : "justify-start",
+          // "left" and "right" are physical: under RTL the row still runs left to right.
+          (align === "left" || align === "right") && "rtl:flex-row-reverse",
         )}
       >
-        {align === "right" && icon}
+        {atEnd && icon}
         {align === "center" && <span aria-hidden="true" className="size-icon-sm shrink-0" />}
         <span className="min-w-0 truncate" title={header}>{header}</span>
-        {align !== "right" && icon}
+        {!atEnd && icon}
       </button>
     </TableHead>
   );

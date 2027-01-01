@@ -105,7 +105,7 @@ const FindWidget = forwardRef<HTMLDivElement, FindWidgetProps>(
         ref={ref}
         role="search"
         className={cn(
-          "@container/find absolute right-2 top-2 z-20 flex w-80 max-w-[calc(100%-1rem)] flex-col gap-1 rounded-ui border border-border bg-surface-opaque p-1 shadow-elevated",
+          "@container/find absolute end-2 top-2 z-20 flex w-80 max-w-[calc(100%-1rem)] flex-col gap-1 rounded-ui border border-border bg-surface-opaque p-1 shadow-elevated",
           className,
         )}
         onKeyDown={(e) => {
@@ -125,7 +125,7 @@ const FindWidget = forwardRef<HTMLDivElement, FindWidgetProps>(
               onClick={() => setReplaceOpen((o) => !o)}
               className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-ui-sm text-muted hover:bg-surface-hover focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring"
             >
-              <svg viewBox="0 0 12 12" aria-hidden="true" className={cn("size-3 fill-none stroke-current transition-transform duration-[var(--duration-fast)]", showReplaceRow && "rotate-90")}>
+              <svg viewBox="0 0 12 12" aria-hidden="true" className={cn("size-3 fill-none stroke-current transition-transform duration-[var(--duration-fast)]", showReplaceRow ? "rotate-90" : "rtl:rotate-180")}>
                 <path d="M4 2l4 4-4 4" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
@@ -169,17 +169,17 @@ const FindWidget = forwardRef<HTMLDivElement, FindWidgetProps>(
             </span>
           )}
           <FindIconButton label={text.previous} onClick={onPrevious}>
-            <path d="M8 3L4 7l4 4" />
+            <path d="M8 3L4 7l4 4" className="origin-center rtl:-scale-x-100" />
           </FindIconButton>
           <FindIconButton label={text.next} onClick={onNext}>
-            <path d="M6 3l4 4-4 4" />
+            <path d="M6 3l4 4-4 4" className="origin-center rtl:-scale-x-100" />
           </FindIconButton>
           <FindIconButton label={text.close} onClick={onClose}>
             <path d="M3.5 3.5l7 7M10.5 3.5l-7 7" />
           </FindIconButton>
         </div>
         {showReplaceRow && (
-          <div className="flex items-center gap-1 pl-7">
+          <div className="flex items-center gap-1 ps-7">
             <Input
               size="sm"
               value={replaceValue ?? ""}

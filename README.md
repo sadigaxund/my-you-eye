@@ -92,6 +92,11 @@ ESM build (`module`/`exports` fields) and that no barrel re-export of
 `my-you-eye` is being force-included by a `sideEffects: true` override in your
 own config.
 
+### Right to left
+
+Set `dir="rtl"` on `<html>` or a container; what follows it and what stays physical is in
+[`references/rtl.md`](references/rtl.md).
+
 ## Why this works well with AI agents
 
 The package is designed to be *agent-legible*, so you can hand a coding agent a

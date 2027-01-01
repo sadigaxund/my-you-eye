@@ -302,7 +302,7 @@ const Terminal = forwardRef<HTMLDivElement, TerminalProps>(
           className={cn("min-h-0", bodyHeight == null ? "flex-1" : "shrink-0")}
           style={bodyHeight != null ? { height: bodyHeight } : undefined}
         >
-          <div className="flex flex-col gap-stack p-panel font-mono text-sm">
+          <div dir="ltr" className="flex flex-col gap-stack p-panel font-mono text-sm">
             {hasFixedHeight && (
               <div ref={rulerRef} aria-hidden className="invisible absolute">
                 0

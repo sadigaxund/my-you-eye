@@ -12,7 +12,8 @@ export interface TreeListColumn {
   header: string;
   /** Typed cells render through CellType — same contract as DataTable. */
   type?: CellValueType;
-  align?: "left" | "right" | "center";
+  /** Text alignment of the column. Default `"start"`; `"start"` / `"end"` follow `dir`, `"left"` / `"right"` do not. */
+  align?: "start" | "end" | "left" | "right" | "center";
 }
 
 export interface TreeListNode {
@@ -215,7 +216,7 @@ const TreeList = forwardRef<HTMLDivElement, TreeListProps>(
                       {depth > 0 && (
                         <span aria-hidden="true" className="relative w-3 shrink-0 self-stretch">
                           <span className="absolute left-1/2 top-0 w-px -translate-x-1/2 bg-border/60" style={{ height: isLast ? "50%" : "100%" }} />
-                          <span className="absolute left-1/2 top-1/2 h-px w-1.5 -translate-y-1/2 bg-border/60" />
+                          <span className="absolute start-1/2 top-1/2 h-px w-1.5 -translate-y-1/2 bg-border/60" />
                         </span>
                       )}
                       {hasChildren ? (
@@ -224,7 +225,7 @@ const TreeList = forwardRef<HTMLDivElement, TreeListProps>(
                           aria-hidden="true"
                           className={cn(
                             "size-3 shrink-0 fill-none stroke-current text-muted transition-transform duration-[var(--duration-fast)]",
-                            open && "rotate-90",
+                            open ? "rotate-90" : "rtl:rotate-180",
                           )}
                         >
                           <path d="M4 2l4 4-4 4" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -233,7 +234,7 @@ const TreeList = forwardRef<HTMLDivElement, TreeListProps>(
                         <span className="size-3 shrink-0" />
                       )}
                       {node.icon && <span className="shrink-0 [&>svg]:size-3.5">{node.icon}</span>}
-                      <span className="truncate text-sm">{node.label}</span>
+                      <span className="truncate text-sm text-trim-line">{node.label}</span>
                     </span>
                   </TableCell>
                   {columns.map((col) => (

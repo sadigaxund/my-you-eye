@@ -169,7 +169,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
           {...wiring}
           className={cn(
             // `pe-9`: the chevron's place (12px inset, 16px slot, 8px gap), where SelectTrigger has it.
-            "relative flex w-full items-center gap-1 flex-wrap rounded-ui border border-border bg-bg ps-3 pe-9 text-left ring-offset-bg",
+            "relative flex w-full items-center gap-1 flex-wrap rounded-ui border border-border bg-bg ps-3 pe-9 text-start ring-offset-bg",
             size === "sm" ? "min-h-8 py-1 text-xs" : "min-h-10 py-2 text-sm",
             isInvalid && "border-danger ring-danger/30",
             "focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset",

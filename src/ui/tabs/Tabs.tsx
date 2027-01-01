@@ -3,6 +3,7 @@ import { Root, List, Content } from "@radix-ui/react-tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { useEdgeFade } from "../../lib/use-edge-fade";
+import { useInheritedDirection } from "../../lib/use-direction";
 import { SLIDING_INDICATOR_THICKNESS, useSlidingIndicator } from "../../lib/use-sliding-indicator";
 import type { SlidingIndicatorThickness } from "../../lib/use-sliding-indicator";
 import { TabsFullWidthContext, TabsSlideContext, TabsMaxWidthContext, TabsScrollableContext, TabsVariantContext } from "./Tabs.context";
@@ -32,7 +33,7 @@ const tabsContentVariants = cva(
         filing:
           // A full-width list ends flush with the panel, so the panel's top-end corner is square there
           // (the last tab's edge runs straight into the panel's edge): see TabsList `data-full-width`.
-          "bg-surface-elevated border border-border rounded-b-ui-lg rounded-tr-ui-lg -mt-px z-0 p-4 peer-data-[full-width]/tabs-list:rounded-tr-none",
+          "bg-surface-elevated border border-border rounded-b-ui-lg rounded-se-ui-lg -mt-px z-0 p-4 peer-data-[full-width]/tabs-list:rounded-se-none",
       },
     },
     defaultVariants: {
@@ -79,11 +80,14 @@ export type TabsContentProps = React.ComponentPropsWithoutRef<typeof Content> &
   VariantProps<typeof tabsContentVariants>;
 
 const Tabs = forwardRef<React.ComponentRef<typeof Root>, TabsProps>(
-  ({ variant, ...props }, ref) => (
-    <TabsVariantContext.Provider value={variant ?? "underline"}>
-      <Root ref={ref} {...props} />
-    </TabsVariantContext.Provider>
-  ),
+  ({ variant, dir, ...props }, ref) => {
+    const [setRef, inherited] = useInheritedDirection(ref);
+    return (
+      <TabsVariantContext.Provider value={variant ?? "underline"}>
+        <Root ref={setRef} dir={dir ?? inherited} {...props} />
+      </TabsVariantContext.Provider>
+    );
+  },
 );
 Tabs.displayName = "Tabs";
 
@@ -149,6 +153,7 @@ const TabsList = forwardRef<React.ComponentRef<typeof List>, TabsListProps>(
               aria-hidden="true"
               data-tabs-indicator=""
               className={cn(
+                // eslint-disable-next-line no-restricted-syntax -- reason: the bar is moved by a measured offset from the left edge
                 "pointer-events-none absolute left-0 origin-left bg-primary opacity-0",
                 SLIDING_INDICATOR_THICKNESS.horizontal[indicatorThickness],
                 indicatorRounded ? "rounded-full" : "w-px",

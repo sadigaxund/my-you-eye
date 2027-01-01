@@ -20,8 +20,8 @@ const alertVariants = cva(
         // left-accent card rather than a fully-tinted banner, so a
         // narrative "aside"/"pro tip" in a video reads as a distinct
         // visual family from the four status variants above.
-        note: "border-border border-l-4 border-l-primary/60 bg-surface text-fg",
-        tip: "border-border border-l-4 border-l-success/60 bg-surface text-fg",
+        note: "border-border border-s-4 border-s-primary/60 bg-surface text-fg",
+        tip: "border-border border-s-4 border-s-success/60 bg-surface text-fg",
       },
       // Same sm/md/lg padding scale as Card (--spacing-panel-sm/-panel/-panel-lg)
       // so density is uniform across Card/Alert/StatCard. md (unchanged) is

@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import type { ReactNode, KeyboardEvent } from "react";
+import { viewOf } from "../../lib/view-of";
 import { cn } from "../../lib/cn";
 import { TreeItem } from "./TreeItem";
 import { computeInitialExpanded, flattenVisible, indexNodes, isDescendant } from "./TreeView.tree-utils";
@@ -226,7 +227,9 @@ export function TreeView({
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (visible.length === 0) return;
     const cur = visible[focusIndex];
-    switch (e.key) {
+    // Right to left: the chevron points left, so the left arrow opens.
+    const rtl = (e.key === "ArrowLeft" || e.key === "ArrowRight") && viewOf(e.currentTarget).getComputedStyle(e.currentTarget).direction === "rtl";
+    switch (rtl ? (e.key === "ArrowLeft" ? "ArrowRight" : "ArrowLeft") : e.key) {
       case "ArrowDown": e.preventDefault(); setFocusIndex((i) => Math.min(i + 1, visible.length - 1)); break;
       case "ArrowUp": e.preventDefault(); setFocusIndex((i) => Math.max(i - 1, 0)); break;
       case "ArrowRight":

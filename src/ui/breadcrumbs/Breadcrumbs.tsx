@@ -25,11 +25,12 @@ const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
         {items.map((item, i) => {
           const isLast = i === items.length - 1;
           // Capped crumb: truncate inside the caller's max width; full text in title.
-          const cap = itemMaxWidth ? "min-w-0 truncate whitespace-nowrap" : undefined;
+          // text-trim-line: capitals on the row's middle; the box keeps its line height.
+          const cap = cn("text-trim-line", itemMaxWidth && "min-w-0 truncate whitespace-nowrap");
           const capStyle = itemMaxWidth ? { maxWidth: itemMaxWidth } : undefined;
           return (
             <li key={i} className={cn("flex items-center gap-tight", itemMaxWidth && "min-w-0")}>
-              {i > 0 && <span aria-hidden="true" className={cn("text-muted", itemMaxWidth && "shrink-0")}>{separator}</span>}
+              {i > 0 && <span aria-hidden="true" className={cn("text-muted", typeof separator === "string" && "text-trim-line", itemMaxWidth && "shrink-0")}>{separator}</span>}
               {item.href && !isLast ? (
                 <a href={item.href} className={cn("text-muted hover:text-fg transition-colors", cap)} style={capStyle} title={itemMaxWidth ? item.label : undefined}>
                   {item.label}

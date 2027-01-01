@@ -13,7 +13,8 @@ export interface ControlLabelProps {
  * as it is. The name wraps anywhere. */
 export function withControlLabel(control: ReactNode, label: ReactNode, position: ControlLabelProps["labelPosition"] = "end") {
   if (label == null || label === false || label === "") return control;
-  const text = <span className="min-w-0 wrap-anywhere">{label}</span>;
+  // text-trim-line: the name's capitals are level with the control's middle, at the same height.
+  const text = <span className="min-w-0 wrap-anywhere text-trim-line">{label}</span>;
   return (
     <Label className="inline-flex w-fit min-w-0 max-w-full cursor-pointer items-center gap-inline leading-normal [&>button]:shrink-0">
       {position === "start" && text}

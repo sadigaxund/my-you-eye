@@ -77,20 +77,20 @@ const Legend = forwardRef<HTMLUListElement, LegendProps>(
             />
             {itemMaxWidth || cols ? (
               // Capped label: truncate inside the caller's max width; full text in title.
-              <span dir={cols ? "auto" : undefined} className="min-w-0 truncate whitespace-nowrap" style={{ maxWidth: itemMaxWidth }} title={item.label}>{item.label}</span>
+              <span dir={cols ? "auto" : undefined} className="min-w-0 truncate whitespace-nowrap text-trim-line" style={{ maxWidth: itemMaxWidth }} title={item.label}>{item.label}</span>
             ) : (
               // Uncapped label: wraps anywhere inside the li (li is capped at the legend's width).
-              <span className="min-w-0 wrap-anywhere">{item.label}</span>
+              <span className="min-w-0 wrap-anywhere text-trim-line">{item.label}</span>
             )}
             {item.value !== undefined &&
               (cols ? (
                 // The margin sits on the outer span so it follows the legend's direction; the text
                 // keeps its own ("1.2 GB" stays in that order under rtl). Capped at 2/3 of the column.
                 <span className={cn("ms-auto flex max-w-2/3 shrink-0 ps-1 tabular-nums", valueInk)}>
-                  <span dir="auto" className="min-w-0 truncate whitespace-nowrap" title={item.value}>{item.value}</span>
+                  <span dir="auto" className="min-w-0 truncate whitespace-nowrap text-trim-line" title={item.value}>{item.value}</span>
                 </span>
               ) : (
-                <span className={cn("shrink-0 tabular-nums", valueInk)}>{item.value}</span>
+                <span className={cn("shrink-0 tabular-nums text-trim-line", valueInk)}>{item.value}</span>
               ))}
           </li>
         ))}

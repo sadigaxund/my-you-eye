@@ -215,8 +215,12 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement, I exten
     ro.observe(root);
     const mo = new (viewOf(root).MutationObserver)(() => measure(true));
     mo.observe(root, { attributes: true, subtree: true, attributeFilter: ["data-state", "data-current", "aria-current"] });
+    // A change of `dir` above the list moves the items without resizing or re-marking any of them.
+    const turned = new (viewOf(root).MutationObserver)(() => measure(false));
+    for (let el: Element | null = root; el; el = el.parentElement) turned.observe(el, { attributes: true, attributeFilter: ["dir"] });
     measure(false);
     cleanup.current = () => {
+      turned.disconnect();
       ro.disconnect();
       mo.disconnect();
     };

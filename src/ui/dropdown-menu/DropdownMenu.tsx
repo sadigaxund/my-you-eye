@@ -17,24 +17,28 @@ import {
 } from "@radix-ui/react-dropdown-menu";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { TriggerDirectionContext, useReportDirection, useRootDirection } from "../../lib/use-direction";
 import { useForeignPopup, useContentNode, MENU_ROWS } from "../../lib/popup-foreign";
 import { PopupWindowProvider, PopupPortal, useWindowRef } from "../../lib/popup-window";
 import { TriggerContext, useTriggerHolder, useTriggerRef, useCloseOnScroll, CloseClick } from "../../lib/close-on-scroll";
 import { MENU_ICON_SIZE, MENU_LABEL, MENU_MARK_SLOT, MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "./DropdownMenu.styles";
 
 /** Radix's Root, plus a note of the trigger element for `closeOnScroll`. */
-function DropdownMenu(props: React.ComponentPropsWithoutRef<typeof Root>) {
+function DropdownMenu({ dir, onOpenChange, ...props }: React.ComponentPropsWithoutRef<typeof Root>) {
+  const direction = useRootDirection(onOpenChange);
   return (
     <TriggerContext.Provider value={useTriggerHolder()}>
       <PopupWindowProvider>
-        <Root {...props} />
+        <TriggerDirectionContext.Provider value={direction.context}>
+          <Root dir={dir ?? direction.inherited} onOpenChange={direction.onOpenChange} {...props} />
+        </TriggerDirectionContext.Provider>
       </PopupWindowProvider>
     </TriggerContext.Provider>
   );
 }
 
 const DropdownMenuTrigger = forwardRef<React.ComponentRef<typeof Trigger>, React.ComponentPropsWithoutRef<typeof Trigger>>(
-  (props, ref) => <Trigger {...props} ref={useTriggerRef(useWindowRef(ref))} />,
+  (props, ref) => <Trigger {...props} ref={useTriggerRef(useWindowRef(useReportDirection(ref)))} />,
 );
 DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
 
@@ -263,7 +267,7 @@ const DropdownSubmenuTrigger = forwardRef<React.ComponentRef<typeof SubTrigger>,
       {isPlain(children) ? <span className="text-trim-line">{children}</span> : children}
       {/* Sized by the menu icon token, like a leading item icon (#111). The gap to the label is the
           row's own gap-inline plus ms-auto, never padding: padding on an svg shrinks the glyph. */}
-      <svg viewBox="0 0 8 8" aria-hidden="true" className="ms-auto size-[var(--icon-size-md)] shrink-0 fill-none">
+      <svg viewBox="0 0 8 8" aria-hidden="true" className="ms-auto size-[var(--icon-size-md)] shrink-0 fill-none rtl:-scale-x-100">
         <path d="M3 1.5l2.5 2.5-2.5 2.5" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>
     </SubTrigger>

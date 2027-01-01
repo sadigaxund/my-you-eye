@@ -62,7 +62,7 @@ interface CodeBlockProps extends HTMLAttributes<HTMLPreElement> {
   header?: string;
   wrap?: boolean;
   showLineNumbers?: boolean;
-  highlight?: boolean;                          // enable syntax highlighting
+  highlight?: boolean;                          // js/ts, json, shell, css, html, python, yaml, sql, toml, ini/conf/cfg/properties, env
   highlightLines?: number[];                    // 1-indexed; implicitly enables line numbers
   highlightColor?: CodeBlockHighlightGroup["color"];
   highlightGroups?: CodeBlockHighlightGroup[];   // multi-color; takes precedence over highlightLines

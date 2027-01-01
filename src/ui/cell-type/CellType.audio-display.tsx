@@ -50,7 +50,9 @@ export function AudioDisplay({ value, labels }: { value: unknown; labels: Requir
           : <svg aria-hidden="true" viewBox="0 0 10 10" className="size-3 fill-current"><path d="M2 1l7 4-7 4V1z" /></svg>}
       </Button>
       <Slider aria-label={labels.seek} size="sm" min={0} max={d || 1} step={0.1} value={t} onChange={seek} className="flex-1" />
-      <span className="font-mono tabular-nums text-muted shrink-0 w-audio-time text-right whitespace-nowrap">{d ? `${fmt(t)} / ${fmt(d)}` : "--:-- / --:--"}</span>
+      {/* Times read left to right whatever the page does. */}
+      {/* eslint-disable-next-line no-restricted-syntax -- reason: digits of a timeline, set dir="ltr" */}
+      <span dir="ltr" className="font-mono tabular-nums text-muted shrink-0 w-audio-time text-right whitespace-nowrap">{d ? `${fmt(t)} / ${fmt(d)}` : "--:-- / --:--"}</span>
     </span>
   );
 }

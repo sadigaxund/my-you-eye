@@ -49,7 +49,7 @@ export interface DiffBlockProps
   /**
    * Syntax-highlight line content via CodeBlock's built-in tokenizer — see
    * `tokenizeCode` for the built-in language set (JS/TS, JSON, shell, CSS,
-   * HTML, Python, YAML, SQL, with aliases).
+   * HTML, Python, YAML, SQL, TOML, ini and env files, with aliases).
    */
   highlight?: boolean;
   /**
@@ -201,7 +201,7 @@ const DiffBlock = forwardRef<HTMLDivElement, DiffBlockProps>(
             )}
           </div>
         )}
-        <ScrollArea orientation="both" className="flex-1 min-h-0 py-1.5">
+        <ScrollArea dir="ltr" orientation="both" className="flex-1 min-h-0 py-1.5">
           {mode === "unified"
             ? <UnifiedView rows={rows} language={language} highlight={highlight} wordDiff={wd} />
             : <SplitView rows={rows} language={language} highlight={highlight} wordDiff={wd} />}

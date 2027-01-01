@@ -93,7 +93,7 @@ const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
         {layout !== "inset" && (
           <Label htmlFor={id} onClick={focusCombobox} className={cn("min-w-0 wrap-anywhere", FIELD_NAME_OF_DISABLED)}>
             {label}
-            {required && <span className="ml-1 text-danger">*</span>}
+            {required && <span className="ms-1 text-danger">*</span>}
           </Label>
         )}
         {control}

@@ -1,5 +1,8 @@
 import type { ReactElement } from "react";
-import type { CodeToken, CodeTokenKind, HighlightedLine } from "./CodeBlock.tokens";
+import type { CodeToken, HighlightedLine } from "./CodeBlock.tokens";
+import { tokenizeBash } from "./CodeBlock.bash";
+import { tokenizeEnv, tokenizeIni } from "./CodeBlock.ini";
+import { tokenizeToml } from "./CodeBlock.toml";
 import { tokenizeYaml } from "./CodeBlock.yaml";
 
 const KEYWORDS = new Set([
@@ -73,25 +76,6 @@ export function tokenizeJson(code: string): Token[] {
     for (const [w, len] of Object.entries(words)) { if (code.startsWith(w, i)) { tokens.push({ text: w, kind: "keyword" }); i += len; break; } }
     if (i >= code.length || words[code[i] as keyof typeof words]) continue;
     tokens.push({ text: code[i], kind: "punctuation" }); i++;
-  }
-  return tokens;
-}
-
-export function tokenizeBash(code: string): Token[] {
-  const tokens: Token[] = [];
-  const lines = code.split("\n");
-  const add = (text: string, cls: CodeTokenKind) => { if (text) tokens.push({ text, kind: cls }); };
-  for (let li = 0; li < lines.length; li++) {
-    const line = lines[li];
-    let i = 0;
-    while (i < line.length) {
-      if (line[i] === "#") { add(line.slice(i), "comment"); i = line.length; continue; }
-      if (line[i] === '"' || line[i] === "'") { const q = line[i]; let j = i + 1; while (j < line.length && line[j] !== q) { if (line[j] === "\\") j++; j++; } j++; add(line.slice(i, j), "string"); i = j; continue; }
-      if (line[i] === "$" && line[i + 1] === "{") { let j = i + 2, depth = 1; while (j < line.length && depth > 0) { if (line[j] === "{") depth++; if (line[j] === "}") depth--; j++; } add(line.slice(i, j), "keyword"); i = j; continue; }
-      if (line[i] === "$" && /[a-zA-Z_]/.test(line[i + 1] || "")) { let j = i + 1; while (j < line.length && /[a-zA-Z0-9_]/.test(line[j])) j++; add(line.slice(i, j), "keyword"); i = j; continue; }
-      add(line[i], "punctuation"); i++;
-    }
-    if (li < lines.length - 1) add("\n", "whitespace");
   }
   return tokens;
 }
@@ -239,6 +223,9 @@ const TOKENIZERS: Record<string, (code: string) => Token[]> = {
   html: tokenizeHtml, htm: tokenizeHtml, xml: tokenizeHtml,
   python: tokenizePython, py: tokenizePython,
   yaml: tokenizeYaml, yml: tokenizeYaml,
+  toml: tokenizeToml,
+  ini: tokenizeIni, conf: tokenizeIni, cfg: tokenizeIni, properties: tokenizeIni,
+  env: tokenizeEnv, dotenv: tokenizeEnv,
   sql: tokenizeSql, pgsql: tokenizeSql, mysql: tokenizeSql,
 };
 

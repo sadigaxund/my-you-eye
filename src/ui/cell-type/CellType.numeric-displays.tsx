@@ -32,14 +32,17 @@ const common = "font-mono tabular-nums truncate inline-block max-w-full align-mi
  * "DO NOT measure text and pad" instruction).
  */
 function NumberUnitRow({ number, unit, unitPosition = "suffix", className }: { number: ReactNode; unit?: ReactNode; unitPosition?: "prefix" | "suffix"; className?: string }) {
+  // The row is `dir="ltr"` below: "2.0 kB" and "$1,234" keep their order on a right-to-left page.
+  // eslint-disable-next-line no-restricted-syntax -- reason: inside a left-to-right numeral
   const numberCol = <span className="text-right">{number}</span>;
   // A suffix unit reads as a separate token ("2.0 kB", "12.3 %") and takes a
   // thin space; a prefix unit is part of the numeral ("$1,234.56") and must
   // not. Grid `gap` can't express that — it would space both — so the space
   // belongs to the unit cell.
+  // eslint-disable-next-line no-restricted-syntax -- reason: inside a left-to-right numeral
   const unitCol = unit ? <span className={unitPosition === "suffix" ? "pl-1" : undefined}>{unit}</span> : null;
   return (
-    <span className={cn(common, "inline-grid grid-cols-[1fr_auto_auto] items-baseline align-middle", className)}>
+    <span dir="ltr" className={cn(common, "inline-grid grid-cols-[1fr_auto_auto] items-baseline align-middle", className)}>
       {/* The empty leading `1fr` is the whole layout. Every other track is
           `auto`, so the number and its unit form one right-aligned group that
           stays glued together however wide the cell is. The first version put
