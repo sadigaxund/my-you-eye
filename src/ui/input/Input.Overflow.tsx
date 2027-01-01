@@ -119,8 +119,8 @@ function attach(input: HTMLInputElement, box: HTMLSpanElement, glide: boolean): 
   };
   const listeners: [string, () => void][] = [
     ["input", sync], ["change", sync], ["blur", sync], ["focus", stop], ["pointerdown", press],
-    // Computed styles read mid-transition are the old ones (reduced motion gives every change a
-    // 0.01ms transition; a theme switch restyles this way): read again when it ends.
+    // Computed styles read mid-transition are the old ones (a theme switch
+    // restyles this way): read again when it ends.
     ["transitionend", sync], ["transitioncancel", sync],
     ...(glide ? ([["pointerenter", run]] as [string, () => void][]) : []),
   ];

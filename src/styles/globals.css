@@ -86,7 +86,11 @@ body:has([data-slot="select-content"]) {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* 0s, not 0.01ms: any duration makes every style change a transition (`transition-property` is `all`
+       by default), and code that measures right after a change then reads the old value (#277). No
+       `transitionend` is sent, so nothing may wait for one without another way on. */
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
