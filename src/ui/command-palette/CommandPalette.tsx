@@ -2,11 +2,19 @@ import { forwardRef, useState, useMemo, useRef, useEffect, useCallback } from "r
 import { Input } from "../input";
 import { Dialog, DialogContent } from "../dialog";
 import { ScrollArea } from "../scroll-area";
-import { cn } from "../../lib/cn";
+import { CommandItem } from "./CommandPalette.Item";
 
 export interface CommandAction {
   id: string;
   label: string;
+  /** A second line under the label, cut to one line. It is not searched. */
+  description?: React.ReactNode;
+  /**
+   * Makes the row a real link. A click or Enter calls `onSelect` and follows it; Ctrl, Cmd or the
+   * middle button (and Ctrl/Cmd+Enter in the search field) open a new tab and leave the palette open.
+   * A `javascript:` address is ignored.
+   */
+  href?: string;
   keywords?: string[];
   icon?: React.ReactNode;
   shortcut?: string;
@@ -16,7 +24,12 @@ export interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   actions: CommandAction[];
-  onSelect: (action: CommandAction) => void;
+  /** `event` is the click or key press; on a row with `href`, `event.preventDefault()` stops the navigation. */
+  onSelect: (action: CommandAction, event?: React.MouseEvent | React.KeyboardEvent) => void;
+  /** Called as the search text changes, also with "" when reopening clears it. */
+  onQueryChange?: (query: string) => void;
+  /** Default true. `false` shows `actions` as given, unfiltered and in order: for results searched elsewhere. */
+  filter?: boolean;
   placeholder?: string;
   emptyText?: string;
   groups?: { label: string; actionIds: string[] }[];
@@ -24,25 +37,44 @@ export interface CommandPaletteProps {
 
 export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
   function CommandPalette(
-    { open, onOpenChange, actions, onSelect, placeholder = "Search commands...", emptyText = "No results found", groups },
+    { open, onOpenChange, actions, onSelect, placeholder = "Search commands...", emptyText = "No results found", groups, onQueryChange, filter = true },
     ref,
   ) {
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const reported = useRef(""); // the query the app last heard of
 
   const filtered = useMemo(
     () =>
-      actions.filter((a) => {
+      !filter ? actions : actions.filter((a) => {
         const q = query.toLowerCase();
         return (
           a.label.toLowerCase().includes(q) ||
           (a.keywords && a.keywords.some((k) => k.toLowerCase().includes(q)))
         );
       }),
-    [actions, query],
+    [actions, query, filter],
   );
+
+  const groupedFiltered = useMemo(() => {
+    if (!groups) return null;
+    const byId = new Map(filtered.map((a) => [a.id, a]));
+    return groups
+      .map((g) => ({
+        ...g,
+        actions: g.actionIds.map((id) => byId.get(id)).filter((a) => a !== undefined),
+      }))
+      .filter((g) => g.actions.length > 0);
+  }, [groups, filtered]);
+
+  // The rows in the order they are drawn: what the arrow keys, Enter and the count go by.
+  const flatItems = groupedFiltered
+    ? groupedFiltered.flatMap((g) => g.actions)
+    : filtered;
+  // `actions` may shrink under the highlight (results searched elsewhere).
+  const current = Math.max(0, Math.min(activeIdx, flatItems.length - 1));
 
   // Keyboard contract completion (#32): the active item follows ArrowUp/Down
   // visually too, even deep in a long filtered list.
@@ -50,51 +82,52 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     listRef.current
       ?.querySelector('[data-active="true"]')
       ?.scrollIntoView({ block: "nearest" });
-  }, [activeIdx, query]);
-
-  const groupedFiltered = useMemo(() => {
-    if (!groups) return null;
-    const filteredIds = new Set(filtered.map((a) => a.id));
-    return groups
-      .map((g) => ({
-        ...g,
-        actions: g.actionIds
-          .map((id) => actions.find((a) => a.id === id)!)
-          .filter((a) => a && filteredIds.has(a.id)),
-      }))
-      .filter((g) => g.actions.length > 0);
-  }, [groups, filtered, actions]);
+  }, [current, query]);
 
   useEffect(() => {
     if (open) {
       setQuery("");
       setActiveIdx(0);
+      if (reported.current) onQueryChange?.((reported.current = ""));
       setTimeout(() => inputRef.current?.focus(), 0);
     }
   }, [open]);
+
+  const select = (action: CommandAction, event: React.MouseEvent | React.KeyboardEvent) => {
+    onSelect(action, event);
+    onOpenChange(false);
+  };
+
+  const activate = (action: CommandAction) => (event: React.MouseEvent, link: boolean) => {
+    // A modified click on a link is the browser's: a new tab or window, the palette stays.
+    if (link && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+    select(action, event);
+  };
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        setActiveIdx((i) => Math.min(i + 1, filtered.length - 1));
+        setActiveIdx(Math.min(current + 1, Math.max(flatItems.length - 1, 0)));
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        setActiveIdx((i) => Math.max(i - 1, 0));
-      } else if (e.key === "Enter" && filtered[activeIdx]) {
+        setActiveIdx(Math.max(current - 1, 0));
+      } else if (e.key === "Enter" && (e.target as Element).tagName === "A") {
+        return; // a focused link row follows itself
+      } else if (e.key === "Enter" && flatItems[current]) {
         e.preventDefault();
-        onSelect(filtered[activeIdx]);
-        onOpenChange(false);
+        const link = listRef.current?.querySelector('a[data-active="true"]');
+        if (link) {
+          // The link's own click: it selects and navigates, and keeps the modifiers for a new tab.
+          const { ctrlKey, metaKey, shiftKey } = e;
+          link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey, metaKey, shiftKey }));
+        } else select(flatItems[current], e);
       } else if (e.key === "Escape") {
         onOpenChange(false);
       }
     },
-    [filtered, activeIdx, onSelect, onOpenChange],
+    [flatItems, current, onSelect, onOpenChange],
   );
-
-  const flatItems = groupedFiltered
-    ? groupedFiltered.flatMap((g) => g.actions)
-    : filtered;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -105,7 +138,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
           <Input
             ref={inputRef}
             value={query}
-            onChange={(e) => { setQuery(e.target.value); setActiveIdx(0); }}
+            onChange={(e) => { setQuery(e.target.value); setActiveIdx(0); onQueryChange?.((reported.current = e.target.value)); }}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             variant="bare"
@@ -142,11 +175,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
                     <CommandItem
                       key={action.id}
                       action={action}
-                      active={idx === activeIdx}
-                      onSelect={() => {
-                        onSelect(action);
-                        onOpenChange(false);
-                      }}
+                      active={idx === current}
+                      onActivate={activate(action)}
                       onMouseEnter={() => setActiveIdx(idx)}
                     />
                   );
@@ -158,11 +188,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
               <CommandItem
                 key={action.id}
                 action={action}
-                active={idx === activeIdx}
-                onSelect={() => {
-                  onSelect(action);
-                  onOpenChange(false);
-                }}
+                active={idx === current}
+                onActivate={activate(action)}
                 onMouseEnter={() => setActiveIdx(idx)}
               />
             ))
@@ -176,34 +203,3 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
 },
 );
 CommandPalette.displayName = "CommandPalette";
-
-function CommandItem({
-  action,
-  active,
-  onSelect,
-  onMouseEnter,
-}: {
-  action: CommandAction;
-  active: boolean;
-  onSelect: () => void;
-  onMouseEnter: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      data-active={active ? "true" : undefined}
-      className={cn(
-        "flex min-h-8 w-full items-center gap-3 rounded-ui-sm px-2 py-1.5 text-sm text-left",
-        active ? "bg-secondary text-secondary-fg" : "text-fg",
-      )}
-      onClick={onSelect}
-      onMouseEnter={onMouseEnter}
-    >
-      {action.icon && <span className="shrink-0 size-4 text-muted">{action.icon}</span>}
-      <span className="flex-1 truncate text-trim-line">{action.label}</span>
-      {action.shortcut && (
-        <span className="shrink-0 text-xs text-muted text-trim-line">{action.shortcut}</span>
-      )}
-    </button>
-  );
-}

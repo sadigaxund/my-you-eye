@@ -242,6 +242,8 @@
      here instead of running across the screen. Callers cap it at the
      viewport minus a margin; override per tooltip via className. */
   --width-tooltip-max: 18rem;
+  /* StatusButton's popover (#262): room for a name and a value on one line. */
+  --width-status-popup: 18rem;
   /* Toaster shape="pill": widest a pill grows before its text wraps (also capped at 92vw);
      the Toaster `maxWidth` prop overrides it per Toaster. */
   --width-toast-pill-max: 28rem;
@@ -413,6 +415,16 @@
   @keyframes sheet-out {
     from { transform: translateY(var(--sheet-dy, 0px)); }
     to { transform: translateY(100%); }
+  }
+  /* Side slide (Drawer side="left" | "right"). --drawer-off is -100% or 100%, set by the side.
+     Only one end is written, so an open panel is left with no transform. */
+  --animate-drawer-in: drawer-in var(--duration-slow) var(--ease-out);
+  --animate-drawer-out: drawer-out var(--duration-slow) var(--ease-in) forwards;
+  @keyframes drawer-in {
+    from { transform: translateX(var(--drawer-off)); }
+  }
+  @keyframes drawer-out {
+    to { transform: translateX(var(--drawer-off)); }
   }
   /* Toaster shape="pill": enter/leave shift. --toast-pill-shift is -1rem for a top stack and
      1rem for a bottom one (set by the Toaster). prefers-reduced-motion is handled globally. */
