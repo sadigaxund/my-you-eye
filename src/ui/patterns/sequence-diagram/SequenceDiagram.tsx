@@ -103,7 +103,7 @@ const SequenceDiagram = forwardRef<HTMLDivElement, SequenceDiagramProps>(
             key={note.id}
             variant="note"
             size="sm"
-            className="absolute"
+            className="absolute min-w-min"
             style={{ left: note.left, top: note.top, width: note.width, opacity: note.opacity }}
           >
             {note.text}

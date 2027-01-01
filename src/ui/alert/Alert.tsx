@@ -68,8 +68,9 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
       <div ref={ref} role="alert" className={cn(alertVariants({ variant: look ? null : variant, size }), look?.root, className)} {...props}>
         <div className="flex gap-stack">
           {icon && <span className={cn("mt-0.5 shrink-0", look?.icon)}>{icon}</span>}
-          {/* title and body: wrap anywhere, so a long token stays in the box. */}
-          <div className="flex min-w-0 flex-col gap-tight wrap-anywhere">
+          {/* title and body: a long token wraps inside the box. break-word, not anywhere: that would let a
+              shrink-to-fit Alert (a scene callout) collapse and split ordinary words. */}
+          <div className="flex min-w-0 flex-col gap-tight wrap-break-word">
             {title && <h5 className={cn(TITLE_TEXT_BY_SIZE[resolvedSize], "font-semibold")}>{title}</h5>}
             <div className={cn(BODY_TEXT_BY_SIZE[resolvedSize], "text-wrap-prose")}>{children}</div>
           </div>

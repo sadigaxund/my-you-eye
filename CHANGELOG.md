@@ -4,6 +4,47 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- `Steps` and `Step`: a numbered list of things to do, each with room for text, code and pictures (#247).
+- `StatusButton`: a button with a light and a word that opens its details. DataList `justify="between"`, `stacked` items and elements as values; `DataListItem.value` is now typed `ReactNode` (#262).
+- Markdown: ordered, nested and wrapped lists, pictures, block quotes and rules; `size` and `images={false}` (#243).
+- Markdown `headingIds` (off by default), `markdownHeadings()`, `useScrollSpy()` and `TableOfContents`. Token `--heading-scroll-margin` (#244).
+- ChoiceCard `href`, `target`, `rel` and `download`: the card is a link. Without `href`, `selected` or a group the error says so (#246).
+- CommandPalette actions take `description` and `href`; `onQueryChange` and `filter={false}` for results searched elsewhere (#248).
+- Tooltip `align`, `collisionPadding`, `sideOffset` and `alignOffset` (#249).
+- PopoverContent `kind="hint"`: a tooltip that opens on a tap, describes its button and leaves the focus there (#251).
+- FormField `hint` takes any node; `hintTone="warning"` and `hintIcon`. Token `--color-warning-text` (#252).
+- MediaCard `reserveBadge` keeps the room of a cover badge (#253).
+- Alert `accent="stripe" | "icon" | "tint" | "none"` for every variant (#256).
+- Collapsible `contentAlign="title"`, `chevron="end"` and `textSize` `"base"` and `"lg"` (#257).
+- SegmentedControl segments have a 44px tall touch area on coarse pointers; with `scrollable` only up to the group's height (#259).
+- Switch, Checkbox and RadioGroupItem `label` and `labelPosition` (#264).
+- DeviceFrame `chrome={false}` leaves out the drawn device parts (#245).
+- `npm run validate` checks that every code tokenizer returns every character (`scripts/check-tokenizers.mjs`).
+
+### Changed
+- **Comparison, `mode="wipe"`:** `before` is left of the divider and `after` right of it, each under its label. `value` is still the divider's place from the left, so it now says how much of `before` shows: a controlled app passes `100 - value` to keep its picture. `progress` still ends on `after`. A press on a pane moves the divider (#242).
+- DeviceFrame `variant="phone"`: the corners grow with the frame, 32px at 256px wide. Token `--device-radius-ratio` (#245).
+- A Label beside a disabled control dims to 50%, like the control (was 70%) (#264).
+- `--color-code-muted` is lighter or darker where it was under 4.5:1: dark, Brutal, Comic, Frosted, Metallic, Neon and Stark. Code comments use it too (#258).
+- Markdown in a table cell never loads pictures. Blank lines no longer split a list, and a list may follow a paragraph line directly (#243).
+- A side Drawer stays mounted for its exit motion, as the bottom sheet does (#250).
+- `tokenizeCode` returns one entry per source line, the last empty one included.
+
+### Fixed
+- Code highlighting lost characters: in YAML spaces, comments and the ends of values (`30s`, dates), in CSS the text before a pseudo-class (#260, #261).
+- Drawer `side="left"` and `"right"` slide in and out (#250).
+- CalendarHeatmap shows no giant cell when a hidden page is shown again; ProgressRing, RangePlot and SelectionBar keep their measure while hidden (#254).
+- A Tooltip in a second window opens while the first window is hidden (#255).
+- SettingsRow `align="center"` centres in the phone layout too (#263).
+- The name of a disabled Switch, Checkbox or radio greys with it, also when it comes first, in SettingsRow and in FormField (#264).
+- Slider `snap="release"`: the glide never starts behind the knob (#265).
+- DeviceFrame `variant="window"` shows three window buttons, not six (#245).
+- The Comparison divider stays under the pointer after leaving the box (#242).
+- Markdown links no longer accept `javascript:` written with a tab or control character in it.
+- CommandPalette with `groups`: Enter picks the highlighted row when the groups reorder the actions.
+- Alert and Markdown wrap a long unbroken word; a SequenceDiagram note is at least as wide as its longest word.
+
 ## [2026.12.9] - 2026-12-29
 
 ### Added

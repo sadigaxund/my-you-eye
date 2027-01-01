@@ -1,7 +1,7 @@
 {
   "package": "my-you-eye",
   "generated": "auto — do not edit by hand; run `npm run manifest`",
-  "count": 159,
+  "count": 162,
   "components": [
     {
       "name": "Beat",
@@ -2781,6 +2781,10 @@
         "striped": [
           "false",
           "true"
+        ],
+        "justify": [
+          "between",
+          "start"
         ]
       },
       "props": {
@@ -2800,6 +2804,11 @@
           "type": "\"normal\" | \"compact\"",
           "optional": true
         },
+        "justify": {
+          "type": "\"start\" | \"between\"",
+          "optional": true,
+          "doc": "\"start\" (default): a label column, values after it. \"between\": label at the start, value at the end in semibold tabular figures, lighter lines and no side padding; long text wraps."
+        },
         "labelWidth": {
           "type": "\"sm\" | \"md\" | \"lg\"",
           "optional": true,
@@ -2811,12 +2820,15 @@
         "Striped",
         "Label width",
         "Alignment",
+        "Between",
+        "Stress",
         "Scrolling"
       ],
       "description": "A label/value list (a definition list) for record-detail views, the non-tabular counterpart to Table and DataTable.",
       "parent": "Table",
       "variantDefaults": {
-        "striped": "false"
+        "striped": "false",
+        "justify": "start"
       },
       "extends": [
         "HTMLAttributes<HTMLDListElement>",
@@ -3703,9 +3715,19 @@
           "doc": "Header size, matching the Button tiers: \"sm\" (default, 32px, text-xs) or \"md\" (40px, text-sm, the size of md list labels)."
         },
         "textSize": {
-          "type": "\"xs\" | \"sm\"",
+          "type": "\"xs\" | \"sm\" | \"base\" | \"lg\"",
           "optional": true,
           "doc": "Header text size."
+        },
+        "contentAlign": {
+          "type": "\"edge\" | \"title\"",
+          "optional": true,
+          "doc": "Where the content starts: \"edge\" (default) at the component's edge, \"title\" on the title text's line."
+        },
+        "chevron": {
+          "type": "\"start\" | \"end\"",
+          "optional": true,
+          "doc": "\"start\" (default): chevron before the title. \"end\": at the row's far edge."
         }
       },
       "demos": [
@@ -3714,6 +3736,7 @@
         "Default open",
         "Sizes",
         "textSize=\"sm\"",
+        "FAQ",
         "Disabled",
         "Stress"
       ],
@@ -3746,6 +3769,11 @@
           "optional": true,
           "doc": "Title shown in the window variant's centered title bar (and the browser tab, if given alongside `url`)."
         },
+        "chrome": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "The drawn device parts: the browser or window title bar, the phone's notch and home bar. `false` leaves only the frame around the content, for pictures that already show their own."
+        },
         "children": {
           "type": "ReactNode",
           "optional": false
@@ -3754,7 +3782,9 @@
       "demos": [
         "Browser",
         "Window",
-        "Phone"
+        "Phone",
+        "Without chrome",
+        "Stress"
       ],
       "description": "Browser, window or phone chrome around arbitrary children, for putting UI on screen without a real screen recording.",
       "variantDefaults": {
@@ -4040,10 +4070,29 @@
         "content": {
           "type": "string",
           "optional": false
+        },
+        "size": {
+          "type": "\"sm\" | \"md\" | \"inherit\"",
+          "optional": true,
+          "doc": "Text size. `\"sm\"` (default) is the compact panel size; `\"md\"` is for reading a page (`text-base` body, headings stepping above it); `\"inherit\"` follows the container's font size."
+        },
+        "images": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Load pictures (`![alt](src)`; http, https and relative sources only)."
+        },
+        "headingIds": {
+          "type": "boolean | string",
+          "optional": true,
+          "doc": "Give every heading an `id` from its text (`#install`), repeats numbered."
         }
       },
       "demos": [
-        "Rendered markdown"
+        "Rendered markdown",
+        "Lists, quotes and pictures",
+        "Reading size",
+        "Without pictures",
+        "Stress"
       ],
       "extends": [
         "HTMLAttributes<HTMLDivElement>"
@@ -4179,6 +4228,11 @@
           "optional": true,
           "doc": "Where `coverBadge` sits."
         },
+        "reserveBadge": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Keeps the room a hanging `coverBadge` takes on a card that has none, so names line up in a row that mixes both."
+        },
         "align": {
           "type": "\"start\" | \"center\"",
           "optional": true,
@@ -4225,6 +4279,7 @@
         "Centred",
         "With play overlay",
         "Cover badge: tab",
+        "Reserved badge room",
         "Cover badge: edge",
         "Cover badge: scrim",
         "Cover badge: inset",
@@ -4236,8 +4291,7 @@
         "Selection mode",
         "Selection states",
         "Selection: border and large tick",
-        "tickRestTone=\"border\"",
-        "Stress"
+        "tickRestTone=\"border\""
       ],
       "description": "Cover-first tile with a single click target and an optional action over the cover.",
       "parent": "Media",
@@ -4521,6 +4575,82 @@
       ]
     },
     {
+      "name": "StatusButton",
+      "group": "display",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/status-button",
+      "variants": {},
+      "props": {
+        "status": {
+          "type": "StatusDotProps[\"variant\"]",
+          "optional": true,
+          "doc": "The light's colour, a StatusDot variant."
+        },
+        "pulse": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Make the light pulse."
+        },
+        "label": {
+          "type": "string",
+          "optional": false,
+          "doc": "The word on the button, and the popover's name."
+        },
+        "statusLabel": {
+          "type": "string",
+          "optional": true,
+          "doc": "What the light's colour says (\"Warning\"), for screen readers only: colour alone carries nothing to them."
+        },
+        "details": {
+          "type": "DataListItem[]",
+          "optional": true,
+          "doc": "The names and values in the popover. `stacked` puts a longer value under its name."
+        },
+        "children": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "More popover content, under the list."
+        },
+        "open": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Controlled open state of the popover."
+        },
+        "defaultOpen": {
+          "type": "boolean",
+          "optional": true
+        },
+        "onOpenChange": {
+          "type": "(open: boolean) => void",
+          "optional": true
+        },
+        "align": {
+          "type": "PopoverContentProps[\"align\"]",
+          "optional": true
+        },
+        "side": {
+          "type": "PopoverContentProps[\"side\"]",
+          "optional": true
+        },
+        "popupClassName": {
+          "type": "string",
+          "optional": true,
+          "doc": "Classes for the popover panel (18rem wide by default)."
+        }
+      },
+      "demos": [
+        "Details",
+        "Extra content",
+        "State only",
+        "Stress"
+      ],
+      "description": "A button that shows a state with a light and a word, and opens its details.",
+      "extends": [
+        "Omit<ButtonProps, \"children\" | \"variant\" | \"pressed\" | \"onPressedChange\" | \"pressedVariant\" | \"iconPlacement\" | \"reserveLabels\">"
+      ]
+    },
+    {
       "name": "StatusDot",
       "group": "display",
       "tier": "ui",
@@ -4558,6 +4688,35 @@
       "extends": [
         "HTMLAttributes<HTMLSpanElement>",
         "VariantProps<typeof statusDotVariants>"
+      ]
+    },
+    {
+      "name": "Steps",
+      "group": "display",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/steps",
+      "variants": {},
+      "props": {
+        "start": {
+          "type": "number",
+          "optional": true,
+          "doc": "Number of the first step."
+        },
+        "children": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "The `Step`s."
+        }
+      },
+      "demos": [
+        "Installation",
+        "Start number and headings",
+        "Stress"
+      ],
+      "description": "A numbered list of things to do, each with room for text, code and pictures.",
+      "extends": [
+        "Omit<OlHTMLAttributes<HTMLOListElement>, \"reversed\" | \"type\">"
       ]
     },
     {
@@ -4748,6 +4907,11 @@
         "icon": {
           "type": "ReactNode",
           "optional": true
+        },
+        "accent": {
+          "type": "AlertAccent",
+          "optional": true,
+          "doc": "The look, for any variant. \"stripe\": a card with a 4px line in the variant's colour. \"icon\": an even border, only the icon coloured. \"tint\": a light ground and border in the variant's colour. \"none\": no box or padding, icon and text only, for a note in running text (pass `role=\"note\"` if it should …"
         }
       },
       "demos": [
@@ -4756,7 +4920,9 @@
         "With icon",
         "Size",
         "Note & tip",
-        "Presentation size (xl)"
+        "Accent",
+        "Presentation size (xl)",
+        "Stress"
       ],
       "variantDefaults": {
         "variant": "info",
@@ -5527,6 +5693,8 @@
       "demos": [
         "Sizes",
         "Shape round",
+        "With label",
+        "Stress",
         "States"
       ],
       "variantDefaults": {
@@ -5535,7 +5703,8 @@
       },
       "extends": [
         "React.ComponentPropsWithoutRef<typeof Root>",
-        "VariantProps<typeof checkboxVariants>"
+        "VariantProps<typeof checkboxVariants>",
+        "ControlLabelProps"
       ]
     },
     {
@@ -6225,7 +6394,9 @@
       "variants": {},
       "props": {},
       "demos": [
-        "Default"
+        "With label",
+        "Default",
+        "Stress"
       ],
       "extends": [
         "React.ComponentPropsWithoutRef<typeof Root>"
@@ -6847,6 +7018,8 @@
       "demos": [
         "Sizes",
         "States",
+        "With label",
+        "Stress",
         "On a surface"
       ],
       "variantDefaults": {
@@ -6854,7 +7027,8 @@
       },
       "extends": [
         "React.ComponentPropsWithoutRef<typeof Root>",
-        "VariantProps<typeof switchVariants>"
+        "VariantProps<typeof switchVariants>",
+        "ControlLabelProps"
       ]
     },
     {
@@ -7380,6 +7554,30 @@
       ]
     },
     {
+      "name": "TableOfContents",
+      "group": "navigation",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/table-of-contents",
+      "variants": {},
+      "props": {
+        "headings": {
+          "type": "readonly { id: string; text: string; level?: number }[]",
+          "optional": false,
+          "doc": "The sections, in document order, e.g. from `markdownHeadings(content)`."
+        }
+      },
+      "demos": [
+        "Scroll spy",
+        "Stress"
+      ],
+      "description": "Contents list with a scroll spy, over NavList. useScrollSpy is the hook behind it.",
+      "extends": [
+        "Omit<NavListProps, \"children\" | \"orientation\">",
+        "ScrollSpyOptions"
+      ]
+    },
+    {
       "name": "Tabs",
       "group": "navigation",
       "tier": "ui",
@@ -7475,8 +7673,19 @@
           "optional": false
         },
         "onSelect": {
-          "type": "(action: CommandAction) => void",
-          "optional": false
+          "type": "(action: CommandAction, event?: React.MouseEvent | React.KeyboardEvent) => void",
+          "optional": false,
+          "doc": "`event` is the click or key press; on a row with `href`, `event.preventDefault()` stops the navigation."
+        },
+        "onQueryChange": {
+          "type": "(query: string) => void",
+          "optional": true,
+          "doc": "Called as the search text changes, also with \"\" when reopening clears it."
+        },
+        "filter": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Default true. `false` shows `actions` as given, unfiltered and in order: for results searched elsewhere."
         },
         "placeholder": {
           "type": "string",
@@ -7494,6 +7703,7 @@
       "demos": [
         "Basic",
         "With groups",
+        "Descriptions and links",
         "Stress"
       ]
     },
@@ -7675,6 +7885,7 @@
       "demos": [
         "Anchored to a field",
         "Default",
+        "Hint",
         "Positioning",
         "Close on scroll",
         "Second window",
@@ -7698,6 +7909,26 @@
           "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
           "optional": true
         },
+        "align": {
+          "type": "ContentProps[\"align\"]",
+          "optional": true,
+          "doc": "Where along `side` the bubble sits."
+        },
+        "collisionPadding": {
+          "type": "ContentProps[\"collisionPadding\"]",
+          "optional": true,
+          "doc": "Room kept between the bubble and the window's edges, in px."
+        },
+        "sideOffset": {
+          "type": "ContentProps[\"sideOffset\"]",
+          "optional": true,
+          "doc": "Distance from the trigger, in px."
+        },
+        "alignOffset": {
+          "type": "ContentProps[\"alignOffset\"]",
+          "optional": true,
+          "doc": "Shift along `side` away from the `align` edge, in px (not with \"center\")."
+        },
         "children": {
           "type": "React.ReactNode",
           "optional": false
@@ -7705,6 +7936,7 @@
       },
       "demos": [
         "Directions",
+        "Alignment",
         "On a menu trigger",
         "Inside a dialog",
         "Long help text",
@@ -7718,34 +7950,7 @@
       "tier": "ui",
       "entry": "my-you-eye",
       "folder": "ui/patterns/choice-card",
-      "variants": {
-        "hover": [
-          "secondary",
-          "surface"
-        ],
-        "radius": [
-          "lg",
-          "sm",
-          "ui"
-        ],
-        "padding": [
-          "lg",
-          "md",
-          "sm",
-          "step",
-          "tile"
-        ],
-        "mediaGap": [
-          "md",
-          "sm"
-        ],
-        "aspect": [
-          "auto",
-          "square",
-          "video",
-          "wide"
-        ]
-      },
+      "variants": {},
       "props": {
         "value": {
           "type": "string",
@@ -7760,6 +7965,26 @@
         "onSelectedChange": {
           "type": "(selected: boolean) => void",
           "optional": true
+        },
+        "href": {
+          "type": "string",
+          "optional": true,
+          "doc": "Link mode: the card is an `<a href>` (wins over `selected` and a group): no radio or pressed state, same look, hover and focus ring."
+        },
+        "target": {
+          "type": "HTMLAttributeAnchorTarget",
+          "optional": true,
+          "doc": "Link mode: where the link opens; `_blank` adds `rel=\"noopener\"`."
+        },
+        "rel": {
+          "type": "string",
+          "optional": true,
+          "doc": "Link mode: the link's `rel`."
+        },
+        "download": {
+          "type": "AnchorHTMLAttributes<HTMLAnchorElement>[\"download\"]",
+          "optional": true,
+          "doc": "Link mode: download the target instead of opening it, optionally under this file name."
         },
         "media": {
           "type": "ReactNode",
@@ -7843,18 +8068,12 @@
         "Media, radius, padding and hover",
         "Padding step, mediaGap and aria-label",
         "Badge after the title",
+        "As links",
         "Disabled",
         "layout=\"tile\"",
         "Stress"
       ],
       "description": "Whole-card single choice on a radio group, with a leading mark, badge and bottom-pinned footer.",
-      "variantDefaults": {
-        "radius": "ui",
-        "padding": "md",
-        "hover": "secondary",
-        "aspect": "auto",
-        "mediaGap": "sm"
-      },
       "extends": [
         "Omit<ComponentPropsWithoutRef<typeof Item>, \"title\" | \"children\" | \"asChild\" | \"value\">"
       ]
@@ -7886,17 +8105,17 @@
         "mode": {
           "type": "\"side-by-side\" | \"wipe\"",
           "optional": true,
-          "doc": "\"side-by-side\" (default): two columns. \"wipe\": before/after stacked with a draggable reveal divider."
+          "doc": "\"side-by-side\" (default): two columns. \"wipe\": both stacked in one box with a draggable divider, `before` shown left of it and `after` right of it (physical sides, also under `dir=\"rtl\"`), each under its own label."
         },
         "value": {
           "type": "number",
           "optional": true,
-          "doc": "Controlled divider position, 0-100 (wipe mode only)."
+          "doc": "Controlled divider position, 0-100 percent from the left, i.e. how much of `before` shows (wipe mode only)."
         },
         "defaultValue": {
           "type": "number",
           "optional": true,
-          "doc": "Uncontrolled initial divider position, 0-100."
+          "doc": "Uncontrolled initial divider position, 0-100 percent from the left."
         },
         "onValueChange": {
           "type": "(value: number) => void",
@@ -7905,13 +8124,14 @@
         "progress": {
           "type": "number",
           "optional": true,
-          "doc": "0→1 animation-in progress (TODO.md D4's progress-in convention) — lets a video/live scene animate the reveal without ever importing src/motion/."
+          "doc": "0→1 animation-in progress (TODO.md D4's progress-in convention) — lets a video/live scene animate the reveal without ever importing src/motion/. 0 shows only `before`, 1 only `after`."
         }
       },
       "demos": [
         "Side-by-side",
         "Wipe (draggable)",
-        "Wipe — progress-driven"
+        "Wipe — progress-driven",
+        "Stress"
       ],
       "description": "Before and after, either as two side-by-side columns or as an overlay wipe with a draggable divider. The divider position can be controlled, uncontrolled, or driven by a `progress` prop (0→1) so a scene can animate it without importing src/motion/.",
       "extends": [
@@ -8043,8 +8263,19 @@
           "optional": true
         },
         "hint": {
-          "type": "string",
-          "optional": true
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Help under the control, linked through `aria-describedby`; may hold a link or other markup."
+        },
+        "hintTone": {
+          "type": "\"muted\" | \"warning\"",
+          "optional": true,
+          "doc": "\"muted\" (default) or \"warning\": warning-coloured text with an icon."
+        },
+        "hintIcon": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Icon before the hint. `hintTone=\"warning\"` shows a warning triangle when unset."
         },
         "required": {
           "type": "boolean",
@@ -8068,6 +8299,7 @@
         "Default",
         "With hint",
         "Required with error",
+        "Warning and rich hints",
         "Inline layout",
         "Inset layout",
         "Stress"
