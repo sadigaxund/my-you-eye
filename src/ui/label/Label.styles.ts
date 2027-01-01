@@ -6,9 +6,9 @@
 export const LABEL_HOLDS_DISABLED =
   "has-[:is(input,select,textarea,[role=switch],[role=checkbox],[role=radio]):disabled]:cursor-not-allowed has-[:is(input,select,textarea,[role=switch],[role=checkbox],[role=radio]):disabled]:opacity-50 has-[:is(input,select,textarea,[role=switch],[role=checkbox],[role=radio]):disabled]:[&_:disabled]:opacity-100";
 
-/** FormField's label, BEFORE a disabled Switch or Checkbox that is its sibling. */
+/** FormField's label, BEFORE a disabled Switch, Checkbox or picker button (Select, Combobox, MultiSelect) that is its sibling. */
 export const FIELD_NAME_OF_DISABLED =
-  "[:has(>:is([role=switch],[role=checkbox]):disabled)>&]:cursor-not-allowed [:has(>:is([role=switch],[role=checkbox]):disabled)>&]:opacity-50";
+  "[:has(>:is([role=switch],[role=checkbox],button[role=combobox]):disabled)>&]:cursor-not-allowed [:has(>:is([role=switch],[role=checkbox],button[role=combobox]):disabled)>&]:opacity-50";
 
 /** SettingsRow's name inside `<label htmlFor>`, when the control slot (the row's last child) holds a disabled
  * Switch or Checkbox. The name only: the description often says why and stays readable. */

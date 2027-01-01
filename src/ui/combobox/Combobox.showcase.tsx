@@ -210,6 +210,17 @@ const entry: ShowcaseEntry = {
       render: () => <ComboboxBasicDemo />,
     },
     {
+      name: "Sizes and invalid",
+      description: "size and invalid as on SelectTrigger: 32px or 40px, and a red edge.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-xs flex-col gap-3">
+          <Combobox size="sm" options={fruits} defaultValue="cherry" aria-label="Fruit, small" />
+          <Combobox options={fruits} defaultValue="cherry" aria-label="Fruit" />
+          <Combobox invalid options={fruits} placeholder="Pick a fruit..." aria-label="Fruit, required" />
+        </div>
+      ),
+    },
+    {
       name: "Groups",
       description:
         "Eight fixed fields plus a collapsible group of 25 tags, opened from a Button. Search filters every group; arrows, Enter and Escape work throughout.",

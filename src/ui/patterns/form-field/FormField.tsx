@@ -1,5 +1,5 @@
 import { cloneElement, forwardRef, isValidElement, useId } from "react";
-import type { ReactElement, ReactNode } from "react";
+import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { cn } from "../../../lib/cn";
 import { Label } from "../../label";
 import { FIELD_NAME_OF_DISABLED } from "../../label/Label.styles";
@@ -26,6 +26,15 @@ export interface FormFieldProps {
   layout?: "stacked" | "inline" | "inset";
   className?: string;
   children: ReactNode;
+}
+
+// A label of a picker button (Select, Combobox, MultiSelect, a custom trigger) would click it and so open it; like a
+// native <select>'s label it only moves the focus there. Every other control keeps the native behaviour.
+function focusCombobox(e: MouseEvent<HTMLLabelElement>) {
+  const control = e.currentTarget.ownerDocument.getElementById(e.currentTarget.htmlFor);
+  if (!control?.matches("button[role=combobox], button[aria-haspopup]")) return;
+  e.preventDefault();
+  control.focus();
 }
 
 // A11y wiring contract (issue #29): the single control child gets the label's
@@ -77,7 +86,7 @@ const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
         {/* Label text strategy: wrap-anywhere (long unbroken labels wrap in
             the label column instead of pushing the control). */}
         {layout !== "inset" && (
-          <Label htmlFor={id} className={cn("min-w-0 wrap-anywhere", FIELD_NAME_OF_DISABLED)}>
+          <Label htmlFor={id} onClick={focusCombobox} className={cn("min-w-0 wrap-anywhere", FIELD_NAME_OF_DISABLED)}>
             {label}
             {required && <span className="ml-1 text-danger">*</span>}
           </Label>
