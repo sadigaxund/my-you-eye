@@ -69,6 +69,25 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Translated errors",
+      description: "typeErrorLabel, sizeErrorLabel and countErrorLabel word the three refusals.",
+      render: () => (
+        <div className="flex justify-center">
+          <FileDrop
+            className="w-full max-w-sm"
+            multiple={false}
+            accept="image/*"
+            maxSize={1024 * 1024}
+            label="Titelbild hier ablegen"
+            hint="PNG oder JPG, bis 1 MB"
+            typeErrorLabel={(file) => `Dateityp nicht erlaubt: ${file.name}`}
+            sizeErrorLabel={(file, maxSize) => `Datei zu groß (max. ${maxSize / 1024 / 1024} MB): ${file.name}`}
+            countErrorLabel="Nur eine Datei erlaubt"
+          />
+        </div>
+      ),
+    },
+    {
       name: "Audio by extension",
       description: "accept=\"audio/*,.flac,.opus\" also takes .flac files the OS reports without a MIME type; rejects are reported via onReject.",
       render: () => (

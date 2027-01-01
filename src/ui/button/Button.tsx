@@ -89,6 +89,9 @@ const buttonVariants = cva(
 export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
+  /** 44px press area on touch for the small icon sizes (`icon-sm`, `icon-xs`), which have none; the look stays.
+   *  Leave it off where controls stand closer than that. Other sizes have the area already. */
+  touch?: boolean;
   /** Text sizes are `compact`, `sm`, `row`, `md` (default) and `lg`; icon-only sizes are `icon-xs` (20px; `xs` is a deprecated alias of `icon-xs`, for a text use `compact`), `icon-sm`, `icon` and `icon-lg`. */
   size?: VariantProps<typeof buttonVariants>["size"];
   loading?: boolean;
@@ -169,7 +172,7 @@ const hasText = (n: ReactNode): boolean =>
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, icon, iconPlacement = "inline", blur = true, indicator, progress, reserveLabels, style, ...props },
+    { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, icon, iconPlacement = "inline", blur = true, indicator, progress, reserveLabels, style, touch, ...props },
     ref,
   ) => {
     if (import.meta.env?.DEV && !warnedIconText && (size === "xs" || size?.startsWith("icon")) && hasText(children)) {
@@ -197,6 +200,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           buttonVariants({ variant: resolved, size, shape }),
           isToggle && pressed && quiet && PRESSED_CUE,
           !blur && "backdrop-blur-none",
+          touch && "touch-target",
           fill.className,
           className,
         )}

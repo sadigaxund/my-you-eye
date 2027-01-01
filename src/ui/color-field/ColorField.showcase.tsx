@@ -30,6 +30,22 @@ const entry: ShowcaseEntry = {
       name: "Accent color",
       render: () => <AccentDemo />,
     },
+    {
+      name: "Translated names",
+      description: "label, hexLabel and presetLabel name the swatch, the hex field and the presets.",
+      render: () => (
+        <div className="flex justify-center">
+          <ColorField
+            value="#0ea5e9"
+            onChange={() => {}}
+            label="Akzentfarbe"
+            hexLabel="Farbe als Hexwert"
+            presetLabel={(preset) => `${preset} verwenden`}
+            presets={["#7c3aed", "#0ea5e9", "#10b981"]}
+          />
+        </div>
+      ),
+    },
   ],
 };
 export default entry;

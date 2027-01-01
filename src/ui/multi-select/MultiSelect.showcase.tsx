@@ -44,6 +44,17 @@ const entry: ShowcaseEntry = {
       render: () => <BasicDemo />,
     },
     {
+      name: "Sizes and invalid",
+      description: "size=\"sm\" is 32px high, \"md\" 40px; invalid draws the red edge.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-xs flex-col gap-3">
+          <MultiSelect size="sm" options={fruits} defaultValue={["apple"]} aria-label="Fruits, small" />
+          <MultiSelect options={fruits} defaultValue={["apple"]} aria-label="Fruits" />
+          <MultiSelect invalid options={fruits} aria-label="Fruits, required" />
+        </div>
+      ),
+    },
+    {
       name: "Boxed search",
       description: "searchVariant=\"boxed\" insets a bordered input in the popup's search row.",
       render: () => (

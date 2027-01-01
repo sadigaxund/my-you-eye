@@ -2,7 +2,7 @@ import { forwardRef, useRef } from "react";
 import type { HTMLAttributes, PointerEvent } from "react";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
-import { rangeSliderVariants, trackVariants } from "../range-slider/RangeSlider";
+import { rangeSliderVariants, trackVariants, TRACK_TOUCH } from "../range-slider/RangeSlider";
 import { TrackLayers } from "../range-slider/RangeSlider.Layers";
 import { ScrubLayer } from "../range-slider/RangeSlider.ScrubLayer";
 import { useScrub } from "../range-slider/RangeSlider.useScrub";
@@ -78,7 +78,7 @@ const SeekBar = forwardRef<HTMLDivElement, SeekBarProps>(
       <div ref={ref} dir="ltr" role="group" className={cn(rangeSliderVariants({ size, disabled }), "px-px", className)} {...props}>
         <div
           ref={trackRef}
-          className="relative h-full w-full touch-none"
+          className={cn("relative h-full w-full touch-none pointer-coarse:before:-inset-x-px", TRACK_TOUCH)}
           {...seek.trackHandlers}
           onPointerMove={(e) => { hoverMove?.(e); seek.trackHandlers.onPointerMove(e); }}
           onPointerLeave={onPointerLeave}

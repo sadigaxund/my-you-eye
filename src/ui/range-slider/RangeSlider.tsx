@@ -24,6 +24,9 @@ const rangeSliderVariants = cva("relative flex w-full select-none items-center",
   defaultVariants: { size: "md", disabled: false },
 });
 
+/** The whole track is a 44px press target on touch, caps included; a `::before`, so the thumbs stay on top. */
+export const TRACK_TOUCH = "pointer-coarse:before:absolute pointer-coarse:before:-inset-y-2.5 pointer-coarse:before:content-['']";
+
 export const trackVariants = cva("absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-full bg-[var(--color-slider-track,var(--color-secondary))]", {
   variants: { size: { sm: "h-1", md: "h-2" } },
   defaultVariants: { size: "md" },
@@ -193,7 +196,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     return (
       <div ref={ref} dir="ltr" role="group" className={cn(rangeSliderVariants({ size, disabled }), className)} {...props}>
         {/* Positioning box = the usable track; its own pointerdown is the "bare track" click. */}
-        <div ref={trackRef} className={cn("relative h-full w-full", size === "sm" ? "[--track-cap:calc(var(--spacing)*1.5)]" : "[--track-cap:calc(var(--spacing)*2)]", scrub.handleOn && "touch-none")} onPointerDown={onTrackDown} {...scrub.trackHandlers}>
+        <div ref={trackRef} className={cn("relative h-full w-full", TRACK_TOUCH, "pointer-coarse:before:-inset-x-[var(--track-cap)]", size === "sm" ? "[--track-cap:calc(var(--spacing)*1.5)]" : "[--track-cap:calc(var(--spacing)*2)]", scrub.handleOn && "touch-none")} onPointerDown={onTrackDown} {...scrub.trackHandlers}>
           {/* The drawn track runs half a thumb past the positioning box, to the box edges like Slider's
               native track. Layers keep their positions; one touching an end is carried over the cap. */}
           <div className={cn(trackVariants({ size }), "pointer-events-none -inset-x-[var(--track-cap)]", progressMode && "overflow-hidden")}>

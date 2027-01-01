@@ -21,6 +21,7 @@ export function useNavListContext() {
   return useContext(NavListContext);
 }
 
+/** On touch: rows are 32px high and touch each other, so they keep that height. */
 export interface NavListProps extends HTMLAttributes<HTMLElement> {
   /** Vertical (default) or horizontal row of items. Drives layout, the
    * roving-tabindex arrow-key axis, and the accent-bar edge on items. */

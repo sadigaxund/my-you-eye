@@ -4,6 +4,8 @@ import type { VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { triggerVariants } from "../select/Select";
 import { WidestValue } from "../select/Select.Widest";
+import { CHEVRON_SLOT, ChevronGlyph } from "../select/Select.Chevron";
+import { isAriaInvalid } from "../select/Select.Field";
 
 export interface FieldTriggerProps
   extends Omit<React.ComponentPropsWithoutRef<"button">, "value">,
@@ -33,7 +35,7 @@ const FieldTrigger = forwardRef<HTMLButtonElement, FieldTriggerProps>(
         ref={ref}
         type={type}
         data-placeholder={empty ? "" : undefined}
-        className={cn("backdrop-blur-ui", triggerVariants({ size, invalid }), className)}
+        className={cn("backdrop-blur-ui", triggerVariants({ size, invalid: invalid ?? isAriaInvalid(props["aria-invalid"]) }), className)}
         {...props}
       >
         {/* Value slot: one line, truncates with an ellipsis (§3a.1), full text in `title` for a plain
@@ -54,10 +56,8 @@ const FieldTrigger = forwardRef<HTMLButtonElement, FieldTriggerProps>(
             <span {...slotProps}>{empty ? placeholder : shown}</span>
           );
         })()}
-        <span aria-hidden className="ml-2 flex size-4 shrink-0 items-center justify-center opacity-50">
-          <svg viewBox="0 0 8 8" className="size-3 fill-current">
-            <path d="M0 2l4 4 4-4" />
-          </svg>
+        <span aria-hidden className={cn("ml-2", CHEVRON_SLOT)}>
+          <ChevronGlyph />
         </span>
       </button>
     );

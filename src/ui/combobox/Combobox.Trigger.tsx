@@ -10,11 +10,13 @@ interface ComboboxTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElem
   placeholder: string;
   /** Every label, to keep the widest one's width (`fitOptions`). */
   widest?: string[];
+  size?: "sm" | "md";
+  invalid?: boolean;
 }
 
 /** The default closed field: the value (or placeholder) and a chevron. */
 export const ComboboxTrigger = forwardRef<HTMLButtonElement, ComboboxTriggerProps>(function ComboboxTrigger(
-  { open, listId, label, placeholder, widest, className, ...props },
+  { open, listId, label, placeholder, widest, size = "md", invalid, className, ...props },
   ref,
 ) {
   return (
@@ -27,14 +29,17 @@ export const ComboboxTrigger = forwardRef<HTMLButtonElement, ComboboxTriggerProp
       aria-expanded={open}
       aria-controls={listId}
       className={cn(
-        "flex w-full items-center justify-between rounded-ui border border-border bg-bg px-3 py-2 text-sm text-left ring-offset-bg",
+        "flex w-full items-center justify-between rounded-ui border border-border bg-bg px-3 py-2 text-left ring-offset-bg",
+        // SelectTrigger's two tiers and its invalid edge.
+        size === "sm" ? "h-8 text-xs" : "h-10 text-sm",
+        invalid && "border-danger ring-danger/30",
         "focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset",
         "disabled:cursor-not-allowed disabled:opacity-50",
         !label && "text-muted",
         className,
       )}
     >
-      {/* Cap-centred like Select's value (`text-trim-line` keeps the 20px line, so the 38px box is unchanged). */}
+      {/* Cap-centred like Select's value (`text-trim-line` keeps the line box). */}
       {widest ? (
         <WidestValue labels={widest} className="min-w-0 truncate text-trim-line" title={label || undefined}>
           {label || placeholder}

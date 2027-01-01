@@ -6,6 +6,8 @@ import { isTyping, skipsSearchFocus } from "../../lib/search-focus";
 import { MENU_POPUP_COMPACT, menuPopupWidthStyle } from "../dropdown-menu/DropdownMenu.styles";
 import { useListPlacement } from "../../lib/list-placement";
 import { ComboboxTrigger } from "./Combobox.Trigger";
+import { isAriaInvalid, wiringProps } from "../select/Select.Field";
+import type { FieldWiring } from "../select/Select.Field";
 import { ComboboxList } from "./Combobox.List";
 import { ComboboxSearch } from "./Combobox.Search";
 import type { ComboboxProps } from "./Combobox.props";
@@ -20,7 +22,9 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
     options, groups, value, defaultValue, onChange, placeholder = "Search...", searchPlaceholder,
     emptyText = "No results found", className, disabled, trigger, popupClassName, fitOptions,
     searchVariant, selectedStyle = "check", matchTriggerWidth, popupWidth, listHeight = "picker", density = "default", groupSeparator = true, searchFocus = "always", align = "start",
-    minRows = 4, closeOnScroll, updatePositionStrategy,
+    minRows = 4, closeOnScroll, updatePositionStrategy, size, invalid,
+    id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid,
+    ...rest
   },
   ref,
 ) {
@@ -35,6 +39,12 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
+  const isInvalid = invalid ?? isAriaInvalid(ariaInvalid);
+  // For the trigger, the built-in one or a custom one (`asChild` hands them to it).
+  const wiring = wiringProps({
+    id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalid ?? (invalid || undefined), "data-invalid": (rest as FieldWiring)["data-invalid"],
+  });
   const compact = density === "compact";
   const place = useListPlacement(open, minRows);
   // `popupWidth` wins; `matchTriggerWidth` is its "trigger" alias. A bare custom trigger keeps the w-64 default.
@@ -148,7 +158,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
 
   return (
     <Popover open={open} onOpenChange={changeOpen}>
-      <PopoverTrigger asChild ref={place.triggerRef}>
+      <PopoverTrigger asChild ref={place.triggerRef} {...wiring}>
         {trigger ?? (
           <ComboboxTrigger
             ref={ref}
@@ -158,6 +168,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(function Co
             placeholder={placeholder}
             widest={fitOptions ? [placeholder, ...allGroups.flatMap((g) => g.options.map((o) => o.label))] : undefined}
             disabled={disabled}
+            size={size}
+            invalid={isInvalid}
             className={className}
             onKeyDown={(e) => {
               if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); changeOpen(true); }

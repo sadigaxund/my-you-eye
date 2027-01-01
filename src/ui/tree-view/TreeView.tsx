@@ -49,6 +49,7 @@ export interface TreeNode {
   kind?: "object" | "array";
 }
 
+/** On touch: rows are 24px high and touch each other, so they keep that height. */
 export interface TreeViewProps {
   data: TreeNode[];
   /** "sm" | "md" | "lg", mapped to --grid-unit multiples (12 / 16 / 24px).
