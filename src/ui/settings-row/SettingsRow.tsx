@@ -43,7 +43,8 @@ export interface SettingsRowProps
   stackAt?: "sm" | "md";
   /** Vertical alignment of the control against the label block in the one-line layout:
    * `"start"` (default) pins it to the name's top, `"center"` centres it on the name + description
-   * pair. Inherits the section's `align`. Stacked rows are unaffected. */
+   * pair. Inherits the section's `align`. Stacked rows are unaffected. In the phone layout (`controlSize`) it levels the
+   * name with a short control; with `descriptionBeside`, the name + description block. */
   align?: SettingsRowAlign;
   /** Phone layout hint. `"auto"` classifies the control by itself: a radio group, slider, textarea or text-like input is
    * wide, anything else (switch, checkbox, number input, button, menu trigger) is short; `data-wide` / `data-short` on
