@@ -405,7 +405,7 @@ export type { CellTypeProps, CellTypeLabels, CellValueType, UrlReplacement } fro
 export { DataList } from "./ui/data-list";
 export type { DataListProps, DataListItem } from "./ui/data-list";
 export { DataTable, dataTableVariants } from "./ui/patterns/data-table";
-export type { DataTableProps, DataTableColumn } from "./ui/patterns/data-table";
+export type { DataTableProps, DataTableColumn, DataTableSort } from "./ui/patterns/data-table";
 export { SortableList, SortableHandle } from "./ui/sortable-list";
 export type { SortableListProps, SortableItemState, SortableHandleProps, SortableHandleElementProps } from "./ui/sortable-list";
 export {

@@ -164,6 +164,27 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    {
+      name: "Header attributes",
+      description: "TableHead takes colSpan, abbr and scope; scope is col unless you say otherwise.",
+      render: () => (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead abbr="Release">Release name</TableHead>
+              <TableHead colSpan={2} align="center">Downloads</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow>
+              <TableHead scope="row">Aurora</TableHead>
+              <TableCell align="right">1,204</TableCell>
+              <TableCell align="right">88</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      ),
+    },
   ],
 };
 export default entry;

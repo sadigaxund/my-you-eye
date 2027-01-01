@@ -1,3 +1,4 @@
+import { SortingDemo } from "./DataTable.SortingDemo";
 import { useState } from "react";
 import type { ShowcaseEntry } from "../../../showcase/types";
 import { DataTable } from ".";
@@ -222,6 +223,30 @@ const entry: ShowcaseEntry = {
             />
           }
         />
+      ),
+    },
+    {
+      name: "Sorting",
+      description: "sortable headers report the wanted sort; the app orders the rows.",
+      render: () => <SortingDemo />,
+    },
+    {
+      name: "Stress",
+      description: "Long sortable headers truncate; a token, and an empty table, in 20rem.",
+      render: () => (
+        <div className="mx-auto flex w-80 flex-col gap-4">
+          <DataTable
+            density="compact"
+            sort={{ key: "a", direction: "desc" }}
+            columns={[
+              { key: "a", header: "Number of recordings remastered since the original pressing", sortable: true },
+              { key: "b", header: "x".repeat(220), sortable: true, align: "right" },
+              { key: "c", header: "Centred and rather long", sortable: true, align: "center" },
+            ]}
+            rows={[{ a: "x".repeat(220), b: "12", c: "ok" }]}
+          />
+          <DataTable columns={[{ key: "a", header: "Name", sortable: true }]} rows={[]} emptyState={<EmptyState title="No results" />} />
+        </div>
       ),
     },
   ],
