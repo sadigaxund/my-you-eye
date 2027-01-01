@@ -2,7 +2,7 @@ import { forwardRef } from "react";
 import type { AnchorHTMLAttributes, ComponentPropsWithoutRef, Ref } from "react";
 import * as Radix from "@radix-ui/react-radio-group";
 import { cn } from "../../../lib/cn";
-import { safeHref } from "../../../lib/safe-href";
+import { appHref } from "../../../lib/safe-href";
 import { OVERLAY } from "./ChoiceCard.styles";
 
 type ItemProps = Omit<ComponentPropsWithoutRef<typeof Radix.Item>, "title" | "children" | "asChild" | "value"> & { value?: string };
@@ -54,7 +54,7 @@ export const ChoiceCardOverlay = forwardRef<HTMLButtonElement | HTMLAnchorElemen
           ref={ref as Ref<HTMLAnchorElement>}
           {...shared}
           data-state="unchecked"
-          href={disabled ? undefined : safeHref(href)}
+          href={disabled ? undefined : appHref(href)}
           // A link without `href` has no role of its own.
           role={disabled ? "link" : undefined}
           aria-disabled={disabled || undefined}

@@ -1,9 +1,6 @@
 import { cn } from "../../lib/cn";
+import { appHref } from "../../lib/safe-href";
 import type { CommandAction } from "./CommandPalette";
-
-/** `href`, unless it is a `javascript:` one (the browser ignores spaces and control characters in it). */
-const safeHref = (href: string | undefined) =>
-  href && !Array.from(href).filter((c) => c > " ").join("").toLowerCase().startsWith("javascript:") ? href : undefined;
 
 export function CommandItem({
   action,
@@ -17,7 +14,7 @@ export function CommandItem({
   onActivate: (event: React.MouseEvent, link: boolean) => void;
   onMouseEnter: () => void;
 }) {
-  const href = safeHref(action.href);
+  const href = action.href ? appHref(action.href) : undefined;
   const { description } = action;
   const label = <span className={cn("truncate text-trim-line", description ? "block" : "flex-1")}>{action.label}</span>;
   const row = {

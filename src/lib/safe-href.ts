@@ -17,4 +17,10 @@ function safeHref(raw: string): string | undefined {
   return scheme === undefined || ["http", "https", "mailto", "tel"].includes(scheme) ? url : undefined;
 }
 
-export { safeHref, urlScheme };
+/** For a link the app itself passes: every address (a custom scheme, a `blob:` download) except script ones. */
+function appHref(raw: string): string | undefined {
+  const scheme = urlScheme(raw);
+  return scheme === "javascript" || scheme === "vbscript" ? undefined : raw;
+}
+
+export { appHref, safeHref, urlScheme };

@@ -99,7 +99,7 @@ const DataList = forwardRef<HTMLDListElement, DataListProps>(
               <dd
                 className={cn(
                   "min-w-0 overflow-hidden text-sm text-fg",
-                  between ? "font-semibold tabular-nums" : "font-medium",
+                  between && !item.stacked ? "font-semibold tabular-nums" : "font-medium",
                   between && !item.stacked && "flex-1 text-end",
                 )}
               >

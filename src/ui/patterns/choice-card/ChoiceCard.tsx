@@ -16,7 +16,7 @@ export interface ChoiceCardProps
   onSelectedChange?: (selected: boolean) => void;
   /**
    * Link mode: the card is an `<a href>` (wins over `selected` and a group): no radio or pressed state,
-   * same look, hover and focus ring. Only relative, http(s), mailto and tel URLs are kept. The ref is
+   * same look, hover and focus ring. A `javascript:` address is ignored. The ref is
    * then the `<a>`. A router can take over in `onClick` with `preventDefault()`. With `disabled` the
    * link has no `href`, `aria-disabled` and is dimmed. Inside a group the arrow keys skip it.
    */
