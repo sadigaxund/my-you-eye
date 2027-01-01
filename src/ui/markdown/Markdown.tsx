@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { ReactNode, HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 import { CodeBlock } from "../code-block";
+import { safeHref } from "../../lib/safe-href";
 
 export interface MarkdownProps extends HTMLAttributes<HTMLDivElement> {
   content: string;
@@ -14,29 +15,6 @@ type Block =
   | { type: "code"; code: string; language?: string }
   | { type: "table"; headers: string[]; rows: string[][] }
   | { type: "empty" };
-
-/**
- * Schemes a markdown link is allowed to navigate to. Everything else — most
- * importantly `javascript:`, but also `data:` and `vbscript:` — collapses to
- * no href at all, leaving inert text.
- *
- * This matters because the link target comes from the document being
- * rendered, which is untrusted input in every case this component exists to
- * serve (a CellType value, a changelog, an API response). React only WARNS
- * about a `javascript:` href; it still sets the attribute, so nothing else
- * in the stack was stopping it.
- *
- * Relative and anchor links are allowed: they can't change scheme, and
- * forbidding them would break ordinary intra-document links.
- */
-function safeHref(raw: string): string | undefined {
-  const url = raw.trim();
-  if (/^(?:[a-z][a-z0-9+.-]*):/i.test(url)) {
-    return /^(?:https?|mailto|tel):/i.test(url) ? url : undefined;
-  }
-  // Schemeless: relative path, anchor, or protocol-relative "//host".
-  return url;
-}
 
 /**
  * Exported (not just used internally) so CellType's "markdown" cell type can
