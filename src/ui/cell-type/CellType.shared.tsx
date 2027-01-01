@@ -69,3 +69,12 @@ export const EXPAND_POPOVER_STYLE = {
   minWidth: "var(--radix-popover-trigger-width)",
   maxWidth: "min(32rem, 90vw)",
 } as const;
+
+/**
+ * For a clickable row around cells: whether a click came from the keyboard on a cell's own "show it all"
+ * trigger (cut text, a picture). A mouse press there opens the cell AND counts for the row, as a press
+ * anywhere in the row does; Enter or Space on the trigger is meant for the cell alone.
+ */
+export function isCellRevealKey(e: { target: EventTarget; detail: number }): boolean {
+  return e.detail === 0 && (e.target as Element).closest("[data-cell-reveal]") !== null;
+}

@@ -21,6 +21,7 @@ export function TruncatedCellValue({ value, className }: { value: string; classN
             "flex w-full max-w-full min-w-0 items-center",
             isTruncated && "cursor-pointer rounded-ui-sm focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset",
           )}
+          data-cell-reveal=""
           role={isTruncated ? "button" : undefined}
           tabIndex={isTruncated ? 0 : -1}
           aria-disabled={!isTruncated}

@@ -6,6 +6,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from ".
 import { CellType } from "../../cell-type";
 import { ScrollArea } from "../../scroll-area";
 import type { CellTypeLabels, CellValueType, UrlReplacement } from "../../cell-type";
+import { isCellRevealKey } from "../../cell-type/CellType.shared";
 import { SortHead } from "./DataTable.SortHead";
 import type { DataTableSort } from "./DataTable.SortHead";
 
@@ -149,7 +150,9 @@ const DataTable = forwardRef<HTMLDivElement, DataTableProps>(
                     ? (e) => {
                         // Clicks that land on a real control inside the row
                         // belong to that control, not the row.
-                        if ((e.target as HTMLElement).closest(INTERACTIVE_SELECTOR)) return;
+                        // Cut text and pictures are the exception: see isCellRevealKey.
+                        const control = (e.target as HTMLElement).closest(INTERACTIVE_SELECTOR);
+                        if ((control && !control.hasAttribute("data-cell-reveal")) || isCellRevealKey(e)) return;
                         onRowClick(row, e);
                       }
                     : undefined

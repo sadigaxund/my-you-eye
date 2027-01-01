@@ -12,6 +12,7 @@ export function ImageDisplay({ value, compact, labels }: { value: unknown; compa
       <DialogTrigger asChild>
         <button
           type="button"
+          data-cell-reveal=""
           aria-label={labels.imagePreview}
           // Keys stay here: a row around the cell (TreeView) has its own Enter and Space.
           onKeyDown={(e) => {

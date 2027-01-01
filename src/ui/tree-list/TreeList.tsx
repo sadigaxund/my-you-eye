@@ -4,6 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../table";
 import { CellType } from "../cell-type";
+import { isCellRevealKey } from "../cell-type/CellType.shared";
 import type { CellTypeLabels, CellValueType, UrlReplacement } from "../cell-type";
 
 export interface TreeListColumn {
@@ -184,7 +185,9 @@ const TreeList = forwardRef<HTMLDivElement, TreeListProps>(
                   tabIndex={node.id === stopId ? 0 : -1}
                   onFocus={() => setFocus({ id: node.id, selectedId })}
                   onKeyDown={(e) => handleKeyDown(e, index)}
-                  onClick={() => activate(node)}
+                  onClick={(e) => {
+                    if (!isCellRevealKey(e)) activate(node);
+                  }}
                   // The ring is drawn inwards: the wrapper scrolls sideways and would clip an outer one.
                   className={cn(
                     "cursor-pointer focus-visible:outline-solid focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:-outline-offset-2 focus-visible:outline-ring",
