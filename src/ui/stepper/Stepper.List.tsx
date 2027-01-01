@@ -6,6 +6,22 @@ import { useStepperContext } from "./Stepper";
 import type { StepperStep } from "./Stepper";
 import { StepperSegments } from "./Stepper.Segments";
 
+/** The words StepperList adds to the step names. Each has an English default. */
+export interface StepperListLabels {
+  /** Line above the "segmented" bar; default "Step {n} of {total}". */
+  position?: (n: number, total: number) => string;
+  /** Accessible name of a "segmented" bar's step, before its state; default "{label}, step {n} of {total}". */
+  segment?: (label: string, n: number, total: number) => string;
+  /** Word added to a step's name when it may be skipped; default "optional". */
+  optional?: string;
+  /** Word read for a step with an error ("segmented"); default "error". */
+  error?: string;
+  /** Word read for a finished step ("segmented"); default "completed". */
+  completed?: string;
+  /** Word read for a step that cannot be opened; default "locked". */
+  locked?: string;
+}
+
 export interface StepperListProps extends OlHTMLAttributes<HTMLOListElement> {
   /**
    * `markers` (default): numbered circles with connectors and labels.
@@ -18,6 +34,8 @@ export interface StepperListProps extends OlHTMLAttributes<HTMLOListElement> {
    *  A longer label truncates to one line with an ellipsis and shows the full text on hover (`title`)
    *  instead of wrapping. Default: no cap (labels wrap at word boundaries, an unbroken token wraps anywhere). */
   stepMaxWidth?: string;
+  /** Words added to the step names, in place of the English ones. */
+  labels?: StepperListLabels;
 }
 
 function markerState(step: StepperStep, isCurrent: boolean, isCompleted: boolean) {
@@ -33,11 +51,11 @@ function markerState(step: StepperStep, isCurrent: boolean, isCompleted: boolean
  * on focus), locked steps are real disabled buttons with sr-only "locked".
  */
 const StepperList = forwardRef<HTMLOListElement, StepperListProps>(
-  ({ className, variant = "markers", stepMaxWidth, "aria-label": ariaLabel = "Steps", ...rest }, ref) => {
+  ({ className, variant = "markers", stepMaxWidth, labels, "aria-label": ariaLabel = "Steps", ...rest }, ref) => {
     const { steps, current, completed, orientation, isLocked, go } = useStepperContext();
 
     if (variant === "segmented") {
-      return <StepperSegments ref={ref} aria-label={ariaLabel} className={className} {...rest} />;
+      return <StepperSegments ref={ref} labels={labels} aria-label={ariaLabel} className={className} {...rest} />;
     }
 
     return (
@@ -80,8 +98,8 @@ const StepperList = forwardRef<HTMLOListElement, StepperListProps>(
                 title={stepMaxWidth ? step.label : undefined}
               >
                 {step.label}
-                {step.optional && <span className="text-muted"> (optional)</span>}
-                {locked && <span className="sr-only">, locked</span>}
+                {step.optional && <span className="text-muted">{` (${labels?.optional ?? "optional"})`}</span>}
+                {locked && <span className="sr-only">{`, ${labels?.locked ?? "locked"}`}</span>}
               </span>
               {step.error ? (
                 <span className="text-xs text-danger wrap-anywhere">{step.error}</span>

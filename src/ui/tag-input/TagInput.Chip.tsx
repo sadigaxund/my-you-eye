@@ -12,6 +12,8 @@ export interface TagChipProps {
   /** Briefly set when the user tried to add this value again (#198): an outline edge plus a
    *  small scale-up (scale only when motion is allowed), so it is never colour alone. */
   marked?: boolean;
+  editLabel: string;
+  removeLabel: string;
   onEdit: () => void;
   onRemove: () => void;
   onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => void;
@@ -21,7 +23,7 @@ export interface TagChipProps {
 
 /** One chip of a TagInput: a Badge-styled chip (`badgeVariants`) whose label is an edit button, plus Badge's own
  *  remove button (shared `RemoveButton`, skipped by Tab). Internal. */
-export function TagChip({ value, tone, size, disabled, marked, onEdit, onRemove, onKeyDown, keepFocus }: TagChipProps) {
+export function TagChip({ value, editLabel, removeLabel, tone, size, disabled, marked, onEdit, onRemove, onKeyDown, keepFocus }: TagChipProps) {
   return (
     <span
       data-marked={marked ? "" : undefined}
@@ -35,7 +37,7 @@ export function TagChip({ value, tone, size, disabled, marked, onEdit, onRemove,
       <button
         type="button"
         data-chip-text
-        aria-label={`Edit ${value}`}
+        aria-label={editLabel}
         // truncate: a long chip is cut inside the Badge, full text in the title.
         title={value}
         disabled={disabled}
@@ -46,7 +48,7 @@ export function TagChip({ value, tone, size, disabled, marked, onEdit, onRemove,
       >
         {value}
       </button>
-      <RemoveButton round={size === "md"} label={`Remove ${value}`} tabIndex={-1} disabled={disabled} onMouseDown={keepFocus} onClick={onRemove} />
+      <RemoveButton round={size === "md"} label={removeLabel} tabIndex={-1} disabled={disabled} onMouseDown={keepFocus} onClick={onRemove} />
     </span>
   );
 }

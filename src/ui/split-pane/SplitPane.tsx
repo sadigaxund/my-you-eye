@@ -42,6 +42,8 @@ export interface SplitPaneProps {
   onResize: (branchId: string, sizes: number[]) => void;
   /** Called on a divider double-click; without it `onResize` gets equal sizes. */
   onEqualize?: (branchId: string) => void;
+  /** Accessible name of the divider between panes `first` and `second` (1-based); default "Resize panes {first} and {second}". */
+  resizeLabel?: (first: number, second: number) => string;
   /** Applied to every BRANCH root (leaves are consumer-rendered). Size the
    *  pane from outside (e.g. h-full w-full). */
   className?: string;
@@ -52,6 +54,7 @@ interface Ctx {
   onResize: (branchId: string, sizes: number[]) => void;
   onEqualize?: (branchId: string) => void;
   className?: string;
+  resizeLabel?: (first: number, second: number) => string;
 }
 
 // Memoised on what a pane is made of, not on the leaf object, which a tree update may recreate.
@@ -112,7 +115,7 @@ function BranchView({ node, ctx }: { node: SplitBranch; ctx: Ctx }) {
           {i > 0 && (
             <ResizeHandle
               direction={node.direction}
-              aria-label={`Resize panes ${i} and ${i + 1}`}
+              aria-label={ctx.resizeLabel ? ctx.resizeLabel(i, i + 1) : `Resize panes ${i} and ${i + 1}`}
               onDragStart={() => {
                 press.current = grip(i - 1);
               }}

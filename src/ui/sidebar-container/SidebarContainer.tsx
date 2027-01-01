@@ -22,6 +22,8 @@ export interface SidebarContainerProps extends Omit<HTMLAttributes<HTMLElement>,
   onCollapsedChange: (collapsed: boolean) => void;
   /** Resize ceiling. Default min(50vw, fallback). */
   maxWidth?: number;
+  /** Accessible name of the resize handle, given `label`; default "Resize {label} sidebar". */
+  resizeLabel?: (label: string) => string;
   /** Sidebar content. */
   children: ReactNode;
 }
@@ -34,7 +36,7 @@ export interface SidebarContainerProps extends Omit<HTMLAttributes<HTMLElement>,
 // back out auto-restores at MIN_WIDTH. Paints from --color-sidebar-*.
 const SidebarContainer = forwardRef<HTMLElement, SidebarContainerProps>(
   (
-    { className, label, headerActions, width, onWidthChange, collapsed, onCollapsedChange, maxWidth, children, ...props },
+    { className, label, headerActions, width, onWidthChange, collapsed, onCollapsedChange, maxWidth, resizeLabel, children, ...props },
     ref,
   ) => {
     // Gesture-start anchor: ResizeHandle reports cumulative deltas, so the
@@ -69,7 +71,7 @@ const SidebarContainer = forwardRef<HTMLElement, SidebarContainerProps>(
         </aside>
         <ResizeHandle
           direction="row"
-          aria-label={`Resize ${label} sidebar`}
+          aria-label={resizeLabel ? resizeLabel(label) : `Resize ${label} sidebar`}
           onDragStart={() => {
             startRef.current = { width, collapsed, max: clampMax() };
           }}

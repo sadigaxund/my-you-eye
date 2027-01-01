@@ -25,6 +25,10 @@ export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
   chips?: ToolbarFilterChip[];
   /** Shows a "Clear all" button beside the chips and is called by it. */
   onClearAll?: () => void;
+  /** Text of the clear-all button; default "Clear all". */
+  clearAllLabel?: string;
+  /** Accessible name of a chip's x button, given the chip label; default "Remove {label} filter". */
+  removeFilterLabel?: (label: string) => string;
   /** Search slot grows (`flex-1 min-w-56`) from the container breakpoint to fill spare row width. Default false. */
   searchGrow?: boolean;
   /**
@@ -39,24 +43,24 @@ export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
 
 // Built on Badge's own removable mode (#102): its spacing, 24px hit area and remove button,
 // rather than a hand-rolled button squeezed into the chip's end padding.
-function FilterChip({ label, onRemove }: Omit<ToolbarFilterChip, "key">) {
+function FilterChip({ label, onRemove, removeLabel }: Omit<ToolbarFilterChip, "key"> & { removeLabel?: string }) {
   return (
-    <Badge variant="neutral" tone="soft" onRemove={onRemove} removeLabel={`Remove ${label} filter`}>
+    <Badge variant="neutral" tone="soft" onRemove={onRemove} removeLabel={removeLabel ?? `Remove ${label} filter`}>
       {label}
     </Badge>
   );
 }
 
 const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
-  ({ leading, search, filters, actions, resultCount, chips, onClearAll, searchGrow = false, metaAlign = "start", renderChip, className, ...props }, ref) => {
+  ({ leading, search, filters, actions, resultCount, chips, onClearAll, clearAllLabel = "Clear all", removeFilterLabel, searchGrow = false, metaAlign = "start", renderChip, className, ...props }, ref) => {
     const hasMeta = (chips && chips.length > 0) || resultCount != null;
     const hasChips = Boolean(chips && chips.length > 0);
     const chipNodes = chips?.map((chip) =>
-      renderChip ? <Fragment key={chip.key}>{renderChip(chip)}</Fragment> : <FilterChip key={chip.key} label={chip.label} onRemove={chip.onRemove} />,
+      renderChip ? <Fragment key={chip.key}>{renderChip(chip)}</Fragment> : <FilterChip key={chip.key} label={chip.label} onRemove={chip.onRemove} removeLabel={removeFilterLabel?.(chip.label)} />,
     );
     const clearAll = hasChips && onClearAll && (
       <Button type="button" variant="ghost" size="sm" onClick={onClearAll} className="h-6 px-2 text-xs">
-        Clear all
+        {clearAllLabel}
       </Button>
     );
     const count = resultCount != null && <span className="text-xs text-muted" aria-live="polite">{resultCount}</span>;

@@ -40,6 +40,10 @@ export interface ScatterPlotProps {
    * in by index order as `progress` sweeps 0→1 — a pure function of this
    * value. */
   progress?: number;
+  /** Heading shown when there is no data; default "No data". */
+  emptyTitle?: string;
+  /** Line under that heading; default "This chart has no points to display". */
+  emptyDescription?: string;
   /** Extra classes for the chart's root. */
   className?: string;
 }
@@ -72,7 +76,7 @@ function ScatterPlot({
   yFormat = formatTickNumber,
   loading,
   progress = 1,
-  className,
+  emptyTitle = "No data", emptyDescription = "This chart has no points to display.", className,
 }: ScatterPlotProps) {
   const [hoverPoint, setHoverPoint] = useState<{ x: number; y: number; label: string; sx: number; sy: number } | null>(null);
   const p = Math.max(0, Math.min(1, progress));
@@ -117,7 +121,7 @@ function ScatterPlot({
           </svg>
           {empty && (
             <div className="absolute inset-0 flex items-center justify-center">
-              <EmptyState title="No data" description="This chart has no points to display." />
+              <EmptyState title={emptyTitle} description={emptyDescription} />
             </div>
           )}
         </div>

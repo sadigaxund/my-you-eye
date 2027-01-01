@@ -22,6 +22,12 @@ export interface GraphProps {
   className?: string;
   /** Extra buttons added to the canvas zoom controls. */
   controls?: ReactNode;
+  /** Tooltip of the zoom-out button; default "Zoom out". */
+  zoomOutLabel?: string;
+  /** Tooltip of the button showing the zoom percentage; default "Reset view". */
+  resetViewLabel?: string;
+  /** Tooltip of the zoom-in button; default "Zoom in". */
+  zoomInLabel?: string;
   /** Called with all nodes and edges on mount and after every change to them, drags included. */
   onChange?: (state: { nodes: EditorNode[]; edges: EditorEdge[] }) => void;
 }
@@ -108,7 +114,7 @@ function graphReducer(state: InternalState, action: Action): InternalState {
 }
 
 const Graph: FC<GraphProps> = ({
-  initialNodes, initialEdges = [], snapToGrid: snapToGridProp = false, className, controls, onChange,
+  initialNodes, initialEdges = [], snapToGrid: snapToGridProp = false, className, controls, onChange, zoomOutLabel, resetViewLabel, zoomInLabel,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [state, dispatch] = useReducer(graphReducer, {
@@ -211,6 +217,9 @@ const Graph: FC<GraphProps> = ({
       onZoomChange={(z) => dispatch({ type: "SET_ZOOM", zoom: z })}
       onBackgroundClick={() => dispatch({ type: "DESELECT_ALL" })}
       controls={controls}
+      zoomOutLabel={zoomOutLabel}
+      resetViewLabel={resetViewLabel}
+      zoomInLabel={zoomInLabel}
     >
       <svg className="absolute inset-0 overflow-visible w-full h-full pointer-events-none">
         {edges.map((edge) => {

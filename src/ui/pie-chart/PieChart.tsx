@@ -28,6 +28,10 @@ export interface PieChartProps {
    * 12 o'clock, each slice's angular span scaled by this value in order —
    * a pure function of progress, no internal timers. */
   progress?: number;
+  /** Heading shown when there is no data; default "No data". */
+  emptyTitle?: string;
+  /** Line under that heading; default "This chart has no slices to display". */
+  emptyDescription?: string;
   /** Extra classes for the chart's root. */
   className?: string;
 }
@@ -72,7 +76,7 @@ function PieChart({
   title,
   size = SIZE,
   progress = 1,
-  className,
+  emptyTitle = "No data", emptyDescription = "This chart has no slices to display.", className,
 }: PieChartProps) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const p = Math.max(0, Math.min(1, progress));
@@ -123,7 +127,7 @@ function PieChart({
             />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
-            <EmptyState title="No data" description="This chart has no slices to display." />
+            <EmptyState title={emptyTitle} description={emptyDescription} />
           </div>
         </div>
       ) : (

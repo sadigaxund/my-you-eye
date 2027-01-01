@@ -12,6 +12,24 @@ import { suggestOptionId, useSuggest } from "../autocomplete-input/useSuggest";
 import { cn } from "../../lib/cn";
 import { useSlotWidth } from "../../lib/useSlotWidth";
 
+/** The words TagInput shows or reads aloud. Each has an English default. */
+export interface TagInputLabels {
+  /** Read on focus when `enterHint` is set; default "Press Enter to add". */
+  enterHint?: string;
+  /** Accessible name of a chip; default "Edit {value}". */
+  edit?: (value: string) => string;
+  /** Accessible name of a chip's x button; default "Remove {value}". */
+  remove?: (value: string) => string;
+  /** Announced after adding; default "Added {values, comma separated}". */
+  added?: (values: string[]) => string;
+  /** Announced after removing; default "Removed {value}". */
+  removed?: (value: string) => string;
+  /** Announced for an entry that is a chip already; default "{value} is already added". */
+  duplicate?: (value: string) => string;
+  /** Announced when `max` stops an entry; default "Limit of {max} reached". */
+  limit?: (max: number) => string;
+}
+
 export interface TagInputProps {
   /** The chips, in order; controlled only. */
   value: string[];
@@ -77,6 +95,8 @@ export interface TagInputProps {
   "aria-describedby"?: string;
   /** Marks the input invalid and draws the error edge. */
   "aria-invalid"?: boolean;
+  /** Words shown or read aloud, in place of the English ones. */
+  labels?: TagInputLabels;
 }
 
 // The resting input (#226): no width, and `-ms-1` takes back the row's `gap-1`, so it never wraps to
@@ -97,16 +117,27 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  * per-chip remove buttons are mouse targets and are skipped by Tab; keyboard
  * users remove via Delete/Backspace on the chip text.
  */
+const LABELS: Required<TagInputLabels> = {
+  enterHint: "Press Enter to add",
+  edit: (v) => `Edit ${v}`,
+  remove: (v) => `Remove ${v}`,
+  added: (values) => `Added ${values.join(", ")}`,
+  removed: (v) => `Removed ${v}`,
+  duplicate: (v) => `${v} is already added`,
+  limit: (max) => `Limit of ${max} reached`,
+};
+
 const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
   (
     {
       value, onChange, suggest, suggestOnEmpty, separators = [","], normalize, creatable = true, commitOnBlur = true,
-      tone, size = "md", placeholder, disabled, debounceMs, maxSuggestions, max, onCreate, className, id, label, labelPlacement, trailing, enterHint,
+      tone, size = "md", placeholder, disabled, debounceMs, maxSuggestions, max, onCreate, className, id, label, labelPlacement, trailing, enterHint, labels,
       "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid,
     },
     ref,
   ) => {
     const listId = useId();
+    const words = labels ? { ...LABELS, ...labels } : LABELS;
     const [draft, setDraft] = useState("");
     const [status, setStatus] = useState("");
     const rootRef = useRef<HTMLDivElement>(null);
@@ -172,11 +203,11 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
       const notes: string[] = [];
       if (added.length > 0) {
         onChange([...base, ...added]);
-        notes.push(`Added ${added.join(", ")}`);
+        notes.push(words.added(added));
         if (created) added.forEach((v) => onCreate?.(v));
       }
-      if (hit !== undefined) { flash(hit); notes.push(`${hit} is already added`); }
-      if (full) notes.push(`Limit of ${max} reached`);
+      if (hit !== undefined) { flash(hit); notes.push(words.duplicate(hit)); }
+      if (full && max !== undefined) notes.push(words.limit(max));
       if (notes.length > 0) announce(notes.join(". "));
       return { added, dups, full };
     };
@@ -187,7 +218,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
 
     const remove = (i: number) => {
       onChange(value.filter((_, j) => j !== i));
-      setStatus(`Removed ${value[i]}`);
+      setStatus(words.removed(value[i]));
       inputRef.current?.focus();
     };
 
@@ -338,6 +369,8 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
         {value.map((v, i) => (
           <TagChip
             key={v}
+            editLabel={words.edit(v)}
+            removeLabel={words.remove(v)}
             value={v}
             tone={tone}
             size={size === "sm" ? "sm" : "md"}
@@ -401,7 +434,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
             </div>
           )}
         </SuggestList>
-        {enterHint && <span id={hintId} className="sr-only">Press Enter to add</span>}
+        {enterHint && <span id={hintId} className="sr-only">{words.enterHint}</span>}
         <span role="status" aria-live="polite" className="sr-only">{status}</span>
       </div>
     );

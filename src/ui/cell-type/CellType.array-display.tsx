@@ -76,7 +76,7 @@ export function ArrayDisplay({ value, labels }: { value: unknown; labels: Requir
               copy affordance instead of hand-rolling a second one (checked
               first per AGENTS.md §1 Step A — this is the same mechanism
               JsonDisplay already uses for its popover). */}
-          <CodeBlock code={arr.map(serializeArrayItem).join("\n")} bare />
+          <CodeBlock code={arr.map(serializeArrayItem).join("\n")} bare labels={labels.codeBlock} />
         </ScrollArea>
       </PopoverContent>
     </Popover>

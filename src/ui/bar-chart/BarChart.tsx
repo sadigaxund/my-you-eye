@@ -54,6 +54,10 @@ export interface BarChartProps {
   current?: string | number;
   /** `bare` only: a full name per category ("Tuesday" for "T"), for screen readers and the tooltip. */
   categoryLabels?: string[];
+  /** Heading shown when there is no data; default "No data". */
+  emptyTitle?: string;
+  /** Line under that heading; default "This chart has no series to display". */
+  emptyDescription?: string;
   /** Extra classes for the chart's root. */
   className?: string;
 }
@@ -93,7 +97,7 @@ function FramedBarChart({
   progress = 1,
   focus,
   current,
-  className,
+  emptyTitle = "No data", emptyDescription = "This chart has no series to display.", className,
 }: BarChartProps) {
   const now = currentIndex(current, categories);
   const [hover, setHover] = useState<HoverInfo | null>(null);
@@ -128,8 +132,8 @@ function FramedBarChart({
       subtitle={subtitle}
       height={height}
       empty={empty}
-      emptyTitle="No data"
-      emptyDescription="This chart has no series to display."
+      emptyTitle={emptyTitle}
+      emptyDescription={emptyDescription}
       xLabels={orientation === "vertical" ? categories : undefined}
       currentX={now}
       yTicks={orientation === "vertical" ? ticks : undefined}

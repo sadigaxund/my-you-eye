@@ -109,9 +109,9 @@ export function CellType({
     case "status": return <span className="inline-flex items-center gap-1.5 min-w-0 w-full"><StatusDot variant={statusVariant ?? "neutral"} size="sm" pulse={statusPulse} /><TruncatedCellValue value={String(value)} /></span>;
     case "number": return <NumberDisplay value={value} compact={compact} fractionDigits={fractionDigits} />;
     case "percentage": return <PercentageDisplay value={value} fractionDigits={fractionDigits} />;
-    case "date-human": return <DateHumanDisplay value={value} />;
+    case "date-human": return <DateHumanDisplay value={value} words={words.relativeTime} />;
     case "date-system": return <DateSystemDisplay value={value} dateFormat={dateFormat} />;
-    case "datetime-tz": return <DateTimeTzDisplay value={value} />;
+    case "datetime-tz": return <DateTimeTzDisplay value={value} words={words.relativeTime} />;
     case "bytes": return <BytesDisplay value={value} compact={compact} displayUnit={displayUnit} />;
     case "duration": return <DurationDisplay value={value} />;
     case "currency": return <CurrencyDisplay value={value} compact={compact} fractionDigits={fractionDigits} currency={currency} />;
@@ -122,13 +122,13 @@ export function CellType({
     case "tree": return <TreeDisplay value={value} replacements={replacements} labels={words} />;
     case "sparkline": return <SparklineDisplay value={value} />;
     case "tags": return <TagsDisplay value={value} />;
-    case "code": return <CodeDisplay value={value} language={codeLanguage} />;
+    case "code": return <CodeDisplay value={value} language={codeLanguage} copyLabels={words.codeBlock} />;
     case "color": return <ColorDisplay value={value} />;
     case "hash": return <HashDisplay value={value} />;
     case "user": return <UserDisplay value={value} avatarSrc={avatarSrc} />;
     case "progress": return <ProgressCellDisplay value={value} />;
     case "secret": return <SecretDisplay value={value} labels={words} />;
-    case "markdown": return <MarkdownDisplay value={value} />;
+    case "markdown": return <MarkdownDisplay value={value} copyLabels={words.codeBlock} />;
     case "html": return <HtmlDisplay value={value} />;
     default: return <TruncatedCellValue value={String(value)} />;
   }

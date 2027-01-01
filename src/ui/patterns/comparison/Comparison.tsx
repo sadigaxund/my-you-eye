@@ -15,6 +15,8 @@ export interface ComparisonProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
   beforeLabel?: string;
   /** Badge over `after`; none when omitted. */
   afterLabel?: string;
+  /** Accessible name of the "wipe" divider; default "Comparison divider". */
+  dividerLabel?: string;
   /**
    * "side-by-side" (default): two columns. "wipe": both stacked in one box with a draggable divider,
    * `before` shown left of it and `after` right of it (physical sides, also under `dir="rtl"`), each
@@ -66,7 +68,7 @@ function setRefs<T>(...refs: (Ref<T> | undefined)[]) {
 const Comparison = forwardRef<HTMLDivElement, ComparisonProps>(
   (
     {
-      className, before, after, beforeLabel, afterLabel, mode = "side-by-side",
+      className, before, after, beforeLabel, afterLabel, dividerLabel = "Comparison divider", mode = "side-by-side",
       value, defaultValue = 50, onValueChange, progress, ...props
     },
     ref,
@@ -179,7 +181,7 @@ const Comparison = forwardRef<HTMLDivElement, ComparisonProps>(
           <div
             role="slider"
             tabIndex={0}
-            aria-label="Comparison divider"
+            aria-label={dividerLabel}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(pct)}

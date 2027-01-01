@@ -2,7 +2,7 @@ import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { CellType } from "../cell-type";
-import type { UrlReplacement } from "../cell-type";
+import type { CellTypeLabels, UrlReplacement } from "../cell-type";
 import { Input } from "../input";
 import type { TreeNode } from "./TreeView";
 
@@ -94,11 +94,13 @@ export interface TreeItemProps {
    *  (folders only). Refusal logic lives in TreeView's id→node index. */
   onDropMove?: (sourceId: string, targetId: string, mode: "into" | "before" | "after") => void;
   replacements?: UrlReplacement[];
+  cellLabels?: CellTypeLabels;
+  renameLabel?: (label: string) => string;
   children?: ReactNode;
 }
 
 const TreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
-  ({ node, depth, density, indent, ancestorLines, isLast, expanded, current, selected, hovered, renaming, draggable, onToggle, onHover, onSelect, onRenameCommit, onRenameCancel, onDropMove, replacements, children }, ref) => {
+  ({ node, depth, density, indent, ancestorLines, isLast, expanded, current, selected, hovered, renaming, draggable, onToggle, onHover, onSelect, onRenameCommit, onRenameCancel, onDropMove, replacements, cellLabels, renameLabel, children }, ref) => {
     const hasChildren = !!node.children?.length;
     const rawLabel = typeof node.label === "string" ? node.label : "";
     const arrIndex = isArrayIndex(rawLabel);
@@ -201,7 +203,7 @@ const TreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
                 ref={inputRef}
                 size="sm"
                 defaultValue={rawLabel}
-                aria-label={`Rename ${rawLabel}`}
+                aria-label={renameLabel ? renameLabel(rawLabel) : `Rename ${rawLabel}`}
                 onClick={(e) => e.stopPropagation()}
                 onBlur={commitRename}
                 onKeyDown={(e) => {
@@ -249,6 +251,7 @@ const TreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
                   {...node.value}
                   compact={node.value.type === "image" ? true : undefined}
                   replacements={replacements}
+                  labels={cellLabels}
                 />
               </span>
             )}

@@ -154,6 +154,8 @@ export interface CodeBlockProps
    * from `code`'s line count, the rendered lines win — keep them in sync.
    */
   tokens?: readonly HighlightedLine[];
+  /** Words of the copy button, in place of the English ones. */
+  labels?: CodeBlockLabels;
 }
 
 function CopyIcon() {
@@ -181,13 +183,24 @@ function CrossIcon() {
   );
 }
 
-const COPY_LABEL: Record<CopyState, string> = { idle: "Copy", copied: "Copied", failed: "Copy failed" };
+/** The words of CodeBlock's copy button. Each has an English default. */
+export interface CodeBlockLabels {
+  /** Button text before copying; default "Copy". */
+  copy?: string;
+  /** Button text after a successful copy; default "Copied". */
+  copied?: string;
+  /** Button text when the clipboard refused; default "Copy failed". */
+  copyFailed?: string;
+  /** Tooltip of the button; default "Copy code". */
+  copyCode?: string;
+}
 const COPY_TEXT: Record<CopyState, string> = { idle: "", copied: "text-success", failed: "text-danger" };
 
 /** Three states, because two of them were indistinguishable from a dead
  * button: a copy that never reached the clipboard now says so in the danger
  * color for the same beat "Copied" would have held. */
-function CopyButton({ state, onCopy }: { state: CopyState; onCopy: () => void }) {
+function CopyButton({ state, onCopy, labels }: { state: CopyState; onCopy: () => void; labels?: CodeBlockLabels }) {
+  const text = state === "idle" ? (labels?.copy ?? "Copy") : state === "copied" ? (labels?.copied ?? "Copied") : (labels?.copyFailed ?? "Copy failed");
   return (
     <button
       type="button"
@@ -199,10 +212,10 @@ function CopyButton({ state, onCopy }: { state: CopyState; onCopy: () => void })
         "focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring cursor-pointer",
         state !== "idle" && "opacity-100",
       )}
-      title="Copy code"
+      title={labels?.copyCode ?? "Copy code"}
     >
       {state === "copied" ? <CheckIcon /> : state === "failed" ? <CrossIcon /> : <CopyIcon />}
-      <span className={cn(COPY_TEXT[state])}>{COPY_LABEL[state]}</span>
+      <span className={cn(COPY_TEXT[state])}>{text}</span>
     </button>
   );
 }
@@ -215,7 +228,7 @@ const HIGHLIGHT_BG: Record<string, string> = {
 };
 
 const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
-  ({ className, variant, size, code, language, header, wrap = true, showLineNumbers = false, highlight = false, highlightLines, highlightColor = "primary", highlightGroups, highlightRanges, focusRange, lineId, bare = false, tokens, ...props }, ref) => {
+  ({ className, variant, size, code, language, header, wrap = true, showLineNumbers = false, highlight = false, highlightLines, highlightColor = "primary", highlightGroups, highlightRanges, focusRange, lineId, bare = false, tokens, labels, ...props }, ref) => {
     const { state: copyState, copy } = useCopy(code);
 
     const lines = useMemo(() => code.split("\n"), [code]);
@@ -294,7 +307,7 @@ const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
           </span>
         )}
         {hasHeader && (
-          <CodeHeaderBar header={header} language={language} trailing={<CopyButton state={copyState} onCopy={copy} />} />
+          <CodeHeaderBar header={header} language={language} trailing={<CopyButton state={copyState} onCopy={copy} labels={labels} />} />
         )}
         {!hasHeader && (
           <div className="absolute top-1 right-1 z-10 flex items-center gap-1">
@@ -302,7 +315,7 @@ const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
                 no persistent chrome at all, just the hover-revealed copy
                 button (CopyButton is opacity-0 until group-hover on its own). */}
             {!bare && language && <LanguageBadge language={language} floating />}
-            <CopyButton state={copyState} onCopy={copy} />
+            <CopyButton state={copyState} onCopy={copy} labels={labels} />
           </div>
         )}
         <div className="flex flex-col flex-1 min-h-0">

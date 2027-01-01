@@ -42,6 +42,10 @@ export interface LineChartProps {
    * every category, stay at full opacity). Omitted (default) draws every
    * point at full opacity. */
   focus?: string;
+  /** Heading shown when there is no data; default "No data". */
+  emptyTitle?: string;
+  /** Line under that heading; default "This chart has no series to display". */
+  emptyDescription?: string;
   /** Extra classes for the chart's root. */
   className?: string;
 }
@@ -61,7 +65,7 @@ function LineChart({
   valueFormat = formatTickNumber,
   progress = 1,
   focus,
-  className,
+  emptyTitle = "No data", emptyDescription = "This chart has no series to display.", className,
 }: LineChartProps) {
   const clipId = useId();
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
@@ -80,8 +84,8 @@ function LineChart({
       subtitle={subtitle}
       height={height}
       empty={empty}
-      emptyTitle="No data"
-      emptyDescription="This chart has no series to display."
+      emptyTitle={emptyTitle}
+      emptyDescription={emptyDescription}
       xLabels={categories}
       yTicks={ticks}
       yDomain={[ticks[0], ticks[ticks.length - 1]]}

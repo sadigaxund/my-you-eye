@@ -29,6 +29,10 @@ export interface FunnelProps {
    * top-to-bottom, each width settling to its final proportion — a pure
    * function of this value. */
   progress?: number;
+  /** Heading shown when there is no data; default "No data". */
+  emptyTitle?: string;
+  /** Line under that heading; default "This funnel has no stages to display". */
+  emptyDescription?: string;
   /** Extra classes for the chart's root. */
   className?: string;
 }
@@ -44,7 +48,7 @@ const GAP = 6;
 const EMPTY_GHOST_FRACTIONS = [0.9, 0.68, 0.48, 0.3];
 const EMPTY_GHOST_HEIGHT = EMPTY_GHOST_FRACTIONS.length * (ROW_HEIGHT + GAP);
 
-function Funnel({ stages, title, subtitle, valueFormat = formatTickNumber, progress = 1, className }: FunnelProps) {
+function Funnel({ stages, title, subtitle, valueFormat = formatTickNumber, progress = 1, emptyTitle = "No data", emptyDescription = "This funnel has no stages to display.", className }: FunnelProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const p = Math.max(0, Math.min(1, progress));
@@ -104,7 +108,7 @@ function Funnel({ stages, title, subtitle, valueFormat = formatTickNumber, progr
                 })}
               </svg>
               <div className="absolute inset-0 flex items-center justify-center">
-                <EmptyState title="No data" description="This funnel has no stages to display." />
+                <EmptyState title={emptyTitle} description={emptyDescription} />
               </div>
             </>
           )

@@ -26,6 +26,12 @@ export interface CanvasProps extends HTMLAttributes<HTMLDivElement> {
   onOffsetChange?: (o: { x: number; y: number }) => void;
   /** Called with the new zoom factor from the buttons or Ctrl/Cmd+wheel. */
   onZoomChange?: (z: number) => void;
+  /** Tooltip of the zoom-out button; default "Zoom out". */
+  zoomOutLabel?: string;
+  /** Tooltip of the button showing the zoom percentage; default "Reset view". */
+  resetViewLabel?: string;
+  /** Tooltip of the zoom-in button; default "Zoom in". */
+  zoomInLabel?: string;
 }
 
 const btn =
@@ -39,7 +45,7 @@ const zoomIcon = (d: string) => (
 );
 
 const Canvas = forwardRef<HTMLDivElement, CanvasProps>(
-  ({ className, gridSize = GRID, initialZoom = 1, minZoom = 0.25, maxZoom = 3, zoomStep = 0.1, controls, children, style, onBackgroundClick, offset: controlledOffset, zoom: controlledZoom, onOffsetChange, onZoomChange, ...props }, ref) => {
+  ({ className, gridSize = GRID, initialZoom = 1, minZoom = 0.25, maxZoom = 3, zoomStep = 0.1, controls, children, style, onBackgroundClick, offset: controlledOffset, zoom: controlledZoom, onOffsetChange, onZoomChange, zoomOutLabel = "Zoom out", resetViewLabel = "Reset view", zoomInLabel = "Zoom in", ...props }, ref) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const childrenRef = useRef<HTMLDivElement>(null);
     const offsetRef = useRef({ x: 0, y: 0 });
@@ -203,11 +209,11 @@ const Canvas = forwardRef<HTMLDivElement, CanvasProps>(
           {children}
         </div>
         <div className="absolute bottom-3 right-3 flex items-center gap-0.5 rounded-ui border border-border bg-bg p-0.5 shadow-card" style={{ zIndex: "var(--z-canvas-controls)" }} onMouseDown={(e) => e.stopPropagation()}>
-          <button type="button" className={btn} onClick={zoomOut} title="Zoom out">{zoomIcon("M2.5 6h7")}</button>
-          <button type="button" className={cn(btn, "w-auto px-2 font-mono")} onClick={resetView} title="Reset view">
+          <button type="button" className={btn} onClick={zoomOut} title={zoomOutLabel}>{zoomIcon("M2.5 6h7")}</button>
+          <button type="button" className={cn(btn, "w-auto px-2 font-mono")} onClick={resetView} title={resetViewLabel}>
             {Math.round(renderZoom * 100)}%
           </button>
-          <button type="button" className={btn} onClick={zoomIn} title="Zoom in">{zoomIcon("M2.5 6h7M6 2.5v7")}</button>
+          <button type="button" className={btn} onClick={zoomIn} title={zoomInLabel}>{zoomIcon("M2.5 6h7M6 2.5v7")}</button>
           {controls && (
             <>
               <div className="w-px h-4 bg-border mx-0.5" />

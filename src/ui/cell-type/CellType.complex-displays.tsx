@@ -113,7 +113,7 @@ export function JsonDisplay({ value, labels }: { value: unknown; labels: Require
               own framing — just a hover-revealed copy button, and a
               transparent background so the block reads as part of the
               popover surface rather than a second nested panel. */}
-          <CodeBlock code={preview.full} language="json" highlight bare />
+          <CodeBlock code={preview.full} language="json" highlight bare labels={labels.codeBlock} />
         </ScrollArea>
       </PopoverContent>
     </Popover>
@@ -206,7 +206,7 @@ export function TreeDisplay({ value, replacements, labels }: { value: unknown; r
               collapsed by default." TreeView's own default (1) auto-expands
               the root level, which is exactly the behavior being opted out
               of here. */}
-          <TreeView data={nodes} variant="condensed" indent={12} defaultExpandedDepth={0} replacements={replacements} />
+          <TreeView data={nodes} variant="condensed" indent={12} defaultExpandedDepth={0} replacements={replacements} cellLabels={labels} />
         </ScrollArea>
       </PopoverContent>
     </Popover>

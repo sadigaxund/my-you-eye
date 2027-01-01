@@ -3,7 +3,7 @@ import type { ReactNode, KeyboardEvent } from "react";
 import { cn } from "../../lib/cn";
 import { TreeItem } from "./TreeItem";
 import { computeInitialExpanded, flattenVisible, indexNodes, isDescendant } from "./TreeView.tree-utils";
-import type { CellValueType, UrlReplacement } from "../cell-type";
+import type { CellValueType, UrlReplacement, CellTypeLabels } from "../cell-type";
 
 // Grid-unit multiples (mirrors --grid-unit in tokens.css, same mirror-constant
 // pattern as GRID in src/ui/graph-node/grid.ts). Kept as plain numbers because
@@ -73,6 +73,10 @@ export interface TreeViewProps {
   onToggle?: (id: string) => void;
   /** Patterns that change how "url" and "tree" values are displayed, not where links go. */
   replacements?: UrlReplacement[];
+  /** Words of the typed row values, in place of the English ones (see CellType `labels`). */
+  cellLabels?: CellTypeLabels;
+  /** Accessible name of the rename input, given the current label; default "Rename {label}". */
+  renameLabel?: (label: string) => string;
   /** Merged onto the root `<ul>`. Every other component in the library takes
    * one; without it a caller can only style a tree by wrapping it in a spare
    * `<div>`, which is what `FileTree` originally had to do. */
@@ -121,6 +125,8 @@ interface RenderCtx {
   onRenameCancel?: () => void;
   onDropMove?: (sourceId: string, targetId: string, mode: "into" | "before" | "after") => void;
   replacements?: UrlReplacement[];
+  cellLabels?: CellTypeLabels;
+  renameLabel?: (label: string) => string;
 }
 
 function renderNodes(nodes: TreeNode[], depth: number, ancestorLines: boolean[], isLastOf: boolean[], ctx: RenderCtx): ReactNode {
@@ -149,6 +155,8 @@ function renderNodes(nodes: TreeNode[], depth: number, ancestorLines: boolean[],
         onRenameCancel={ctx.onRenameCancel}
         onDropMove={ctx.onDropMove}
         replacements={ctx.replacements}
+        cellLabels={ctx.cellLabels}
+        renameLabel={ctx.renameLabel}
       >
         {isExpanded && (
           <ul role="group" className="list-none m-0 p-0">
@@ -166,7 +174,7 @@ function renderNodes(nodes: TreeNode[], depth: number, ancestorLines: boolean[],
 
 export function TreeView({
   data, variant, density, indent = "md", defaultExpandedDepth = 1,
-  expandedKeys, onToggle, replacements, className,
+  expandedKeys, onToggle, replacements, cellLabels, renameLabel, className,
   selectedId, onSelect, renamingId, onRenameCommit, onRenameCancel, draggable, onMove,
 }: TreeViewProps) {
   const treeRef = useRef<HTMLUListElement>(null);
@@ -275,6 +283,8 @@ export function TreeView({
     onRenameCancel,
     onDropMove: onMove ? handleDrop : undefined,
     replacements,
+    cellLabels,
+    renameLabel,
   };
 
   return (

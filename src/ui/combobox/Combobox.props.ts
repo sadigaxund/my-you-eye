@@ -71,6 +71,8 @@ export interface ComboboxProps {
   density?: MenuPopupDensity;
   /** Draw a 1px rule (4px above and below) between non-empty groups. Default true; `false` removes it. */
   groupSeparator?: boolean;
+  /** Label of a collapsible group that has none; default "More". */
+  moreLabel?: string;
   /** What takes the focus on opening: "always" (default) the search field; "fine-pointer" the search field, except on a
    *  touch screen (`hover: none`), where the list takes it so no on-screen keyboard covers it (a tap on the field still types). */
   searchFocus?: SearchFocus;
