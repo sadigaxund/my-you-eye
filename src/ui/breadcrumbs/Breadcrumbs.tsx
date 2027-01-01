@@ -27,13 +27,13 @@ const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
           const capStyle = itemMaxWidth ? { maxWidth: itemMaxWidth } : undefined;
           return (
             <li key={i} className={cn("flex items-center gap-tight", itemMaxWidth && "min-w-0")}>
-              {i > 0 && <span className={cn("text-muted", itemMaxWidth && "shrink-0")}>{separator}</span>}
+              {i > 0 && <span aria-hidden="true" className={cn("text-muted", itemMaxWidth && "shrink-0")}>{separator}</span>}
               {item.href && !isLast ? (
                 <a href={item.href} className={cn("text-muted hover:text-fg transition-colors", cap)} style={capStyle} title={itemMaxWidth ? item.label : undefined}>
                   {item.label}
                 </a>
               ) : (
-                <span className={cn(isLast ? "text-fg font-medium" : "text-muted", cap)} style={capStyle} title={itemMaxWidth ? item.label : undefined}>{item.label}</span>
+                <span aria-current={isLast ? "page" : undefined} className={cn(isLast ? "text-fg font-medium" : "text-muted", cap)} style={capStyle} title={itemMaxWidth ? item.label : undefined}>{item.label}</span>
               )}
             </li>
           );

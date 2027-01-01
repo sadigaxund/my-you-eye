@@ -7,6 +7,12 @@ export interface PaginationProps extends HTMLAttributes<HTMLElement> {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
+  /** Text of the previous-page button. Default "Prev". */
+  prevLabel?: string;
+  /** Text of the next-page button. Default "Next". */
+  nextLabel?: string;
+  /** Accessible name of a page button. Default "Page {n}". */
+  pageLabel?: (page: number) => string;
 }
 
 function getPageNumbers(current: number, total: number): (number | "...")[] {
@@ -23,7 +29,7 @@ function getPageNumbers(current: number, total: number): (number | "...")[] {
 }
 
 const Pagination = forwardRef<HTMLElement, PaginationProps>(
-  ({ currentPage, totalPages, onPageChange, className, ...props }, ref) => (
+  ({ currentPage, totalPages, onPageChange, prevLabel = "Prev", nextLabel = "Next", pageLabel = (page) => `Page ${page}`, className, ...props }, ref) => (
     <nav ref={ref} aria-label="Pagination" className={cn("flex items-center gap-tight", className)} {...props}>
       <Button
         variant="ghost"
@@ -31,16 +37,18 @@ const Pagination = forwardRef<HTMLElement, PaginationProps>(
         disabled={currentPage <= 1}
         onClick={() => onPageChange(currentPage - 1)}
       >
-        Prev
+        {prevLabel}
       </Button>
       {getPageNumbers(currentPage, totalPages).map((page, i) =>
         page === "..." ? (
-          <span key={`ellipsis-${i}`} className="px-2 text-muted text-sm">...</span>
+          <span key={`ellipsis-${i}`} aria-hidden="true" className="px-2 text-muted text-sm">...</span>
         ) : (
           <Button
             key={page}
             variant={page === currentPage ? "primary" : "ghost"}
             size="sm"
+            aria-label={pageLabel(page)}
+            aria-current={page === currentPage ? "page" : undefined}
             onClick={() => onPageChange(page)}
           >
             {page}
@@ -53,7 +61,7 @@ const Pagination = forwardRef<HTMLElement, PaginationProps>(
         disabled={currentPage >= totalPages}
         onClick={() => onPageChange(currentPage + 1)}
       >
-        Next
+        {nextLabel}
       </Button>
     </nav>
   ),
