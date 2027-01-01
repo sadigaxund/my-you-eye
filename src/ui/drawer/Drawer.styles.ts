@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority";
 
-export const drawerOverlay = "fixed inset-0 z-[var(--z-overlay)] bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out";
+export const drawerOverlay = "fixed inset-0 z-[var(--z-overlay)] bg-overlay data-[state=open]:animate-in data-[state=closed]:animate-out";
 
 export const drawerContentVariants = cva(
   // outline-none: the sheet is a container that may take the focus itself (onOpenAutoFocus prevented), not a control (#204).

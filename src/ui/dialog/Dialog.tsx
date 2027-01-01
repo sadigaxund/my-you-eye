@@ -6,7 +6,7 @@ import { guardEscape } from "../../lib/escape-guard";
 import { OverlayPortal, useOutsidePressGuard } from "../../lib/overlay-portal";
 
 const dialogOverlay =
-  "fixed inset-0 z-[var(--z-overlay)] bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out";
+  "fixed inset-0 z-[var(--z-overlay)] bg-overlay data-[state=open]:animate-in data-[state=closed]:animate-out";
 
 const dialogContentVariants = cva(
   "fixed left-1/2 top-1/2 z-[var(--z-overlay)] w-[calc(100%-2*var(--spacing-viewport-margin))] -translate-x-1/2 -translate-y-1/2 max-h-[calc(100dvh-2*var(--spacing-viewport-margin))] overflow-y-auto has-[[data-dialog-body]]:flex has-[[data-dialog-body]]:flex-col rounded-ui bg-surface-elevated p-6 shadow-lg outline-none overscroll-contain data-[state=open]:animate-in data-[state=closed]:animate-out",
