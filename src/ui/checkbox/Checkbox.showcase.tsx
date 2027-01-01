@@ -36,6 +36,28 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "With label",
+      description: "label and labelPosition; a disabled name greys with its checkbox.",
+      render: () => (
+        <div className="flex flex-col gap-3 items-start w-max mx-auto">
+          <Checkbox label="Remember this device" defaultChecked />
+          <Checkbox label="Include archived items" labelPosition="start" />
+          <Checkbox label="Email me a receipt" disabled />
+          <Checkbox label="Required by your organisation" labelPosition="start" disabled defaultChecked />
+        </div>
+      ),
+    },
+    {
+      name: "Stress",
+      render: () => (
+        <div className="w-80 flex flex-col gap-3 items-start">
+          <Checkbox label="I have read the terms of service and the privacy notice, and I accept both of them" />
+          <Checkbox label="averyveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryverylongunbrokentoken" disabled />
+          <Checkbox aria-label="Without a name" />
+        </div>
+      ),
+    },
+    {
       name: "States",
       render: () => (
         <div className="flex flex-col gap-3 items-start w-max mx-auto">

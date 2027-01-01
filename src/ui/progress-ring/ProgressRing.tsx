@@ -113,7 +113,10 @@ const ProgressRing = forwardRef<SVGSVGElement, ProgressRingProps>(
     useLayoutEffect(() => {
       const el = svgRef.current;
       if (!thin || !el) return;
-      const fit = (w: number, h: number) => setPx(Math.max(1, Math.min(w, h)));
+      // 0 = hidden (`display: none`): keep the last size, or the next shown frame has a giant stroke.
+      const fit = (w: number, h: number) => {
+        if (w > 0 && h > 0) setPx(Math.max(1, Math.min(w, h)));
+      };
       // Initial read before paint; the observer's contentRect is layout px (unaffected by ancestor scale).
       const rect = el.getBoundingClientRect();
       fit(rect.width, rect.height);

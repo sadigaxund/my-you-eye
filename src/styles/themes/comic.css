@@ -54,6 +54,7 @@ html[data-theme="comic"].dark {
   --color-success-fg: oklch(1 0 0);
   --color-warning: oklch(0.72 0.25 75);
   --color-warning-fg: oklch(0.08 0.02 40);
+  --color-warning-text: oklch(0.51 0.25 75);
   --color-surface: oklch(0.96 0.02 60);
   --color-surface-hover: oklch(0.93 0.025 60);
   --color-surface-active: oklch(0.90 0.03 60);
@@ -120,6 +121,7 @@ html[data-theme="comic"].dark {
   --color-success-fg: oklch(0 0 0);
   --color-warning: oklch(0.78 0.25 75);
   --color-warning-fg: oklch(0.08 0.02 40);
+  --color-warning-text: oklch(0.78 0.25 75);
   --color-surface: oklch(0.20 0.02 55);
   --color-surface-hover: oklch(0.23 0.025 55);
   --color-surface-active: oklch(0.26 0.03 55);
@@ -143,7 +145,7 @@ html[data-theme="comic"].dark {
   --color-grid-dot: oklch(0.50 0.02 50 / 0.35);
   --color-code-bg: oklch(0.12 0.02 50);
   --color-code-fg: oklch(0.90 0.015 65);
-  --color-code-muted: oklch(0.55 0.02 55);
+  --color-code-muted: oklch(0.63 0.02 55);
   --elevation-card: 3px 3px 0 oklch(0 0 0 / 0.3);
   --elevation-control: 1px 1px 0 oklch(0 0 0 / 0.5);
   --elevation-elevated: 5px 5px 0 oklch(0 0 0 / 0.35);

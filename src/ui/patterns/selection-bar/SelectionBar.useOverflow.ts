@@ -24,6 +24,8 @@ export function useOverflowCount(
     const region = regionRef.current;
     if (!region) return;
     const fit = () => {
+      // Hidden (`display: none`): nothing can be measured, keep the last fit.
+      if (region.getClientRects().length === 0) return;
       const btn = region.querySelector<HTMLElement>("[data-selection-bar-action]");
       if (btn) {
         const list = btn.parentElement;

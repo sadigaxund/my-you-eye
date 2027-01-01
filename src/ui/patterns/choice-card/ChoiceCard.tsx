@@ -1,43 +1,10 @@
 import { forwardRef, useId } from "react";
-import type { ComponentPropsWithoutRef, ComponentRef, CSSProperties, ReactNode, Ref } from "react";
-import { Item } from "@radix-ui/react-radio-group";
-import { cva } from "class-variance-authority";
+import type { AnchorHTMLAttributes, ComponentPropsWithoutRef, CSSProperties, HTMLAttributeAnchorTarget, ReactNode } from "react";
+import type { Item } from "@radix-ui/react-radio-group";
 import { cn } from "../../../lib/cn";
 import { cardVariants } from "../../card";
-
-// The card is Card's own surface and paints the state itself (#210): the picked border on its one edge, and the
-// picked / hover fill as a flat background layer over `bg-surface`, behind the content. The radio Item is an
-// absolute overlay (`data-choice`) that is only the press area and the focus ring, so the content is never inside the button.
-const choiceCardVariants = cva(
-  "relative flex min-w-0 flex-col gap-inline bg-surface bg-[linear-gradient(var(--choice-fill,transparent),var(--choice-fill,transparent))] text-fg has-[button:disabled]:opacity-50 has-[>[data-choice][data-state=checked]]:border-primary has-[>[data-choice][data-state=checked]]:[--choice-fill:var(--color-primary-soft)]",
-  {
-    variants: {
-      hover: {
-        secondary: "[@media(hover:hover)]:has-[>[data-choice][data-state=unchecked]:enabled:hover]:[--choice-fill:color-mix(in_oklab,var(--color-secondary)_50%,transparent)]",
-        surface: "[@media(hover:hover)]:has-[>[data-choice][data-state=unchecked]:enabled:hover]:[--choice-fill:var(--color-surface-hover)]",
-      },
-      radius: { ui: "rounded-ui", lg: "rounded-ui-lg", sm: "rounded-ui-sm" },
-      padding: { sm: "p-panel-sm", md: "p-panel", lg: "p-panel-lg", step: "p-(--choice-card-pad)", tile: "px-0 py-2.5" },
-    },
-    defaultVariants: { radius: "ui", padding: "md", hover: "secondary" },
-  },
-);
-// Media bleeds to the card's edge by cancelling whichever padding the card uses. It is positioned, so it sits above the
-// overlay: a press on the picture passes through to it, while a button or link inside the media keeps its own.
-const mediaVariants = cva("pointer-events-none relative block [&_:is(a,button,input,[role=slider])]:pointer-events-auto min-w-0 overflow-hidden rounded-t-[inherit] [&_img]:block [&_img]:size-full [&_img]:object-cover", {
-  variants: {
-    padding: { sm: "-mx-panel-sm -mt-panel-sm", md: "-mx-panel -mt-panel", lg: "-mx-panel-lg -mt-panel-lg", step: "-mx-(--choice-card-pad) -mt-(--choice-card-pad)", tile: "-mt-2.5" },
-    mediaGap: { sm: "", md: "mb-1" },
-    aspect: { auto: "", video: "aspect-video", square: "aspect-square", wide: "aspect-[2/1]" },
-  },
-  defaultVariants: { padding: "md", aspect: "auto", mediaGap: "sm" },
-});
-// Tile head: the icon over the name. The icon lets the press through to the radio (its own controls keep it);
-// the text keeps 4px from the border, which has no side padding to give.
-const TILE_LEADING =
-  "pointer-events-none relative z-10 flex shrink-0 justify-center [&_:is(a,button,input,[role=slider])]:pointer-events-auto [&>svg:not([class*=size-])]:size-4";
-const OVERLAY =
-  "absolute inset-0 cursor-pointer rounded-[inherit] text-start focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring disabled:cursor-not-allowed";
+import { ChoiceCardOverlay } from "./ChoiceCard.Overlay";
+import { choiceCardVariants, mediaVariants, TILE_LEADING } from "./ChoiceCard.styles";
 
 export interface ChoiceCardProps
   extends Omit<ComponentPropsWithoutRef<typeof Item>, "title" | "children" | "asChild" | "value"> {
@@ -47,6 +14,19 @@ export interface ChoiceCardProps
    *  clicking the selected card un-selects it. Controlled: pair with `onSelectedChange`. */
   selected?: boolean;
   onSelectedChange?: (selected: boolean) => void;
+  /**
+   * Link mode: the card is an `<a href>` (wins over `selected` and a group): no radio or pressed state,
+   * same look, hover and focus ring. A `javascript:` address is ignored. The ref is
+   * then the `<a>`. A router can take over in `onClick` with `preventDefault()`. With `disabled` the
+   * link has no `href`, `aria-disabled` and is dimmed. Inside a group the arrow keys skip it.
+   */
+  href?: string;
+  /** Link mode: where the link opens; `_blank` adds `rel="noopener"`. */
+  target?: HTMLAttributeAnchorTarget;
+  /** Link mode: the link's `rel`. */
+  rel?: string;
+  /** Link mode: download the target instead of opening it, optionally under this file name. */
+  download?: AnchorHTMLAttributes<HTMLAnchorElement>["download"];
   /** Picture bleeding edge to edge above the title; the card's radius clips it and `<img>` fills it (object-cover). */
   media?: ReactNode;
   /** Shape of the media box. Default "auto" (the media's own height). */
@@ -86,9 +66,10 @@ export interface ChoiceCardProps
   className?: string;
 }
 
-const ChoiceCard = forwardRef<ComponentRef<typeof Item>, ChoiceCardProps>(
+/** The ref is the overlay: a `<button>` (radio or toggle), or the `<a>` when `href` is set. */
+const ChoiceCard = forwardRef<HTMLButtonElement | HTMLAnchorElement, ChoiceCardProps>(
   (
-    { leading, title, badge, badgePlacement = "end", description, footer, className, selected, onSelectedChange, media, mediaAspect, mediaGap, radius, padding, hover, titleWeight, layout = "row", ...props },
+    { leading, title, badge, badgePlacement = "end", description, footer, className, selected, onSelectedChange, href, target, rel, download, media, mediaAspect, mediaGap, radius, padding, hover, titleWeight, layout = "row", ...props },
     ref,
   ) => {
     const id = useId();
@@ -105,34 +86,18 @@ const ChoiceCard = forwardRef<ComponentRef<typeof Item>, ChoiceCardProps>(
         className={cn(cardVariants(), choiceCardVariants({ radius, padding: padVariant, hover }), tile && "gap-1.5 text-center", className)}
         style={{ borderWidth: "var(--border-width)", ...(named ? null : ({ "--choice-card-pad": `calc(var(--spacing) * ${padding})` } as CSSProperties)) }}
       >
-        {selected !== undefined ? (
-          // Toggle mode: a plain pressed-state button; `data-state` reuses the radio overlay's checked look.
-          <button
-            ref={ref as unknown as Ref<HTMLButtonElement>}
-            type="button"
-            aria-pressed={selected}
-            aria-labelledby={labelledBy}
-            aria-describedby={description ? descId : undefined}
-            data-state={selected ? "checked" : "unchecked"}
-            data-choice=""
-            className={OVERLAY}
-            {...(props as ComponentPropsWithoutRef<"button">)}
-            onClick={(e) => {
-              (props as ComponentPropsWithoutRef<"button">).onClick?.(e);
-              if (!e.defaultPrevented) onSelectedChange?.(!selected);
-            }}
-          />
-        ) : (
-          <Item
-            ref={ref}
-            value={props.value ?? ""}
-            aria-labelledby={labelledBy}
-            aria-describedby={description ? descId : undefined}
-            data-choice=""
-            className={OVERLAY}
-            {...props}
-          />
-        )}
+        <ChoiceCardOverlay
+          ref={ref}
+          selected={selected}
+          onSelectedChange={onSelectedChange}
+          href={href}
+          target={target}
+          rel={rel}
+          download={download}
+          labelledBy={labelledBy}
+          describedBy={description ? descId : undefined}
+          item={props}
+        />
         {media ? <div className={mediaVariants({ padding: padVariant, aspect: mediaAspect, mediaGap })}>{media}</div> : null}
         {tile ? (
           <div className="flex min-w-0 flex-col items-center gap-1.5 px-1 text-xs">

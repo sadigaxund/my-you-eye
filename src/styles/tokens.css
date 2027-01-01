@@ -25,6 +25,9 @@
   --color-success-fg: oklch(1 0 0);
   --color-warning: oklch(0.7 0.18 80);
   --color-warning-fg: oklch(0.145 0 0);
+  /* Warning used AS TEXT (a FormField hint, #252): 4.5:1 on bg and surface-opaque, which the fill
+     colour --color-warning does not reach in light palettes. */
+  --color-warning-text: oklch(0.55 0.18 80);
   --color-surface: oklch(1 0 0);
   --color-surface-hover: oklch(0.97 0 0);
   --color-surface-active: oklch(0.95 0 0);
@@ -242,6 +245,8 @@
      here instead of running across the screen. Callers cap it at the
      viewport minus a margin; override per tooltip via className. */
   --width-tooltip-max: 18rem;
+  /* StatusButton's popover (#262): room for a name and a value on one line. */
+  --width-status-popup: 18rem;
   /* Toaster shape="pill": widest a pill grows before its text wraps (also capped at 92vw);
      the Toaster `maxWidth` prop overrides it per Toaster. */
   --width-toast-pill-max: 28rem;
@@ -397,6 +402,10 @@
   --tracking-normal: 0em;
   --tracking-wide: 0.02em;
 
+  /* Space kept above a heading jumped to by its `#id` (Markdown `headingIds`). An app with a sticky
+     header sets it to the header's height. */
+  --heading-scroll-margin: 1rem;
+
   /* ---- Motion ---- */
   /* Bottom-sheet slide (Drawer side="bottom"). The exit starts from the swipe
      offset --sheet-dy. prefers-reduced-motion is handled globally (globals.css). */
@@ -409,6 +418,16 @@
   @keyframes sheet-out {
     from { transform: translateY(var(--sheet-dy, 0px)); }
     to { transform: translateY(100%); }
+  }
+  /* Side slide (Drawer side="left" | "right"). --drawer-off is -100% or 100%, set by the side.
+     Only one end is written, so an open panel is left with no transform. */
+  --animate-drawer-in: drawer-in var(--duration-slow) var(--ease-out);
+  --animate-drawer-out: drawer-out var(--duration-slow) var(--ease-in) forwards;
+  @keyframes drawer-in {
+    from { transform: translateX(var(--drawer-off)); }
+  }
+  @keyframes drawer-out {
+    to { transform: translateX(var(--drawer-off)); }
   }
   /* Toaster shape="pill": enter/leave shift. --toast-pill-shift is -1rem for a top stack and
      1rem for a bottom one (set by the Toaster). prefers-reduced-motion is handled globally. */
@@ -479,6 +498,9 @@
      the sm breakpoint. A caller can override per grid via `minCardWidth`. */
   --media-grid-min: 7.375rem;
   --media-grid-min-sm: 6rem;
+
+  /* DeviceFrame phone: corner radius as a share of the frame's short side (32px at 256px wide). */
+  --device-radius-ratio: 0.125;
 
   /* ---- Touch target ----
      Minimum hit-area edge for coarse pointers (44px, WCAG 2.5.5 / Apple HIG).

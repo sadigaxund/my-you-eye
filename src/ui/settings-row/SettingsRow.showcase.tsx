@@ -235,6 +235,7 @@ const entry: ShowcaseEntry = {
               <Input defaultValue={LONG} aria-label="Wide value" />
             </SettingsRow>
             <SettingsRow controlSize="auto" label={LONG}><Slider aria-label="Long slider" min={0} max={100} defaultValue={40} /></SettingsRow>
+            <SettingsRow align="center" label="Send crash reports" htmlFor="stress-off"><Switch id="stress-off" disabled /></SettingsRow>
           </SettingsSection>
           <SettingsSection title="Empty" controlWidth="auto">
             <SettingsRow label="No control">{null}</SettingsRow>

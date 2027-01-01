@@ -266,8 +266,8 @@ interface ComparisonProps {
   before: ReactNode; after: ReactNode;
   beforeLabel?: string; afterLabel?: string;
   mode?: "side-by-side" | "wipe"; // default "side-by-side"
-  value?: number; defaultValue?: number; onValueChange?: (v: number) => void; // wipe divider, 0-100
-  progress?: number; // 0→1 — when set, drives the wipe divider directly and disables dragging
+  value?: number; defaultValue?: number; onValueChange?: (v: number) => void; // wipe divider, % from the left (= how much of `before` shows)
+  progress?: number; // 0→1, only before → only after; in wipe mode `after` is revealed from the right, no dragging
 }
 ```
 

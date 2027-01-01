@@ -1,11 +1,21 @@
-import { forwardRef } from "react";
+import { forwardRef, useMemo, useRef } from "react";
 import { Provider, Root, Trigger, Portal, Content } from "@radix-ui/react-tooltip";
 import { cn } from "../../lib/cn";
 import { useWindowRef, usePopupWindowState } from "../../lib/popup-window";
 import { useTooltipGuard } from "./Tooltip.guard";
 import { EscapeContent } from "./Tooltip.escape";
+import { DelayContext, useForeignDelay } from "./Tooltip.foreign";
 
-const TooltipProvider = Provider;
+/** Radix's Provider, also noting its delays for triggers in another window. */
+function TooltipProvider({ delayDuration = 700, skipDelayDuration = 300, ...props }: React.ComponentProps<typeof Provider>) {
+  const closedAt = useRef(-Infinity);
+  const delays = useMemo(() => ({ delayDuration, skipDelayDuration, closedAt }), [delayDuration, skipDelayDuration]);
+  return (
+    <DelayContext.Provider value={delays}>
+      <Provider {...{ delayDuration, skipDelayDuration }} {...props} />
+    </DelayContext.Provider>
+  );
+}
 
 // Text slot strategy: wrap at a reading width (--width-tooltip-max, capped at the viewport minus
 // a margin) with `wrap-anywhere` so an unbroken token cannot overflow; `text-wrap-prose` avoids orphans.
@@ -17,21 +27,44 @@ const contentClass = [
 interface TooltipProps {
   content: string;
   side?: "top" | "right" | "bottom" | "left";
+  /** Where along `side` the bubble sits. Default "center"; "start" lines up with the trigger's start edge. */
+  align?: ContentProps["align"];
+  /** Room kept between the bubble and the window's edges, in px. Default 0. */
+  collisionPadding?: ContentProps["collisionPadding"];
+  /** Distance from the trigger, in px. Default 4. */
+  sideOffset?: ContentProps["sideOffset"];
+  /** Shift along `side` away from the `align` edge, in px (not with "center"). Default 0. */
+  alignOffset?: ContentProps["alignOffset"];
   children: React.ReactNode;
 }
 
-const Tooltip = ({ content, side = "top", children }: TooltipProps) => {
+type ContentProps = React.ComponentPropsWithoutRef<typeof Content>;
+
+const Tooltip = ({ content, side = "top", align, collisionPadding, sideOffset = 4, alignOffset, children }: TooltipProps) => {
   const { onEscapeKeyDown, ...guard } = useTooltipGuard();
   const popup = usePopupWindowState();
+  const delay = useForeignDelay();
   const triggerRef = useWindowRef<HTMLButtonElement>(undefined, popup);
   if (!content) return <>{children}</>; // zero state: nothing to show
   return (
   // Radix tracks the pointer's way to the bubble on the main document only, so in another window the
   // bubble would never close: there it closes as soon as the pointer leaves the trigger.
-  <Root disableHoverableContent={popup.body ? true : undefined}>
-    <Trigger asChild {...guard} ref={triggerRef}>{children}</Trigger>
+  <Root disableHoverableContent={popup.body ? true : undefined} onOpenChange={delay.onOpenChange}>
+    <Trigger
+      asChild
+      ref={triggerRef}
+      onPointerDown={(e) => { delay.cancel(); guard.onPointerDown(e); }}
+      onPointerMove={(e) => { guard.onPointerMove(e); delay.onPointerMove(e); }}
+      onPointerLeave={delay.cancel}
+      onClick={delay.cancel}
+      onBlur={delay.cancel}
+      onFocus={(e) => { guard.onFocus(e); delay.onFocus(e); }}
+    >
+      {children}
+    </Trigger>
+    {delay.opener}
     <Portal container={popup.body}>
-      <TooltipContent side={side} onEscapeKeyDown={onEscapeKeyDown}>{content}</TooltipContent>
+      <TooltipContent {...{ side, align, collisionPadding, sideOffset, alignOffset, onEscapeKeyDown }}>{content}</TooltipContent>
     </Portal>
   </Root>
   );

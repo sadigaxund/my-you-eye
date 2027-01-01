@@ -69,10 +69,32 @@ function CommandPaletteGroupedDemo() {
   );
 }
 
+const pages: CommandAction[] = [
+  { id: "offline", label: "Listen Offline", description: "…downloads pause while the phone has 1 GB free…", href: "#commandpalette" },
+  { id: "queue", label: "The Queue", description: "Reorder what plays next, or save it as a playlist.", href: "#commandpalette" },
+  { id: "sleep", label: "Sleep Timer", description: "Stops playback after the time you pick.", href: "#commandpalette" },
+];
+
+function CommandPaletteSearchDemo() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const q = query.toLowerCase();
+  // Stands for a prepared search index: it also looks in the text under each title.
+  const results = pages.filter((p) => `${p.label} ${String(p.description)}`.toLowerCase().includes(q));
+  return (
+    <div className="flex justify-center">
+      <Button variant="secondary" onClick={() => setOpen(true)}>Search help</Button>
+      <CommandPalette open={open} onOpenChange={setOpen} actions={results} filter={false} onQueryChange={setQuery} placeholder="Search help..." onSelect={(_, event) => event?.preventDefault()} />
+    </div>
+  );
+}
+
 const stressActions: CommandAction[] = [
   { id: "long", label: "Show the full release history for every recording that was remastered, reissued or re-sequenced since the original pressing", shortcut: "⌘⇧H" },
   { id: "token", label: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", shortcut: "Ctrl+Alt+Shift+Backspace" },
   { id: "short", label: "Year" },
+  { id: "described", label: "Show the full release history for every recording that was remastered, reissued or re-sequenced", description: "…downloads pause while the phone has 1 GB free, and start again on their own once there is room for the whole album, its artwork and its lyrics…", href: "#commandpalette" },
+  { id: "token-description", label: "Year", description: "x".repeat(220) },
 ];
 
 function CommandPaletteStressDemo() {
@@ -101,6 +123,11 @@ const entry: ShowcaseEntry = {
     {
       name: "With groups",
       render: () => <CommandPaletteGroupedDemo />,
+    },
+    {
+      name: "Descriptions and links",
+      description: "Results searched by the app: a second line each, and links that open in new tabs.",
+      render: () => <CommandPaletteSearchDemo />,
     },
     {
       name: "Stress",

@@ -72,6 +72,9 @@ const segmentedSegmentVariants = cva(
  * Button/Input `size="sm"`, and `lg` (40px) matches Button/Input `size="md"`.
  * With `iconOnly`, segments are square (width = height of the inner track)
  * and the icon scales with the size: xs 12px, sm/md 16px, lg 20px.
+ * Under a coarse pointer each segment has an invisible 44px tall touch area, and the outer two grow outward to
+ * 44px wide; a middle segment narrower than 44px keeps its own width. With `scrollable` the scrolling group
+ * clips the area to its inner height.
  */
 export interface SegmentedControlProps<T extends string>
   extends React.HTMLAttributes<HTMLDivElement>,
@@ -148,6 +151,7 @@ function SegmentedControlInner<T extends string>(
             key={option.value}
             className={cn(
               segmentedSegmentVariants({ size }),
+              scrollable ? "touch-target-segment-clipped" : "touch-target-segment",
               only && !fullWidth && ICON_ONLY_SEGMENT,
               // In a container narrower than the segments (#115) the group stops at max-w-full and
               // text segments shrink (min-w-0) so their labels truncate inside the border instead of

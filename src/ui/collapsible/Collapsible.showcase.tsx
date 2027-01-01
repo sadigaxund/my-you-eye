@@ -96,6 +96,26 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "FAQ",
+      description: "textSize, contentAlign=\"title\" and chevron=\"end\" for questions and answers.",
+      render: () => (
+        <div className="mx-auto flex max-w-md flex-col gap-1">
+          <Collapsible title="Can I change my plan later?" size="md" textSize="lg" contentAlign="title" defaultOpen>
+            <p className="pb-2 text-base text-fg">Yes. The change applies from the next billing day.</p>
+          </Collapsible>
+          <Collapsible title="What happens to my files if I cancel?" size="md" textSize="lg" contentAlign="title">
+            <p className="pb-2 text-base text-fg">They stay for thirty days, then they are removed.</p>
+          </Collapsible>
+          <Collapsible title="Do you offer refunds?" size="md" textSize="base" contentAlign="title" chevron="end" defaultOpen>
+            <p className="pb-2 text-sm text-fg">Within fourteen days of a charge, in full.</p>
+          </Collapsible>
+          <Collapsible title="Where is my data stored?" size="md" textSize="base" contentAlign="title" chevron="end">
+            <p className="pb-2 text-sm text-fg">In the region you picked when you signed up.</p>
+          </Collapsible>
+        </div>
+      ),
+    },
+    {
       name: "Disabled",
       render: () => (
         <div className="mx-auto max-w-md">
@@ -122,6 +142,11 @@ const entry: ShowcaseEntry = {
           <div className="w-80">
             <Collapsible title={longTitle} size="md">
               <p className="pt-2 ps-6 text-sm text-fg">Hidden until opened.</p>
+            </Collapsible>
+          </div>
+          <div className="w-80">
+            <Collapsible title={longTitle} size="md" textSize="lg" chevron="end" contentAlign="title" defaultOpen>
+              <p className="pt-2 text-sm text-fg wrap-anywhere">{unbroken}</p>
             </Collapsible>
           </div>
           <div className="w-80">

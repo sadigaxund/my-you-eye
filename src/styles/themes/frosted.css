@@ -60,6 +60,7 @@ html[data-theme="frosted"].dark::before {
   --color-success-fg: oklch(1 0 0);
   --color-warning: oklch(0.72 0.15 80);
   --color-warning-fg: oklch(0.22 0.01 235);
+  --color-warning-text: oklch(0.54 0.15 80);
 
   /* Colors - Frosted surfaces (translucency lives only here) */
   --color-surface: oklch(0.99 0.004 235 / 0.72);
@@ -142,6 +143,7 @@ html[data-theme="frosted"].dark::before {
   --color-success-fg: oklch(0 0 0);
   --color-warning: oklch(0.78 0.15 80);
   --color-warning-fg: oklch(0.22 0.01 235);
+  --color-warning-text: oklch(0.78 0.15 80);
 
   --color-surface: oklch(0.22 0.01 235 / 0.7);
   --color-surface-hover: oklch(0.26 0.01 235 / 0.78);
@@ -165,7 +167,7 @@ html[data-theme="frosted"].dark::before {
   --color-grid-dot: oklch(0.5 0.01 235 / 0.3);
   --color-code-bg: oklch(0.14 0.008 235);
   --color-code-fg: oklch(0.92 0.005 235);
-  --color-code-muted: oklch(0.58 0.01 235);
+  --color-code-muted: oklch(0.63 0.01 235);
 
   --elevation-card: 0 6px 24px 0 oklch(0 0 0 / 0.35), 0 2px 8px 0 oklch(0 0 0 / 0.2);
   --elevation-elevated: 0 20px 48px 0 oklch(0 0 0 / 0.5);

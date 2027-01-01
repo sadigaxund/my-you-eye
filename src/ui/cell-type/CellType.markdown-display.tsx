@@ -32,7 +32,7 @@ export function MarkdownDisplay({ value }: { value: unknown }) {
       </PopoverTrigger>
       <PopoverContent side="bottom" align="start" className="overflow-hidden" style={EXPAND_POPOVER_STYLE}>
         <ScrollArea className="max-h-72">
-          <Markdown content={source} />
+          <Markdown content={source} images={false} />
         </ScrollArea>
       </PopoverContent>
     </Popover>

@@ -55,7 +55,7 @@ function paneLabel(pane: ComparePane): string | undefined {
  * `CompareScene` is a single beat (`timing.ts`'s `compareSteps` returns one
  * step named "compare", paced off `say`/`heading`/both labels) — `after`'s
  * reveal is that beat's entire content: in `"wipe"` mode the divider sweep
- * from 0 to 100 over the beat *is* the reveal; in `"columns"` mode `after`
+ * from the right edge to the left over the beat *is* the reveal; in `"columns"` mode `after`
  * fades in over the same beat while `before` is already on screen, so the
  * comparison still reads as "here's what changed" rather than both panes
  * simply appearing at once. That reveal is `Comparison`'s own `progress`

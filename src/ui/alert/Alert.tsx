@@ -2,6 +2,10 @@ import { forwardRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { alertAccent } from "./Alert.accent";
+import type { AlertAccent } from "./Alert.accent";
+
+export type { AlertAccent } from "./Alert.accent";
 
 const alertVariants = cva(
   "relative w-full rounded-ui border",
@@ -43,6 +47,11 @@ export interface AlertProps
     VariantProps<typeof alertVariants> {
   title?: string;
   icon?: ReactNode;
+  /** The look, for any variant. "stripe": a card with a 4px line in the variant's colour. "icon": an even border,
+   * only the icon coloured. "tint": a light ground and border in the variant's colour. "none": no box or padding,
+   * icon and text only, for a note in running text (pass `role="note"` if it should not be announced). Unset: the
+   * variant's own look (note and tip: stripe; the others: tint). */
+  accent?: AlertAccent;
 }
 
 // sm/md/lg keep the original text-sm/text-sm scale byte-for-byte; only xl
@@ -52,13 +61,16 @@ const TITLE_TEXT_BY_SIZE = { sm: "text-sm", md: "text-sm", lg: "text-sm", xl: "t
 const BODY_TEXT_BY_SIZE = { sm: "text-sm", md: "text-sm", lg: "text-sm", xl: "text-base" } as const;
 
 const Alert = forwardRef<HTMLDivElement, AlertProps>(
-  ({ className, variant, size, title, icon, children, ...props }, ref) => {
+  ({ className, variant, size, accent, title, icon, children, ...props }, ref) => {
     const resolvedSize = size ?? "md";
+    const look = accent ? alertAccent(accent, variant ?? "info") : undefined;
     return (
-      <div ref={ref} role="alert" className={cn(alertVariants({ variant, size }), className)} {...props}>
+      <div ref={ref} role="alert" className={cn(alertVariants({ variant: look ? null : variant, size }), look?.root, className)} {...props}>
         <div className="flex gap-stack">
-          {icon && <span className="mt-0.5 shrink-0">{icon}</span>}
-          <div className="flex flex-col gap-tight">
+          {icon && <span className={cn("mt-0.5 shrink-0", look?.icon)}>{icon}</span>}
+          {/* title and body: a long token wraps inside the box. break-word, not anywhere: that would let a
+              shrink-to-fit Alert (a scene callout) collapse and split ordinary words. */}
+          <div className="flex min-w-0 flex-col gap-tight wrap-break-word">
             {title && <h5 className={cn(TITLE_TEXT_BY_SIZE[resolvedSize], "font-semibold")}>{title}</h5>}
             <div className={cn(BODY_TEXT_BY_SIZE[resolvedSize], "text-wrap-prose")}>{children}</div>
           </div>

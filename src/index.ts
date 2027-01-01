@@ -150,8 +150,8 @@ export { Image, imageVariants } from "./ui/image";
 export type { ImageProps } from "./ui/image";
 export { Kbd } from "./ui/kbd";
 export type { KbdProps } from "./ui/kbd";
-export { Markdown, renderInline } from "./ui/markdown";
-export type { MarkdownProps } from "./ui/markdown";
+export { Markdown, renderInline, markdownHeadings } from "./ui/markdown";
+export type { MarkdownProps, MarkdownHeading } from "./ui/markdown";
 export { Marquee } from "./ui/marquee";
 export type { MarqueeProps } from "./ui/marquee";
 export { MediaCard, mediaCardVariants } from "./ui/patterns/media-card";
@@ -166,6 +166,8 @@ export { ScrollArea, scrollAreaVariants } from "./ui/scroll-area";
 export type { ScrollAreaProps } from "./ui/scroll-area";
 export { Separator, separatorVariants } from "./ui/separator";
 export type { SeparatorProps } from "./ui/separator";
+export { StatusButton } from "./ui/status-button";
+export type { StatusButtonProps } from "./ui/status-button";
 export { StatusDot, statusDotVariants } from "./ui/status-dot";
 export type { StatusDotProps } from "./ui/status-dot";
 export { Terminal, terminalVariants } from "./ui/terminal";
@@ -177,7 +179,7 @@ export type { ThreadProps, ThreadStopProps } from "./ui/thread";
 // Feedback — transient status: loading, progress, alerts, toasts.
 // ---------------------------------------------------------------------------
 export { Alert, alertVariants } from "./ui/alert";
-export type { AlertProps } from "./ui/alert";
+export type { AlertProps, AlertAccent } from "./ui/alert";
 export { LevelMeter, levelMeterVariants } from "./ui/level-meter";
 export type { LevelMeterBarRadius, LevelMeterProps, LevelMeterSource } from "./ui/level-meter";
 export { Meter, meterVariants } from "./ui/meter";
@@ -272,6 +274,10 @@ export type {
   StepperPanelTitleProps,
   StepperActionsProps,
 } from "./ui/stepper";
+export { Step, Steps } from "./ui/steps";
+export type { StepProps, StepsProps } from "./ui/steps";
+export { TableOfContents, useScrollSpy } from "./ui/table-of-contents";
+export type { TableOfContentsProps, ScrollSpyOptions } from "./ui/table-of-contents";
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./ui/tabs";
 export type { TabsProps, TabsListProps, TabsTriggerProps, TabsContentProps } from "./ui/tabs";
 

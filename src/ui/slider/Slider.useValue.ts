@@ -85,7 +85,8 @@ export function useSliderValue(o: Options) {
     if (reduce || from === to) { setDraft(null); return; }
     const t0 = win.performance.now(); // each window's frames run on its own clock
     const tick = (now: number) => {
-      const t = Math.min(1, (now - t0) / GLIDE_MS);
+      // `now` is the frame's own time, which can lie before `t0`: never draw behind the start.
+      const t = Math.min(1, Math.max(0, (now - t0) / GLIDE_MS));
       setDraft(from + (to - from) * (1 - (1 - t) * (1 - t)));
       if (t < 1) frame.current = win.requestAnimationFrame(tick);
       else setDraft(null);

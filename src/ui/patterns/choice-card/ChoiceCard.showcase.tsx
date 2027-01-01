@@ -134,6 +134,17 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "As links",
+      description: "href makes each card a real link: open in a new tab, no radio state.",
+      render: () => (
+        <div className="mx-auto grid max-w-3xl grid-cols-3 gap-stack">
+          <ChoiceCard href="#choicecard" title="On my phone" description="Install the app from your store." />
+          <ChoiceCard href="https://example.com/desktop" target="_blank" title="On my computer" description="Opens the download page in a new tab." />
+          <ChoiceCard href="#choicecard" disabled title="On my server" description="Coming with the next release." />
+        </div>
+      ),
+    },
+    {
       name: "Disabled",
       render: () => (
         <ChoiceCardGroup defaultValue="a" disabled aria-label="Locked layout" className="mx-auto grid max-w-3xl grid-cols-3 gap-stack">
@@ -164,6 +175,7 @@ const entry: ShowcaseEntry = {
             <ChoiceCard layout="tile" value="c" leading={PlayIcon} title="Lo-fi" badge={<Badge>New</Badge>} />
             <ChoiceCard layout="tile" value="d" leading={PauseIcon} title="Noise" description={SENTENCE} />
           </ChoiceCardGroup>
+          <ChoiceCard href="#choicecard" title={LONG} description={LONG} />
           <ChoiceCardGroup aria-label="Empty" empty={<p className="text-sm text-muted">No choices available.</p>} />
         </div>
       ),

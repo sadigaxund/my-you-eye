@@ -3,6 +3,7 @@ import { Badge } from "../../badge";
 import { Button } from "../../button";
 import { MediaCard } from ".";
 import { SelectionDemo } from "./MediaCard.SelectionDemo";
+import { stressDemo } from "./MediaCard.showcase.stress";
 import { COVER_A, COVER_B, COVER_C, LONG, PinIcon, PlayIcon } from "./MediaCard.showcaseData";
 const entry: ShowcaseEntry = {
   title: "MediaCard",
@@ -67,6 +68,17 @@ const entry: ShowcaseEntry = {
           <MediaCard shape="circle" title="Late Night Mix" subtitle="Playlist" cover={COVER_C} onSelect={() => {}} coverBadge={<Badge variant="success" tone="solid">New</Badge>} />
           <MediaCard shape="circle" title="Live in Tokyo" subtitle="Video" cover={COVER_B} onSelect={() => {}} coverBadge={<Badge variant="neutral" tone="solid">4:03</Badge>} />
           <MediaCard shape="circle" title="Daily Mix 1" subtitle="Playlist" cover={COVER_A} onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">999+</Badge>} />
+        </div>
+      ),
+    },
+    {
+      name: "Reserved badge room",
+      description: "reserveBadge keeps a card without a badge level with its neighbours.",
+      render: () => (
+        <div className="mx-auto grid w-fit grid-cols-3 gap-x-2 [&>*]:w-32">
+          <MediaCard title="Kind of Blue" subtitle="Album" cover={COVER_A} onSelect={() => {}} coverBadge={<Badge variant="primary" tone="solid">12</Badge>} />
+          <MediaCard title="Late Night Mix" subtitle="Playlist" cover={COVER_C} onSelect={() => {}} coverBadge={<Badge variant="success" tone="solid">New</Badge>} />
+          <MediaCard title="New playlist" subtitle="Empty" reserveBadge onSelect={() => {}} />
         </div>
       ),
     },
@@ -219,32 +231,7 @@ const entry: ShowcaseEntry = {
       description: "An unpicked tick takes the border token for its ring instead of the foreground.",
       render: () => <div className="mx-auto grid w-fit grid-cols-2 gap-x-2 [&>*]:w-36"><MediaCard selectedBorder tickSize="lg" tickRestTone="border" title="Picked" subtitle="Border and tick" cover={COVER_B} selecting selected onSelectedChange={() => {}} /><MediaCard selectedBorder tickSize="lg" tickRestTone="border" title="Not picked" subtitle="Border-token ring" cover={COVER_C} selecting onSelectedChange={() => {}} /></div>,
     },
-    {
-      name: "Stress",
-      description: "220-character badges truncate within the cover in every placement.",
-      render: () => (
-        <div className="mx-auto grid w-80 grid-cols-2 gap-x-2 gap-y-4">
-          <MediaCard title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
-            coverBadge={<Badge variant="primary" tone="solid">{LONG}</Badge>} />
-          <MediaCard shape="circle" title="An exceptionally long album title that keeps going" subtitle="An equally long artist name" cover={COVER_B} coverBadgePlacement="edge" onSelect={() => {}}
-            coverBadge={<Badge variant="success" tone="solid">{LONG}</Badge>} />
-          <MediaCard title="Scrim label" subtitle="Square" cover={COVER_A} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge={LONG} />
-          <MediaCard shape="circle" title="Inset chip" subtitle="Circle" cover={COVER_C} coverBadgePlacement="inset" onSelect={() => {}}
-            coverBadge={<Badge variant="neutral" tone="solid">{LONG}</Badge>} />
-          <MediaCard title="Edge chip" subtitle="Square" cover={COVER_C} coverBadgePlacement="edge" onSelect={() => {}}
-            coverBadge={<Badge variant="danger" tone="solid">{LONG}</Badge>} />
-          <MediaCard shape="circle" title="Scrim label" subtitle="Circle" cover={COVER_A} coverBadgePlacement="scrim" onSelect={() => {}} coverBadge={LONG} />
-          <MediaCard align="center" title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
-            coverBadge={<Badge variant="primary" tone="solid">New</Badge>} />
-          <MediaCard title={LONG} titleSuffix={LONG} subtitle="Unbroken title and suffix" cover={COVER_B} disabled onSelect={() => {}} />
-          <MediaCard title="A long album title" titleSuffix="Deluxe Edition with bonus tracks" subtitle={LONG} cover={COVER_C} onSelect={() => {}} />
-          <MediaCard title={LONG} subtitle={LONG} cover="covers/missing-404.png" onSelect={() => {}}
-            overlayAction={<Button size="icon" variant="primary" aria-label="Play">{PlayIcon}</Button>} />
-          <MediaCard titleLead={PinIcon} titleLeadLabel="Pinned" title={LONG} subtitle="Pinned, start" cover={COVER_A} onSelect={() => {}} />
-          <MediaCard align="center" titleLead={PinIcon} titleLeadLabel="Pinned" title={LONG} titleSuffix={LONG} subtitle="Pinned, centred" cover={COVER_B} onSelect={() => {}} />
-        </div>
-      ),
-    },
+    stressDemo,
   ],
 };
 export default entry;

@@ -55,6 +55,22 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Hint",
+      description: "kind=\"hint\" holds text alone: role tooltip, focus stays on the button it describes.",
+      render: () => (
+        <div className="flex justify-center">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="secondary">About offline storage</Button>
+            </PopoverTrigger>
+            <PopoverContent kind="hint" className="w-64">
+              <p className="text-sm">Downloads pause while the phone has 1 GB free.</p>
+            </PopoverContent>
+          </Popover>
+        </div>
+      ),
+    },
+    {
       name: "Positioning",
       description: "side picks the edge and align picks where along it, and both forward straight to Radix.",
       render: () => (

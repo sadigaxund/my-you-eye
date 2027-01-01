@@ -79,6 +79,7 @@ html[data-theme="glass"]::before {
   --color-success-fg: oklch(0.98 0 0);
   --color-warning: oklch(0.75 0.18 75);
   --color-warning-fg: oklch(0.20 0.04 290);
+  --color-warning-text: oklch(0.51 0.18 75);
 
   /* Colors - Glass Surfaces (translucency lives only here) */
   --color-surface: oklch(1 0 0 / 0.70);
@@ -163,6 +164,7 @@ html[data-theme="glass"]::before {
   --color-success-fg: oklch(0.98 0 0);
   --color-warning: oklch(0.78 0.20 75);
   --color-warning-fg: oklch(0.20 0.04 290);
+  --color-warning-text: oklch(0.78 0.20 75);
 
   /* Colors - Glass Surfaces */
   --color-surface: oklch(0.22 0.05 290 / 0.65);
