@@ -54,7 +54,7 @@ export { FieldTrigger } from "./ui/field-trigger";
 export type { FieldTriggerProps } from "./ui/field-trigger";
 export { FileDrop, fileDropVariants } from "./ui/file-drop";
 export { FindWidget } from "./ui/find-widget";
-export type { FindWidgetProps, FindOptions } from "./ui/find-widget";
+export type { FindWidgetProps, FindOptions, FindWidgetLabels } from "./ui/find-widget";
 export type { FileDropProps, FileDropRejection, FileDropRejectReason, FileDropState } from "./ui/file-drop";
 export { Input, inputVariants } from "./ui/input";
 export type { InputProps } from "./ui/input";
@@ -401,11 +401,11 @@ export type { SparklineProps } from "./ui/sparkline";
 // Data — tabular and hierarchical data presentation.
 // ---------------------------------------------------------------------------
 export { CellType } from "./ui/cell-type";
-export type { CellTypeProps, CellValueType, UrlReplacement } from "./ui/cell-type";
+export type { CellTypeProps, CellTypeLabels, CellValueType, UrlReplacement } from "./ui/cell-type";
 export { DataList } from "./ui/data-list";
 export type { DataListProps, DataListItem } from "./ui/data-list";
 export { DataTable, dataTableVariants } from "./ui/patterns/data-table";
-export type { DataTableProps, DataTableColumn } from "./ui/patterns/data-table";
+export type { DataTableProps, DataTableColumn, DataTableSort } from "./ui/patterns/data-table";
 export { SortableList, SortableHandle } from "./ui/sortable-list";
 export type { SortableListProps, SortableItemState, SortableHandleProps, SortableHandleElementProps } from "./ui/sortable-list";
 export {

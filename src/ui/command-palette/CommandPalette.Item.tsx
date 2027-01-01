@@ -3,11 +3,13 @@ import { appHref } from "../../lib/safe-href";
 import type { CommandAction } from "./CommandPalette";
 
 export function CommandItem({
+  id,
   action,
   active,
   onActivate,
   onMouseEnter,
 }: {
+  id: string;
   action: CommandAction;
   active: boolean;
   /** `link`: the row is a real `<a>`, which the browser follows unless the event is prevented. */
@@ -17,7 +19,12 @@ export function CommandItem({
   const href = action.href ? appHref(action.href) : undefined;
   const { description } = action;
   const label = <span className={cn("truncate text-trim-line", description ? "block" : "flex-1")}>{action.label}</span>;
+  // An option of the field's listbox: reached with the arrows, never by Tab.
   const row = {
+    id,
+    role: "option",
+    "aria-selected": active,
+    tabIndex: -1,
     "data-active": active ? "true" : undefined,
     className: cn(
       "flex min-h-8 w-full items-center gap-3 rounded-ui-sm px-2 py-1.5 text-sm text-left",

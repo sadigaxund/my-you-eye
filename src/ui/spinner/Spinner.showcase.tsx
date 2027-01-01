@@ -15,6 +15,15 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    {
+      name: "Translated",
+      description: "label is what screen readers hear while it turns.",
+      render: () => (
+        <div className="flex justify-center">
+          <Spinner label="Wird geladen" />
+        </div>
+      ),
+    },
   ],
 };
 export default entry;

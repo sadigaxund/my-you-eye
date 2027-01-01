@@ -96,6 +96,25 @@ const entry: ShowcaseEntry = {
       description: "A 220-character query and a long replacement stay inside a 20rem container; zero matches shows 0 in the danger colour.",
       render: () => <StressFindDemo />,
     },
+    {
+      name: "Translated",
+      description: "labels replaces any of the words; the rest keep their English defaults.",
+      render: () => (
+        <div className="relative mx-auto h-24 w-full max-w-md rounded-ui border border-border bg-surface">
+          <FindWidget
+            query="Bericht"
+            onQueryChange={() => {}}
+            matchCount={3}
+            activeMatch={0}
+            options={{}}
+            onNext={() => {}}
+            onPrevious={() => {}}
+            onClose={() => {}}
+            labels={{ find: "Suchen", close: "Schließen", count: (active, total) => `${active} von ${total}` }}
+          />
+        </div>
+      ),
+    },
   ],
 };
 export default entry;

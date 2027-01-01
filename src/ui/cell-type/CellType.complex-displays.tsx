@@ -1,3 +1,4 @@
+import type { CellTypeLabels } from "./CellType.labels";
 import { Popover, PopoverTrigger, PopoverContent } from "../popover";
 import { CodeBlock } from "../code-block";
 import { ScrollArea } from "../scroll-area";
@@ -80,7 +81,7 @@ const tokenStyles: Record<JsonToken["type"], string> = {
   collapsed: "text-muted text-xs",
 };
 
-export function JsonDisplay({ value }: { value: unknown }) {
+export function JsonDisplay({ value, labels }: { value: unknown; labels: Required<CellTypeLabels> }) {
   if (typeof value !== "object" || value === null) {
     return <span className="text-muted">—</span>;
   }
@@ -91,11 +92,11 @@ export function JsonDisplay({ value }: { value: unknown }) {
     <Popover>
       <PopoverTrigger className="font-mono text-xs cursor-pointer hover:text-primary transition-colors flex w-full max-w-full min-w-0 items-center gap-1.5">
         {count === 0 ? (
-          <span className="text-muted italic">empty</span>
+          <span className="text-muted italic">{labels.empty}</span>
         ) : (
           <>
             <Badge variant="neutral" tone="soft" className="text-xs px-1 py-0 leading-none shrink-0">
-              {count} {Array.isArray(value) ? "items" : "keys"}
+              {Array.isArray(value) ? labels.items(count) : labels.keys(count)}
             </Badge>
             <span className="block min-w-0 flex-1 overflow-hidden whitespace-nowrap">
               {preview.tokens.map((t, i) => (
@@ -153,7 +154,7 @@ function detectType(val: unknown): "text" | "number" | "boolean" | "null" | "ema
   return "text";
 }
 
-export function TreeDisplay({ value, replacements }: { value: unknown; replacements?: UrlReplacement[] }) {
+export function TreeDisplay({ value, replacements, labels }: { value: unknown; replacements?: UrlReplacement[]; labels: Required<CellTypeLabels> }) {
   if (typeof value !== "object" || value === null) return <span className="truncate inline-block max-w-full align-middle">{String(value)}</span>;
   const nodes = objToTreeNodes(value);
   const isArray = Array.isArray(value);
@@ -171,11 +172,11 @@ export function TreeDisplay({ value, replacements }: { value: unknown; replaceme
     <Popover>
       <PopoverTrigger className="font-mono text-xs cursor-pointer hover:text-primary transition-colors flex w-full max-w-full min-w-0 items-center gap-1.5">
         {count === 0 ? (
-          <span className="text-muted italic">empty</span>
+          <span className="text-muted italic">{labels.empty}</span>
         ) : (
           <>
             <Badge variant="neutral" tone="soft" className="text-xs px-1 py-0 leading-none shrink-0">
-              {count} {isArray ? "items" : "keys"}
+              {isArray ? labels.items(count) : labels.keys(count)}
             </Badge>
             {keys.length > 0 && (
               <span
@@ -197,7 +198,7 @@ export function TreeDisplay({ value, replacements }: { value: unknown; replaceme
       </PopoverTrigger>
       <PopoverContent side="bottom" align="start" className="p-0 overflow-hidden" style={EXPAND_POPOVER_STYLE}>
         <div className="flex items-center justify-between px-3 pt-2">
-          <span className="text-xs text-muted">Tree</span>
+          <span className="text-xs text-muted">{labels.tree}</span>
         </div>
         <ScrollArea className="max-h-72 p-2">
           {/* defaultExpandedDepth={0}: every node starts collapsed. Owner:

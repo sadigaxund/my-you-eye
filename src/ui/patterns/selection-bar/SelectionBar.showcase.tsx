@@ -101,6 +101,15 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    {
+      name: "Translated",
+      description: "actionsLabel names the toolbar itself.",
+      render: () => (
+        <div className="mx-auto w-full max-w-md">
+          <SelectionBar count={2} actionsLabel="Auswahlaktionen" label={(n) => `${n} ausgewählt`} clearLabel="Auswahl aufheben" moreLabel="Weitere Aktionen" onClear={() => {}} />
+        </div>
+      ),
+    },
   ],
 };
 export default entry;

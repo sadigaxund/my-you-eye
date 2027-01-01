@@ -68,6 +68,22 @@ const entry: ShowcaseEntry = {
         "Toggling a folder applies to all descendant files. Unchecked rows dim as a second cue; indeterminate folders show Radix's native mixed state via the library's Checkbox.",
       render: () => <PickerDemo />,
     },
+    {
+      name: "Translated",
+      description: "expandLabel and collapseLabel name the folder arrows in another language.",
+      render: () => (
+        <div className="mx-auto max-w-xs">
+          <CheckboxTree
+            aria-label="Dateien"
+            expandLabel={(name) => `${name} öffnen`}
+            collapseLabel={(name) => `${name} schließen`}
+            data={docs}
+            checked={new Set(["docs/changelog.md"])}
+            onNodeToggle={() => {}}
+          />
+        </div>
+      ),
+    },
   ],
 };
 export default entry;

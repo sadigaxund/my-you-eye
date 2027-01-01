@@ -61,8 +61,22 @@ const entry: ShowcaseEntry = {
     {
       name: "Open documents",
       description:
-        "Drag to reorder (payload also lands on dataTransfer as application/x-tab for pane-docking). Arrow keys move selection; Delete closes the focused tab.",
+        "Drag to reorder (payload also lands on dataTransfer as application/x-tab for pane-docking). Arrows, Home and End move focus and selection; Delete closes the focused tab.",
       render: () => <TabsDemo />,
+    },
+    {
+      name: "Translated",
+      description: "unsavedLabel and closeLabel name the dot and the close buttons in another language.",
+      render: () => (
+        <EditorTabBar
+          aria-label="Offene Dokumente"
+          unsavedLabel="Nicht gespeichert"
+          closeLabel={(label) => `${label} schließen`}
+          tabs={[{ id: "bericht", label: "bericht.md", dirty: true }, { id: "notizen", label: "notizen.md" }]}
+          activeId="bericht"
+          onClose={() => {}}
+        />
+      ),
     },
   ],
 };

@@ -25,6 +25,15 @@ const entry: ShowcaseEntry = {
       </div>
 ),
     },
+    {
+      name: "Translated",
+      description: "prevLabel, nextLabel and pageLabel word the buttons and their accessible names.",
+      render: () => (
+        <div className="flex justify-center">
+          <Pagination aria-label="Seiten" prevLabel="Zurück" nextLabel="Weiter" pageLabel={(page) => `Seite ${page}`} currentPage={2} totalPages={3} onPageChange={() => {}} />
+        </div>
+      ),
+    },
   ],
 };
 export default entry;
