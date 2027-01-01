@@ -44,7 +44,7 @@ export function ExpandIndicator() {
     <svg
       viewBox="0 0 12 12"
       aria-hidden
-      className="ml-0.5 size-icon-sm shrink-0 text-muted opacity-60"
+      className="ms-0.5 size-icon-sm shrink-0 text-muted opacity-60"
     >
       <path d="M3 4.5l3 3 3-3" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -69,3 +69,12 @@ export const EXPAND_POPOVER_STYLE = {
   minWidth: "var(--radix-popover-trigger-width)",
   maxWidth: "min(32rem, 90vw)",
 } as const;
+
+/**
+ * For a clickable row around cells: whether a click came from the keyboard on a cell's own "show it all"
+ * trigger (cut text, a picture). A mouse press there opens the cell AND counts for the row, as a press
+ * anywhere in the row does; Enter or Space on the trigger is meant for the cell alone.
+ */
+export function isCellRevealKey(e: { target: EventTarget; detail: number }): boolean {
+  return e.detail === 0 && (e.target as Element).closest("[data-cell-reveal]") !== null;
+}

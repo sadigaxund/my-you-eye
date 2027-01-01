@@ -18,7 +18,10 @@ const buttonVariants = cva(
   // ring never gets clipped by an ancestor's overflow-hidden, unlike an
   // outside ring). Transition timing is explicit token duration/ease rather
   // than Tailwind's un-tokenized `transition-colors` default.
-  "button-icons relative inline-flex items-center justify-center gap-inline font-medium transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50",
+  // One line (#268): the height is fixed. `max-w-full` lets a button wider than its container shrink
+  // and cut its label; in a row it otherwise keeps its whole label. For several lines pass
+  // `whitespace-normal` with a height (`h-auto py-2`).
+  "button-icons relative inline-flex max-w-full items-center justify-center gap-inline whitespace-nowrap font-medium transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
@@ -86,8 +89,12 @@ const buttonVariants = cva(
 export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
+  /** 44px press area on touch for the small icon sizes (`icon-sm`, `icon-xs`), which have none; the look stays.
+   *  Leave it off where controls stand closer than that. Other sizes have the area already. */
+  touch?: boolean;
   /** Text sizes are `compact`, `sm`, `row`, `md` (default) and `lg`; icon-only sizes are `icon-xs` (20px; `xs` is a deprecated alias of `icon-xs`, for a text use `compact`), `icon-sm`, `icon` and `icon-lg`. */
   size?: VariantProps<typeof buttonVariants>["size"];
+  /** Show a spinner over the hidden content and disable the button; default false. */
   loading?: boolean;
   /**
    * Makes the button an independent on/off toggle. When defined (true OR
@@ -166,7 +173,7 @@ const hasText = (n: ReactNode): boolean =>
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, icon, iconPlacement = "inline", blur = true, indicator, progress, reserveLabels, style, ...props },
+    { className, variant, size, shape, loading, disabled, children, pressed, onPressedChange, pressedVariant = "secondary", onClick, icon, iconPlacement = "inline", blur = true, indicator, progress, reserveLabels, style, touch, ...props },
     ref,
   ) => {
     if (import.meta.env?.DEV && !warnedIconText && (size === "xs" || size?.startsWith("icon")) && hasText(children)) {
@@ -194,6 +201,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           buttonVariants({ variant: resolved, size, shape }),
           isToggle && pressed && quiet && PRESSED_CUE,
           !blur && "backdrop-blur-none",
+          touch && "touch-target",
           fill.className,
           className,
         )}

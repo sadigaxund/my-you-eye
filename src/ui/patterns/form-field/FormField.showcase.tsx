@@ -3,6 +3,9 @@ import { FormField } from ".";
 import { Input } from "../../input";
 import { FormGrid } from "../form-grid";
 import { InsetGridDemo } from "./FormField.InsetDemo";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../../select";
+import { Combobox } from "../../combobox";
+import { MultiSelect } from "../../multi-select";
 
 const entry: ShowcaseEntry = {
   title: "FormField",
@@ -42,6 +45,37 @@ const entry: ShowcaseEntry = {
               <Input invalid placeholder="Enter your name" />
             </FormField>
           </div>
+        </div>
+      ),
+    },
+    {
+      name: "Pickers",
+      description: "Select, Combobox and MultiSelect take the label, hint and error; a label press focuses them.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-xs flex-col gap-4">
+          <FormField label="Country" required error="Choose a country">
+            <Select>
+              <SelectTrigger>
+                <SelectValue placeholder="Pick one" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="de">Germany</SelectItem>
+                <SelectItem value="fr">France</SelectItem>
+              </SelectContent>
+            </Select>
+          </FormField>
+          <FormField label="Time zone" hint="Used for the daily report">
+            <Combobox
+              defaultValue="cet"
+              options={[{ value: "cet", label: "Central European Time" }, { value: "utc", label: "Coordinated Universal Time" }]}
+            />
+          </FormField>
+          <FormField label="Notify" error="Add at least one team">
+            <MultiSelect options={[{ value: "ops", label: "Operations" }, { value: "dev", label: "Development" }]} />
+          </FormField>
+          <FormField label="Owner">
+            <Combobox disabled defaultValue="ada" options={[{ value: "ada", label: "Ada Lovelace" }]} />
+          </FormField>
         </div>
       ),
     },

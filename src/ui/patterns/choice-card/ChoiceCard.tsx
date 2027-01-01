@@ -13,6 +13,7 @@ export interface ChoiceCardProps
   /** Toggle mode: when set the card is a standalone `aria-pressed` button (no group, no radio), and
    *  clicking the selected card un-selects it. Controlled: pair with `onSelectedChange`. */
   selected?: boolean;
+  /** Toggle mode: called with the new state when the card is clicked. */
   onSelectedChange?: (selected: boolean) => void;
   /**
    * Link mode: the card is an `<a href>` (wins over `selected` and a group): no radio or pressed state,
@@ -55,6 +56,7 @@ export interface ChoiceCardProps
   leading?: ReactNode;
   /** Radio's accessible name. Truncates with a `title` tooltip when it is plain text. */
   title: ReactNode;
+  /** Small mark such as a `Badge`, placed by `badgePlacement`. */
   badge?: ReactNode;
   /** "end" (default): the badge sits at the row's end. "title": right after the title, 8px away. */
   badgePlacement?: "end" | "title";

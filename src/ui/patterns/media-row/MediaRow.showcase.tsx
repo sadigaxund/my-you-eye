@@ -75,6 +75,18 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Title only",
+      description: "Without a subtitle the title sits on the middle of the row and its actions.",
+      render: () => (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-1">
+          <MediaRow title="Midnight City" cover={COVER_A} meta="4:03" onSelect={() => {}}
+            actions={<Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button>} />
+          <MediaRow size="sm" title="Windowlicker" cover={COVER_C} onSelect={() => {}}
+            actions={<Button size="icon-sm" variant="ghost" aria-label="Like">{HeartIcon}</Button>} />
+        </div>
+      ),
+    },
+    {
       name: "Subtitle leading",
       description: "A status mark before the subtitle, centred on it; long subtitles still truncate and keep the mark.",
       render: () => (
@@ -207,6 +219,7 @@ const entry: ShowcaseEntry = {
           <MediaRow index={10} title={LONG} subtitle={LONG} meta="1:23:45" onSelect={() => {}}
             actions={<><Button size="icon-sm" variant="ghost" aria-label="Play">{PlayIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="Like">{HeartIcon}</Button><Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button></>} />
           <MediaRow title={LONG} subtitle={LONG} subtitleLeading={<ProgressRing size="xs" value={65} aria-label="Downloading, 65%" />} cover="covers/missing-404.png" meta="4:03" onSelect={() => {}} />
+          <MediaRow title={LONG} meta="4:03" onSelect={() => {}} />
           <MediaRow title={SENTENCE} subtitle={SENTENCE} cover="covers/missing-404.png" meta="4:03" active playing onSelect={() => {}}
             actions={<Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button>} />
           <MediaRow index={10} title={LONG} subtitle={LONG} meta="1:23:45" selecting selected onSelectedChange={() => {}}

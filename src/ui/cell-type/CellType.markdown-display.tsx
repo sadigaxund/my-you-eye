@@ -1,5 +1,6 @@
 import { Popover, PopoverTrigger, PopoverContent } from "../popover";
 import { ScrollArea } from "../scroll-area";
+import type { CodeBlockLabels } from "../code-block";
 import { Markdown, renderInline } from "../markdown";
 import { useTruncated, ExpandIndicator, EXPAND_POPOVER_STYLE } from "./CellType.shared";
 
@@ -12,7 +13,7 @@ import { useTruncated, ExpandIndicator, EXPAND_POPOVER_STYLE } from "./CellType.
 // single-line rendering. The expanded popover switches to the full
 // `<Markdown>` so block structure (a code fence, a table) is visible once
 // there's room for it.
-export function MarkdownDisplay({ value }: { value: unknown }) {
+export function MarkdownDisplay({ value, copyLabels }: { value: unknown; copyLabels?: CodeBlockLabels }) {
   const source = String(value);
   const firstLine = source.split("\n")[0];
   const [previewRef, isTruncated] = useTruncated<HTMLSpanElement>([value]);
@@ -25,14 +26,14 @@ export function MarkdownDisplay({ value }: { value: unknown }) {
   return (
     <Popover>
       <PopoverTrigger className="text-xs cursor-pointer hover:text-primary transition-colors flex w-full max-w-full min-w-0 items-center gap-1.5">
-        <span ref={previewRef} className="block min-w-0 flex-1 overflow-hidden whitespace-nowrap text-left">
+        <span ref={previewRef} className="block min-w-0 flex-1 overflow-hidden whitespace-nowrap text-start">
           {renderInline(firstLine)}
         </span>
         {hasMore && <ExpandIndicator />}
       </PopoverTrigger>
       <PopoverContent side="bottom" align="start" className="overflow-hidden" style={EXPAND_POPOVER_STYLE}>
         <ScrollArea className="max-h-72">
-          <Markdown content={source} images={false} />
+          <Markdown content={source} images={false} codeLabels={copyLabels} />
         </ScrollArea>
       </PopoverContent>
     </Popover>

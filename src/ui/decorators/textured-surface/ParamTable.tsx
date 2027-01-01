@@ -12,6 +12,7 @@ const LAYER_LABELS: Record<TextureLayer, string> = {
 };
 
 export interface ParamTableProps {
+  /** Texture whose 3×3 layer by strength swatches are shown; default "paper-grain". */
   texture?: TexturedSurfaceProps["texture"];
 }
 

@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import type { HTMLAttributes } from "react";
+import type { ThHTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
@@ -15,22 +15,31 @@ const headVariants = cva("font-medium text-muted align-middle", {
       normal: "p-3 text-sm",
     },
     align: {
+      // "start" / "end" follow the reading direction; "left" / "right" stay where they say.
+      start: "text-start",
+      // eslint-disable-next-line no-restricted-syntax -- reason: `align="left"` is a physical side the caller asks for
       left: "text-left",
       center: "text-center",
+      // eslint-disable-next-line no-restricted-syntax -- reason: `align="right"` is a physical side the caller asks for
       right: "text-right",
+      end: "text-end",
     },
   },
   defaultVariants: {
     density: "normal",
-    align: "left",
+    align: "start",
   },
 });
 
-export interface TableHeadProps extends HTMLAttributes<HTMLTableCellElement>, VariantProps<typeof headVariants> {}
+// ThHTMLAttributes: a `<th>` carries scope, colSpan, rowSpan and abbr. `align` is omitted because
+// the CVA axis owns the name (see TableCell).
+export interface TableHeadProps
+  extends Omit<ThHTMLAttributes<HTMLTableCellElement>, "align">,
+    VariantProps<typeof headVariants> {}
 
 const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(
-  ({ className, density, align, ...props }, ref) => (
-    <th ref={ref} className={cn(headVariants({ density, align }), className)} {...props} />
+  ({ className, density, align, scope = "col", ...props }, ref) => (
+    <th ref={ref} scope={scope} className={cn(headVariants({ density, align }), className)} {...props} />
   ),
 );
 TableHead.displayName = "TableHead";

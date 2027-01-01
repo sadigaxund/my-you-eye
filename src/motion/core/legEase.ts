@@ -12,7 +12,11 @@ import type { EasingName, SpringName } from "./types";
  * subset both shapes agree on.
  */
 export type MovementTiming =
-  | { easing?: EasingName; spring?: never }
+  | {
+      /** Named easing curve for the movement, default "standard"; cannot be combined with `spring`. */
+      easing?: EasingName;
+      spring?: never;
+    }
   | { spring?: SpringName; easing?: never };
 
 /**

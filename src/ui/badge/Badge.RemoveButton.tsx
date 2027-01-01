@@ -10,7 +10,7 @@ export const REMOVABLE_ROOT = "gap-1 overflow-visible";
 // Negative y margins keep the height at the chip's min-h; text-inherit + a currentColor hover
 // tint work on every variant and tone.
 const REMOVE_BUTTON =
-  "relative -my-1 -me-1.5 shrink-0 text-inherit after:absolute after:start-1/2 after:top-1/2 after:size-6 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']";
+  "relative -my-1 -me-1.5 shrink-0 text-inherit after:absolute after:left-1/2 after:top-1/2 after:size-6 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']";
 
 /** Hover colour of the x button: `tint` is the chip's own colour at 15%, `strong` at 20% (Badge picks it
  *  on soft chips); `danger` and `soft` use the danger / fg-soft tokens (`danger` also turns the glyph red). */

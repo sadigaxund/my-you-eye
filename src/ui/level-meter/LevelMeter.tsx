@@ -28,6 +28,7 @@ const BAR = {
 export interface LevelMeterProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "children">,
     VariantProps<typeof levelMeterVariants> {
+  /** Token colour of the bars; default "primary". */
   tone?: LevelMeterTone;
   /** Custom row height, any CSS length ("1.25rem", "var(--spacing-5)"); overrides `size`. Keep it rem-based so it scales with text. */
   height?: string;

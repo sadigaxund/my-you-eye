@@ -7,6 +7,7 @@ import { ChartRender } from "./ChartScene.Chart";
 import type { ChartScene as ChartSceneData, ChartStep } from "../schema";
 
 export interface ChartSceneProps {
+  /** A `kind: "chart"` scene: chart data, titles and optional animation steps. */
   scene: ChartSceneData;
 }
 

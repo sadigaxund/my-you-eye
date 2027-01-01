@@ -24,6 +24,7 @@ const textareaVariants = cva(
 export interface TextareaProps
   extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "size">,
     VariantProps<typeof textareaVariants> {
+  /** Grow the height with the content as the user types; default false. */
   autoResize?: boolean;
 }
 

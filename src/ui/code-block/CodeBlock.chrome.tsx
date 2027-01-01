@@ -13,7 +13,12 @@ import { cn } from "../../lib/cn";
 
 /** The uppercase language pill. `floating` is the no-header placement,
  * where it sits over the code rather than in a bar. */
-export function LanguageBadge({ language, floating }: { language: string; floating?: boolean }) {
+export function LanguageBadge({ language, floating }: {
+  /** Language name shown in the badge. */
+  language: string;
+  /** Position the badge absolutely in the corner, ignoring pointer events; default in-flow. */
+  floating?: boolean;
+}) {
   return (
     <span
       className={cn(
@@ -41,8 +46,8 @@ export function CodeHeaderBar({ header, language, trailing }: CodeHeaderBarProps
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-2 h-9 pl-panel border-b border-border-subtle shrink-0",
-        trailing ? "pr-1.5" : "pr-panel",
+        "flex items-center justify-between gap-2 h-9 ps-panel border-b border-border-subtle shrink-0",
+        trailing ? "pe-1.5" : "pe-panel",
       )}
     >
       <div className="flex items-center gap-2 min-w-0">

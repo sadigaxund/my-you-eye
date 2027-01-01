@@ -65,6 +65,13 @@ const entry: ShowcaseEntry = {
         "Expansion follows TreeView's model (controlled expandedIds/onToggle or uncontrolled); cells reuse DataTable's typed-column contract.",
       render: () => <VaultDemo />,
     },
+    {
+      name: "Translated headers",
+      description: "nameHeader names the tree column; one Tab stop, then arrow keys.",
+      render: () => (
+        <TreeList aria-label="Dateien" nameHeader="Name der Datei" nodes={vault} columns={[{ key: "size", header: "Größe", type: "bytes", align: "right" }]} />
+      ),
+    },
   ],
 };
 export default entry;

@@ -28,6 +28,7 @@ export interface SelectionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   total?: number;
   /** The × button, and Esc while focus is inside the bar (or anywhere, with `escToClear`). */
   onClear: () => void;
+  /** Main actions as icon buttons, folded into the overflow menu when the bar is narrow. */
   actions?: SelectionBarAction[];
   /**
    * Main actions: icon buttons with tooltips, folded into the overflow menu when the bar is narrow.
@@ -41,8 +42,11 @@ export interface SelectionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   onSelectAll?: () => void;
   /** Text of the count. Default "N selected" / "Nothing selected". Also the polite live-region message. */
   label?: (count: number, total?: number) => string;
+  /** Name and tooltip of the close button; default "Clear selection". */
   clearLabel?: string;
+  /** Text of the select-all action; default "Select all". */
   selectAllLabel?: string;
+  /** Name and tooltip of the overflow button; default "More actions". */
   moreLabel?: string;
   /**
    * Also clear on Esc from anywhere in the document (not only with focus in the bar). Ignored while
@@ -75,6 +79,8 @@ export interface SelectionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   closeIcon?: ReactNode;
   /** Replaces the overflow (...) icon. Same sizing as `closeIcon`. */
   moreIcon?: ReactNode;
+  /** Accessible name of the bar (an `aria-label` does the same). Default "Selection actions". */
+  actionsLabel?: string;
 }
 
 const defaultLabel = (n: number): string => (n === 0 ? "Nothing selected" : `${n.toLocaleString()} selected`);
@@ -87,7 +93,7 @@ const MoreIcon = (
 
 const SelectionBar = forwardRef<HTMLDivElement, SelectionBarProps>(
   (
-    { count, total, onClear, actions = [], menu, onSelectAll, label = defaultLabel, clearLabel = "Clear selection", selectAllLabel = "Select all", moreLabel = "More actions", escToClear = false, selectAllIcon, countWeight = "medium", gap = "inline", countMaxWidth = "60%", closeIcon, moreIcon, variant, size = "md", className, onKeyDown, ...props },
+    { count, total, onClear, actions = [], menu, onSelectAll, label = defaultLabel, clearLabel = "Clear selection", selectAllLabel = "Select all", moreLabel = "More actions", escToClear = false, actionsLabel = "Selection actions", selectAllIcon, countWeight = "medium", gap = "inline", countMaxWidth = "60%", closeIcon, moreIcon, variant, size = "md", className, onKeyDown, ...props },
     ref,
   ) => {
     const rootRef = useRef<HTMLDivElement | null>(null);
@@ -143,7 +149,7 @@ const SelectionBar = forwardRef<HTMLDivElement, SelectionBarProps>(
         <div
           ref={(n) => { rootRef.current = n; if (typeof ref === "function") ref(n); else if (ref) ref.current = n; }}
           role="toolbar"
-          aria-label="Selection actions"
+          aria-label={actionsLabel}
           aria-orientation="horizontal"
           data-count={count}
           className={cn(selectionBarVariants({ variant, size }), responsive && "@container gap-0", className)}

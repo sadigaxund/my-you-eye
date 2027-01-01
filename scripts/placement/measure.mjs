@@ -34,8 +34,9 @@ function prepare() {
   }
 }
 
-/** Runs in the page, on the two pictures. */
-async function analyse({ shown, hidden, scale }) {
+/** Runs in the page: reads the two pictures and returns `ink(rect)`. Shared with auto.mjs, which
+ *  injects it the same way (a page gets the function's source, so it uses nothing outside itself). */
+export async function inkReader({ shown, hidden, scale }) {
   const load = async (b64) => {
     const img = new Image();
     img.src = `data:image/png;base64,${b64}`;
@@ -71,6 +72,13 @@ async function analyse({ shown, hidden, scale }) {
     const v = span(rows, y), u = span(cols, x);
     return v && u && { top: v[0] - scrollY, bottom: v[1] - scrollY, left: u[0], right: u[1] };
   };
+
+  return ink;
+}
+
+/** Runs in the page, on the two pictures. */
+async function analyse({ shown, hidden, scale }) {
+  const ink = await window.inkReader({ shown, hidden, scale });
 
   const device = Number.isInteger(scale) ? 0 : 1 / scale;
   const tol = 0.7 + device;
@@ -148,6 +156,7 @@ export async function measure(browser, url, scale, faces) {
         face.load();
       }
     }, faces);
+    await page.addInitScript(`window.inkReader = ${inkReader}`);
     await page.goto(url);
     await page.waitForSelector("[data-case]", { timeout: 30000 });
     await page.evaluate(() => document.fonts.ready);

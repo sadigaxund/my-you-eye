@@ -54,7 +54,7 @@ export { FieldTrigger } from "./ui/field-trigger";
 export type { FieldTriggerProps } from "./ui/field-trigger";
 export { FileDrop, fileDropVariants } from "./ui/file-drop";
 export { FindWidget } from "./ui/find-widget";
-export type { FindWidgetProps, FindOptions } from "./ui/find-widget";
+export type { FindWidgetProps, FindOptions, FindWidgetLabels } from "./ui/find-widget";
 export type { FileDropProps, FileDropRejection, FileDropRejectReason, FileDropState } from "./ui/file-drop";
 export { Input, inputVariants } from "./ui/input";
 export type { InputProps } from "./ui/input";
@@ -85,7 +85,7 @@ export type { SliderProps } from "./ui/slider";
 export { Switch, switchVariants } from "./ui/switch";
 export type { SwitchProps } from "./ui/switch";
 export { TagInput } from "./ui/tag-input";
-export type { TagInputProps } from "./ui/tag-input";
+export type { TagInputProps, TagInputLabels } from "./ui/tag-input";
 export { Textarea, textareaVariants } from "./ui/textarea";
 export type { TextareaProps } from "./ui/textarea";
 
@@ -113,7 +113,7 @@ export type { CardProps, CardHeaderProps, CardContentProps, CardFooterProps } fr
 export { CodeBlock, codeBlockVariants, CodeHeaderBar, LanguageBadge, tokenizeCode } from "./ui/code-block";
 export type {
   CodeBlockProps,
-  CodeBlockHighlightGroup,
+  CodeBlockHighlightGroup, CodeBlockLabels,
   HighlightRangeDef,
   CodeHeaderBarProps,
   CodeToken,
@@ -270,6 +270,7 @@ export type {
   StepperProps,
   StepperStep,
   StepperListProps,
+  StepperListLabels,
   StepperPanelProps,
   StepperPanelTitleProps,
   StepperActionsProps,
@@ -401,11 +402,11 @@ export type { SparklineProps } from "./ui/sparkline";
 // Data — tabular and hierarchical data presentation.
 // ---------------------------------------------------------------------------
 export { CellType } from "./ui/cell-type";
-export type { CellTypeProps, CellValueType, UrlReplacement } from "./ui/cell-type";
+export type { CellTypeProps, CellTypeLabels, CellValueType, UrlReplacement } from "./ui/cell-type";
 export { DataList } from "./ui/data-list";
 export type { DataListProps, DataListItem } from "./ui/data-list";
 export { DataTable, dataTableVariants } from "./ui/patterns/data-table";
-export type { DataTableProps, DataTableColumn } from "./ui/patterns/data-table";
+export type { DataTableProps, DataTableColumn, DataTableSort } from "./ui/patterns/data-table";
 export { SortableList, SortableHandle } from "./ui/sortable-list";
 export type { SortableListProps, SortableItemState, SortableHandleProps, SortableHandleElementProps } from "./ui/sortable-list";
 export {

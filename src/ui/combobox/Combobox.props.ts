@@ -13,6 +13,7 @@ export interface ComboboxProps {
   value?: string;
   /** Initial selection for uncontrolled use. Ignored when `value` is provided. */
   defaultValue?: string;
+  /** Called with the value of the option the user picks. */
   onChange?: (value: string) => void;
   /** Shown on the built-in trigger when nothing is selected. */
   placeholder?: string;
@@ -20,8 +21,24 @@ export interface ComboboxProps {
   searchPlaceholder?: string;
   /** Zero state when nothing matches. */
   emptyText?: string;
+  /** Extra classes for the built-in trigger. */
   className?: string;
+  /** Disable the trigger so the popup cannot open; default false. */
   disabled?: boolean;
+  /** Built-in trigger only: "md" (default, 40px) or "sm" (32px), as `SelectTrigger`'s. "md" is the size for touch. */
+  size?: "sm" | "md";
+  /** Red edge and `aria-invalid`, as `SelectTrigger`'s `invalid`. A custom `trigger` gets `aria-invalid` and draws its own edge. */
+  invalid?: boolean;
+  /** Set on the trigger (a custom `trigger` too, unless it has its own). */
+  id?: string;
+  /** Accessible name of the trigger. */
+  "aria-label"?: string;
+  /** Ids that name the trigger; include the trigger's own `id` to have the chosen value read as well. */
+  "aria-labelledby"?: string;
+  /** Ids of help or error text, set on the trigger. */
+  "aria-describedby"?: string;
+  /** Set on the trigger; draws the `invalid` edge on the built-in one. */
+  "aria-invalid"?: boolean;
   /** Custom trigger (e.g. a Button), rendered through Popover's `asChild`: it
    * must be a single element that forwards its ref and props. When set the
    * built-in field is not rendered and the popup is `w-64` unless overridden
@@ -54,6 +71,8 @@ export interface ComboboxProps {
   density?: MenuPopupDensity;
   /** Draw a 1px rule (4px above and below) between non-empty groups. Default true; `false` removes it. */
   groupSeparator?: boolean;
+  /** Label of a collapsible group that has none; default "More". */
+  moreLabel?: string;
   /** What takes the focus on opening: "always" (default) the search field; "fine-pointer" the search field, except on a
    *  touch screen (`hover: none`), where the list takes it so no on-screen keyboard covers it (a tap on the field still types). */
   searchFocus?: SearchFocus;

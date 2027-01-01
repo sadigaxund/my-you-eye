@@ -38,15 +38,18 @@ export interface DiffLine {
 export interface DiffBlockProps
   extends HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof diffBlockVariants> {
+  /** Diff lines in order, each typed as added, removed or context. */
   lines: DiffLine[];
+  /** Badge in the header bar and highlighter choice (with `highlight`); the badge needs `header`. */
   language?: string;
+  /** Title bar text, typically a file name; no bar without it. */
   header?: string;
   /** "unified" (default): single column with +/- markers. "split": two-column side-by-side. */
   mode?: "unified" | "split";
   /**
    * Syntax-highlight line content via CodeBlock's built-in tokenizer — see
    * `tokenizeCode` for the built-in language set (JS/TS, JSON, shell, CSS,
-   * HTML, Python, YAML, SQL, with aliases).
+   * HTML, Python, YAML, SQL, TOML, ini and env files, with aliases).
    */
   highlight?: boolean;
   /**
@@ -198,7 +201,7 @@ const DiffBlock = forwardRef<HTMLDivElement, DiffBlockProps>(
             )}
           </div>
         )}
-        <ScrollArea orientation="both" className="flex-1 min-h-0 py-1.5">
+        <ScrollArea dir="ltr" orientation="both" className="flex-1 min-h-0 py-1.5">
           {mode === "unified"
             ? <UnifiedView rows={rows} language={language} highlight={highlight} wordDiff={wd} />
             : <SplitView rows={rows} language={language} highlight={highlight} wordDiff={wd} />}

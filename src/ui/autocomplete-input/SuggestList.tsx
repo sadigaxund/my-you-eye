@@ -54,7 +54,7 @@ export function SuggestList({ children, open, listId, items, activeIndex, onPick
               // truncate: a suggestion longer than the field is cut, full text in the title.
               title={item}
               className={cn(
-                "min-h-8 cursor-pointer truncate rounded-ui-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-secondary",
+                "min-h-8 cursor-pointer truncate rounded-ui-sm px-2 py-1.5 text-start text-sm outline-none hover:bg-secondary",
                 i === activeIndex && "bg-secondary",
               )}
               onMouseDown={(e) => e.preventDefault()}

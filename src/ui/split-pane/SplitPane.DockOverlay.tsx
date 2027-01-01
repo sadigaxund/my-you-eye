@@ -3,7 +3,9 @@ import { cn } from "../../lib/cn";
 export type DockEdge = "left" | "right" | "top" | "bottom" | "center";
 
 export interface DockOverlayProps {
+  /** Which half, or the whole, of the positioned parent to highlight as the drop target. */
   edge: DockEdge;
+  /** Extra classes for the overlay. */
   className?: string;
 }
 

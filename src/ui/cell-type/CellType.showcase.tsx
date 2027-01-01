@@ -161,6 +161,26 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    {
+      name: "Translated words",
+      description: "labels words the chips, buttons and preview that CellType adds itself.",
+      render: () => (
+        <div className="mx-auto flex max-w-xs flex-col gap-2">
+          <CellType type="array" value={["eins", "zwei"]} labels={{ items: (n) => `${n} Einträge`, list: (n) => `Liste (${n})` }} />
+          <CellType type="secret" value="sk-live-4242" labels={{ reveal: "Anzeigen", hide: "Verbergen" }} />
+        </div>
+      ),
+    },
+    {
+      name: "Refused link",
+      description: "A url outside http, https, mailto, tel and relative paths is plain text.",
+      render: () => (
+        <div className="mx-auto flex max-w-xs flex-col gap-2">
+          <CellType type="url" value="https://example.com/docs" />
+          <CellType type="url" value="javascript:alert(1)" />
+        </div>
+      ),
+    },
   ],
 };
 export default entry;

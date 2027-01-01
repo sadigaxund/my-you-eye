@@ -72,6 +72,7 @@ interface ToastProps {
    * re-render). Do NOT include the safe-area inset: it is always added.
    */
   offset?: { top?: string; bottom?: string };
+  /** Content the Toaster wraps; toasts can be raised from inside it with `useToast`. */
   children?: ReactNode;
 }
 
@@ -171,7 +172,7 @@ const ToastItem = forwardRef<React.ComponentRef<typeof Root>, ToastItemProps>(
       </div>
       {showClose && (
         <Close aria-label={closeLabel} className={cn(
-            "shrink-0",
+            "shrink-0 rounded-ui-sm focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring touch-target",
             tone === "soft" ? "mt-0.5 text-muted hover:text-fg" : "opacity-dim hover:opacity-100",
             classNames?.close,
           )}>
@@ -292,7 +293,7 @@ export function Toaster({
                 "fixed z-[var(--z-toast)] flex flex-col",
                 pill
                   ? pillViewportClass(placement)
-                  : cn("gap-stack w-full max-w-sm", MOBILE_PLACEMENT[mobilePlacement], DESKTOP_PLACEMENT[placement]),
+                  : cn("gap-stack w-[calc(100%-2*var(--spacing-panel))] max-w-sm", MOBILE_PLACEMENT[mobilePlacement], DESKTOP_PLACEMENT[placement]),
               )}
             />
           );

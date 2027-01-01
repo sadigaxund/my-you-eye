@@ -19,8 +19,11 @@ const edgeVariants = cva("fill-none", {
 });
 
 export interface EdgeProps extends VariantProps<typeof edgeVariants>, Omit<SVGAttributes<SVGPathElement>, "d" | "stroke" | "fill" | "from" | "to"> {
+  /** Start point in the parent SVG's coordinates. */
   from: { x: number; y: number };
+  /** End point in the parent SVG's coordinates. */
   to: { x: number; y: number };
+  /** Width of the invisible stroke that catches pointer events. */
   hitStrokeWidth?: number;
 }
 

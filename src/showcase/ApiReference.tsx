@@ -3,21 +3,23 @@ import { TexturedSurface } from "../ui/decorators/textured-surface";
 import type { TextureName } from "../ui/decorators/textured-surface";
 import { findComponentApi, hasApi, splitDefault } from "./manifest";
 import { apiAnchor } from "./registry";
-import type { ManifestComponent } from "./manifest";
+import type { ManifestComponent, ManifestPart } from "./manifest";
+
+type Api = ManifestComponent | ManifestPart;
 
 /** `VariantProps<typeof xVariants>` is already spelled out by the variants
  * block above the prop list — listing it again as an inherited interface is
  * noise. Everything else (`ButtonHTMLAttributes<HTMLButtonElement>`, …) is
  * real, useful information. */
-const inheritedInterfaces = (api: ManifestComponent) =>
+const inheritedInterfaces = (api: Api) =>
   (api.extends ?? []).filter((name) => !name.startsWith("VariantProps<"));
 
 function SectionLabel({ children }: { children: string }) {
   return <p className="text-xs font-semibold uppercase tracking-wide text-muted">{children}</p>;
 }
 
-function VariantAxes({ api }: { api: ManifestComponent }) {
-  const axes = Object.entries(api.variants);
+function VariantAxes({ api }: { api: Api }) {
+  const axes = Object.entries(api.variants ?? {});
   if (axes.length === 0) return null;
   return (
     <div className="flex flex-col gap-3">
@@ -87,10 +89,10 @@ function PropRow({ name, type, optional, doc }: { name: string; type: string; op
   );
 }
 
-function PropList({ api }: { api: ManifestComponent }) {
+function PropList({ api }: { api: Api }) {
   const props = Object.entries(api.props);
   if (props.length === 0) return null;
-  const hasVariants = Object.keys(api.variants).length > 0;
+  const hasVariants = Object.keys(api.variants ?? {}).length > 0;
   return (
     <div className="flex flex-col gap-3">
       {hasVariants && <SectionLabel>Props</SectionLabel>}
@@ -99,6 +101,32 @@ function PropList({ api }: { api: ManifestComponent }) {
           <PropRow key={name} name={name} type={prop.type} optional={prop.optional} doc={prop.doc} />
         ))}
       </div>
+    </div>
+  );
+}
+
+function Inherited({ api }: { api: Api }) {
+  const inherited = inheritedInterfaces(api);
+  if (inherited.length === 0) return null;
+  return (
+    <>
+      Also accepts every prop of <span className="font-mono text-code-fg wrap-anywhere">{inherited.join(", ")}</span>.{" "}
+    </>
+  );
+}
+
+function PartApi({ part }: { part: ManifestPart }) {
+  return (
+    <div className="flex flex-col gap-3 border-t border-border pt-4">
+      <h3 className="font-mono text-sm font-semibold text-fg wrap-anywhere">{part.name}</h3>
+      {part.description && <p className="text-sm leading-relaxed text-muted">{part.description}</p>}
+      <VariantAxes api={part} />
+      <PropList api={part} />
+      {inheritedInterfaces(part).length > 0 && (
+        <p className="text-xs text-muted">
+          <Inherited api={part} />
+        </p>
+      )}
     </div>
   );
 }
@@ -126,7 +154,6 @@ export interface ApiReferenceProps {
 export function ApiReference({ title, entrySlug, texture }: ApiReferenceProps) {
   const api = findComponentApi(title);
   if (!hasApi(api)) return null;
-  const inherited = inheritedInterfaces(api);
   return (
     <section id={apiAnchor(entrySlug)} className="mt-12 scroll-mt-6">
       <h2 className="mb-4 text-lg font-semibold text-fg">API</h2>
@@ -141,13 +168,9 @@ export function ApiReference({ title, entrySlug, texture }: ApiReferenceProps) {
         <div className="flex flex-col gap-6 p-panel-lg">
           <VariantAxes api={api} />
           <PropList api={api} />
+          {api.parts?.map((part) => <PartApi key={part.name} part={part} />)}
           <p className="border-t border-border pt-4 text-xs text-muted">
-            {inherited.length > 0 && (
-              <>
-                Also accepts every prop of{" "}
-                <span className="font-mono text-code-fg">{inherited.join(", ")}</span>.{" "}
-              </>
-            )}
+            <Inherited api={api} />
             Generated from the component source.
           </p>
         </div>

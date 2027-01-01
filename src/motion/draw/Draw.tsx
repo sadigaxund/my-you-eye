@@ -16,8 +16,11 @@ export type DrawProps = Timing & {
   d: string;
   /** viewBox for the wrapping <svg>. Default "0 0 100 100". */
   viewBox?: string;
+  /** Token colour of the stroke; default "primary". */
   color?: MotionColor;
+  /** Stroke weight step in the `viewBox`'s own units; default "md". */
   strokeWidth?: DrawStrokeWidth;
+  /** Extra classes for the wrapping `<svg>`. */
   className?: string;
 };
 

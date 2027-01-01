@@ -5,6 +5,7 @@ import { sceneSteps } from "../timing";
 import type { OutroScene as OutroSceneData } from "../schema";
 
 export interface OutroSceneProps {
+  /** A `kind: "outro"` scene: title, subtitle, links and call to action. */
   scene: OutroSceneData;
 }
 

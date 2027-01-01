@@ -8,7 +8,9 @@ export type RippleVariant = "ring" | "solid" | "double";
 export type RippleProps = Timing & {
   /** Position within a `position: relative` ancestor — Ripple renders `position: absolute; left: x; top: y`. */
   x: number;
+  /** Top position in px within the `position: relative` ancestor. */
   y: number;
+  /** Token colour of the ring or disc; default "primary". */
   color?: MotionColor;
   /** Ring size at full expansion, as a grid-unit multiple. Default "lg". */
   size?: DistanceToken;
@@ -21,6 +23,7 @@ export type RippleProps = Timing & {
    * ring behind the first for a richer click pulse.
    */
   variant?: RippleVariant;
+  /** Extra classes for the ripple element. */
   className?: string;
 };
 

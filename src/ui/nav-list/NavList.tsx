@@ -21,6 +21,7 @@ export function useNavListContext() {
   return useContext(NavListContext);
 }
 
+/** On touch: rows are 32px high and touch each other, so they keep that height. */
 export interface NavListProps extends HTMLAttributes<HTMLElement> {
   /** Vertical (default) or horizontal row of items. Drives layout, the
    * roving-tabindex arrow-key axis, and the accent-bar edge on items. */
@@ -110,10 +111,11 @@ const NavList = forwardRef<HTMLElement, NavListProps>(
               aria-hidden="true"
               data-nav-list-indicator=""
               className={cn(
-                "pointer-events-none absolute left-0 top-0 bg-primary opacity-0",
+                "pointer-events-none absolute top-0 bg-primary opacity-0",
                 horizontal
-                  ? cn("bottom-0 top-auto origin-left", SLIDING_INDICATOR_THICKNESS.horizontal[indicatorThickness], !indicatorRounded && "w-px")
-                  : cn("origin-top", SLIDING_INDICATOR_THICKNESS.vertical[indicatorThickness], !indicatorRounded && "h-px"),
+                  // eslint-disable-next-line no-restricted-syntax -- reason: the bar is moved by a measured offset from the left edge
+                  ? cn("bottom-0 top-auto left-0 origin-left", SLIDING_INDICATOR_THICKNESS.horizontal[indicatorThickness], !indicatorRounded && "w-px")
+                  : cn("start-0 origin-top", SLIDING_INDICATOR_THICKNESS.vertical[indicatorThickness], !indicatorRounded && "h-px"),
                 indicatorRounded && "rounded-full",
               )}
             />

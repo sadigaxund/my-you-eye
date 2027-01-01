@@ -6,6 +6,9 @@ import { ScrollArea } from "../scroll-area";
 import { Badge } from "../badge";
 import { Checkbox } from "../checkbox";
 import { cn } from "../../lib/cn";
+import { CHEVRON_SLOT, ChevronGlyph } from "../select/Select.Chevron";
+import { isAriaInvalid, wiringProps } from "../select/Select.Field";
+import type { FieldWiring } from "../select/Select.Field";
 import { useListPlacement } from "../../lib/list-placement";
 import { isTyping, skipsSearchFocus } from "../../lib/search-focus";
 import type { SearchFocus } from "../../lib/search-focus";
@@ -18,13 +21,17 @@ export interface MultiSelectOption {
 }
 
 export interface MultiSelectProps {
+  /** Choices listed in the popup. */
   options: MultiSelectOption[];
   /** Controlled selection. Pass `onChange` with it. Omit for uncontrolled use. */
   value?: string[];
   /** Initial selection for uncontrolled use. Ignored when `value` is provided. */
   defaultValue?: string[];
+  /** Called with all selected values after each pick or removal. */
   onChange?: (value: string[]) => void;
+  /** Shown when nothing is selected and in the search field; default "Select...". */
   placeholder?: string;
+  /** Shown when the search matches nothing; default "No results found". */
   emptyText?: string;
   /** Search row in the popup: "bare" (default) or "boxed" (a bordered input inset in the row). */
   searchVariant?: MenuSearchVariant;
@@ -45,13 +52,30 @@ export interface MultiSelectProps {
   closeOnScroll?: boolean;
   /** "optimized" (default) follows the trigger on scroll and resize; "always" re-places every frame, for a trigger moved by a transform alone. */
   updatePositionStrategy?: "optimized" | "always";
+  /** Extra classes for the trigger. */
   className?: string;
+  /** Disable the trigger so the popup cannot open; default false. */
   disabled?: boolean;
+  /** "md" (default): at least 40px high. "sm": at least 32px, with `text-xs`. "md" is the size for touch. */
+  size?: "sm" | "md";
+  /** Red edge and `aria-invalid`, as `SelectTrigger`'s `invalid`. */
+  invalid?: boolean;
+  /** Set on the trigger. */
+  id?: string;
+  /** Accessible name of the trigger. */
+  "aria-label"?: string;
+  /** Ids that name the trigger; include the trigger's own `id` to have the chosen values read as well. */
+  "aria-labelledby"?: string;
+  /** Ids of help or error text, set on the trigger. */
+  "aria-describedby"?: string;
+  /** Set on the trigger; draws the `invalid` edge. */
+  "aria-invalid"?: boolean;
 }
 
 export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
   function MultiSelect(
-    { options, value, defaultValue, onChange, placeholder = "Select...", emptyText = "No results found", className, disabled, searchVariant = "bare", popupWidth, listHeight, density = "default", searchFocus = "always", align = "start", minRows = 4, closeOnScroll, updatePositionStrategy },
+    { options, value, defaultValue, onChange, placeholder = "Select...", emptyText = "No results found", className, disabled, searchVariant = "bare", popupWidth, listHeight, density = "default", searchFocus = "always", align = "start", minRows = 4, closeOnScroll, updatePositionStrategy, size = "md", invalid,
+      id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid, ...rest },
     ref,
   ) {
   const [open, setOpen] = useState(false);
@@ -60,6 +84,11 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
+  const isInvalid = invalid ?? isAriaInvalid(ariaInvalid);
+  const wiring = wiringProps({
+    id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalid ?? (invalid || undefined), "data-invalid": (rest as FieldWiring)["data-invalid"],
+  });
   const place = useListPlacement(open, minRows);
 
   // Controlled/uncontrolled fallback, the same shape every other input in the
@@ -137,8 +166,12 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
           aria-controls={listId}
           disabled={disabled}
           ref={ref}
+          {...wiring}
           className={cn(
-            "flex w-full items-center gap-1 flex-wrap rounded-ui border border-border bg-bg px-3 py-2 text-sm text-left ring-offset-bg min-h-10",
+            // `pe-9`: the chevron's place (12px inset, 16px slot, 8px gap), where SelectTrigger has it.
+            "relative flex w-full items-center gap-1 flex-wrap rounded-ui border border-border bg-bg ps-3 pe-9 text-start ring-offset-bg",
+            size === "sm" ? "min-h-8 py-1 text-xs" : "min-h-10 py-2 text-sm",
+            isInvalid && "border-danger ring-danger/30",
             "focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring focus-visible:ring-inset",
             "disabled:cursor-not-allowed disabled:opacity-50",
             selectedLabels.length === 0 && "text-muted",
@@ -153,7 +186,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
           }}
         >
           {selectedLabels.length === 0 ? (
-            placeholder
+            <span className="min-w-0 truncate text-trim-line">{placeholder}</span>
           ) : selectedLabels.length <= 3 ? (
             selectedLabels.map((opt) => (
               <Badge key={opt.value} variant="neutral" tone="soft">{opt.label}</Badge>
@@ -166,6 +199,9 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
               <Badge variant="neutral" tone="soft">+{selectedLabels.length - 2}</Badge>
             </>
           )}
+          <span aria-hidden className={cn("absolute end-3 top-1/2 -translate-y-1/2", CHEVRON_SLOT)}>
+            <ChevronGlyph />
+          </span>
         </button>
       </PopoverTrigger>
       <PopoverContent

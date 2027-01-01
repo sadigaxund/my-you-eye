@@ -20,6 +20,7 @@ export interface CalendarHeatmapProps extends Omit<HTMLAttributes<HTMLDivElement
   end?: string | Date;
   /** Columns (Monday/Sunday-based weeks), the last one containing `end`. Default 53; clamped to 1-120. */
   weeks?: number;
+  /** First day of each column: "monday" (default) or "sunday". */
   weekStart?: WeekStart;
   /** Colour steps INCLUDING the empty one (so 5 = empty + 4 steps of the primary colour at rising opacity). Default 5; clamped to 2-8.
    *  An array gives the opacities of the primary colour explicitly (0-1, up to 8): `[0, 0.25, 0.5, 0.75, 1]`. The first entry is the empty
@@ -42,7 +43,9 @@ export interface CalendarHeatmapProps extends Omit<HTMLAttributes<HTMLDivElement
   legend?: boolean;
   /** BCP 47 tag for month / weekday / date names. Default: the runtime's locale. */
   locale?: string;
+  /** Word at the low end of the legend; default "Less". */
   lessLabel?: string;
+  /** Word at the high end of the legend; default "More". */
   moreLabel?: string;
   /** Accessible name of the grid. */
   label?: string;

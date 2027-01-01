@@ -299,7 +299,7 @@ const entry: ShowcaseEntry = {
             </DrawerTrigger>
             <DrawerContent side="bottom" size="auto" width="full" bordered={false}>
               <DrawerHeader>
-                <DrawerTitle className="wrap-anywhere pe-8">
+                <DrawerTitle className="wrap-anywhere">
                   Add this extraordinarily long track title to one of your many playlists right now
                 </DrawerTitle>
                 <DrawerDescription className="wrap-anywhere">
@@ -307,6 +307,11 @@ const entry: ShowcaseEntry = {
                 </DrawerDescription>
               </DrawerHeader>
               <DrawerBody />
+              <DrawerFooter>
+                <DrawerClose asChild><Button variant="ghost">Discard the changes</Button></DrawerClose>
+                <Button variant="secondary">Save as a copy</Button>
+                <Button>Save and close</Button>
+              </DrawerFooter>
             </DrawerContent>
           </Drawer>
         </div>

@@ -21,6 +21,7 @@ export interface RangePlotRow {
 }
 
 export interface RangePlotProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+  /** One labelled range per row; an empty list shows a "no ranges" message. */
   rows: RangePlotRow[];
   /** Axis scale. Log needs values > 0; others are not drawn. Default "linear". */
   scale?: RangeScale;
@@ -60,17 +61,22 @@ export interface RangePlotProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   columns?: "auto" | "fixed";
   /** With `columns="fixed"`: any CSS length, or `{ base, sm }` (`sm` from a 24rem container up). Defaults to auto. */
   labelWidth?: RangeWidth;
+  /** With `columns="fixed"`: width of the value column, a CSS length or `{ base, sm }`. */
   valueWidth?: RangeWidth;
   /** Gap between the label, plot and value columns: `default` 12px, `sm` 10px. */
   columnGap?: "default" | "sm";
   /** Text size of the label / value column: `xs` 12px, `sm` 13px, `md` 14px (default). */
   labelSize?: "xs" | "sm" | "md";
+  /** Text size of the value column: "xs", "sm" or "md"; default follows `labelSize`. */
   valueSize?: "xs" | "sm" | "md";
   /** Label ink: `secondary` (default), `fg` or `muted`. */
   labelTone?: "secondary" | "fg" | "muted";
   /** Names of the two dots, shown as a key and used in the accessible text ("Median", "p95"). */
   fromLabel?: string;
+  /** Name of the range's end dot, shown in the key and read out. */
   toLabel?: string;
+  /** Text shown without rows; default "No ranges to show.". */
+  emptyTitle?: string;
   /** Accessible name of the whole plot. */
   label?: string;
 }
@@ -85,7 +91,7 @@ const DOT = "size-2.5 rounded-full";
  * The plot track keeps a floor width, so at very large text the label column yields first.
  */
 const RangePlot = forwardRef<HTMLDivElement, RangePlotProps>(
-  ({ rows, scale = "linear", domain, ticks, tickFormat = formatTickNumber, showAxis = true, tone = "chart-1", guides = true, rowHeight = "md", valueWeight = "medium", valueTone = "default", halo = false, dotSize = "sm", rail = false, range = "solid", minGap = 0, edge = "inset", layout = "stack", columns = "auto", columnGap = "default", labelWidth, valueWidth, labelSize = "md", valueSize = "md", labelTone = "secondary", fromLabel, toLabel, label, className, ...props }, ref) => {
+  ({ rows, scale = "linear", domain, ticks, tickFormat = formatTickNumber, showAxis = true, tone = "chart-1", guides = true, rowHeight = "md", valueWeight = "medium", valueTone = "default", halo = false, dotSize = "sm", rail = false, range = "solid", minGap = 0, edge = "inset", layout = "stack", columns = "auto", columnGap = "default", labelWidth, valueWidth, labelSize = "md", valueSize = "md", labelTone = "secondary", fromLabel, toLabel, emptyTitle = "No ranges to show.", label, className, ...props }, ref) => {
     const axis = buildAxis(scale, rows.flatMap((r) => [r.from, r.to]), domain, ticks);
     const keyed = Boolean(fromLabel || toLabel);
     // Tick labels are thinned to what fits the measured track (large text / narrow screens).
@@ -110,7 +116,7 @@ const RangePlot = forwardRef<HTMLDivElement, RangePlotProps>(
     if (rows.length === 0) {
       return (
         <div ref={ref} className={cn("text-sm text-muted", className)} {...props}>
-          No ranges to show.
+          {emptyTitle}
         </div>
       );
     }

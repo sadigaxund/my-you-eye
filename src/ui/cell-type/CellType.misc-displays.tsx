@@ -1,9 +1,11 @@
+import type { CellTypeLabels } from "./CellType.labels";
 import { useState } from "react";
 import { cn } from "../../lib/cn";
 import { Badge } from "../badge";
 import { Avatar } from "../avatar";
 import { Sparkline } from "../sparkline";
 import { CodeBlock } from "../code-block";
+import type { CodeBlockLabels } from "../code-block";
 import { Progress } from "../progress";
 import { Button } from "../button";
 import { Popover, PopoverTrigger, PopoverContent } from "../popover";
@@ -44,7 +46,7 @@ export function TagsDisplay({ value }: { value: unknown }) {
 // An inline snippet reusing CodeBlock — same popover-on-click shape as
 // JsonDisplay, so a "code" column (a query, a small config fragment) gets
 // the exact same syntax highlighting CellType's "json" type does.
-export function CodeDisplay({ value, language }: { value: unknown; language?: string }) {
+export function CodeDisplay({ value, language, copyLabels }: { value: unknown; language?: string; copyLabels?: CodeBlockLabels }) {
   const code = String(value);
   const lines = code.split("\n");
   const firstLine = lines[0];
@@ -56,12 +58,12 @@ export function CodeDisplay({ value, language }: { value: unknown; language?: st
   return (
     <Popover>
       <PopoverTrigger className="font-mono text-xs cursor-pointer hover:text-primary transition-colors flex w-full max-w-full min-w-0 items-center gap-1.5">
-        <span ref={previewRef} className="block min-w-0 flex-1 overflow-hidden whitespace-nowrap text-left">{firstLine}</span>
+        <span ref={previewRef} className="block min-w-0 flex-1 overflow-hidden whitespace-nowrap text-start">{firstLine}</span>
         {hasMore && <ExpandIndicator />}
       </PopoverTrigger>
       <PopoverContent side="bottom" align="start" className="p-2 overflow-hidden" style={EXPAND_POPOVER_STYLE}>
         <ScrollArea className="max-h-72">
-          <CodeBlock code={code} language={language ?? "text"} highlight={Boolean(language)} wrap={false} bare />
+          <CodeBlock code={code} language={language ?? "text"} highlight={Boolean(language)} wrap={false} bare labels={copyLabels} />
         </ScrollArea>
       </PopoverContent>
     </Popover>
@@ -132,7 +134,7 @@ export function ProgressCellDisplay({ value }: { value: unknown }) {
 // that shouldn't be plaintext-visible by default (shoulder-surfing during
 // a screen share is the actual threat model). Reuses Button for the
 // reveal toggle, same icon-button shape as CellType's AudioDisplay.
-export function SecretDisplay({ value }: { value: unknown }) {
+export function SecretDisplay({ value, labels }: { value: unknown; labels: Required<CellTypeLabels> }) {
   const s = String(value);
   const [revealed, setRevealed] = useState(false);
   return (
@@ -146,7 +148,7 @@ export function SecretDisplay({ value }: { value: unknown }) {
         size="icon-sm"
         className="shrink-0"
         onClick={() => setRevealed((r) => !r)}
-        aria-label={revealed ? "Hide" : "Reveal"}
+        aria-label={revealed ? labels.hide : labels.reveal}
       >
         {revealed ? (
           <svg aria-hidden="true" viewBox="0 0 12 12" className="size-icon-sm fill-none stroke-current" strokeWidth="1.3"><path d="M1 6s2-3.5 5-3.5S11 6 11 6s-2 3.5-5 3.5S1 6 1 6z" /><circle cx="6" cy="6" r="1.3" /></svg>

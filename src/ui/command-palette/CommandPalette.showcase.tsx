@@ -102,12 +102,22 @@ function CommandPaletteStressDemo() {
   const [empty, setEmpty] = useState(false);
   return (
     <div className="mx-auto flex w-80 flex-col gap-3">
-      <div className="flex justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         <Button onClick={() => setOpen(true)}>Open stress palette</Button>
         <Button variant="secondary" onClick={() => setEmpty(true)}>Open empty palette</Button>
       </div>
       <CommandPalette open={open} onOpenChange={setOpen} actions={stressActions} onSelect={() => setOpen(false)} />
       <CommandPalette open={empty} onOpenChange={setEmpty} actions={[]} emptyText="No commands available" onSelect={() => setEmpty(false)} />
+    </div>
+  );
+}
+
+function CommandPaletteTranslatedDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex justify-center">
+      <Button variant="secondary" onClick={() => setOpen(true)}>Befehle öffnen</Button>
+      <CommandPalette open={open} onOpenChange={setOpen} actions={actions} label="Befehle" placeholder="Suchen..." emptyText="Nichts gefunden" resultsLabel={(count) => `${count} Treffer`} onSelect={() => {}} />
     </div>
   );
 }
@@ -133,6 +143,11 @@ const entry: ShowcaseEntry = {
       name: "Stress",
       description: "A long sentence and a 220-character token truncate in the list; the empty palette shows its empty text.",
       render: () => <CommandPaletteStressDemo />,
+    },
+    {
+      name: "Translated",
+      description: "label names the dialog and field; resultsLabel words the count read aloud.",
+      render: () => <CommandPaletteTranslatedDemo />,
     },
   ],
 };

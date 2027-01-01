@@ -47,6 +47,20 @@ const entry: ShowcaseEntry = {
         </div>
       ),
     },
+    {
+      name: "Over scrolling content",
+      description: "bar-solid gives a sticky bar a solid ground and no backdrop blur, in every theme.",
+      render: () => (
+        <div className="mx-auto h-40 max-w-2xl overflow-auto rounded-ui border border-sidebar-border">
+          <TitleBar title="release-notes.md" className="bar-solid sticky top-0" />
+          <p className="p-panel text-sm text-muted">Gapless playback between tracks of one album.</p>
+          <p className="p-panel text-sm text-muted">Cover art is cached for a week instead of a day.</p>
+          <p className="p-panel text-sm text-muted">The queue keeps its order after a restart.</p>
+          <p className="p-panel text-sm text-muted">Search finds tracks by the year they were added.</p>
+          <p className="p-panel text-sm text-muted">Playlists can be exported as plain text files.</p>
+        </div>
+      ),
+    },
   ],
 };
 export default entry;

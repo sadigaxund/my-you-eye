@@ -31,6 +31,7 @@ const meterVariants = cva("flex w-full gap-0.5 overflow-hidden", {
 export interface MeterProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "children">,
     VariantProps<typeof meterVariants> {
+  /** Segments of the bar, drawn in order. */
   items: MeterItem[];
   /** Custom bar height, any CSS length ("0.375rem", "var(--spacing-3)"); overrides `size`'s height. Keep it rem-based so it scales with text. */
   height?: string;
@@ -58,6 +59,8 @@ export interface MeterProps
   valueFormat?: (value: number) => string;
   /** Legend / accessible name of the remainder. Default "Free". */
   remainderLabel?: string;
+  /** Read out when every part is zero; default "No data". */
+  emptyTitle?: string;
   /** Accessible name of the meter (what is being measured). */
   label?: string;
 }
@@ -72,7 +75,7 @@ const clean = (n: number): number => (Number.isFinite(n) && n > 0 ? n : 0);
  * Text slots: legend labels wrap anywhere, or truncate with `legendColumns` (see Legend); segment `title` shows "label: value".
  */
 const Meter = forwardRef<HTMLDivElement, MeterProps>(
-  ({ items, max, legend = false, segmentShape = "flat", legendSize, legendTone, legendValueTone, legendColumns, valueFormat = formatTickNumber, remainderLabel = "Free", label, size, shape, height, className, ...props }, ref) => {
+  ({ items, max, legend = false, segmentShape = "flat", legendSize, legendTone, legendValueTone, legendColumns, valueFormat = formatTickNumber, remainderLabel = "Free", emptyTitle = "No data", label, size, shape, height, className, ...props }, ref) => {
     const parts = items.map((item, i) => ({ ...item, value: clean(item.value), tone: item.tone ?? chartColorToken(i) }));
     const sum = parts.reduce((total, p) => total + p.value, 0);
     const whole = max !== undefined ? Math.max(clean(max), sum) : sum;
@@ -82,7 +85,7 @@ const Meter = forwardRef<HTMLDivElement, MeterProps>(
 
     const flat = segmentShape === "flat";
     const text = empty
-      ? "No data"
+      ? emptyTitle
       : [...parts.map((p) => `${p.label} ${valueFormat(p.value)}`), ...(rest > 0 ? [`${remainderLabel} ${valueFormat(rest)}`] : [])].join(", ");
 
     const keys: LegendItem[] = [

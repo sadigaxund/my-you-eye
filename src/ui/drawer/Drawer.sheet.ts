@@ -179,8 +179,11 @@ export function useSheetDrag(
       }
       // Snap back.
       if (content && !cancelled) swallowNextClick();
-      el.style.transition = "transform var(--duration-normal) var(--ease-out)";
+      // Reduced motion jumps back and sends no `transitionend` to clear the inline transition.
+      const jump = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.style.transition = jump ? "" : "transform var(--duration-normal) var(--ease-out)";
       el.style.setProperty("--sheet-dy", "0px");
+      if (jump) return;
       el.addEventListener("transitionend", () => (el.style.transition = ""), { once: true });
     },
     [contentRef, close, content, overlayRef, onReset],

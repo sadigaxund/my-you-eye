@@ -6,7 +6,9 @@ import { SuggestList } from "./SuggestList";
 import { suggestOptionId, useSuggest } from "./useSuggest";
 
 export interface AutocompleteInputProps extends Omit<InputProps, "value" | "defaultValue" | "onChange" | "role"> {
+  /** The input's text; the component is controlled only. */
   value: string;
+  /** Called with the new text when the user types or picks a suggestion. */
   onValueChange: (value: string) => void;
   /** Async suggestions for the current text (also called with "" on focus). The caller owns fetching. */
   suggest?: (query: string) => Promise<string[]>;

@@ -54,6 +54,7 @@ export interface ProgressProps
   value?: number;
   /** Equal-share cells in one track, each filled to its own percentage. `aria-valuenow` is the rounded mean. */
   segments?: ProgressSegment[];
+  /** Text above the bar; when the label row is hidden it is the bar's accessible name. */
   label?: string;
   /** Show the label row. Defaults to false for `size="xs"`, true otherwise. When hidden the label becomes the accessible name. */
   showLabel?: boolean;

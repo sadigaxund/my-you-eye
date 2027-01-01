@@ -13,10 +13,13 @@ export interface ActivityBarItem {
 }
 
 export interface ActivityBarProps extends Omit<HTMLAttributes<HTMLElement>, "onSelect"> {
+  /** Buttons from the top of the bar, in order. */
   items: ActivityBarItem[];
+  /** Called with the id of a pressed `items` button; the active state stays yours. */
   onSelect?: (id: string) => void;
   /** Bottom-pinned item (Settings-class), same shape, its own handler. */
   footer?: ActivityBarItem;
+  /** Called with the id of the pressed `footer` button; `onSelect` is not called for it. */
   onFooterSelect?: (id: string) => void;
 }
 
@@ -41,12 +44,12 @@ const ActivityBarButton = ({
         item.active ? "text-primary" : "text-muted",
       )}
     >
-      {item.active && <span aria-hidden="true" className="absolute inset-y-1 left-0 w-0.5 bg-primary" />}
+      {item.active && <span aria-hidden="true" className="absolute inset-y-1 start-0 w-0.5 bg-primary" />}
       <span aria-hidden="true" className="[&>svg]:size-5">
         {item.icon}
       </span>
       {typeof item.badge === "number" && (
-        <span className="absolute right-1.5 bottom-0.5 min-w-4 rounded-full bg-primary px-0.5 text-center font-mono text-xs leading-4 text-primary-fg">
+        <span className="absolute end-1.5 bottom-0.5 min-w-4 rounded-full bg-primary px-0.5 text-center font-mono text-xs leading-4 text-primary-fg">
           {item.badge > 99 ? "99+" : item.badge}
         </span>
       )}
@@ -63,7 +66,7 @@ const ActivityBar = forwardRef<HTMLElement, ActivityBarProps>(
     <nav
       ref={ref}
       aria-label={ariaLabel ?? "Activity bar"}
-      className={cn("flex w-12 flex-col items-stretch gap-1 border-r border-sidebar-border bg-sidebar py-2", className)}
+      className={cn("flex w-12 flex-col items-stretch gap-1 border-e border-sidebar-border bg-sidebar py-2", className)}
       {...props}
     >
       {items.map((item) => (

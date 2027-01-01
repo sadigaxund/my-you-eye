@@ -3,7 +3,9 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 export interface TitleBarProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
+  /** Window or document title; this replaces the native hover `title` attribute. */
   title: ReactNode;
+  /** Muted text beside the title. */
   subtitle?: ReactNode;
   /** App glyph rendered before the title (logo mark). */
   glyph?: ReactNode;
@@ -23,7 +25,7 @@ const TitleBar = forwardRef<HTMLElement, TitleBarProps>(
     <header
       ref={ref}
       aria-label={ariaLabel ?? "Title bar"}
-      className={cn("flex h-9 shrink-0 items-center gap-3 border-b border-sidebar-border bg-sidebar pr-2 pl-3 text-sm", className)}
+      className={cn("flex h-9 shrink-0 items-center gap-3 border-b border-sidebar-border bg-sidebar pe-2 ps-3 text-sm", className)}
       {...props}
     >
       <div className="flex min-w-0 items-center gap-2">
@@ -42,7 +44,7 @@ const TitleBar = forwardRef<HTMLElement, TitleBarProps>(
           </>
         )}
       </div>
-      {actions && <div className="ml-auto flex shrink-0 items-center gap-1">{actions}</div>}
+      {actions && <div className="ms-auto flex shrink-0 items-center gap-1">{actions}</div>}
     </header>
   ),
 );

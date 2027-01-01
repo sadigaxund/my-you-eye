@@ -44,6 +44,8 @@ const inputVariants = cva(
 export interface InputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "size">,
     VariantProps<typeof inputVariants> {
+  /** "md" (default, 40px) or "sm" (32px). "md" is the size for touch: "sm" keeps its 32px there. */
+  size?: "sm" | "md" | null;
   /** Slot rendered inside the field's left edge (icon, unit prefix). Any defined value
    * (`null`/`false` included) keeps the wrapped element tree, so a slot that appears later
    * (`leading={text ? <Icon/> : null}`) never remounts the `<input>` or drops focus (#161).
@@ -152,8 +154,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         className={cn(
           "backdrop-blur-ui",
           inputVariants({ variant, size, invalid }),
-          leading && "pl-[max(2.25rem,calc(var(--input-lead-w,0px)+1rem))]",
-          trailing && "pr-[max(2.75rem,calc(var(--input-trail-w,0px)+0.875rem))]",
+          leading && "ps-[max(2.25rem,calc(var(--input-lead-w,0px)+1rem))]",
+          trailing && "pe-[max(2.75rem,calc(var(--input-trail-w,0px)+0.875rem))]",
           drawn && OVERFLOW,
           className,
         )}
@@ -165,14 +167,14 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       // In an InputGroup the group sizes this box, not the input: pass the height on.
       <span className={cn("relative inline-flex w-full items-center", drawn && "[[role=group]>&>input]:h-full")} style={slotVars}>
         {leading && (
-          <span ref={leadRef} className={cn("pointer-events-none absolute left-3 z-10 inline-flex items-center", isText(leading) && TEXT_SLOT)}>
+          <span ref={leadRef} className={cn("pointer-events-none absolute start-3 z-10 inline-flex items-center", isText(leading) && TEXT_SLOT)}>
             {leading}
           </span>
         )}
         {control}
         {copy}
         {trailing && (
-          <span ref={trailRef} className={cn("absolute right-2.5 z-10 inline-flex items-center", isText(trailing) && TEXT_SLOT)}>
+          <span ref={trailRef} className={cn("absolute end-2.5 z-10 inline-flex items-center", isText(trailing) && TEXT_SLOT)}>
             {trailing}
           </span>
         )}

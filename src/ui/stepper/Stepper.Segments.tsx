@@ -5,6 +5,7 @@ import { cn } from "../../lib/cn";
 import { useStepperContext } from "./Stepper";
 import type { StepperStep } from "./Stepper";
 
+import type { StepperListLabels } from "./Stepper.List";
 /**
  * The visible 4px bar of one segment. State is carried by colour + the text
  * line above the bar (which names the current step), never by fill alone for
@@ -36,8 +37,8 @@ function segmentState(step: StepperStep, isCurrent: boolean, isCompleted: boolea
  * the markers variant uses (same reachability and `go()` logic); the 24px-tall
  * button is the hit area, the 4px bar is an inner span.
  */
-const StepperSegments = forwardRef<HTMLOListElement, OlHTMLAttributes<HTMLOListElement>>(
-  ({ className, "aria-label": ariaLabel = "Steps", ...rest }, ref) => {
+const StepperSegments = forwardRef<HTMLOListElement, OlHTMLAttributes<HTMLOListElement> & { labels?: StepperListLabels }>(
+  ({ className, "aria-label": ariaLabel = "Steps", labels, ...rest }, ref) => {
     const { steps, current, completed, isLocked, go, currentIndex, currentStep } = useStepperContext();
 
     return (
@@ -45,7 +46,7 @@ const StepperSegments = forwardRef<HTMLOListElement, OlHTMLAttributes<HTMLOListE
         {/* "Step n of N" never shrinks; the label truncates (title carries the full text). */}
         <p className="flex min-w-0 items-baseline gap-tight text-sm">
           <span className="shrink-0 text-muted">
-            Step {currentIndex + 1} of {steps.length}
+            {labels?.position ? labels.position(currentIndex + 1, steps.length) : `Step ${currentIndex + 1} of ${steps.length}`}
             <span aria-hidden="true"> ·</span>
           </span>
           <span className="min-w-0 truncate font-medium text-fg" title={currentStep.label}>
@@ -58,7 +59,9 @@ const StepperSegments = forwardRef<HTMLOListElement, OlHTMLAttributes<HTMLOListE
             const isCompleted = completed.has(step.id);
             const locked = isLocked(step.id);
             const state = segmentState(step, isCurrent, isCompleted);
-            const stateText = step.error ? ", error" : isCompleted ? ", completed" : locked ? ", locked" : "";
+            const stateWord = step.error ? (labels?.error ?? "error") : isCompleted ? (labels?.completed ?? "completed") : locked ? (labels?.locked ?? "locked") : "";
+            const stateText = stateWord && `, ${stateWord}`;
+            const name = labels?.segment ? labels.segment(step.label, index + 1, steps.length) : `${step.label}, step ${index + 1} of ${steps.length}`;
             return (
               <li key={step.id} className="min-w-0 flex-1">
                 <button
@@ -67,7 +70,7 @@ const StepperSegments = forwardRef<HTMLOListElement, OlHTMLAttributes<HTMLOListE
                   disabled={locked}
                   aria-disabled={locked || undefined}
                   aria-current={isCurrent ? "step" : undefined}
-                  aria-label={`${step.label}, step ${index + 1} of ${steps.length}${stateText}`}
+                  aria-label={name + stateText}
                   title={step.label}
                   className={cn(
                     "flex h-control w-full items-center rounded-ui-sm focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",

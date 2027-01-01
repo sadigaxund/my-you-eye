@@ -3,8 +3,11 @@ import type { ReactNode, HTMLAttributes } from "react";
 import { cn } from "../../../lib/cn";
 
 export interface PageShellProps extends HTMLAttributes<HTMLDivElement> {
+  /** Page heading (`h1`); this replaces the native hover `title` attribute. */
   title: string;
+  /** Muted line under the heading. */
   description?: string;
+  /** Controls placed beside the heading. */
   actions?: ReactNode;
 }
 

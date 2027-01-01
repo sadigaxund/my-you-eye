@@ -73,9 +73,10 @@ export const PillToastItem = forwardRef<ComponentRef<typeof Root>, PillToastItem
     const gone = useRef(onGone);
     gone.current = onGone;
     // Fallback so a missed transitionend (hidden tab, display:none) never strands a leaving pill.
+    // Reduced motion sends none at all: the pill goes at once.
     useEffect(() => {
       if (!leaving) return;
-      const t = setTimeout(() => gone.current(), 800);
+      const t = setTimeout(() => gone.current(), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800);
       return () => clearTimeout(t);
     }, [leaving]);
     const onUp = useCallback(
@@ -130,7 +131,7 @@ export const PillToastItem = forwardRef<ComponentRef<typeof Root>, PillToastItem
               {description && <Description className={cn("text-muted wrap-anywhere", classNames?.description)}>{description}</Description>}
             </div>
             {showClose && (
-              <Close aria-label={closeLabel} className={cn("shrink-0 text-muted hover:text-fg", classNames?.close)}>
+              <Close aria-label={closeLabel} className={cn("shrink-0 rounded-ui-sm text-muted hover:text-fg focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring touch-target", classNames?.close)}>
                 <svg aria-hidden="true" viewBox="0 0 15 15" className="size-4 fill-current">
                   <path d="M2 2l11 11M13 2L2 13" stroke="currentColor" strokeWidth="1.5" fill="none" />
                 </svg>

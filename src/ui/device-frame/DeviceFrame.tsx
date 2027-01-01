@@ -35,6 +35,7 @@ export interface DeviceFrameProps
    * leaves only the frame around the content, for pictures that already show their own. Default `true`.
    */
   chrome?: boolean;
+  /** Content shown inside the frame. */
   children: ReactNode;
 }
 

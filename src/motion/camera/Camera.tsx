@@ -9,11 +9,13 @@ import type { CameraRect, CameraKeyframe, ResolvedKeyframe } from "./measure";
 export type { CameraRect, CameraKeyframe };
 
 export type CameraProps = {
+  /** Content that is panned and zoomed; give a descendant an `id` to use it as a keyframe focus. */
   children: ReactNode;
   /** Camera moves, in frame order. `focus` is an explicit rect or the `id` of a descendant element to measure. */
   keyframes: CameraKeyframe[];
   /** Compute zoom automatically to fit the focused rect when a keyframe doesn't specify one. Default true. */
   fit?: boolean;
+  /** Extra classes for the clipping viewport around the moving content. */
   className?: string;
 } & MovementTiming;
 

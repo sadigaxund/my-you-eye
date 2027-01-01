@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { TimelineProvider } from "./core/TimelineContext";
 
 export interface RemotionDriverProps {
+  /** Motion content driven by Remotion's current frame. */
   children: ReactNode;
 }
 

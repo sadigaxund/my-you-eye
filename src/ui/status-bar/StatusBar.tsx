@@ -29,10 +29,13 @@ const statusBarItemVariants = cva(
 const StatusBarMaxWidthContext = createContext<string | undefined>(undefined);
 
 export interface StatusBarItemProps extends VariantProps<typeof statusBarItemVariants> {
+  /** Small decorative icon before the label. */
   icon?: ReactNode;
+  /** Text of the segment. */
   label: ReactNode;
   /** Hover explanation — segments that have something to say carry one. */
   tooltip?: string;
+  /** Makes the segment a button; without it the segment is plain text. */
   onClick?: () => void;
   /** Cap this item's label width (any CSS length). Truncates with an ellipsis; the full text goes
    *  in `title` when the label is a plain string. Overrides the bar's `itemMaxWidth`. Default: no cap. */
@@ -44,10 +47,10 @@ export const StatusBarItem = ({ icon, label: rawLabel, tooltip, tone, onClick, l
   const maxWidth = labelMaxWidth ?? barMax;
   // Capped label: truncate inside the caller's max width; full text in title.
   const label = maxWidth ? (
-    <span className="min-w-0 truncate text-trim" style={{ maxWidth }} title={typeof rawLabel === "string" ? rawLabel : undefined}>{rawLabel}</span>
+    <span className="min-w-0 truncate text-trim-cap" style={{ maxWidth }} title={typeof rawLabel === "string" ? rawLabel : undefined}>{rawLabel}</span>
   ) : typeof rawLabel === "string" || typeof rawLabel === "number" ? (
-    // text-trim: plain text is cap-centred in the bar (see globals.css); rich labels stay untouched.
-    <span className="whitespace-nowrap text-trim">{rawLabel}</span>
+    // text-trim-cap: plain text is cap-centred in the bar, without the chips' lift; rich labels stay untouched.
+    <span className="whitespace-nowrap text-trim-cap">{rawLabel}</span>
   ) : rawLabel;
   const segment = onClick ? (
     <button
@@ -76,7 +79,9 @@ export const StatusBarItem = ({ icon, label: rawLabel, tooltip, tone, onClick, l
 StatusBarItem.displayName = "StatusBarItem";
 
 export interface StatusBarProps extends HTMLAttributes<HTMLElement> {
+  /** Items at the start of the bar. */
   left?: ReactNode;
+  /** Items at the end of the bar. */
   right?: ReactNode;
   /** Optional cap on every item's label width (any CSS length, e.g. "12rem"). A longer label
    *  truncates with an ellipsis; an item's own `labelMaxWidth` wins. Default: no cap. */

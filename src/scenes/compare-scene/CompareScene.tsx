@@ -7,6 +7,7 @@ import { sceneSteps } from "../timing";
 import type { CompareScene as CompareSceneData, ComparePane } from "../schema";
 
 export interface CompareSceneProps {
+  /** A `kind: "compare"` scene: `before` and `after` panes and the `mode` (default "columns"). */
   scene: CompareSceneData;
 }
 

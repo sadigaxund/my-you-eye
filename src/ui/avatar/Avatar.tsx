@@ -38,8 +38,11 @@ const fallbackVariants = cva(
 export interface AvatarProps
   extends React.ComponentPropsWithoutRef<typeof Root>,
     VariantProps<typeof avatarVariants> {
+  /** Image URL; the fallback shows while it loads or if it fails. */
   src?: string;
+  /** Alt text of the image. */
   alt?: string;
+  /** Shown without an image; only its first two characters, upper-cased. */
   fallback: string;
 }
 

@@ -24,6 +24,9 @@ const rangeSliderVariants = cva("relative flex w-full select-none items-center",
   defaultVariants: { size: "md", disabled: false },
 });
 
+/** The whole track is a 44px press target on touch, caps included; a `::before`, so the thumbs stay on top. */
+export const TRACK_TOUCH = "pointer-coarse:before:absolute pointer-coarse:before:-inset-y-2.5 pointer-coarse:before:content-['']";
+
 export const trackVariants = cva("absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-full bg-[var(--color-slider-track,var(--color-secondary))]", {
   variants: { size: { sm: "h-1", md: "h-2" } },
   defaultVariants: { size: "md" },
@@ -32,14 +35,19 @@ export const trackVariants = cva("absolute inset-x-0 top-1/2 -translate-y-1/2 ro
 export interface RangeSliderProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue" | "children">,
     Omit<VariantProps<typeof rangeSliderVariants>, "disabled"> {
+  /** Lowest value of the track. */
   min: number;
+  /** Highest value of the track. */
   max: number;
   /** Default 1. */
   step?: number;
+  /** The two thumb positions `[start, end]`; controlled only. */
   value: [number, number];
+  /** Called with the new pair while a thumb moves. */
   onValueChange: (value: [number, number]) => void;
   /** Minimum distance kept between the two thumbs. Default 0. */
   minGap?: number;
+  /** Ignore pointer and keyboard input and dim the slider; default false. */
   disabled?: boolean;
   /** Shaded spans drawn behind the thumbs (e.g. silent regions). */
   overlays?: RangeSliderOverlay[];
@@ -62,6 +70,7 @@ export interface RangeSliderProps
   markerDraggable?: boolean;
   /** Step of the draggable marker (snapping, keys, its label). Default `step`. */
   markerStep?: number;
+  /** Called once with the value where a draggable marker was released. */
   onMarkerCommit?: (value: number) => void;
   /** Accessible name of the draggable marker. Default "Position". */
   markerLabel?: string;
@@ -193,7 +202,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     return (
       <div ref={ref} dir="ltr" role="group" className={cn(rangeSliderVariants({ size, disabled }), className)} {...props}>
         {/* Positioning box = the usable track; its own pointerdown is the "bare track" click. */}
-        <div ref={trackRef} className={cn("relative h-full w-full", size === "sm" ? "[--track-cap:calc(var(--spacing)*1.5)]" : "[--track-cap:calc(var(--spacing)*2)]", scrub.handleOn && "touch-none")} onPointerDown={onTrackDown} {...scrub.trackHandlers}>
+        <div ref={trackRef} className={cn("relative h-full w-full", TRACK_TOUCH, "pointer-coarse:before:-inset-x-[var(--track-cap)]", size === "sm" ? "[--track-cap:calc(var(--spacing)*1.5)]" : "[--track-cap:calc(var(--spacing)*2)]", scrub.handleOn && "touch-none")} onPointerDown={onTrackDown} {...scrub.trackHandlers}>
           {/* The drawn track runs half a thumb past the positioning box, to the box edges like Slider's
               native track. Layers keep their positions; one touching an end is carried over the cap. */}
           <div className={cn(trackVariants({ size }), "pointer-events-none -inset-x-[var(--track-cap)]", progressMode && "overflow-hidden")}>

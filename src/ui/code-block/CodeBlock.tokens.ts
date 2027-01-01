@@ -45,6 +45,8 @@ export type HighlightedLine = readonly CodeToken[];
  * - Python — `python`, `py`
  * - YAML — `yaml`, `yml`
  * - SQL — `sql`, `pgsql`, `mysql`
+ * - TOML — `toml`
+ * - Config files — `ini`, `conf`, `cfg`, `properties`, and `env`, `dotenv`
  *
  * For any other language, pre-tokenise and pass `tokens` to `CodeBlock`
  * instead (see `CodeBlockProps.tokens`).

@@ -6,7 +6,7 @@ import { Spinner } from "../spinner";
 import { matchesAccept } from "./acceptFile";
 
 const fileDropVariants = cva(
-  "relative flex flex-col items-center justify-center gap-2 rounded-ui border-2 border-dashed p-8 text-center transition-colors cursor-pointer focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
+  "relative flex flex-col items-center justify-center gap-2 rounded-ui border-2 border-dashed p-8 text-center transition-colors cursor-pointer aria-[invalid=true]:border-danger focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
   {
     variants: {
       state: {
@@ -45,9 +45,13 @@ export interface FileDropProps extends Omit<HTMLAttributes<HTMLDivElement>, "onD
   onReject?: (rejected: FileDropRejection[]) => void;
   /** HTML `accept` format: comma list of `.ext`, `type/*` or `type/subtype`. Applied identically to drop and picker. */
   accept?: string;
+  /** Accept several files (default true); false rejects a batch of more than one entirely. */
   multiple?: boolean;
+  /** Largest file size in bytes; bigger files are rejected. No limit by default. */
   maxSize?: number;
+  /** Drop zone size step; default "md". */
   size?: "sm" | "md" | "lg";
+  /** Ignore drops and clicks and dim the zone; default false. */
   disabled?: boolean;
   /** Main line. Default "Drop files here or click to browse". */
   label?: ReactNode;
@@ -57,6 +61,12 @@ export interface FileDropProps extends Omit<HTMLAttributes<HTMLDivElement>, "onD
   dragLabel?: ReactNode;
   /** Replaces the upload glyph. */
   icon?: ReactNode;
+  /** Error line for a file `accept` refuses. Default "File type not accepted: {name}". */
+  typeErrorLabel?: (file: File) => string;
+  /** Error line for a file over `maxSize` (bytes). Default "File too large (max {n}MB): {name}". */
+  sizeErrorLabel?: (file: File, maxSize: number) => string;
+  /** Error line when `multiple={false}` gets several files. Default "Only one file allowed". */
+  countErrorLabel?: string;
   /** Success line. Default "Files added". */
   successLabel?: ReactNode;
   /** Main line while busy. Falls back to `label`. */
@@ -80,11 +90,14 @@ const DRAG_ICON = (
   </svg>
 );
 
+const typeError = (file: File) => `File type not accepted: ${file.name}`;
+const sizeError = (file: File, maxSize: number) => `File too large (max ${(maxSize / 1024 / 1024).toFixed(0)}MB): ${file.name}`;
+
 const FileDrop = forwardRef<HTMLDivElement, FileDropProps>(
   (
     {
       className, onDrop, onReject, accept, multiple = true, maxSize, size, disabled, label, hint, dragLabel, icon,
-      successLabel, busyLabel, busy = false, state: stateProp, successDuration = 2000, onKeyDown, onClick, ...props
+      successLabel, busyLabel, typeErrorLabel = typeError, sizeErrorLabel = sizeError, countErrorLabel = "Only one file allowed", busy = false, state: stateProp, successDuration = 2000, onKeyDown, onClick, ...props
     },
     ref,
   ) => {
@@ -105,7 +118,7 @@ const FileDrop = forwardRef<HTMLDivElement, FileDropProps>(
       setSuccess(false);
       const fileArray = Array.from(files);
       if (!multiple && fileArray.length > 1) {
-        setError("Only one file allowed");
+        setError(countErrorLabel);
         onReject?.(fileArray.map((file) => ({ file, reason: "count" as const })));
         return;
       }
@@ -115,10 +128,10 @@ const FileDrop = forwardRef<HTMLDivElement, FileDropProps>(
       for (const file of fileArray) {
         if (accept && !matchesAccept(file, accept)) {
           rejected.push({ file, reason: "type" });
-          message ??= `File type not accepted: ${file.name}`;
+          message ??= typeErrorLabel(file);
         } else if (maxSize && file.size > maxSize) {
           rejected.push({ file, reason: "size" });
-          message ??= `File too large (max ${(maxSize / 1024 / 1024).toFixed(0)}MB): ${file.name}`;
+          message ??= sizeErrorLabel(file, maxSize);
         } else {
           accepted.push(file);
         }
@@ -129,7 +142,7 @@ const FileDrop = forwardRef<HTMLDivElement, FileDropProps>(
         setSuccess(true);
         onDrop?.(accepted);
       }
-    }, [multiple, accept, maxSize, onDrop, onReject]);
+    }, [multiple, accept, maxSize, onDrop, onReject, typeErrorLabel, sizeErrorLabel, countErrorLabel]);
 
     const handleDragOver = useCallback((e: React.DragEvent) => {
       e.preventDefault();

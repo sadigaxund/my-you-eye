@@ -21,7 +21,9 @@ export interface SortableItemState {
 }
 
 export interface SortableListProps<T> extends Omit<HTMLAttributes<HTMLUListElement>, "children" | "aria-label"> {
+  /** Rows in their current order; controlled. */
   items: T[];
+  /** Returns a stable unique key for an item. */
   getKey: (item: T) => string;
   /**
    * Draws one row. During a drag it is called only for rows whose `state` changed; every
@@ -47,6 +49,7 @@ export interface SortableListProps<T> extends Omit<HTMLAttributes<HTMLUListEleme
   getLabel?: (item: T) => string;
   /** Accessible name of the list. */
   label: string;
+  /** Turn off pointer and keyboard reordering; default false. */
   disabled?: boolean;
   /**
    * Where a pointer drag starts. "handle" (default): the `handleProps` element only.

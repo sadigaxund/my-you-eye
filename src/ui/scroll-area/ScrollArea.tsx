@@ -30,6 +30,7 @@ const scrollAreaVariants = cva(
 );
 
 export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement>, VariantProps<typeof scrollAreaVariants> {
+  /** Scrollable content. */
   children: ReactNode;
   /**
    * Adds a CSS-mask fade at the scrollable edge(s) so a scrollable region

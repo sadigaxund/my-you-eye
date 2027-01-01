@@ -8,6 +8,7 @@ import { resolveCountUpFormat } from "../format";
 import type { StatScene as StatSceneData } from "../schema";
 
 export interface StatSceneProps {
+  /** A `kind: "stat"` scene: the stats, revealed one per step, in `columns` (default 4). */
   scene: StatSceneData;
 }
 

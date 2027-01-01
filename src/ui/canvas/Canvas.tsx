@@ -4,17 +4,34 @@ import { cn } from "../../lib/cn";
 import { GRID } from "../graph-node/grid";
 
 export interface CanvasProps extends HTMLAttributes<HTMLDivElement> {
+  /** Spacing of the background grid in px; default 16. */
   gridSize?: number;
+  /** Zoom factor on mount when `zoom` is not controlled; default 1. */
   initialZoom?: number;
+  /** Lowest zoom the buttons and Ctrl/Cmd+wheel reach; default 0.25. */
   minZoom?: number;
+  /** Highest zoom the buttons and Ctrl/Cmd+wheel reach; default 3. */
   maxZoom?: number;
+  /** Zoom change per button press or wheel notch; default 0.1. */
   zoomStep?: number;
+  /** Extra buttons added after the built-in zoom controls. */
   controls?: ReactNode;
+  /** Called on primary-button mouse down that starts a pan, even if the pointer then drags. */
   onBackgroundClick?: () => void;
+  /** Controlled pan in screen px; update it from `onOffsetChange` or the view will not stay panned. */
   offset?: { x: number; y: number };
+  /** Controlled zoom factor (1 = 100%); update it from `onZoomChange`. */
   zoom?: number;
+  /** Called with the new pan offset while dragging, wheel zooming or resetting. */
   onOffsetChange?: (o: { x: number; y: number }) => void;
+  /** Called with the new zoom factor from the buttons or Ctrl/Cmd+wheel. */
   onZoomChange?: (z: number) => void;
+  /** Tooltip of the zoom-out button; default "Zoom out". */
+  zoomOutLabel?: string;
+  /** Tooltip of the button showing the zoom percentage; default "Reset view". */
+  resetViewLabel?: string;
+  /** Tooltip of the zoom-in button; default "Zoom in". */
+  zoomInLabel?: string;
 }
 
 const btn =
@@ -28,7 +45,7 @@ const zoomIcon = (d: string) => (
 );
 
 const Canvas = forwardRef<HTMLDivElement, CanvasProps>(
-  ({ className, gridSize = GRID, initialZoom = 1, minZoom = 0.25, maxZoom = 3, zoomStep = 0.1, controls, children, style, onBackgroundClick, offset: controlledOffset, zoom: controlledZoom, onOffsetChange, onZoomChange, ...props }, ref) => {
+  ({ className, gridSize = GRID, initialZoom = 1, minZoom = 0.25, maxZoom = 3, zoomStep = 0.1, controls, children, style, onBackgroundClick, offset: controlledOffset, zoom: controlledZoom, onOffsetChange, onZoomChange, zoomOutLabel = "Zoom out", resetViewLabel = "Reset view", zoomInLabel = "Zoom in", ...props }, ref) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const childrenRef = useRef<HTMLDivElement>(null);
     const offsetRef = useRef({ x: 0, y: 0 });
@@ -192,11 +209,11 @@ const Canvas = forwardRef<HTMLDivElement, CanvasProps>(
           {children}
         </div>
         <div className="absolute bottom-3 right-3 flex items-center gap-0.5 rounded-ui border border-border bg-bg p-0.5 shadow-card" style={{ zIndex: "var(--z-canvas-controls)" }} onMouseDown={(e) => e.stopPropagation()}>
-          <button type="button" className={btn} onClick={zoomOut} title="Zoom out">{zoomIcon("M2.5 6h7")}</button>
-          <button type="button" className={cn(btn, "w-auto px-2 font-mono")} onClick={resetView} title="Reset view">
+          <button type="button" className={btn} onClick={zoomOut} title={zoomOutLabel}>{zoomIcon("M2.5 6h7")}</button>
+          <button type="button" className={cn(btn, "w-auto px-2 font-mono")} onClick={resetView} title={resetViewLabel}>
             {Math.round(renderZoom * 100)}%
           </button>
-          <button type="button" className={btn} onClick={zoomIn} title="Zoom in">{zoomIcon("M2.5 6h7M6 2.5v7")}</button>
+          <button type="button" className={btn} onClick={zoomIn} title={zoomInLabel}>{zoomIcon("M2.5 6h7M6 2.5v7")}</button>
           {controls && (
             <>
               <div className="w-px h-4 bg-border mx-0.5" />

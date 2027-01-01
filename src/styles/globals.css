@@ -86,7 +86,11 @@ body:has([data-slot="select-content"]) {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* 0s, not 0.01ms: any duration makes every style change a transition (`transition-property` is `all`
+       by default), and code that measures right after a change then reads the old value (#277). No
+       `transitionend` is sent, so nothing may wait for one without another way on. */
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -242,6 +246,16 @@ html {
   backdrop-filter: var(--backdrop-filter);
 }
 
+/* A bar that stands over scrolling content (#286): a solid ground and no backdrop blur, also in the
+   themes that have one (glass, frosted, neon). A blur is computed again on every scrolled frame, which
+   Firefox pays for in dropped frames. `!important` so it wins over the ground and the
+   `backdrop-blur-*` the component draws itself. See references/performance.md. */
+@utility bar-solid {
+  background-color: var(--color-bg) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* Focus style switch (#49). Default: the box-shadow ring (today's look).
    Opt in to an outline-based focus indicator for a whole subtree by setting
    `data-focus-style="outline"` on <html> (or any ancestor): the outline takes
@@ -386,10 +400,13 @@ html {
    element's tappable area to at least --spacing-touch-target on both axes via
    a centred ::after, without changing its visible size or layout. Fine
    pointers get no rule at all. Do not combine with an element that already
-   uses ::after for something else. */
+   uses ::after for something else.
+   `:where`: only a fallback, so an `absolute` or `sticky` of the caller stays what it is. */
 @utility touch-target {
   @media (pointer: coarse) {
-    position: relative;
+    :where(&) {
+      position: relative;
+    }
     &::after {
       content: "";
       position: absolute;
@@ -402,12 +419,34 @@ html {
   }
 }
 
+/* `touch-target` for controls with close neighbours (#272): the same area, but never wider or higher than
+   --touch-max-x / --touch-max-y (set them to the control plus half the gap on each side), and moved sideways
+   by --touch-shift-x where the free room is on one side. Percentages are of the element's padding box. */
+@utility touch-target-capped {
+  @media (pointer: coarse) {
+    :where(&) {
+      position: relative;
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: calc(50% + var(--touch-shift-x, 0px));
+      width: min(max(100%, var(--spacing-touch-target)), var(--touch-max-x, 100vmax));
+      height: min(max(100%, var(--spacing-touch-target)), var(--touch-max-y, 100vmax));
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
 /* SegmentedControl segments under a coarse pointer (#259): a --spacing-touch-target tall hit area with no
    change in look or layout. A middle segment reaches half the 2px gap on each side, so the border between two
    neighbours stays between them; the outer two also grow outward to the target's width. */
 @utility touch-target-segment {
   @media (pointer: coarse) {
-    position: relative;
+    :where(&) {
+      position: relative;
+    }
     &::after {
       content: "";
       position: absolute;
@@ -432,7 +471,9 @@ html {
    and below), since anything larger would give the group a scroll range of its own. */
 @utility touch-target-segment-clipped {
   @media (pointer: coarse) {
-    position: relative;
+    :where(&) {
+      position: relative;
+    }
     &::after {
       content: "";
       position: absolute;

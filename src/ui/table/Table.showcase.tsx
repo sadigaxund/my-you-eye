@@ -48,6 +48,35 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Right to left",
+      description: "Text starts where reading starts; align=\"end\" follows dir, left and right do not.",
+      render: () => (
+        <div dir="rtl">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>الاسم</TableHead>
+                <TableHead>الدور</TableHead>
+                <TableHead align="end">الجلسات</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow>
+                <TableCell>ليلى</TableCell>
+                <TableCell>مديرة</TableCell>
+                <TableCell align="end" className="tabular-nums">128</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>سامي</TableCell>
+                <TableCell>محرر</TableCell>
+                <TableCell align="end" className="tabular-nums">42</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
+      ),
+    },
+    {
       name: "Variants",
       render: () => (
         <Table variant="striped">
@@ -162,6 +191,27 @@ const entry: ShowcaseEntry = {
             </TableBody>
           </Table>
         </div>
+      ),
+    },
+    {
+      name: "Header attributes",
+      description: "TableHead takes colSpan, abbr and scope; scope is col unless you say otherwise.",
+      render: () => (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead abbr="Release">Release name</TableHead>
+              <TableHead colSpan={2} align="center">Downloads</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow>
+              <TableHead scope="row">Aurora</TableHead>
+              <TableCell align="right">1,204</TableCell>
+              <TableCell align="right">88</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
       ),
     },
   ],

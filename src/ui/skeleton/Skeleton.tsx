@@ -19,7 +19,9 @@ const skeletonVariants = cva("animate-pulse bg-secondary", {
 export interface SkeletonProps
   extends HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof skeletonVariants> {
+  /** CSS width, such as "8rem" or "100%". */
   width?: string;
+  /** CSS height, such as "1rem". */
   height?: string;
 }
 

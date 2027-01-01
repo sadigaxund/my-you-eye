@@ -1,3 +1,4 @@
+import type { CellTypeLabels } from "./CellType.labels";
 import { Popover, PopoverTrigger, PopoverContent } from "../popover";
 import { ScrollArea } from "../scroll-area";
 import { Badge } from "../badge";
@@ -31,7 +32,7 @@ function serializeArrayItem(item: unknown): string {
   }
 }
 
-export function ArrayDisplay({ value }: { value: unknown }) {
+export function ArrayDisplay({ value, labels }: { value: unknown; labels: Required<CellTypeLabels> }) {
   const arr = Array.isArray(value) ? value : [];
   const count = arr.length;
 
@@ -44,11 +45,11 @@ export function ArrayDisplay({ value }: { value: unknown }) {
     <Popover>
       <PopoverTrigger className="font-mono text-xs cursor-pointer hover:text-primary transition-colors flex w-full max-w-full min-w-0 items-center gap-1.5">
         {count === 0 ? (
-          <span className="text-muted italic">empty</span>
+          <span className="text-muted italic">{labels.empty}</span>
         ) : (
           <>
             <Badge variant="neutral" tone="soft" className="text-xs px-1 py-0 leading-none shrink-0">
-              {count} items
+              {labels.items(count)}
             </Badge>
             <span
               ref={previewRef}
@@ -67,7 +68,7 @@ export function ArrayDisplay({ value }: { value: unknown }) {
       </PopoverTrigger>
       <PopoverContent side="bottom" align="start" className="p-0 overflow-hidden" style={EXPAND_POPOVER_STYLE}>
         <div className="flex items-center justify-between px-3 pt-2">
-          <span className="text-xs text-muted">List ({count})</span>
+          <span className="text-xs text-muted">{labels.list(count)}</span>
         </div>
         <ScrollArea className="max-h-72">
           {/* `bare` + no `language`/`header`: just a hover-revealed copy
@@ -75,7 +76,7 @@ export function ArrayDisplay({ value }: { value: unknown }) {
               copy affordance instead of hand-rolling a second one (checked
               first per AGENTS.md §1 Step A — this is the same mechanism
               JsonDisplay already uses for its popover). */}
-          <CodeBlock code={arr.map(serializeArrayItem).join("\n")} bare />
+          <CodeBlock code={arr.map(serializeArrayItem).join("\n")} bare labels={labels.codeBlock} />
         </ScrollArea>
       </PopoverContent>
     </Popover>

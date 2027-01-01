@@ -17,15 +17,21 @@ export interface LineChartSeries {
 }
 
 export interface LineChartProps {
+  /** X axis labels, one per data point. */
   categories: string[];
+  /** Lines to draw; each `data[i]` belongs to `categories[i]`. */
   series: LineChartSeries[];
   /** Fill the area under each line at a light wash. Default false. */
   area?: boolean;
   /** Show a marker dot at every data point. Default true. */
   showPoints?: boolean;
+  /** Heading above the chart. */
   title?: string;
+  /** Muted line under the title. */
   subtitle?: string;
+  /** Chart height in px, axis labels included. */
   height?: number;
+  /** Formats axis ticks and tooltip values; default the locale number format. */
   valueFormat?: (value: number) => string;
   /** 0→1 draw-on progress. Omitted or 1 = fully drawn. The plot reveals
    * left-to-right (line + area together, via a clip rect whose width tracks
@@ -36,6 +42,11 @@ export interface LineChartProps {
    * every category, stay at full opacity). Omitted (default) draws every
    * point at full opacity. */
   focus?: string;
+  /** Heading shown when there is no data; default "No data". */
+  emptyTitle?: string;
+  /** Line under that heading; default "This chart has no series to display". */
+  emptyDescription?: string;
+  /** Extra classes for the chart's root. */
   className?: string;
 }
 
@@ -54,7 +65,7 @@ function LineChart({
   valueFormat = formatTickNumber,
   progress = 1,
   focus,
-  className,
+  emptyTitle = "No data", emptyDescription = "This chart has no series to display.", className,
 }: LineChartProps) {
   const clipId = useId();
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
@@ -73,8 +84,8 @@ function LineChart({
       subtitle={subtitle}
       height={height}
       empty={empty}
-      emptyTitle="No data"
-      emptyDescription="This chart has no series to display."
+      emptyTitle={emptyTitle}
+      emptyDescription={emptyDescription}
       xLabels={categories}
       yTicks={ticks}
       yDomain={[ticks[0], ticks[ticks.length - 1]]}

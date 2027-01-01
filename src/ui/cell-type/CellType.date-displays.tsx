@@ -1,4 +1,8 @@
-function relativeTime(d: Date): string {
+import type { CellTypeLabels } from "./CellType.labels";
+
+type RelativeTime = Required<CellTypeLabels>["relativeTime"];
+
+function relativeTime(d: Date, words: RelativeTime): string {
   const diff = Date.now() - d.getTime();
   const sec = Math.floor(diff / 1000);
   const min = Math.floor(sec / 60);
@@ -7,17 +11,12 @@ function relativeTime(d: Date): string {
   const month = Math.floor(day / 30);
   const year = Math.floor(month / 12);
 
-  if (sec < 60) return "just now";
-  if (min < 2) return "1 minute ago";
-  if (min < 60) return `${min} minutes ago`;
-  if (hr < 2) return "1 hour ago";
-  if (hr < 24) return `${hr} hours ago`;
-  if (day < 2) return "1 day ago";
-  if (day < 30) return `${day} days ago`;
-  if (month < 2) return "1 month ago";
-  if (month < 12) return `${month} months ago`;
-  if (year < 2) return "1 year ago";
-  return `${year} years ago`;
+  if (sec < 60) return words(0, "now");
+  if (min < 60) return words(min, "minute");
+  if (hr < 24) return words(hr, "hour");
+  if (day < 30) return words(day, "day");
+  if (month < 12) return words(month, "month");
+  return words(year, "year");
 }
 
 function parseDate(value: unknown): Date | null {
@@ -25,10 +24,10 @@ function parseDate(value: unknown): Date | null {
   return isNaN(d.getTime()) ? null : d;
 }
 
-export function DateHumanDisplay({ value }: { value: unknown }) {
+export function DateHumanDisplay({ value, words }: { value: unknown; words: RelativeTime }) {
   const d = parseDate(value);
   if (!d) return <span className="text-muted">—</span>;
-  return <span title={d.toLocaleString()} className="cursor-help truncate inline-block max-w-full align-middle font-medium text-primary">{relativeTime(d)}</span>;
+  return <span title={d.toLocaleString()} className="cursor-help truncate inline-block max-w-full align-middle font-medium text-primary">{relativeTime(d, words)}</span>;
 }
 
 export function DateSystemDisplay({ value, dateFormat }: { value: unknown; dateFormat?: Intl.DateTimeFormatOptions }) {
@@ -63,13 +62,13 @@ function tzOffset(d: Date): string {
   return `${o >= 0 ? "+" : "-"}${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
-export function DateTimeTzDisplay({ value }: { value: unknown }) {
+export function DateTimeTzDisplay({ value, words }: { value: unknown; words: RelativeTime }) {
   const d = parseDate(value);
   if (!d) return <span className="text-muted">—</span>;
   const iso = d.toISOString();
   const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const offset = tzOffset(d);
-  const meta = `${iso}\n${tzName} (${offset})\n${relativeTime(d)}`;
+  const meta = `${iso}\n${tzName} (${offset})\n${relativeTime(d, words)}`;
   // Numeric month ("07"), not a short name ("Jul"): a letter abbreviation
   // has no fixed advance width even with tabular-nums (tabular-nums only
   // pins *digit* glyph widths), so "Jul"/"Jun"/"Mar" render at different

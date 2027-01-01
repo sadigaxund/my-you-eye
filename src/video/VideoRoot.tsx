@@ -34,6 +34,7 @@ import { sceneTransitionNode } from "./VideoRoot.transitions";
 import { VideoChrome } from "./VideoRoot.Chrome";
 
 export interface VideoRootProps {
+  /** The Video rendered as Remotion sequences with transitions, captions and chrome. */
   video: Video;
 }
 

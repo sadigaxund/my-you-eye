@@ -36,6 +36,19 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Some selected",
+      description: "checked=\"indeterminate\" draws a dash on the checked ground, in every size and shape.",
+      render: () => (
+        <div className="flex items-center justify-center gap-4">
+          <Checkbox size="sm" checked="indeterminate" aria-label="Some tracks selected, small" />
+          <Checkbox checked="indeterminate" aria-label="Some tracks selected" />
+          <Checkbox size="sm" shape="round" checked="indeterminate" aria-label="Some albums selected, small" />
+          <Checkbox shape="round" checked="indeterminate" aria-label="Some albums selected" />
+          <Checkbox defaultChecked="indeterminate" label="Downloads (click to select all)" />
+        </div>
+      ),
+    },
+    {
       name: "With label",
       description: "label and labelPosition; a disabled name greys with its checkbox.",
       render: () => (

@@ -6,11 +6,13 @@ export type WipeDirection = "left" | "right" | "up" | "down";
 export type WipeVariant = "linear" | "radial";
 
 export type WipeProps = Timing & {
+  /** Content uncovered by the wipe. */
   children: ReactNode;
   /** Which edge the reveal grows from. Default "left". */
   direction?: WipeDirection;
   /** "linear" is a hard-edged sweep; "radial" grows a circle from the direction's edge. Default "linear". */
   variant?: WipeVariant;
+  /** Extra classes for the clipped wrapper. */
   className?: string;
 };
 

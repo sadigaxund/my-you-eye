@@ -8,6 +8,7 @@ import {
   Separator,
 } from "@radix-ui/react-context-menu";
 import { cn } from "../../lib/cn";
+import { TriggerDirectionContext, useReportDirection, useRootDirection } from "../../lib/use-direction";
 import { useForeignPopup, MENU_ROWS } from "../../lib/popup-foreign";
 import { PopupWindowProvider, PopupPortal, useWindowRef } from "../../lib/popup-window";
 import { TriggerContext, useTriggerHolder, useTriggerRef, useCloseOnScroll, CloseClick } from "../../lib/close-on-scroll";
@@ -27,18 +28,21 @@ import { MENU_SEPARATOR, MENU_SURFACE, menuItemClass } from "../dropdown-menu/Dr
 // so focus doesn't jump back to a node that no longer exists.
 
 /** Radix's Root, plus a note of the trigger element for `closeOnScroll`. */
-function ContextMenu(props: React.ComponentPropsWithoutRef<typeof Root>) {
+function ContextMenu({ dir, onOpenChange, ...props }: React.ComponentPropsWithoutRef<typeof Root>) {
+  const direction = useRootDirection(onOpenChange);
   return (
     <TriggerContext.Provider value={useTriggerHolder()}>
       <PopupWindowProvider>
-        <Root {...props} />
+        <TriggerDirectionContext.Provider value={direction.context}>
+          <Root dir={dir ?? direction.inherited} onOpenChange={direction.onOpenChange} {...props} />
+        </TriggerDirectionContext.Provider>
       </PopupWindowProvider>
     </TriggerContext.Provider>
   );
 }
 
 const ContextMenuTrigger = forwardRef<React.ComponentRef<typeof Trigger>, React.ComponentPropsWithoutRef<typeof Trigger>>(
-  (props, ref) => <Trigger {...props} ref={useTriggerRef(useWindowRef(ref))} />,
+  (props, ref) => <Trigger {...props} ref={useTriggerRef(useWindowRef(useReportDirection(ref)))} />,
 );
 ContextMenuTrigger.displayName = "ContextMenuTrigger";
 
@@ -82,7 +86,12 @@ const ContextMenuContent = forwardRef<React.ComponentRef<typeof Content>, Contex
 );
 ContextMenuContent.displayName = "ContextMenuContent";
 
-const ContextMenuItem = forwardRef<React.ComponentRef<typeof Item>, React.ComponentPropsWithoutRef<typeof Item> & { destructive?: boolean; /** Size bare svg icons to 16px, non-shrinking; an icon with its own size class keeps it. Default true. */ sizeIcons?: boolean }>(
+const ContextMenuItem = forwardRef<React.ComponentRef<typeof Item>, React.ComponentPropsWithoutRef<typeof Item> & {
+  /** Draw the item in the danger colour; default false. */
+  destructive?: boolean;
+  /** Size bare svg icons to 16px, non-shrinking; an icon with its own size class keeps it. Default true. */
+  sizeIcons?: boolean;
+}>(
   ({ className, destructive, sizeIcons = true, children, ...props }, ref) => (
     <Item
       ref={ref}

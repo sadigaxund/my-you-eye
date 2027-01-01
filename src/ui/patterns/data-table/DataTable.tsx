@@ -5,7 +5,10 @@ import { cn } from "../../../lib/cn";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../../table";
 import { CellType } from "../../cell-type";
 import { ScrollArea } from "../../scroll-area";
-import type { CellValueType, UrlReplacement } from "../../cell-type";
+import type { CellTypeLabels, CellValueType, UrlReplacement } from "../../cell-type";
+import { isCellRevealKey } from "../../cell-type/CellType.shared";
+import { SortHead } from "./DataTable.SortHead";
+import type { DataTableSort } from "./DataTable.SortHead";
 
 type StatusVariant = "neutral" | "success" | "warning" | "danger" | "info";
 
@@ -13,13 +16,16 @@ export interface DataTableColumn {
   key: string;
   header: string;
   type?: CellValueType;
-  align?: "left" | "right" | "center";
+  /** Text alignment of the column. Default `"start"`; `"start"` / `"end"` follow `dir`, `"left"` / `"right"` do not. */
+  align?: "start" | "end" | "left" | "right" | "center";
   /** Relative width hint for table-fixed layout. Omit for equal share of remaining space. */
   width?: "xs" | "sm" | "md" | "lg" | "xl";
   badgeVariant?: "neutral" | "primary" | "success" | "warning" | "danger";
   badgeStyle?: "solid" | "soft";
   statusVariant?: StatusVariant | ((value: unknown) => StatusVariant);
   statusPulse?: boolean;
+  /** Make the header a button that asks for sorting by this column (see `onSortChange`). */
+  sortable?: boolean;
 }
 
 const COLUMN_WIDTH_SCALE: Record<NonNullable<DataTableColumn["width"]>, string> = {
@@ -31,9 +37,13 @@ const COLUMN_WIDTH_SCALE: Record<NonNullable<DataTableColumn["width"]>, string> 
 };
 
 export interface DataTableProps extends HTMLAttributes<HTMLDivElement>, VariantProps<typeof dataTableVariants> {
+  /** Column definitions in display order. */
   columns: DataTableColumn[];
+  /** Row objects, each cell read by its column's `key`. */
   rows: Record<string, unknown>[];
+  /** Keep the header at the top while the scroll container scrolls; default false. */
   stickyHeader?: boolean;
+  /** Patterns that change how "url" and "tree" cells are displayed, not where links go. */
   replacements?: UrlReplacement[];
   /** "fixed" locks columns to width hints/equal share (default). "auto" sizes columns
    *  to content and enables horizontal scroll — use for rows with divergent content
@@ -59,6 +69,12 @@ export interface DataTableProps extends HTMLAttributes<HTMLDivElement>, VariantP
   /** Rendered in place of rows when `rows` is empty. Opt-in: when omitted, an
    *  empty table renders the header only, as before. */
   emptyState?: ReactNode;
+  /** The column and direction `rows` are sorted by. The table shows it; it never reorders rows. */
+  sort?: DataTableSort | null;
+  /** A sortable header was pressed: sort `rows` yourself and pass the new `sort` back. */
+  onSortChange?: (sort: DataTableSort) => void;
+  /** Words of the typed cells, in place of the English ones (see CellType `labels`). */
+  cellLabels?: CellTypeLabels;
 }
 
 const INTERACTIVE_SELECTOR = "button,a,input,select,textarea,label,[role='button'],[role='menuitem']";
@@ -81,7 +97,7 @@ const dataTableVariants = cva("", {
 });
 
 const DataTable = forwardRef<HTMLDivElement, DataTableProps>(
-  ({ className, columns, rows, variant, density, stickyHeader, replacements, layout = "fixed", rowKey, onRowClick, renderActions, actionsHeader = "Actions", actionsWidth, emptyState, ...props }, ref) => {
+  ({ className, columns, rows, variant, density, stickyHeader, replacements, layout = "fixed", rowKey, onRowClick, renderActions, actionsHeader = "Actions", actionsWidth, emptyState, sort, onSortChange, cellLabels, ...props }, ref) => {
     const hasActions = Boolean(renderActions);
     // `density` is intentionally NOT forwarded to Table/TableRow — that variant
     // was a no-op there (see TODO.md A2) and was removed. TableHead/TableCell
@@ -106,11 +122,15 @@ const DataTable = forwardRef<HTMLDivElement, DataTableProps>(
           )}
           <TableHeader sticky={stickyHeader}>
             <TableRow>
-              {columns.map((col) => (
-                <TableHead key={col.key} density={density} align={col.align}>
-                  {col.header}
-                </TableHead>
-              ))}
+              {columns.map((col) =>
+                col.sortable ? (
+                  <SortHead key={col.key} column={col} density={density} sort={sort} onSortChange={onSortChange} />
+                ) : (
+                  <TableHead key={col.key} density={density} align={col.align}>
+                    {col.header}
+                  </TableHead>
+                ),
+              )}
               {hasActions && <TableHead density={density} align="right">{actionsHeader}</TableHead>}
             </TableRow>
           </TableHeader>
@@ -135,7 +155,9 @@ const DataTable = forwardRef<HTMLDivElement, DataTableProps>(
                     ? (e) => {
                         // Clicks that land on a real control inside the row
                         // belong to that control, not the row.
-                        if ((e.target as HTMLElement).closest(INTERACTIVE_SELECTOR)) return;
+                        // Cut text and pictures are the exception: see isCellRevealKey.
+                        const control = (e.target as HTMLElement).closest(INTERACTIVE_SELECTOR);
+                        if ((control && !control.hasAttribute("data-cell-reveal")) || isCellRevealKey(e)) return;
                         onRowClick(row, e);
                       }
                     : undefined
@@ -151,6 +173,7 @@ const DataTable = forwardRef<HTMLDivElement, DataTableProps>(
                       statusVariant={typeof col.statusVariant === "function" ? col.statusVariant(row[col.key]) : col.statusVariant}
                       statusPulse={col.statusPulse}
                       replacements={replacements}
+                      labels={cellLabels}
                     />
                   </TableCell>
                 ))}

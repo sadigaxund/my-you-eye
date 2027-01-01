@@ -6,6 +6,7 @@ import { useNavListContext } from "./NavList";
 export interface NavListGroupProps extends HTMLAttributes<HTMLLIElement> {
   /** Heading text for this group of items. */
   label: string;
+  /** The group's `NavListItem`s. */
   children?: ReactNode;
 }
 

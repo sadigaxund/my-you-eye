@@ -38,6 +38,7 @@ export interface StatGridItem {
 }
 
 export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {
+  /** One entry per tile. */
   items: StatGridItem[];
   /**
    * A number = the count at the widest breakpoint, fewer at narrower widths (1 / 2 / n at `sm` and
@@ -57,9 +58,13 @@ export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {
    * compact-figures axis.
    */
   tiles?: "default" | "dashboard";
+  /** "wrap" (default) or "truncate" to one line, for every tile's label. */
   labelWrap?: StatCardProps["labelWrap"];
+  /** "wrap" (default) or "truncate" to one line, for every tile's value. */
   valueWrap?: StatCardProps["valueWrap"];
+  /** Space above each footer: "md" (default, 12px) or "lg" (14px). */
   footerGap?: StatCardProps["footerGap"];
+  /** "beside" (default) the text column, or in the "label" row only. */
   iconPlacement?: StatCardProps["iconPlacement"];
   /** Forwarded to every StatCard. Default "md". */
   size?: "sm" | "md" | "lg";
@@ -83,8 +88,11 @@ export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {
   align?: "start" | "center" | "end";
   /** Forwarded to every StatCard (default density only). See StatCard: `iconSize`, `numerals`, `detailWrap`, `prefer`. */
   iconSize?: StatCardProps["iconSize"];
+  /** "default" digits, or "tabular" so values line up across tiles. */
   numerals?: StatCardProps["numerals"];
+  /** "wrap" (default) or "truncate" to one line, for every detail. */
   detailWrap?: StatCardProps["detailWrap"];
+  /** With both `delta` and `detail`: show "both" (default) or only one. */
   prefer?: StatCardProps["prefer"];
 }
 

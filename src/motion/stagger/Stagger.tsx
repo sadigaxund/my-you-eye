@@ -9,6 +9,7 @@ import type { Timing, Beat, DistanceToken } from "../core";
 export type StaggerOrigin = "first" | "last" | "center";
 
 export type StaggerProps = Timing & {
+  /** Items revealed one after another, one step per child. */
   children: ReactNode;
   /** Offset between successive children's reveals. Default "quick". */
   each?: Beat;
@@ -16,6 +17,7 @@ export type StaggerProps = Timing & {
   from?: StaggerOrigin;
   /** Forwarded to each child's Reveal. Default "up". */
   revealFrom?: RevealFrom;
+  /** Travel distance of each child's Reveal; default "md". */
   distance?: DistanceToken;
 };
 

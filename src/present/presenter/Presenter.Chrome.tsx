@@ -50,7 +50,7 @@ export function PresenterChrome({
   return (
     <div className="flex shrink-0 flex-col gap-tight border-t border-border bg-surface p-panel" onClick={(e) => e.stopPropagation()}>
       <Progress value={total > 0 ? ((index + 1) / total) * 100 : 0} />
-      <div className="flex items-center justify-between gap-panel">
+      <div className="flex flex-wrap items-center justify-between gap-panel">
         <div className="flex items-center gap-inline">
           <Button size="sm" variant="ghost" onClick={stopAnd(onPrev)} disabled={isFirst}>
             ← Prev
@@ -62,7 +62,7 @@ export function PresenterChrome({
             {total > 0 ? index + 1 : 0} / {total}
           </span>
         </div>
-        <div className="flex items-center gap-panel">
+        <div className="flex flex-wrap items-center justify-end gap-panel">
           <div className="flex items-center gap-panel text-xs text-muted">
             <Hint keyLabel="Esc">overview</Hint>
             <Hint keyLabel="F">fullscreen</Hint>

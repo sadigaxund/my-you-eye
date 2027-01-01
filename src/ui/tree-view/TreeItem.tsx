@@ -2,7 +2,7 @@ import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { CellType } from "../cell-type";
-import type { UrlReplacement } from "../cell-type";
+import type { CellTypeLabels, UrlReplacement } from "../cell-type";
 import { Input } from "../input";
 import type { TreeNode } from "./TreeView";
 
@@ -10,7 +10,7 @@ function Chevron({ expanded }: { expanded: boolean }) {
   return (
     <svg viewBox="0 0 12 12" className={cn(
       "size-3.5 fill-none stroke-current text-muted shrink-0 transition-transform duration-[var(--duration-normal)] ease-[var(--ease-standard)]",
-      expanded && "rotate-90",
+      expanded ? "rotate-90" : "rtl:rotate-180",
     )}>
       <path d="M4 2l4 4-4 4" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -38,7 +38,7 @@ function ElbowColumn({ indent, isLast, highlight }: { indent: number; isLast: bo
         highlight ? "bg-primary/40" : "bg-border",
       )} style={{ height: isLast ? "50%" : "100%" }} />
       <span className={cn(
-        "absolute left-1/2 top-1/2 h-px -translate-y-1/2 transition-colors duration-[var(--duration-fast)]",
+        "absolute start-1/2 top-1/2 h-px -translate-y-1/2 transition-colors duration-[var(--duration-fast)]",
         highlight ? "bg-primary/40" : "bg-border",
       )} style={{ width: indent / 2 }} />
     </span>
@@ -94,11 +94,13 @@ export interface TreeItemProps {
    *  (folders only). Refusal logic lives in TreeView's id→node index. */
   onDropMove?: (sourceId: string, targetId: string, mode: "into" | "before" | "after") => void;
   replacements?: UrlReplacement[];
+  cellLabels?: CellTypeLabels;
+  renameLabel?: (label: string) => string;
   children?: ReactNode;
 }
 
 const TreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
-  ({ node, depth, density, indent, ancestorLines, isLast, expanded, current, selected, hovered, renaming, draggable, onToggle, onHover, onSelect, onRenameCommit, onRenameCancel, onDropMove, replacements, children }, ref) => {
+  ({ node, depth, density, indent, ancestorLines, isLast, expanded, current, selected, hovered, renaming, draggable, onToggle, onHover, onSelect, onRenameCommit, onRenameCancel, onDropMove, replacements, cellLabels, renameLabel, children }, ref) => {
     const hasChildren = !!node.children?.length;
     const rawLabel = typeof node.label === "string" ? node.label : "";
     const arrIndex = isArrayIndex(rawLabel);
@@ -176,7 +178,7 @@ const TreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
           ))}
           {depth > 0 && <ElbowColumn indent={indent} isLast={isLast} highlight={guideHighlight} />}
           <div className={cn(
-            "flex items-center gap-1.5 min-w-0 min-h-0 flex-1 pr-2",
+            "flex items-center gap-1.5 min-w-0 min-h-0 flex-1 pe-2",
             // Fixed grid-unit row heights (--spacing-tree-row(-compact)); see
             // AGENTS.md §7 ("never content-driven") for why this isn't
             // intrinsic. Tall values overflow past the row instead of
@@ -201,7 +203,7 @@ const TreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
                 ref={inputRef}
                 size="sm"
                 defaultValue={rawLabel}
-                aria-label={`Rename ${rawLabel}`}
+                aria-label={renameLabel ? renameLabel(rawLabel) : `Rename ${rawLabel}`}
                 onClick={(e) => e.stopPropagation()}
                 onBlur={commitRename}
                 onKeyDown={(e) => {
@@ -213,7 +215,7 @@ const TreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
               />
             ) : (
               <span className={cn(
-                "text-sm leading-normal truncate min-w-0",
+                "text-sm leading-normal truncate min-w-0 text-trim-line",
                 // A value present means the value wrapper below now claims
                 // the row's flexible space (flex-1); the key instead sizes
                 // to its own content and is capped at --width-tree-view-key-max
@@ -230,11 +232,11 @@ const TreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
                 against the row's right edge every time (git-history note:
                 varying trailing widths used to push badges off-alignment). */}
             {node.trailing && (
-              <span className="shrink-0 text-xs text-muted tabular-nums">{node.trailing}</span>
+              <span className="shrink-0 text-xs text-muted tabular-nums text-trim-line">{node.trailing}</span>
             )}
             {node.value && (
               <span
-                className="flex-1 min-w-0 truncate text-right"
+                className="flex-1 min-w-0 truncate text-end"
                 title={typeof node.value.value === "string" ? node.value.value : undefined}
                 // Compact rows override the chip-height tokens so badges fit
                 // inside --spacing-tree-row-compact instead of overlapping
@@ -249,6 +251,7 @@ const TreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
                   {...node.value}
                   compact={node.value.type === "image" ? true : undefined}
                   replacements={replacements}
+                  labels={cellLabels}
                 />
               </span>
             )}

@@ -92,6 +92,11 @@ ESM build (`module`/`exports` fields) and that no barrel re-export of
 `my-you-eye` is being force-included by a `sideEffects: true` override in your
 own config.
 
+### Right to left
+
+Set `dir="rtl"` on `<html>` or a container; what follows it and what stays physical is in
+[`references/rtl.md`](references/rtl.md).
+
 ## Why this works well with AI agents
 
 The package is designed to be *agent-legible*, so you can hand a coding agent a
@@ -108,6 +113,8 @@ one-line request and get house-style UI back:
   React perf, component API design, accessibility, motion, UX copy. `skills:init` +
   `skills:update` vendor third-party skill bodies into a project at pinned commits,
   so agents route to vetted guidance instead of guessing.
+- **[references/performance.md](./references/performance.md)**: what costs frames while
+  scrolling, and `bar-solid` for bars that stand over content.
 - **`components.json`** is generated from the source on every build — prop
   signatures, variants, defaults — so agents pick from the real API instead of
   guessing.

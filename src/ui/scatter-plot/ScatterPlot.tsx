@@ -18,20 +18,33 @@ export interface ScatterSeries {
 }
 
 export interface ScatterPlotProps {
+  /** Point sets; each point has `x`, `y` and an optional `label`. */
   series: ScatterSeries[];
   /** Draw a linear least-squares trend line through every point (all series pooled). */
   trendLine?: boolean;
+  /** Heading above the plot, also its accessible name. */
   title?: string;
+  /** Muted line under the title. */
   subtitle?: string;
+  /** Plot height in px; default 280. */
   height?: number;
+  /** Plot width in px, default 480; it does not shrink with its container. */
   width?: number;
+  /** Formats x ticks and hovered x; default the locale number format. */
   xFormat?: (value: number) => string;
+  /** Formats y ticks and hovered y; default the locale number format. */
   yFormat?: (value: number) => string;
+  /** Show a pulsing placeholder instead of the points; default false. */
   loading?: boolean;
   /** 0→1 draw-on progress. Omitted or 1 = fully drawn. Points fade + scale
    * in by index order as `progress` sweeps 0→1 — a pure function of this
    * value. */
   progress?: number;
+  /** Heading shown when there is no data; default "No data". */
+  emptyTitle?: string;
+  /** Line under that heading; default "This chart has no points to display". */
+  emptyDescription?: string;
+  /** Extra classes for the chart's root. */
   className?: string;
 }
 
@@ -63,7 +76,7 @@ function ScatterPlot({
   yFormat = formatTickNumber,
   loading,
   progress = 1,
-  className,
+  emptyTitle = "No data", emptyDescription = "This chart has no points to display.", className,
 }: ScatterPlotProps) {
   const [hoverPoint, setHoverPoint] = useState<{ x: number; y: number; label: string; sx: number; sy: number } | null>(null);
   const p = Math.max(0, Math.min(1, progress));
@@ -108,7 +121,7 @@ function ScatterPlot({
           </svg>
           {empty && (
             <div className="absolute inset-0 flex items-center justify-center">
-              <EmptyState title="No data" description="This chart has no points to display." />
+              <EmptyState title={emptyTitle} description={emptyDescription} />
             </div>
           )}
         </div>

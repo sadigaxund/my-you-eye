@@ -2,7 +2,7 @@ import { forwardRef, useRef } from "react";
 import type { HTMLAttributes, PointerEvent } from "react";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
-import { rangeSliderVariants, trackVariants } from "../range-slider/RangeSlider";
+import { rangeSliderVariants, trackVariants, TRACK_TOUCH } from "../range-slider/RangeSlider";
 import { TrackLayers } from "../range-slider/RangeSlider.Layers";
 import { ScrubLayer } from "../range-slider/RangeSlider.ScrubLayer";
 import { useScrub } from "../range-slider/RangeSlider.useScrub";
@@ -34,6 +34,7 @@ export interface SeekBarProps
   onValueChange?: (value: number) => void;
   /** Called exactly once when a scrub is released (or a track is clicked), and once per key step. */
   onValueCommit?: (value: number) => void;
+  /** Ignore pointer and keyboard seeking and dim the bar; default false. */
   disabled?: boolean;
   /** Accessible name of the playhead slider. Default "Position". */
   "aria-label"?: string;
@@ -78,7 +79,7 @@ const SeekBar = forwardRef<HTMLDivElement, SeekBarProps>(
       <div ref={ref} dir="ltr" role="group" className={cn(rangeSliderVariants({ size, disabled }), "px-px", className)} {...props}>
         <div
           ref={trackRef}
-          className="relative h-full w-full touch-none"
+          className={cn("relative h-full w-full touch-none pointer-coarse:before:-inset-x-px", TRACK_TOUCH)}
           {...seek.trackHandlers}
           onPointerMove={(e) => { hoverMove?.(e); seek.trackHandlers.onPointerMove(e); }}
           onPointerLeave={onPointerLeave}

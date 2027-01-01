@@ -15,18 +15,29 @@ import type { SliderSnap } from "./Slider.useValue";
 const THUMB_WEBKIT = "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-bg [&::-webkit-slider-thumb]:shadow-control";
 const THUMB_MOZ = "[&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-bg [&::-moz-range-thumb]:shadow-control [&::-moz-range-track]:bg-transparent";
 
+// On touch the engine's own track box, which is invisible, is 44px high and reaches out of the input evenly: a
+// press there counts, and the input's box, margins and drawn track stay as they are. Sliders stacked closer
+// than that can set a smaller --slider-touch-height. (A range input draws no ::after.)
+const TOUCH_WEBKIT = "pointer-coarse:[&::-webkit-slider-runnable-track]:h-[var(--slider-touch-height,var(--spacing-touch-target))]";
+const TOUCH_MOZ = "pointer-coarse:[&::-moz-range-track]:h-[var(--slider-touch-height,var(--spacing-touch-target))]";
+// WebKit/Blink put the knob at the top of that box.
+const TOUCH_THUMB = {
+  sm: "pointer-coarse:[&::-webkit-slider-thumb]:mt-[calc((var(--slider-touch-height,var(--spacing-touch-target))-var(--spacing-slider-thumb-sm))/2)]",
+  md: "pointer-coarse:[&::-webkit-slider-thumb]:mt-[calc((var(--slider-touch-height,var(--spacing-touch-target))-var(--spacing-slider-thumb-md))/2)]",
+};
+
 // Pure IIFE: the template literal interpolates module constants, which bundlers cannot prove
 // side-effect free, so a bare `cva(...)` would stay in a consumer bundle that never imports Slider.
 const sliderTrackVariants = /* @__PURE__ */ (() => cva(
-  `w-full rounded-full bg-[var(--color-slider-track,var(--color-secondary))] appearance-none cursor-pointer accent-primary ${THUMB_WEBKIT} ${THUMB_MOZ}`,
+  `w-full rounded-full bg-[var(--color-slider-track,var(--color-secondary))] appearance-none cursor-pointer accent-primary ${THUMB_WEBKIT} ${THUMB_MOZ} ${TOUCH_WEBKIT} ${TOUCH_MOZ}`,
   {
     variants: {
       // "sm" is the compact/unlabelled track used when a Slider is composed
       // inline (e.g. CellType's AudioDisplay seek bar) rather than shown as
       // its own labelled control.
       size: {
-        sm: "h-1 [&::-webkit-slider-thumb]:size-slider-thumb-sm [&::-moz-range-thumb]:size-slider-thumb-sm [&::-moz-range-track]:h-1",
-        md: "h-2 [&::-webkit-slider-thumb]:size-slider-thumb-md [&::-moz-range-thumb]:size-slider-thumb-md [&::-moz-range-track]:h-2",
+        sm: `${TOUCH_THUMB.sm} h-1 [&::-webkit-slider-thumb]:size-slider-thumb-sm [&::-moz-range-thumb]:size-slider-thumb-sm [&::-moz-range-track]:h-1`,
+        md: `${TOUCH_THUMB.md} h-2 [&::-webkit-slider-thumb]:size-slider-thumb-md [&::-moz-range-thumb]:size-slider-thumb-md [&::-moz-range-track]:h-2`,
       },
     },
     defaultVariants: {
@@ -36,7 +47,9 @@ const sliderTrackVariants = /* @__PURE__ */ (() => cva(
 ))();
 
 export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size">, VariantProps<typeof sliderTrackVariants> {
+  /** Text above the track and the input's accessible name. */
   label?: string;
+  /** Show the current value beside the label; default false. */
   showValue?: boolean;
   /**
    * `"step"` (default): the knob jumps between steps while dragging, as a
@@ -64,6 +77,7 @@ export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
    * `onValueChange` and `onValueCommit` once each, then calls `onReset`.
    */
   resetValue?: number;
+  /** Called after the reset button restored `resetValue`. */
   onReset?: () => void;
   /**
    * Keep the reset button's column even when `resetValue` is not set, so the

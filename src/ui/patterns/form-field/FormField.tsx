@@ -1,12 +1,14 @@
 import { cloneElement, forwardRef, isValidElement, useId } from "react";
-import type { ReactElement, ReactNode } from "react";
+import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { cn } from "../../../lib/cn";
 import { Label } from "../../label";
 import { FIELD_NAME_OF_DISABLED } from "../../label/Label.styles";
 import { FormFieldHint } from "./FormField.Hint";
 
 export interface FormFieldProps {
+  /** Visible label of the control. */
   label: string;
+  /** Error message under the control; also marks the control invalid and hides `hint`. */
   error?: string;
   /** Help under the control, linked through `aria-describedby`; may hold a link or other markup. Not shown
    * while there is an `error`. */
@@ -15,6 +17,7 @@ export interface FormFieldProps {
   hintTone?: "muted" | "warning";
   /** Icon before the hint. `hintTone="warning"` shows a warning triangle when unset. */
   hintIcon?: ReactNode;
+  /** Add a " *" to the label; does not set `required` on the control. */
   required?: boolean;
   /** "stacked" (default): label above control. "inline": from the `sm`
    * breakpoint the field becomes a two-column subgrid row (label | control,
@@ -24,8 +27,19 @@ export interface FormFieldProps {
    * the child as `label` + `labelPlacement="inset"`, so the child must be an
    * Input, TagInput or AutocompleteInput. Hint/error still render below. */
   layout?: "stacked" | "inline" | "inset";
+  /** Extra classes for the field's wrapper. */
   className?: string;
+  /** A single control element, which receives `id` and the ARIA attributes. */
   children: ReactNode;
+}
+
+// A label of a picker button (Select, Combobox, MultiSelect, a custom trigger) would click it and so open it; like a
+// native <select>'s label it only moves the focus there. Every other control keeps the native behaviour.
+function focusCombobox(e: MouseEvent<HTMLLabelElement>) {
+  const control = e.currentTarget.ownerDocument.getElementById(e.currentTarget.htmlFor);
+  if (!control?.matches("button[role=combobox], button[aria-haspopup]")) return;
+  e.preventDefault();
+  control.focus();
 }
 
 // A11y wiring contract (issue #29): the single control child gets the label's
@@ -77,9 +91,9 @@ const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
         {/* Label text strategy: wrap-anywhere (long unbroken labels wrap in
             the label column instead of pushing the control). */}
         {layout !== "inset" && (
-          <Label htmlFor={id} className={cn("min-w-0 wrap-anywhere", FIELD_NAME_OF_DISABLED)}>
+          <Label htmlFor={id} onClick={focusCombobox} className={cn("min-w-0 wrap-anywhere", FIELD_NAME_OF_DISABLED)}>
             {label}
-            {required && <span className="ml-1 text-danger">*</span>}
+            {required && <span className="ms-1 text-danger">*</span>}
           </Label>
         )}
         {control}

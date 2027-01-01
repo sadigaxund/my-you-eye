@@ -11,6 +11,7 @@ import { useCodeAnnotations } from "./CodeScene.useAnnotations";
 import type { CodeScene as CodeSceneData } from "../schema";
 
 export interface CodeSceneProps {
+  /** A `kind: "code"` scene: starting code plus steps that edit, highlight or annotate it. */
   scene: CodeSceneData;
 }
 

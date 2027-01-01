@@ -29,7 +29,11 @@ interface TimingBase {
  * rule.
  */
 export type Timing =
-  | (TimingBase & { easing?: EasingName; spring?: never })
+  | (TimingBase & {
+      /** Named easing curve of the animation; cannot be combined with `spring`. */
+      easing?: EasingName;
+      spring?: never;
+    })
   | (TimingBase & { spring?: SpringName; easing?: never });
 
 /** What every driver (RemotionDriver, DomDriver) provides through TimelineContext. */

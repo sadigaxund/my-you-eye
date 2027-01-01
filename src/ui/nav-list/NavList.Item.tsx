@@ -10,7 +10,7 @@ const navListItemVariants = cva(
   {
     variants: {
       orientation: {
-        vertical: "justify-start text-left",
+        vertical: "justify-start text-start",
         horizontal: "w-auto justify-center",
       },
     },
@@ -49,6 +49,7 @@ export interface NavListItemProps extends Omit<HTMLAttributes<HTMLElement>, "onS
    *  kept, and a plain-string label becomes the `title` while hidden. Leave undefined for a label that
    *  is simply always shown (today's markup). */
   collapsed?: boolean;
+  /** The item's label. */
   children?: ReactNode;
 }
 
@@ -107,7 +108,7 @@ const NavListItem = forwardRef<HTMLElement, NavListItemProps>(
         className={cn(
           "absolute rounded-full bg-primary",
           orientation === "vertical"
-            ? "inset-y-1 left-0 w-0.5"
+            ? "inset-y-1 start-0 w-0.5"
             : "inset-x-2 bottom-0 h-0.5",
         )}
       />

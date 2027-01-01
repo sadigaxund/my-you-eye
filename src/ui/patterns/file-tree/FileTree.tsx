@@ -21,7 +21,9 @@ export interface FileTreeNode {
 
 export interface FileTreeProps
   extends Pick<TreeViewProps, "defaultExpandedDepth" | "expandedKeys" | "onToggle" | "density" | "indent"> {
+  /** Root files and folders. */
   data: FileTreeNode[];
+  /** Extra classes for the tree. */
   className?: string;
 }
 

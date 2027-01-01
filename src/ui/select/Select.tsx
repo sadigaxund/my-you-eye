@@ -1,4 +1,4 @@
-import { Children, createContext, forwardRef, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Children, createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Root,
@@ -17,9 +17,14 @@ import {
 } from "@radix-ui/react-select";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { TriggerDirectionContext, useReportDirection } from "../../lib/use-direction";
+import type { Direction } from "../../lib/use-direction";
 import { useForeignPopup, useContentNode } from "../../lib/popup-foreign";
 import { PopupWindowProvider, PopupPortal, useWindowRef } from "../../lib/popup-window";
 import { WidestValue } from "./Select.Widest";
+import { SelectFieldContext, isAriaInvalid, wiringProps } from "./Select.Field";
+import type { FieldWiring } from "./Select.Field";
+import { CHEVRON_SLOT, ChevronGlyph } from "./Select.Chevron";
 import { MENU_LABEL, MENU_MARK_SLOT, MENU_SEPARATOR, menuItemClass } from "../dropdown-menu/DropdownMenu.styles";
 
 // Radix treats "" as "no value" (SelectValue shows the placeholder). To let an
@@ -35,7 +40,19 @@ const fromInternal = (v: string) => (v === EMPTY ? "" : v);
 const CloseContext = /* @__PURE__ */ createContext<(() => void) | undefined>(undefined);
 
 export interface SelectProps extends React.ComponentPropsWithoutRef<typeof Root> {
+  /** The `SelectTrigger` and `SelectContent`. */
   children?: ReactNode;
+  /** Field wiring (`FormField` sets these): the root has no element, so they go to its `SelectTrigger`, where a
+   *  prop of the trigger's own wins. */
+  id?: string;
+  /** Goes to the trigger, like `id`. */
+  "aria-label"?: string;
+  /** Goes to the trigger, like `id`. */
+  "aria-labelledby"?: string;
+  /** Goes to the trigger, like `id`. */
+  "aria-describedby"?: string;
+  /** Goes to the trigger, like `id`, with its `invalid` edge. */
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
 }
 
 /**
@@ -43,7 +60,12 @@ export interface SelectProps extends React.ComponentPropsWithoutRef<typeof Root>
  * is selectable, shows its own label in the trigger (not the placeholder), and
  * `onValueChange("")` reports it back. Pass `value={undefined}` for the placeholder.
  */
-function Select({ value, defaultValue, onValueChange, open: openProp, defaultOpen, onOpenChange, ...props }: SelectProps) {
+function Select({
+  value, defaultValue, onValueChange, open: openProp, defaultOpen, onOpenChange,
+  id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid,
+  dir, ...props
+}: SelectProps) {
+  const dataInvalid = (props as FieldWiring)["data-invalid"];
   // Held here so that a press outside can close the list in another window (#241).
   const [openState, setOpenState] = useState(defaultOpen ?? false);
   const open = openProp ?? openState;
@@ -51,10 +73,19 @@ function Select({ value, defaultValue, onValueChange, open: openProp, defaultOpe
     setOpenState(next);
     if (next !== open) onOpenChange?.(next);
   };
+  // The root has no element: the trigger reads the direction, and again whenever the list opens.
+  const [inherited, report] = useState<Direction>();
+  const direction = useMemo(() => ({ report, revision: open }), [open]);
   return (
     <PopupWindowProvider>
       <CloseContext.Provider value={() => changeOpen(false)}>
+      <SelectFieldContext.Provider value={wiringProps({
+        id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy,
+        "aria-invalid": ariaInvalid, "data-invalid": dataInvalid,
+      })}>
+      <TriggerDirectionContext.Provider value={direction}>
       <Root
+        dir={dir ?? inherited}
         open={open}
         onOpenChange={changeOpen}
         value={toInternal(value)}
@@ -62,6 +93,8 @@ function Select({ value, defaultValue, onValueChange, open: openProp, defaultOpe
         onValueChange={onValueChange ? (v) => onValueChange(fromInternal(v)) : undefined}
         {...props}
       />
+      </TriggerDirectionContext.Provider>
+      </SelectFieldContext.Provider>
       </CloseContext.Provider>
     </PopupWindowProvider>
   );
@@ -89,6 +122,8 @@ export const triggerVariants = cva(
 export interface SelectTriggerProps
   extends React.ComponentPropsWithoutRef<typeof Trigger>,
     VariantProps<typeof triggerVariants> {
+  /** "md" (default, 40px) or "sm" (32px). "md" is the size for touch: "sm" keeps its 32px there. */
+  size?: "sm" | "md" | null;
   /**
    * Labels of every option. The trigger then keeps the width of the widest one, so neighbours in a
    * toolbar or settings row do not move when the choice changes (give the trigger an intrinsic width,
@@ -104,6 +139,8 @@ export interface SelectTriggerProps
 
 const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTriggerProps>(
   ({ className, size, invalid, fitOptions, children, onClick, ...props }, ref) => {
+    const field = useContext(SelectFieldContext);
+    const isInvalid = invalid ?? isAriaInvalid(props["aria-invalid"] ?? field["aria-invalid"]);
     // Touch (#117): Radix opens on `click` for non-mouse pointers, but while the list is open
     // Radix disables pointer events outside it, so the second tap's pointerdown never reaches the
     // trigger: it dismisses the list, then the same tap's click lands on the (re-enabled) trigger and
@@ -127,7 +164,7 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
       doc.addEventListener("pointerdown", onDown, true);
       return () => doc.removeEventListener("pointerdown", onDown, true);
     }, []);
-    const windowRef = useWindowRef(ref);
+    const windowRef = useWindowRef(useReportDirection(ref));
     const setRef = useCallback(
       (node: HTMLButtonElement | null) => {
         el.current = node;
@@ -138,7 +175,8 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
     return (
     <Trigger
       ref={setRef}
-      className={cn("backdrop-blur-ui", triggerVariants({ size, invalid }), className)}
+      className={cn("backdrop-blur-ui", triggerVariants({ size, invalid: isInvalid }), className)}
+      {...field}
       onClick={(e) => {
         const swallow = e.detail > 0 && performance.now() - armedAt.current < 1000;
         armedAt.current = -Infinity;
@@ -155,7 +193,7 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
       {fitOptions?.length ? (
         <WidestValue
           labels={fitOptions}
-          className="flex min-w-0 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full [&>span:not(:has(.text-trim-line))]:text-trim-line [&>span:has(.text-trim-line)]:flex"
+          className="flex min-w-0 items-center text-start [&>span]:min-w-0 [&>span]:max-w-full [&>span:not(:has(.text-trim-line))]:text-trim-line [&>span:has(.text-trim-line)]:flex"
           onMouseEnter={(e) => {
             e.currentTarget.title = e.currentTarget.textContent ?? "";
           }}
@@ -164,7 +202,7 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
         </WidestValue>
       ) : (
       <span
-        className="flex min-w-0 flex-1 items-center text-left [&>span]:min-w-0 [&>span]:max-w-full [&>span:not(:has(.text-trim-line))]:text-trim-line [&>span:has(.text-trim-line)]:flex"
+        className="flex min-w-0 flex-1 items-center text-start [&>span]:min-w-0 [&>span]:max-w-full [&>span:not(:has(.text-trim-line))]:text-trim-line [&>span:has(.text-trim-line)]:flex"
         onMouseEnter={(e) => {
           e.currentTarget.title = e.currentTarget.textContent ?? "";
         }}
@@ -173,10 +211,8 @@ const SelectTrigger = forwardRef<React.ComponentRef<typeof Trigger>, SelectTrigg
       </span>
       )}
       {/* 16px slot (same as the item's trailing check slot) so the chevron and the selected check share a centre. */}
-      <Icon className="ml-2 flex size-4 shrink-0 items-center justify-center opacity-50">
-        <svg viewBox="0 0 8 8" className="size-3 fill-current">
-          <path d="M0 2l4 4 4-4" />
-        </svg>
+      <Icon className={cn("ms-2", CHEVRON_SLOT)}>
+        <ChevronGlyph />
       </Icon>
     </Trigger>
     );
@@ -229,6 +265,7 @@ const SelectContent = forwardRef<React.ComponentRef<typeof Content>, SelectConte
 SelectContent.displayName = "SelectContent";
 
 export interface SelectItemProps extends React.ComponentPropsWithoutRef<typeof Item> {
+  /** Keep the check mark slot that marks the selected item; default true. */
   showIndicator?: boolean;
 }
 

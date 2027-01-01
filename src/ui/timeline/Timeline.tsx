@@ -27,6 +27,7 @@ export interface TimelineEvent {
 }
 
 export interface TimelineProps extends HTMLAttributes<HTMLDivElement> {
+  /** Events placed by `at`, optionally spanning to `until`, grouped by `lane`. */
   events: TimelineEvent[];
   /** "horizontal" (default): lanes stack as rows, events spaced proportionally
    * to `at` along the row — for roadmaps and request traces. "vertical":
