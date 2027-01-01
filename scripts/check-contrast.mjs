@@ -164,6 +164,8 @@ const PAIRS = [
   // Quiet destructive ghost (#140): danger-coloured text/icon sits on the page and on panels.
   ["danger-text", "bg"],
   ["danger-text", "surface-opaque"],
+  // CodeBlock line numbers, language label and comments (#258); highlighted lines are below.
+  ["code-muted", "code-bg"],
 ];
 
 // Base tokens.css may define a color as a var() alias of another token
@@ -205,6 +207,57 @@ for (const theme of themes) {
         failures.push(
           `${theme.name} (${mode}): color-${fgKey}/color-${bgKey} contrast ${ratio.toFixed(2)}:1 < ${MIN_RATIO}:1  (fg=${fgVal} bg=${bgVal})`,
         );
+      }
+    }
+  }
+}
+
+// --- Highlighted code lines (#258) ----------------------------------------
+// CodeBlock tints a highlighted line, gutter cell included, with `bg-<token>/<n>` over code-bg.
+// Composite it as the browser does: Tailwind's `/n` is color-mix(in oklab, token n%, transparent),
+// i.e. the same colour at n% alpha, which is then painted source-over in (gamma-encoded) sRGB.
+// Colours and the composite are rounded to 8 bits as on screen: near 4.5:1 the rounding alone moves a
+// ratio by 0.07, which is the difference between passing here and measuring 4.45 in the browser.
+// Keep in step with HIGHLIGHT_BG in src/ui/code-block/CodeBlock.tsx.
+const HIGHLIGHTS = [["primary", 0.1], ["warning", 0.15], ["success", 0.1], ["danger", 0.1]];
+
+const to8Bit = (v) => Math.round(255 * Math.min(1, Math.max(0, v))) / 255;
+
+/** Gamma-encoded sRGB, NOT clipped: an out-of-gamut tint (`warning` is one) is composited with its
+ * extended values and only the result is clipped, which is what Chromium paints. */
+function toSrgb({ L, C, H }) {
+  return oklchToLinearSrgb(L, C, H).map((v) => {
+    const c = Math.abs(v);
+    return Math.sign(v) * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+  });
+}
+
+function srgbLuminance(rgb) {
+  const [r, g, b] = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+for (const theme of themes) {
+  for (const mode of ["light", "dark"]) {
+    const tokens = effectiveTokens(theme, mode);
+    const color = (key) => parseOklch(resolveToken(tokens[`color-${key}`] ?? "", tokens));
+    const muted = color("code-muted");
+    const codeBg = color("code-bg");
+    if (!muted || !codeBg) continue; // already reported by PAIRS
+    const under = toSrgb(codeBg).map(to8Bit);
+    for (const [key, alpha] of HIGHLIGHTS) {
+      const tint = color(key);
+      if (!tint) {
+        failures.push(`${theme.name} (${mode}): could not parse color-${key} for the highlighted-line check`);
+        continue;
+      }
+      const over = toSrgb(tint);
+      const ground = under.map((v, i) => to8Bit(over[i] * alpha * tint.A + v * (1 - alpha * tint.A)));
+      const a = srgbLuminance(toSrgb(muted).map(to8Bit));
+      const b = srgbLuminance(ground);
+      const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      if (ratio < MIN_RATIO) {
+        failures.push(`${theme.name} (${mode}): color-code-muted on ${key}/${alpha * 100} over color-code-bg contrast ${ratio.toFixed(2)}:1 < ${MIN_RATIO}:1`);
       }
     }
   }

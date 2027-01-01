@@ -47,7 +47,7 @@
   --color-scrollbar-hover: oklch(0.6 0.08 180);
   --color-code-bg: oklch(0.08 0.06 280);
   --color-code-fg: oklch(0.92 0.12 180);
-  --color-code-muted: oklch(0.5 0.08 180);
+  --color-code-muted: oklch(0.61 0.08 180);
   --border-width: 1.5px;
   --backdrop-blur: 8px;
   --backdrop-filter: blur(var(--backdrop-blur));
@@ -95,5 +95,5 @@
   --color-scrollbar-hover: oklch(0.5 0.06 180);
   --color-code-bg: oklch(0.04 0.04 280);
   --color-code-fg: oklch(0.88 0.1 180);
-  --color-code-muted: oklch(0.5 0.07 180);
+  --color-code-muted: oklch(0.61 0.07 180);
 }

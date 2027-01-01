@@ -154,7 +154,7 @@ html[data-theme="metallic"].dark {
   --color-grid-dot: oklch(1 1 1 / 0.05);
   --color-code-bg: oklch(0.16 0.02 255);
   --color-code-fg: oklch(0.92 0.003 255);
-  --color-code-muted: oklch(0.55 0.005 255);
+  --color-code-muted: oklch(0.65 0.005 255);
 
   --texture-blend: screen;
 
