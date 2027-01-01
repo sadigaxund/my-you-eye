@@ -4,6 +4,41 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- DataTable: `sortable` on a column, `sort` and `onSortChange`. The header becomes a button and the app orders the rows. TableHead takes `scope` (default `"col"`), `colSpan` and `abbr` (#281).
+- Combobox and MultiSelect `size="sm"`, `invalid`, `id`, `aria-label`, `aria-labelledby` and `aria-describedby`; MultiSelect has Select's chevron (#266, #273).
+- Dialog `size="xl"` (48rem) and `size="full"` (#282).
+- Table, DataTable and TreeList `align="start"` and `"end"`; `"start"` is the default, and `"left"` and `"right"` stay where they say (#276).
+- CodeBlock highlights `toml`, `ini`, `conf` and `env`; in `bash` the command and its options are told apart (#285).
+- Button `touch`: a 44px touch area for `icon-sm` and `icon-xs` (#272).
+- Class `bar-solid` for a bar over scrolling content: solid, without backdrop blur (#286). Token `--color-overlay` for the ground behind Dialog and Drawer (#284).
+- Props for the fixed English words, today's words as defaults (#280): Pagination `prevLabel`, `nextLabel`, `pageLabel`; `labels` on FindWidget, CellType, CodeBlock, TagInput and StepperList; EditorTabBar `unsavedLabel`, `closeLabel`; CheckboxTree `expandLabel`, `collapseLabel`; ColorField `hexLabel`, `presetLabel`; FileDrop `typeErrorLabel`, `sizeErrorLabel`, `countErrorLabel`; CommandPalette `label`, `resultsLabel`; `emptyTitle` and `emptyDescription` on the charts; Canvas, Graph, Toolbar, SplitPane, SidebarContainer, Comparison, Combobox, TreeView, TreeList, DataList and Markdown have theirs too.
+- `components.json` lists every exported part with its own props, and every other export; every prop has a description, which `scripts/check-manifest.mjs` enforces (#283).
+- `references/performance.md` (#286) and `references/rtl.md` (#276). Checks run by hand: `scripts/check-touch.mjs` (#272) and `scripts/check-placement.mjs --auto` (#275).
+
+### Changed
+- **Button:** the label stays on one line and ends in an ellipsis where the button is narrower. For several lines pass `whitespace-normal` and a height (#268).
+- Dialog keeps `--spacing-viewport-margin` at its sides on a narrow screen (#282); a side Drawer leaves `--spacing-drawer-strip` of the page free (#270).
+- A Combobox trigger is 40px high like the other fields (was 38px), and its chevron stands where Select's does (#273).
+- A partly chosen Checkbox shows a dash on the filled ground (#267).
+- CheckboxTree and TreeList are one Tab stop with arrow keys. In CheckboxTree the `treeitem` carries the checked state; its box and arrow are `aria-hidden`. CommandPalette rows are options, out of the Tab order (#278).
+- CellType `url`: an address with another scheme than http, https, mailto or tel is plain text (#284).
+- Reduced motion: transitions take no time at all, so the browser sends no `transitionend` (#277).
+- ESLint refuses physical side classes (`ml-`, `text-left`) in `src/ui` (#276).
+
+### Fixed
+- FormField reaches Select, Combobox and MultiSelect: label, description and error (#266).
+- On a small phone: footers of Dialog, Drawer and Stepper wrap (#268), a card Toast keeps both margins (#269), a side Drawer fits (#270), a long title stays clear of Close (#282).
+- 44px touch areas: Close of Dialog, Drawer and Toast (#271), Checkbox, Slider, SeekBar, RangeSlider and more, smaller where neighbours are closer. They no longer replace an `absolute` of the caller (#272).
+- Focus rings on Close of Drawer and Toast (#271) and on ColorField's swatch (#274).
+- Labels beside icons and controls sit in the middle in Checkbox, RadioGroup, Switch, MediaRow, Breadcrumbs, StatusBar, Legend and the trees (#275).
+- Right to left: tables, Select, RadioGroup, Tabs, menus, NavList, trees and others follow `dir="rtl"` (#276).
+- Reduced motion: a size read right after a style change is the new one (#277).
+- EditorTabBar: the arrow keys move the focus; Close is no Tab stop; after Delete the focus stays in the bar (#278).
+- CellType: cut text and pictures open with Enter and Space (#278).
+- Pagination and Breadcrumbs mark the current page with `aria-current` and hide separators from screen readers (#279).
+- The lines of Close in EditorTabBar and the arrows in CheckboxTree have their intended 1.25px (#284).
+
 ## [2027.1.0] - 2027-01-01
 
 ### Added

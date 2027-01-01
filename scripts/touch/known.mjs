@@ -5,9 +5,10 @@ const ROWS = "rows and bars that touch or stack keep their own height: a larger 
 
 export const KNOWN = [
   // Areas that exist, cut short by a close neighbour.
+  { sel: "input[type=range]", min: [44, 16], reason: "Slider: its track box is 44px high; stacked sliders closer than that share the room" },
+  { sel: "[data-cell-reveal]", min: [4, 16], reason: "CellType's cut text or picture: as high as its line, as wide as its column; " + ROWS },
   { sel: "[class*='touch-target']", min: [23, 24], reason: "has the touch area; a neighbour closer than 44px takes part of it (demo spacing, list rows, preset swatches)" },
   { sel: "input[type=radio]", min: [23, 24], reason: "SegmentedControl segment (the label carries the area); segments touch each other" },
-  { sel: "input[type=range]", min: [44, 16], reason: "Slider: 44px high itself; stacked sliders closer than that share the room" },
   { sel: "[role=slider]", min: [20, 32], reason: "RangeSlider thumb / playhead: width kept so two close thumbs keep their sides; the whole track is the press area" },
 
   // Fields keep their height (md 40px, sm 32px); an <input> draws no ::after. md is the size for touch.
