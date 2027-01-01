@@ -11,6 +11,10 @@ export interface ColorFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
   presets?: string[];
   /** Accessible name for the swatch trigger. */
   label?: string;
+  /** Accessible name of the hex text field. Default "Color as hex". */
+  hexLabel?: string;
+  /** Accessible name of a preset swatch. Default "Use {preset}". */
+  presetLabel?: (preset: string) => string;
 }
 
 const HEX_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -21,7 +25,7 @@ const HEX_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 // swatches. Deliberately NOT an in-app popover picker — that stays future
 // work until a consumer needs presets/recents beyond this.
 const ColorField = forwardRef<HTMLDivElement, ColorFieldProps>(
-  ({ className, value, onChange, presets, label = "Pick a color", ...props }, ref) => {
+  ({ className, value, onChange, presets, label = "Pick a color", hexLabel = "Color as hex", presetLabel = (preset) => `Use ${preset}`, ...props }, ref) => {
     const [text, setText] = useState(value);
     useEffect(() => setText(value), [value]);
     const valid = HEX_RE.test(text);
@@ -53,7 +57,7 @@ const ColorField = forwardRef<HTMLDivElement, ColorFieldProps>(
             setText(next);
             if (HEX_RE.test(next)) onChange(next.toLowerCase());
           }}
-          aria-label="Color as hex"
+          aria-label={hexLabel}
           className={cn("w-24 font-mono uppercase", !valid && "border-danger")}
           spellCheck={false}
         />
@@ -63,7 +67,7 @@ const ColorField = forwardRef<HTMLDivElement, ColorFieldProps>(
               <button
                 key={preset}
                 type="button"
-                aria-label={`Use ${preset}`}
+                aria-label={presetLabel(preset)}
                 onClick={() => {
                   setText(preset);
                   onChange(preset);
