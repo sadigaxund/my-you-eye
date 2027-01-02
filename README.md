@@ -92,6 +92,20 @@ ESM build (`module`/`exports` fields) and that no barrel re-export of
 `my-you-eye` is being force-included by a `sideEffects: true` override in your
 own config.
 
+### Lint rules for your app
+
+ESLint rules for mistakes made in an app's own code, such as a blurred sticky bar that makes scrolling
+slow (ESLint 9 or later). They only read code. Guide: [`references/lint.md`](references/lint.md).
+
+```js
+// eslint.config.js
+import myYouEye from "my-you-eye/eslint";
+export default [
+  // …your config
+  myYouEye,
+];
+```
+
 ### Right to left
 
 Set `dir="rtl"` on `<html>` or a container; what follows it and what stays physical is in

@@ -12,7 +12,9 @@ the class `bar-solid` paints `--color-bg` and turns the blur off, also under the
 <TitleBar title="Library" className="bar-solid sticky top-0" />
 ```
 
-It is for bars over content that scrolls. A menu, dialog or card that stands still does not need it.
+The lint rule `no-blur-on-pinned-bar` refuses such a bar in an app that has the preset (`references/lint.md`).
+
+`bar-solid` is for bars over content that scrolls. A menu, dialog or card that stands still does not need it.
 
 Measured in Firefox, 2560 x 1300, a 144 Hz screen, 60 wheel steps (frames a second, and the slowest 5 %
 of frames), with films playing on the page under the bar:

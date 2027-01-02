@@ -23,6 +23,8 @@ const ENTRIES = [
   ["./present/player", "src/present/player.tsx"],
   ["./video", "src/video/index.ts"],
 ];
+/** Published, but no part of the component API: ESLint rules for apps, described in references/lint.md. */
+const NO_COMPONENTS = ["./eslint"];
 const posix = (path) => path.split(sep).join("/");
 const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -36,7 +38,7 @@ export function readEntries(root) {
 
 function collect(root) {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf-8"));
-  const published = Object.entries(pkg.exports).filter(([, v]) => typeof v === "object" && v.import).map(([k]) => k);
+  const published = Object.entries(pkg.exports).filter(([, v]) => typeof v === "object" && v.import).map(([k]) => k).filter((k) => !NO_COMPONENTS.includes(k));
   const known = ENTRIES.map(([k]) => k);
   const drift = [...published.filter((k) => !known.includes(k)), ...known.filter((k) => !published.includes(k))];
   if (drift.length) throw new Error(`gen-manifest: ENTRIES and package.json "exports" disagree on: ${drift.join(", ")}`);

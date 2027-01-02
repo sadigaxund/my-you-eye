@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- `my-you-eye/eslint`: lint rules for apps, to add to `eslint.config.js` (ESLint 9 or later). The first one, `no-blur-on-pinned-bar`, refuses backdrop blur on a `sticky` or `fixed` bar, because it makes scrolling slow (#286). Nothing changes for an app that does not add it. Guide: `references/lint.md`.
+
 ## [2027.1.1] - 2027-01-02
 
 ### Added

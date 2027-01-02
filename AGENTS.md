@@ -481,6 +481,7 @@ Runs, in order — ALL must pass:
 |---|---|---|
 | Types | `tsc -p tsconfig.app.json --noEmit` | type errors |
 | Lint | `eslint .` | native elements outside `src/ui/`, files >250 lines, restricted imports, arbitrary Tailwind color values |
+| Lint rules for apps | `node scripts/check-lint-rules.mjs` | a rule in `eslint/rules/` that misses a case it must refuse, flags code it must let pass, or is missing from the preset or `references/lint.md` (§10) |
 | Showcase coverage | `node scripts/check-showcase.mjs` | any component folder under `src/ui/`, `src/motion/`, `src/scenes/`, `src/present/` missing a `*.showcase.tsx`; any `ui/` folder not exported from `src/index.ts` |
 | Export drift | `node scripts/check-exports.mjs` | a symbol a component folder's `index.ts` calls public that `src/index.ts` never re-exports (so consumers can't reach it), and any `export *` in either |
 | Manifest coverage | `node scripts/check-manifest.mjs` | a value any published entry exports that `components.json` does not name; a component prop declared in this repo without a JSDoc description (built in memory from the sources, no allow list) |
@@ -864,3 +865,50 @@ by hand:
 Adding a new primitive follows §2's checklist, plus: it lives in its own folder under
 `src/motion/`, is re-exported from `src/motion/index.ts` (`check-motion.mjs` fails
 otherwise), and gets a `*.showcase.tsx` in the `motion` group.
+
+---
+
+## 10. Lint rules shipped to apps (`my-you-eye/eslint`)
+
+**What it is.** ESLint rules that the package ships, so that a mistake in an *app's* code is caught while
+it is written. An app adds the preset once to its `eslint.config.js`; new rules reach it with a package
+update. Do not mix it up with this repo's own `eslint.config.js`, which holds house rules (§0.1, tier
+boundaries) that no app ever gets. This repo also runs the shipped preset on itself.
+
+| File | What it holds |
+|---|---|
+| `eslint/rules/<name>.js` | one rule per file |
+| `eslint/index.js`, `index.d.ts` | the preset (every rule on, as an error) and the plugin |
+| `references/lint.md` | the guide for apps: one `## <name>` section per rule |
+| `scripts/check-lint-rules.mjs` | the cases: code to refuse and code to let pass; part of `npm run validate` |
+
+`eslint/` is published as it is: plain JavaScript, no build, no imports outside the folder, no dependency.
+
+### 10a. When to add a rule
+
+When you fix an issue, ask: *could an app make this mistake again in its own code?* Add a rule only if
+**all** of these hold:
+
+1. It really happened in an app, or a documented contract forbids it (`SKILL.md`, `references/`).
+2. The library cannot prevent it. First try a better default, a prop, a type or a token; a rule is the
+   last choice, because it only helps apps that turned the preset on.
+3. It can be seen in one file's syntax, without guessing. If correct code would be flagged regularly,
+   write a line in `SKILL.md` or `references/` instead.
+4. There is something better to name: the message says what is wrong, why, and what to use instead.
+
+Not for taste, formatting, or anything TypeScript already reports.
+
+### 10b. Adding or changing a rule
+
+1. Write `eslint/rules/<name>.js`, named after what it refuses (`no-blur-on-pinned-bar`), with
+   `docs.url` pointing to its section in `references/lint.md`.
+2. List it in `rules` in `eslint/index.js`.
+3. Add its cases to `scripts/check-lint-rules.mjs`. The code to **let pass** matters most: a false alarm
+   breaks the build of every app that has the preset.
+4. Add its section to `references/lint.md`: what it refuses, why, what to do instead, what it does not see.
+5. Run it on this repo (`npx eslint .`) and fix what it finds; never exempt our own code silently.
+6. CHANGELOG: a new or stricter rule goes under **Changed** and says that an app's lint can find something
+   new after the update.
+
+Never rename or remove a rule without human approval: apps name it in their config and in their
+`eslint-disable` lines. In this repo, `eslint-disable` needs its reason as in §5.

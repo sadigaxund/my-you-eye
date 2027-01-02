@@ -1,4 +1,5 @@
 import tseslint from "typescript-eslint";
+import myYouEye from "./eslint/index.js";
 
 const RESTRICTED_ELEMENTS = /^(button|input|select|textarea|table)$/;
 
@@ -17,6 +18,7 @@ export default tseslint.config(
   // would otherwise be linted as a second copy of the repo.
   { ignores: ["dist/", "node_modules/", "skills/vendor/", ".claude/**"] },
   tseslint.configs.recommended,
+  myYouEye, // the rules shipped to apps hold here too (AGENTS.md §10)
   {
     rules: {
       "no-restricted-syntax": [

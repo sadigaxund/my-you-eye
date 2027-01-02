@@ -63,6 +63,7 @@ Or run `npx my-you-eye list` for a terminal overview of all components.
 | A custom animation: entrance/attention effects, camera pans | `references/motion.md` |
 | A whole video or click-through presentation | **"Script → scenes" workflow below**, then `references/scenes.md` |
 | A sticky or fixed bar over scrolling content, or slow scrolling | `references/performance.md` |
+| Setting up ESLint, or an error that starts with `my-you-eye/` | `references/lint.md` |
 | Charts, `CodeBlock`/`Terminal`/`DiffBlock`, stat tiles, tables/lists/trees | `references/data-display.md` |
 | Frontend craft beyond this library: React perf, component API design, a11y, motion discipline, UX copy | **`references/skills-index.md`** — router over vendored third-party agent skills |
 
@@ -79,6 +80,12 @@ import "my-you-eye/styles.css"; // once, at the app root
 ```
 
 **Setup requirements:**
+- **Lint rules:** the package ships ESLint rules for mistakes made in app code, such as a blurred sticky
+  bar that makes scrolling slow. If the project uses ESLint 9+ and its `eslint.config.js` does not have
+  them yet, add `import myYouEye from "my-you-eye/eslint"` and put `myYouEye` in the exported array.
+  Fix what a `my-you-eye/…` error names; its message says what to use instead. Disable a line only when
+  the rule is wrong there, with `-- reason:`, and never turn the preset off to get a green run. A mistake
+  the rules should have caught: propose it upstream. Details: `references/lint.md`.
 - `@import "my-you-eye/styles.css";` (or the JS import above) is all the setup needed — the
   stylesheet carries its own `@source` for the shipped bundles and its fonts, so no extra Tailwind config.
 - `my-you-eye/styles.css` is raw Tailwind v4 source — the consuming app must
