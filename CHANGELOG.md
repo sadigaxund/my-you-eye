@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2027.1.1] - 2027-01-02
+
 ### Added
 - DataTable: `sortable` on a column, `sort` and `onSortChange`. The header becomes a button and the app orders the rows. TableHead takes `scope` (default `"col"`), `colSpan` and `abbr` (#281).
 - Combobox and MultiSelect `size="sm"`, `invalid`, `id`, `aria-label`, `aria-labelledby` and `aria-describedby`; MultiSelect has Select's chevron (#266, #273).
