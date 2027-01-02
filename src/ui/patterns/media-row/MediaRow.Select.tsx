@@ -8,7 +8,10 @@ export interface SelectionLook {
   selectedBorder?: boolean;
   /** Size of the selecting tick: `md` 20px with a 1px border (default), `lg` 24px with a 2px border. */
   tickSize?: "md" | "lg";
-  /** Shape of the cover checkbox that starts selecting: `square` (default) or `round`. */
+  /**
+   * Shape of both marks: the cover checkbox that starts selecting and the tick while selecting. Left out, the
+   * checkbox is square and the tick round; `square` has Checkbox's corners.
+   */
   tickShape?: "square" | "round";
   /** Border of an unpicked tick: `muted` (default) or `border` (the divider / input border token). */
   tickRestTone?: "muted" | "border";
@@ -31,17 +34,18 @@ export const SELECTED_BORDER_CLASS = "border-primary";
 export type RowSelectChange = (selected: boolean, event: MouseEvent<HTMLElement>) => void;
 
 /**
- * The end-slot mark while a list is selecting: a round tick, an empty ring when not picked and
- * a filled disc with a check when picked (so the state is shape + fill, not fill alone).
+ * The end-slot mark while a list is selecting: a tick, round unless `shape` is `square`: an empty
+ * outline when not picked and filled with a check when picked (so the state is shape + fill, not fill alone).
  * Decorative: the row's own control carries `aria-checked`.
  */
-export function SelectTick({ selected, className, unpickedClass = "bg-transparent", large, restTone }: { selected: boolean; className?: string; unpickedClass?: string; large?: boolean; restTone?: "muted" | "border" }) {
+export function SelectTick({ selected, className, unpickedClass = "bg-transparent", large, restTone, shape = "round" }: { selected: boolean; className?: string; unpickedClass?: string; large?: boolean; restTone?: "muted" | "border"; shape?: "square" | "round" }) {
   return (
     <span
       aria-hidden="true"
       data-tick={selected ? "on" : "off"}
       className={cn(
-        "flex items-center justify-center rounded-full transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none",
+        "flex items-center justify-center transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none",
+        shape === "round" ? "rounded-full" : "rounded-ui-sm",
         large ? "size-6 border-2" : "size-5 border",
         selected ? "border-primary bg-primary text-primary-fg" : cn(restTone === "border" ? "border-border" : "border-muted", "text-transparent", unpickedClass),
         className ?? "col-start-1 row-start-1",

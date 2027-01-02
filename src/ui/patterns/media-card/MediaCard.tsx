@@ -171,7 +171,7 @@ const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
             fallback={fallbackIcon ?? NoteIcon}
           />
           {coverBadge && <CoverBadge placement={coverBadgePlacement} shape={shape} top={!!overlayAction}>{coverBadge}</CoverBadge>}
-          {selecting && <SelectTick selected={!!selected} large={tickSize === "lg"} className="absolute start-2 top-2 z-10" restTone={tickRestTone} unpickedClass={tickRestTone === "border" ? "bg-bg/70" : "border-fg/80 bg-bg/70"} />}
+          {selecting && <SelectTick shape={tickShape} selected={!!selected} large={tickSize === "lg"} className="absolute start-2 top-2 z-10" restTone={tickRestTone} unpickedClass={tickRestTone === "border" ? "bg-bg/70" : "border-fg/80 bg-bg/70"} />}
           {selectable && !selecting && (
             <CoverCheckbox selected={!!selected} label={selectLabel ?? `Select ${title}`} onChange={onSelectedChange} shape={shape} tickShape={tickShape} radiusClass="rounded-ui" size="md" className="inset-0 z-10 group-hover:opacity-100 group-focus-within:opacity-100" />
           )}

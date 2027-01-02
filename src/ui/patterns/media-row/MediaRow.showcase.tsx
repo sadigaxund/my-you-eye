@@ -172,13 +172,15 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Selection: border and large tick",
-      description: "selectedBorder keeps the primary border on picked rows; tickSize=\"lg\" is 24px with a 2px border; tickShape=\"round\" rounds the cover checkbox.",
+      description: "selectedBorder keeps the primary border on picked rows; tickSize=\"lg\" is 24px with a 2px border; tickShape sets the cover checkbox and the tick alike.",
       render: () => (
         <div className="mx-auto flex w-full max-w-md flex-col gap-1">
           <MediaRow selectedBorder tickSize="lg" tickShape="round" index={1} title="Picked" subtitle="Border, tint and a large tick" meta="2:07" selecting selected onSelectedChange={() => {}} />
           <MediaRow selectedBorder tickSize="lg" tickShape="round" index={2} title="Not picked" subtitle="Large empty ring" meta="6:07" selecting onSelectedChange={() => {}}
             actions={<Button size="icon-sm" variant="ghost" aria-label="More">{MoreIcon}</Button>} />
           <MediaRow selectedBorder tickSize="lg" tickShape="round" index={3} title="Picked, no end content" subtitle="The tick takes its own box" selecting selected onSelectedChange={() => {}} />
+          <MediaRow tickShape="square" title="Square, picked" subtitle="The corners of a Checkbox" meta="3:12" selecting selected onSelectedChange={() => {}} />
+          <MediaRow tickSize="lg" tickShape="square" title="Square, not picked" subtitle="Large" meta="5:20" selecting onSelectedChange={() => {}} />
           <MediaRow selectedBorder tickSize="lg" tickShape="round" index={4} title="Selectable at rest" subtitle="Hover for the round cover checkbox" meta="4:03" selectable onSelectedChange={() => {}} onSelect={() => {}} />
         </div>
       ),

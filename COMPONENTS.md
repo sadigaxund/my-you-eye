@@ -1242,7 +1242,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "o
 | `onSelect?` | `() => void` | Without it the card is static (no button). |
 | `selectedBorder?` | `boolean` | A picked item keeps the primary border as well as the tint. |
 | `tickSize?` | `"md" \| "lg"` | Size of the selecting tick: `md` 20px with a 1px border (default), `lg` 24px with a 2px border. |
-| `tickShape?` | `"square" \| "round"` | Shape of the cover checkbox that starts selecting: `square` (default) or `round`. |
+| `tickShape?` | `"square" \| "round"` | Shape of both marks: the cover checkbox that starts selecting and the tick while selecting. |
 | `tickRestTone?` | `"muted" \| "border"` | Border of an unpicked tick: `muted` (default) or `border` (the divider / input border token). |
 
 #### `MediaGrid`
@@ -1286,7 +1286,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLDivElement>, "title" \| "o
 | `hint?` | `string` | `title` attribute of the main area. |
 | `selectedBorder?` | `boolean` | A picked item keeps the primary border as well as the tint. |
 | `tickSize?` | `"md" \| "lg"` | Size of the selecting tick: `md` 20px with a 1px border (default), `lg` 24px with a 2px border. |
-| `tickShape?` | `"square" \| "round"` | Shape of the cover checkbox that starts selecting: `square` (default) or `round`. |
+| `tickShape?` | `"square" \| "round"` | Shape of both marks: the cover checkbox that starts selecting and the tick while selecting. |
 | `tickRestTone?` | `"muted" \| "border"` | Border of an unpicked tick: `muted` (default) or `border` (the divider / input border token). |
 | `tickAlign?` | `"content" \| "end"` | Where the selecting tick sits. `content` (default): centred in a box as wide as the end content it replaced. `end`: the row's last item, flush with the end padding plus an 8px margin, so it is at the same edge on every row whatever it replaced (MediaRow; a MediaCard's tick is always at its corner). |
 

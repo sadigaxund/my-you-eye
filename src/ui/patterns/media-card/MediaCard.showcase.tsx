@@ -217,11 +217,12 @@ const entry: ShowcaseEntry = {
     },
     {
       name: "Selection: border and large tick",
-      description: "selectedBorder, tickSize=\"lg\" and tickShape=\"round\" on cards; the same options as MediaRow.",
+      description: "selectedBorder, tickSize=\"lg\" and tickShape on cards; the same options as MediaRow.",
       render: () => (
         <div className="mx-auto grid w-fit grid-cols-3 gap-x-2 [&>*]:w-36">
           <MediaCard selectedBorder tickSize="lg" tickShape="round" title="Picked" subtitle="Border and tick" cover={COVER_B} selecting selected onSelectedChange={() => {}} />
           <MediaCard selectedBorder tickSize="lg" tickShape="round" title="Not picked" subtitle="Large empty ring" cover={COVER_C} selecting onSelectedChange={() => {}} />
+          <MediaCard tickShape="square" title="Square" subtitle="Square tick" cover={COVER_B} selecting selected onSelectedChange={() => {}} />
           <MediaCard selectedBorder tickSize="lg" tickShape="round" title="Selectable" subtitle="Hover for a round box" cover={COVER_A} selectable onSelectedChange={() => {}} onSelect={() => {}} />
         </div>
       ),

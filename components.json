@@ -5631,7 +5631,7 @@
         "tickShape": {
           "type": "\"square\" | \"round\"",
           "optional": true,
-          "doc": "Shape of the cover checkbox that starts selecting: `square` (default) or `round`."
+          "doc": "Shape of both marks: the cover checkbox that starts selecting and the tick while selecting."
         },
         "tickRestTone": {
           "type": "\"muted\" | \"border\"",
@@ -5860,7 +5860,7 @@
         "tickShape": {
           "type": "\"square\" | \"round\"",
           "optional": true,
-          "doc": "Shape of the cover checkbox that starts selecting: `square` (default) or `round`."
+          "doc": "Shape of both marks: the cover checkbox that starts selecting and the tick while selecting."
         },
         "tickRestTone": {
           "type": "\"muted\" | \"border\"",

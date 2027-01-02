@@ -203,7 +203,7 @@ const MediaRow = forwardRef<HTMLDivElement, MediaRowProps>(
               {metaEl && <span className="mx-1.5 flex">{metaEl}</span>}
               {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
             </div>
-            <SelectTick selected={!!selected} large={tickSize === "lg"} restTone={tickRestTone} />
+            <SelectTick shape={tickShape} selected={!!selected} large={tickSize === "lg"} restTone={tickRestTone} />
           </div>
         ) : (
           actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>

@@ -14,6 +14,7 @@ All notable changes to this project are documented here.
 - Slider's reset has a 44px touch area, 36px high above the track, and smaller where something else is closer (#288).
 
 ### Changed
+- MediaRow and MediaCard: `tickShape="square"` makes the tick of a selecting item square too, with Checkbox's corners; before, it set only the checkbox on the cover. Left out, nothing changes (#291).
 - The Radix packages in the lock file are the ones an app installs today. Nothing changes for apps.
 
 ## [2027.1.2] - 2027-01-02
