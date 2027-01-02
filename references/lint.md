@@ -40,7 +40,8 @@ from about 100 to about 135 frames a second without it (`references/performance.
 
 ```tsx
 <header className="sticky top-0 bg-bg/80 backdrop-blur-md">…</header> // refused
-<header className="bar-solid sticky top-0 z-10">…</header>            // do this
+<PageHeader title="Library" actions={…} />                            // do this
+<header className="bar-solid sticky top-0 z-10">…</header>            // or this, for a bar of your own
 ```
 
 **Lets pass:** `bar-solid`, a full-screen ground (`fixed inset-0`), and classes that never apply together

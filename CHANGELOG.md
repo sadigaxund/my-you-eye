@@ -5,6 +5,8 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 ### Added
+- PageHeader: the bar at the top of a page, with `leading`, `title`, `description`, `actions` and children. Sticky, solid in every theme, clear of a phone's notch; `ground="theme"` takes the theme's see-through surface (#286).
+- Token `--slider-playhead-width` (default 2px) for the playhead of SeekBar and the marker of RangeSlider. The ends of a SeekBar stay half of it inside the box (#287).
 - `my-you-eye/eslint`: lint rules for apps, to add to `eslint.config.js` (ESLint 9 or later). The first one, `no-blur-on-pinned-bar`, refuses backdrop blur on a `sticky` or `fixed` bar, because it makes scrolling slow (#286). Nothing changes for an app that does not add it. Guide: `references/lint.md`.
 
 ## [2027.1.1] - 2027-01-02

@@ -1,7 +1,7 @@
 {
   "package": "my-you-eye",
   "generated": "auto — do not edit by hand; run `npm run manifest`",
-  "count": 162,
+  "count": 163,
   "components": [
     {
       "name": "Beat",
@@ -8552,6 +8552,7 @@
         "Player",
         "Media keys",
         "Sizes",
+        "Playhead width",
         "Disabled",
         "Stress"
       ],
@@ -9794,6 +9795,86 @@
             "Omit<HTMLAttributes<HTMLElement>, \"onSelect\">"
           ]
         }
+      ]
+    },
+    {
+      "name": "PageHeader",
+      "group": "navigation",
+      "tier": "ui",
+      "entry": "my-you-eye",
+      "folder": "ui/page-header",
+      "variants": {
+        "position": [
+          "static",
+          "sticky"
+        ],
+        "ground": [
+          "solid",
+          "theme"
+        ]
+      },
+      "props": {
+        "title": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Name of the page; this replaces the native hover `title` attribute."
+        },
+        "titleAs": {
+          "type": "\"h1\" | \"h2\" | \"h3\" | \"div\"",
+          "optional": true,
+          "doc": "Element of the title."
+        },
+        "description": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Muted line under the title."
+        },
+        "leading": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Before the title: a back button, a logo."
+        },
+        "actions": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "At the end of the bar."
+        },
+        "children": {
+          "type": "ReactNode",
+          "optional": true,
+          "doc": "Between title and actions: a search field, tabs."
+        },
+        "position": {
+          "type": "\"sticky\" | \"static\"",
+          "optional": true,
+          "doc": "`\"sticky\"` (default) keeps the bar at the top of its scroll container, `\"static\"` scrolls it away."
+        },
+        "ground": {
+          "type": "\"solid\" | \"theme\"",
+          "optional": true,
+          "doc": "`\"solid\"` (default) is the page's colour without blur, in every theme. `\"theme\"` is the theme's own surface, see-through and blurred under `glass` and `frosted`, which makes scrolling slower there."
+        },
+        "safeArea": {
+          "type": "boolean",
+          "optional": true,
+          "doc": "Keeps clear of a phone's notch and status bar (`--spacing-safe-top`); default true."
+        }
+      },
+      "demos": [
+        "Over scrolling content",
+        "Description and search",
+        "ground",
+        "position=\"static\"",
+        "Stress"
+      ],
+      "description": "The bar at the top of a page: sticky, solid in every theme, clear of a phone's notch.",
+      "variantDefaults": {
+        "position": "sticky",
+        "ground": "solid"
+      },
+      "extends": [
+        "Omit<HTMLAttributes<HTMLElement>, \"title\">",
+        "VariantProps<typeof pageHeaderVariants>"
       ]
     },
     {
@@ -15440,6 +15521,27 @@
       },
       "variantDefaults": {
         "size": "sm"
+      }
+    },
+    {
+      "name": "pageHeaderVariants",
+      "entry": "my-you-eye",
+      "kind": "variants",
+      "folder": "ui/page-header",
+      "signature": "cva(...)",
+      "variants": {
+        "position": [
+          "static",
+          "sticky"
+        ],
+        "ground": [
+          "solid",
+          "theme"
+        ]
+      },
+      "variantDefaults": {
+        "position": "sticky",
+        "ground": "solid"
       }
     },
     {

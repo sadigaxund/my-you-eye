@@ -364,7 +364,7 @@ Alert, Progress, Skeleton, Spinner, Toast
 CommandPalette, Dialog, Drawer, DropdownMenu, Popover, Tooltip
 
 ### navigation
-Breadcrumbs, Link, Pagination, Tabs
+Breadcrumbs, Link, PageHeader (the sticky bar at the top of a page), Pagination, Tabs
 
 ### canvas
 Annotation, Canvas, ConnectionLayer, ConnectionLine, Edge, Graph, GraphGroup, GraphNode, Port

@@ -212,7 +212,7 @@ const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
           </div>
           {marker != null && !scrub.handleOn && (
             <MarkerSlot value={marker} min={min} max={max}>
-              <div data-marker aria-hidden="true" className="pointer-events-none absolute left-0 top-1/2 h-5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg" />
+              <div data-marker aria-hidden="true" className="pointer-events-none absolute left-0 top-1/2 h-5 w-[var(--slider-playhead-width)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg" />
             </MarkerSlot>
           )}
           <ScrubLayer

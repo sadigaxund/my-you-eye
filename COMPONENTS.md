@@ -14,7 +14,7 @@ import { VideoRoot } from "my-you-eye/video";
 import "my-you-eye/styles.css";
 ```
 
-**162 components** across 13 groups and 4 tiers (`ui` / `motion` / `scenes` / `present`).
+**163 components** across 13 groups and 4 tiers (`ui` / `motion` / `scenes` / `present`).
 
 ## Video schema
 
@@ -1571,7 +1571,7 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `NumberStepper` | `my-you-eye` | size: md / **sm** | In settings rows, Sizes, Format & decimal steps, Limits & disabled, Stress |
 | `RadioGroup` | `my-you-eye` | — | With label, Default, Stress |
 | `RangeSlider` | `my-you-eye` | size: **md** / sm<br>disabled: **false** / true | Basic, Min gap, Overlays & marker, Progress layers, Categorical overlays, Commit event, Seek bar, Live marker, Disabled, Stress |
-| `SeekBar` | `my-you-eye` | size: **md** / sm | Player, Media keys, Sizes, Disabled, Stress |
+| `SeekBar` | `my-you-eye` | size: **md** / sm | Player, Media keys, Sizes, Playhead width, Disabled, Stress |
 | `SegmentedControl` | `my-you-eye` | size: lg / md / **sm** / xs | Sizes, Disabled segment, Icon only, Icon option, Full width, Narrow container, Full width, tight, Stress, Controlled, Scrollable |
 | `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Groups, Empty value (Off), Aligned with trigger, List width, Icon + label, Sizes, States, No indicator, Fit to longest option, Stress |
 | `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target, Wide control, Align, Phone layout (controlSize), Phone layout (section default), Phone layout (sliders), descriptionBeside, phoneControlWidth, Stress |
@@ -2513,6 +2513,7 @@ Also accepts everything from `Timing`.
 | `EditorTabBar` | `my-you-eye` | — | Open documents, Translated |
 | `Link` | `my-you-eye` | variant: muted / **primary**<br>underline: false / **true**<br>size: **inline** / target | Variants, underline={false}, In a sentence, Sizes, Stress |
 | `NavList` | `my-you-eye` | — | Settings rail, Horizontal, Sliding indicator, Sliding indicator, vertical, indicatorRounded, indicatorThickness (vertical, rounded), With groups, Links, Disabled & states, Stress |
+| `PageHeader` | `my-you-eye` | position: static / **sticky**<br>ground: **solid** / theme | Over scrolling content, Description and search, ground, position="static", Stress |
 | `Pagination` | `my-you-eye` | — | Default (10 pages), Few pages, Translated |
 | `StatusBar` | `my-you-eye` | tone: danger / **default** / primary / success / warning | Left and right slots, Stress |
 | `Stepper` | `my-you-eye` | — | Horizontal, Vertical, Error & optional, Terminal step, Segmented, Stress |
@@ -2609,6 +2610,22 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLElement>, "onSelect">`.
 | `labelMaxWidth?` | `string` | Cap this item's label width (any CSS length). |
 | `collapsed?` | `boolean` | Opt-in label collapse: `true` hides the label (icon-only), `false` shows it; changing it animates the item's width (a `grid-template-columns` 0fr/1fr transition on the label, no layout JS; instant under `prefers-reduced-motion`). |
 | `children?` | `ReactNode` | The item's label. |
+
+#### `PageHeader`
+
+Also accepts everything from `Omit<HTMLAttributes<HTMLElement>, "title">`, `VariantProps<typeof pageHeaderVariants>`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `title?` | `ReactNode` | Name of the page; this replaces the native hover `title` attribute. |
+| `titleAs?` | `"h1" \| "h2" \| "h3" \| "div"` | Element of the title. |
+| `description?` | `ReactNode` | Muted line under the title. |
+| `leading?` | `ReactNode` | Before the title: a back button, a logo. |
+| `actions?` | `ReactNode` | At the end of the bar. |
+| `children?` | `ReactNode` | Between title and actions: a search field, tabs. |
+| `position?` | `"sticky" \| "static"` | `"sticky"` (default) keeps the bar at the top of its scroll container, `"static"` scrolls it away. |
+| `ground?` | `"solid" \| "theme"` | `"solid"` (default) is the page's colour without blur, in every theme. `"theme"` is the theme's own surface, see-through and blurred under `glass` and `frosted`, which makes scrolling slower there. |
+| `safeArea?` | `boolean` | Keeps clear of a phone's notch and status bar (`--spacing-safe-top`); default true. |
 
 #### `Pagination`
 
@@ -3926,6 +3943,7 @@ Hooks, helpers, constants, variant objects, and components without a showcase pa
 | `navListItemVariants` | `my-you-eye` | variants | orientation: horizontal / **vertical** | — |
 | `niceTicks` | `my-you-eye` | function | `(max: number, count?: number, min?: number): number[]` | Clean, evenly-spaced tick values spanning at least [0, max] (or [min, max] when `includeZero` is false), thousands-comma-friendly. |
 | `numberStepperVariants` | `my-you-eye` | variants | size: md / **sm** | — |
+| `pageHeaderVariants` | `my-you-eye` | variants | position: static / **sticky**<br>ground: **solid** / theme | — |
 | `pairDiffLines` | `my-you-eye` | function | `(lines: DiffLine[]): DiffRow[]` | Groups a flat DiffLine[] into rows: context lines pass through 1:1; a run of removed lines followed by a run of added lines pairs positionally (index k of the removed run with index k of the added run), which is also exactly unified order when flattened left-then-right per row. |
 | `portVariants` | `my-you-eye` | variants | side: **in** / out<br>state: connected / **default** / highlighted | — |
 | `progressRingVariants` | `my-you-eye` | variants | thickness: **regular** / thin<br>size: lg / md / sm / **xs** | — |

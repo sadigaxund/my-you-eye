@@ -105,6 +105,17 @@ const entry: ShowcaseEntry = {
     { name: "Media keys", description: "step 1 s for scrubbing, keyStep 5 s for arrows, pageStep 30 s for Page keys.", render: () => <MediaKeysDemo /> },
     { name: "Sizes", render: () => <SizesDemo /> },
     {
+      name: "Playhead width",
+      description: "--slider-playhead-width on the bar or any ancestor; the ends follow, so the playhead stays inside.",
+      render: () => (
+        <div className="mx-auto flex max-w-xl flex-col gap-panel">
+          <SeekBar aria-label="Seek, at the start" value={0} max={214} formatValue={clock} className="[--slider-playhead-width:0.25rem]" />
+          <SeekBar aria-label="Seek, in the middle" value={96} max={214} formatValue={clock} className="[--slider-playhead-width:0.25rem]" />
+          <SeekBar aria-label="Seek, at the end" value={214} max={214} formatValue={clock} className="[--slider-playhead-width:0.25rem]" />
+        </div>
+      ),
+    },
+    {
       name: "Disabled",
       render: () => (
         <div className="mx-auto max-w-md">

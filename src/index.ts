@@ -254,6 +254,8 @@ export { Link, linkVariants } from "./ui/link";
 export type { LinkProps } from "./ui/link";
 export { NavList, NavListItem, NavListGroup, navListItemVariants } from "./ui/nav-list";
 export type { NavListProps, NavListOrientation, NavListIndicator, NavListItemProps, NavListGroupProps } from "./ui/nav-list";
+export { PageHeader, pageHeaderVariants } from "./ui/page-header";
+export type { PageHeaderProps } from "./ui/page-header";
 export { Pagination } from "./ui/pagination";
 export type { PaginationProps } from "./ui/pagination";
 export { StatusBar, StatusBarItem } from "./ui/status-bar";

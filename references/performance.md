@@ -3,7 +3,10 @@
 ## A bar over scrolling content: no backdrop blur
 
 A sticky or fixed bar with a `backdrop-filter` (`backdrop-blur-md`, or a theme's own blur) has to blur
-whatever is under it again on every scrolled frame. Give such a bar a solid, or nearly solid, ground:
+whatever is under it again on every scrolled frame. `PageHeader` is the ready bar for the top of a page: sticky,
+solid, clear of a phone's notch. `<PageHeader ground="theme">` turns the theme's see-through look on, knowingly.
+
+Give a bar of your own a solid, or nearly solid, ground:
 the class `bar-solid` paints `--color-bg` and turns the blur off, also under the themes that have one
 (`glass`, `frosted`, `neon`).
 

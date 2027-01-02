@@ -117,7 +117,7 @@ export default {
     },
     schema: [],
     messages: {
-      blur: "`{{blur}}` on a `{{pinned}}` element makes scrolling slow: the page under it is blurred again on every frame. Remove the blur and use `bar-solid` from my-you-eye (references/performance.md). If nothing scrolls under it, disable this line with a reason.",
+      blur: "`{{blur}}` on a `{{pinned}}` element makes scrolling slow: the page under it is blurred again on every frame. Use PageHeader from my-you-eye, or remove the blur and add `bar-solid` (references/performance.md). If nothing scrolls under it, disable this line with a reason.",
     },
   },
   create(context) {
