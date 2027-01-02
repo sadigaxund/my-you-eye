@@ -6,11 +6,12 @@ import { Button } from "../button";
  *  would clip the 24px hit area and focus ring); the label slot carries containment instead. */
 export const REMOVABLE_ROOT = "gap-1 overflow-visible";
 
-// Hit area: the visible button stays 20px; a 24px ::after square (centred) is the target.
+// Hit area: the visible button stays 20px; a 24px ::after square (centred) is the target. On touch an app whose
+// chips stand apart can lift it with --chip-remove-touch (#288).
 // Negative y margins keep the height at the chip's min-h; text-inherit + a currentColor hover
 // tint work on every variant and tone.
 const REMOVE_BUTTON =
-  "relative -my-1 -me-1.5 shrink-0 text-inherit after:absolute after:left-1/2 after:top-1/2 after:size-6 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']";
+  "relative -my-1 -me-1.5 shrink-0 text-inherit after:absolute after:left-1/2 after:top-1/2 after:size-6 after:-translate-x-1/2 after:-translate-y-1/2 after:content-[''] pointer-coarse:after:size-[var(--chip-remove-touch,calc(var(--spacing)*6))]";
 
 /** Hover colour of the x button: `tint` is the chip's own colour at 15%, `strong` at 20% (Badge picks it
  *  on soft chips); `danger` and `soft` use the danger / fg-soft tokens (`danger` also turns the glyph red). */

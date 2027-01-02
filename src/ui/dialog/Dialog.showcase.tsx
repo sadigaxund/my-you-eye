@@ -87,6 +87,21 @@ const entry: ShowcaseEntry = {
       ),
     },
     {
+      name: "Edge to edge on a phone",
+      description: "--dialog-margin-inline: 0px takes the margin at the sides away; above and below it stays.",
+      render: () => (
+        <Dialog>
+          <DialogTrigger asChild><Button variant="secondary">Open queue</Button></DialogTrigger>
+          <DialogContent className="max-sm:[--dialog-margin-inline:0px]">
+            <DialogHeader>
+              <DialogTitle>Queue</DialogTitle>
+              <DialogDescription>Twelve tracks, 48 minutes.</DialogDescription>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>
+      ),
+    },
+    {
       name: "Form example",
       render: () => (
         <div className="flex justify-center">

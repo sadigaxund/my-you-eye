@@ -28,6 +28,15 @@ function BasicDemo() {
   );
 }
 
+function RemoveTouchDemo() {
+  const [value, setValue] = useState<string[]>(["Ambient"]);
+  return (
+    <div className="mx-auto w-96 max-w-full [--chip-remove-touch:var(--spacing-touch-target)]">
+      <TagInput value={value} onChange={setValue} placeholder="Add a genre" aria-label="Genre" />
+    </div>
+  );
+}
+
 function SeparatorsDemo() {
   const [value, setValue] = useState<string[]>([]);
   return (
@@ -206,6 +215,11 @@ const entry: ShowcaseEntry = {
     { name: "Inset label states", render: () => <InsetStatesDemo /> },
     { name: "Enter hint", description: "enterHint overlays an Enter key cap on the typing line while there is draft text; nothing moves.", render: () => <EnterHintDemo /> },
     { name: "Duplicate values", description: "Adding a value that is already a chip keeps the text and outlines the existing chip.", render: () => <DuplicatesDemo /> },
+    {
+      name: "Larger remove area on touch",
+      description: "--chip-remove-touch lifts the 24px area of the x. It then takes presses beside the chip too.",
+      render: () => <RemoveTouchDemo />,
+    },
     { name: "Trailing slot", render: () => <TrailingDemo /> },
     {
       name: "suggestOnEmpty={false}",

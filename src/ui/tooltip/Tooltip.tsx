@@ -52,7 +52,7 @@ const Tooltip = ({ content, side = "top", align, collisionPadding, sideOffset = 
   return (
   // Radix tracks the pointer's way to the bubble on the main document only, so in another window the
   // bubble would never close: there it closes as soon as the pointer leaves the trigger.
-  <Root disableHoverableContent={popup.body ? true : undefined} onOpenChange={delay.onOpenChange}>
+  <Root open={delay.open} disableHoverableContent={popup.body ? true : undefined} onOpenChange={delay.onOpenChange}>
     <Trigger
       asChild
       ref={triggerRef}
@@ -65,7 +65,6 @@ const Tooltip = ({ content, side = "top", align, collisionPadding, sideOffset = 
     >
       {children}
     </Trigger>
-    {delay.opener}
     <Portal container={popup.body}>
       <TooltipContent {...{ side, align, collisionPadding, sideOffset, alignOffset, onEscapeKeyDown }}>{content}</TooltipContent>
     </Portal>

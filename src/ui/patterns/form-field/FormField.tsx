@@ -83,6 +83,9 @@ const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
         ref={ref}
         className={cn(
           "flex flex-col gap-y-1.5",
+          // The label stands above: a slider's touch area starts at its knob, so a button in the label answers (#289).
+          layout === "stacked" && "[--slider-touch-above:0px]",
+          inline && "max-sm:[--slider-touch-above:0px]",
           inline && "sm:col-span-full sm:grid sm:grid-cols-subgrid sm:items-center",
           className,
         )}

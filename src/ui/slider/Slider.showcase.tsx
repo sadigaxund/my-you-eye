@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ShowcaseEntry } from "../../showcase/types";
+import { Button } from "../button";
 import { Card, CardContent } from "../card";
 import { Slider } from ".";
 
@@ -262,6 +263,21 @@ const entry: ShowcaseEntry = {
         <div className="mx-auto max-w-xs space-y-4 [--color-slider-track:var(--color-muted)]">
           <Slider label="Volume" defaultValue={60} />
           <Slider label="Balance" size="sm" defaultValue={30} />
+        </div>
+      ),
+    },
+    {
+      name: "Under a label with a button",
+      description: "On touch the slider answers from the knob down, so the button above keeps its presses. --slider-touch-above: 0px does it for a label of your own.",
+      render: () => (
+        <div className="mx-auto flex max-w-sm flex-col gap-1 [--slider-touch-above:0px]">
+          <div className="flex items-center gap-1 text-sm">
+            Crossfade
+            <Button variant="ghost" size="icon-xs" aria-label="About crossfade">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="8" cy="8" r="6" /><path d="M8 7.5v3.5M8 5v.01" /></svg>
+            </Button>
+          </div>
+          <Slider aria-label="Crossfade" min={0} max={12} step={1} defaultValue={4} />
         </div>
       ),
     },

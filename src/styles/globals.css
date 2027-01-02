@@ -420,8 +420,8 @@ html {
 }
 
 /* `touch-target` for controls with close neighbours (#272): the same area, but never wider or higher than
-   --touch-max-x / --touch-max-y (set them to the control plus half the gap on each side), and moved sideways
-   by --touch-shift-x where the free room is on one side. Percentages are of the element's padding box. */
+   --touch-max-x / --touch-max-y (set them to the control plus half the gap on each side), and moved
+   by --touch-shift-x / --touch-shift-y where the free room is on one side. Percentages are of the element's padding box. */
 @utility touch-target-capped {
   @media (pointer: coarse) {
     :where(&) {
@@ -430,7 +430,7 @@ html {
     &::after {
       content: "";
       position: absolute;
-      top: 50%;
+      top: calc(50% + var(--touch-shift-y, 0px));
       left: calc(50% + var(--touch-shift-x, 0px));
       width: min(max(100%, var(--spacing-touch-target)), var(--touch-max-x, 100vmax));
       height: min(max(100%, var(--spacing-touch-target)), var(--touch-max-y, 100vmax));

@@ -14,7 +14,8 @@ const thumbVariants = cva(
   {
     variants: {
       // On touch the area is 44px high; the width stays, so two close thumbs keep their own sides.
-      size: { sm: "size-3 pointer-coarse:before:-inset-y-4.5", md: "size-4 pointer-coarse:before:-inset-y-4" },
+      // --slider-touch-above as in TRACK_TOUCH; 2px is the border, outside of which the ::before is placed.
+      size: { sm: "size-3 pointer-coarse:before:top-[calc(var(--slider-touch-above,calc(var(--spacing)*4))*-1-2px)] pointer-coarse:before:bottom-auto pointer-coarse:before:h-11", md: "size-4 pointer-coarse:before:top-[calc(var(--slider-touch-above,calc(var(--spacing)*3.5))*-1-2px)] pointer-coarse:before:bottom-auto pointer-coarse:before:h-11" },
       disabled: { true: "pointer-events-none", false: "cursor-grab active:cursor-grabbing" },
     },
     defaultVariants: { size: "md", disabled: false },

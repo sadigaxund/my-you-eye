@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- `--dialog-margin-inline`: the margin at a Dialog's sides alone, by default `--spacing-viewport-margin` as before. For a dialog from edge to edge on a phone set it to `0px`, with the unit (#290).
+- `--slider-touch-above`: how much of a slider's touch area lies above the knob. `0px` keeps a button in a label above it free; FormField and SettingsRow set it where their label stands above. For Slider, RangeSlider and SeekBar (#289).
+- `--chip-remove-touch`: the touch area of the x on a TagInput chip and a removable Badge, 24px by default. A larger one takes presses beside the chip (#288).
+
+### Fixed
+- Tooltip in a second window: it opens after a click in the main window too, which is how that window is usually hidden. It failed with `@radix-ui/react-tooltip` 1.5, which apps install today. It also opens again after the pointer left the window straight from a button that was pressed (#255).
+- Slider's reset has a 44px touch area, 36px high above the track, and smaller where something else is closer (#288).
+
+### Changed
+- The Radix packages in the lock file are the ones an app installs today. Nothing changes for apps.
+
 ## [2027.1.2] - 2027-01-02
 
 ### Added

@@ -1021,7 +1021,7 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`, `Var
 | `src?` | `string` | Image URL; the fallback shows while it loads or if it fails. |
 | `alt?` | `string` | Alt text of the image. |
 | `fallback` | `string` | Shown without an image; only its first two characters, upper-cased. |
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 #### `Badge`
 
@@ -1576,9 +1576,9 @@ Also accepts everything from `HTMLAttributes<HTMLDivElement>`, `VariantProps<typ
 | `Select` | `my-you-eye` | size: **md** / sm<br>invalid: true | Groups, Empty value (Off), Aligned with trigger, List width, Icon + label, Sizes, States, No indicator, Fit to longest option, Stress |
 | `SettingsRow` | `my-you-eye` | stackAt: md / **sm** | Control widths, Stacked (narrow container), Label as click target, Wide control, Align, Phone layout (controlSize), Phone layout (section default), Phone layout (sliders), descriptionBeside, phoneControlWidth, Stress |
 | `SettingsSection` | `my-you-eye` | — | Appearance, Shared control width, Actions, actionsInline, controlSize auto, Stress |
-| `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes, Snap on release, Value bubble, bubblePadding and bubbleOffset, resetPlacement="end", resetSlot, resetSize and bubbleFade, Formatted value, Reset, Form rows, Track colour, Stress |
+| `Slider` | `my-you-eye` | size: **md** / sm | Basic slider, Sizes, Snap on release, Value bubble, bubblePadding and bubbleOffset, resetPlacement="end", resetSlot, resetSize and bubbleFade, Formatted value, Reset, Form rows, Track colour, Under a label with a button, Stress |
 | `Switch` | `my-you-eye` | size: **md** / sm | Sizes, States, With label, Stress, On a surface |
-| `TagInput` | `my-you-eye` | — | Basic, Separators & paste, Not creatable, Sizes & tones, Disabled, Inset label, Inset label states, Enter hint, Duplicate values, Trailing slot, suggestOnEmpty={false}, Beside other fields, Stress |
+| `TagInput` | `my-you-eye` | — | Basic, Separators & paste, Not creatable, Sizes & tones, Disabled, Inset label, Inset label states, Enter hint, Duplicate values, Larger remove area on touch, Trailing slot, suggestOnEmpty={false}, Beside other fields, Stress |
 | `Textarea` | `my-you-eye` | variant: **default** / filled<br>invalid: true | Variants, States |
 
 ### inputs — props
@@ -1636,11 +1636,11 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`, `Var
 
 | Prop | Type | Description |
 |---|---|---|
-| `checked?` | `CheckedState` | — |
-| `required?` | `boolean` | — |
-| `defaultChecked?` | `CheckedState` | — |
-| `asChild?` | `boolean` | — |
-| `onCheckedChange?` | `(checked: CheckedState) => void` | — |
+| `checked?` | `CheckedState \| undefined` | — |
+| `required?` | `boolean \| undefined` | — |
+| `defaultChecked?` | `CheckedState \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
+| `onCheckedChange?` | `{ bivarianceHack(checked: CheckedState): void; }['bivarianceHack'] \| undefined` | — |
 | `label?` | `ReactNode` | Visible name of the control; also its accessible name. |
 | `labelPosition?` | `"start" \| "end"` | Side of the control the name stands on. |
 
@@ -1761,7 +1761,7 @@ Also accepts everything from `ComponentPropsWithoutRef<typeof Root>`, `VariantPr
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 #### `MultiSelect`
 
@@ -1818,17 +1818,17 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `value?` | `string \| null` | — |
-| `defaultValue?` | `string` | — |
-| `disabled?` | `boolean` | — |
-| `form?` | `string` | — |
-| `name?` | `string` | — |
-| `required?` | `boolean` | — |
-| `dir?` | `Direction` | — |
-| `onValueChange?` | `(value: string) => void` | — |
-| `asChild?` | `boolean` | — |
-| `loop?` | `boolean` | — |
-| `orientation?` | `"horizontal" \| "vertical"` | — |
+| `value?` | `string \| null \| undefined` | — |
+| `defaultValue?` | `string \| undefined` | — |
+| `disabled?` | `React.ComponentPropsWithoutRef<typeof Radio>['disabled'] \| undefined` | — |
+| `form?` | `React.ComponentPropsWithoutRef<typeof Radio>['form'] \| undefined` | — |
+| `name?` | `RadioGroupContextValue['name'] \| undefined` | — |
+| `required?` | `React.ComponentPropsWithoutRef<typeof Radio>['required'] \| undefined` | — |
+| `dir?` | `RovingFocusGroupProps['dir'] \| undefined` | — |
+| `onValueChange?` | `RadioGroupContextValue['onValueChange'] \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
+| `loop?` | `RovingFocusGroupProps['loop'] \| undefined` | — |
+| `orientation?` | `RovingFocusGroupProps['orientation'] \| undefined` | — |
 
 ##### `RadioGroupItem`
 
@@ -1837,9 +1837,9 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Item>`, `Var
 | Prop | Type | Description |
 |---|---|---|
 | `value` | `string` | — |
-| `checked?` | `boolean` | — |
-| `required?` | `boolean` | — |
-| `asChild?` | `boolean` | — |
+| `checked?` | `boolean \| undefined` | — |
+| `required?` | `boolean \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
 | `label?` | `ReactNode` | Visible name of the control; also its accessible name. |
 | `labelPosition?` | `"start" \| "end"` | Side of the control the name stands on. |
 
@@ -1916,18 +1916,18 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`.
 | `aria-labelledby?` | `string` | Goes to the trigger, like `id`. |
 | `aria-describedby?` | `string` | Goes to the trigger, like `id`. |
 | `aria-invalid?` | `React.AriaAttributes["aria-invalid"]` | Goes to the trigger, like `id`, with its `invalid` edge. |
-| `open?` | `boolean` | — |
-| `defaultOpen?` | `boolean` | — |
-| `onOpenChange?` | `(open: boolean) => void` | — |
-| `dir?` | `"ltr" \| "rtl"` | — |
-| `name?` | `string` | — |
-| `autoComplete?` | `string` | — |
-| `disabled?` | `boolean` | — |
-| `required?` | `boolean` | — |
-| `form?` | `string` | — |
-| `value?` | `string` | — |
-| `defaultValue?` | `string` | — |
-| `onValueChange?` | `(value: string) => void` | — |
+| `open?` | `boolean \| undefined` | — |
+| `defaultOpen?` | `boolean \| undefined` | — |
+| `onOpenChange?` | `{ bivarianceHack(open: boolean): void; }['bivarianceHack'] \| undefined` | — |
+| `dir?` | `Direction \| undefined` | — |
+| `name?` | `string \| undefined` | — |
+| `autoComplete?` | `string \| undefined` | — |
+| `disabled?` | `boolean \| undefined` | — |
+| `required?` | `boolean \| undefined` | — |
+| `form?` | `string \| undefined` | — |
+| `value?` | `string \| undefined` | — |
+| `defaultValue?` | `string \| undefined` | — |
+| `onValueChange?` | `{ bivarianceHack(value: string): void; }['bivarianceHack'] \| undefined` | — |
 
 ##### `SelectContent`
 
@@ -1936,29 +1936,30 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Content>`.
 | Prop | Type | Description |
 |---|---|---|
 | `width?` | `"trigger" \| "content" \| (string & {})` | List width. `"trigger"` (default): exactly the trigger's width (at least 8rem), so item text and the check line up with the trigger's text and chevron; long options truncate (full text on hover). `"content"`: at least the trigger's width, growing with the longest option up to the space on screen. |
-| `asChild?` | `boolean` | — |
-| `align?` | `"center" \| "end" \| "start"` | — |
-| `updatePositionStrategy?` | `'optimized' \| 'always'` | — |
-| `side?` | `"bottom" \| "left" \| "right" \| "top"` | — |
-| `sideOffset?` | `number` | — |
-| `alignOffset?` | `number` | — |
-| `arrowPadding?` | `number` | — |
-| `avoidCollisions?` | `boolean` | — |
-| `collisionBoundary?` | `Boundary \| Boundary[]` | — |
-| `collisionPadding?` | `number \| Partial<Record<Side, number>>` | — |
-| `sticky?` | `'partial' \| 'always'` | — |
-| `hideWhenDetached?` | `boolean` | — |
-| `onCloseAutoFocus?` | `(event: Event) => void` | Event handler called when auto-focusing on close. |
-| `onEscapeKeyDown?` | `(event: KeyboardEvent) => void` | Event handler called when the escape key is down. |
-| `onPointerDownOutside?` | `(event: PointerDownOutsideEvent) => void` | Event handler called when the a `pointerdown` event happens outside of the `DismissableLayer`. |
-| `forceMount?` | `true` | Used to force mounting when more control is needed. |
-| `position?` | `'item-aligned' \| 'popper'` | — |
+| `asChild?` | `boolean \| undefined` | — |
+| `align?` | `Align \| undefined` | — |
+| `updatePositionStrategy?` | `UpdatePositionStrategy \| undefined` | — |
+| `side?` | `Side \| undefined` | — |
+| `sideOffset?` | `number \| undefined` | — |
+| `alignOffset?` | `number \| undefined` | — |
+| `arrowPadding?` | `number \| undefined` | — |
+| `avoidCollisions?` | `boolean \| undefined` | — |
+| `collisionBoundary?` | `Boundary \| Boundary[] \| undefined` | — |
+| `collisionPadding?` | `number \| Partial<Record<Side, number>> \| undefined` | — |
+| `collisionStrategy?` | `CollisionStrategy \| undefined` | — |
+| `sticky?` | `Sticky \| undefined` | — |
+| `hideWhenDetached?` | `boolean \| undefined` | — |
+| `onCloseAutoFocus?` | `FocusScopeProps['onUnmountAutoFocus'] \| undefined` | Event handler called when auto-focusing on close. |
+| `onEscapeKeyDown?` | `DismissableLayerProps['onEscapeKeyDown'] \| undefined` | Event handler called when the escape key is down. |
+| `onPointerDownOutside?` | `DismissableLayerProps['onPointerDownOutside'] \| undefined` | Event handler called when the a `pointerdown` event happens outside of the `DismissableLayer`. |
+| `forceMount?` | `true \| undefined` | Used to force mounting when more control is needed. |
+| `position?` | `Position \| undefined` | — |
 
 ##### `SelectGroup`
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `SelectItem`
 
@@ -1968,9 +1969,9 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Item>`.
 |---|---|---|
 | `showIndicator?` | `boolean` | Keep the check mark slot that marks the selected item; default true. |
 | `value` | `string` | — |
-| `disabled?` | `boolean` | — |
-| `asChild?` | `boolean` | — |
-| `textValue?` | `string` | — |
+| `disabled?` | `boolean \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
+| `textValue?` | `string \| undefined` | — |
 
 ##### `SelectLabel`
 
@@ -1978,7 +1979,7 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Label>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `SelectSeparator`
 
@@ -1986,7 +1987,7 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Separator>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `SelectTrigger`
 
@@ -1998,14 +1999,14 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Trigger>`, `
 |---|---|---|
 | `size?` | `"sm" \| "md" \| null` | "md" (default, 40px) or "sm" (32px). "md" is the size for touch: "sm" keeps its 32px there. |
 | `fitOptions?` | `string[]` | Labels of every option. |
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `SelectValue`
 
 | Prop | Type | Description |
 |---|---|---|
-| `placeholder?` | `React.ReactNode` | — |
-| `asChild?` | `boolean` | — |
+| `placeholder?` | `React.ReactNode \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 #### `SettingsRow`
 
@@ -2069,11 +2070,11 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`, `Var
 
 | Prop | Type | Description |
 |---|---|---|
-| `checked?` | `boolean` | — |
-| `required?` | `boolean` | — |
-| `defaultChecked?` | `boolean` | — |
-| `asChild?` | `boolean` | — |
-| `onCheckedChange?` | `(checked: boolean) => void` | — |
+| `checked?` | `boolean \| undefined` | — |
+| `required?` | `boolean \| undefined` | — |
+| `defaultChecked?` | `boolean \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
+| `onCheckedChange?` | `{ bivarianceHack(checked: boolean): void; }['bivarianceHack'] \| undefined` | — |
 | `label?` | `ReactNode` | Visible name of the control; also its accessible name. |
 | `labelPosition?` | `"start" \| "end"` | Side of the control the name stands on. |
 
@@ -2743,13 +2744,13 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`, `Var
 
 | Prop | Type | Description |
 |---|---|---|
-| `value?` | `string` | The value for the selected tab, if controlled |
-| `defaultValue?` | `string` | The value of the tab to select by default, if uncontrolled |
-| `dir?` | `Direction` | The direction of navigation between toolbar items. |
-| `onValueChange?` | `(value: string) => void` | A function called when a new tab is selected |
-| `asChild?` | `boolean` | — |
-| `orientation?` | `"horizontal" \| "vertical"` | The orientation the tabs are layed out. |
-| `activationMode?` | `'automatic' \| 'manual'` | Whether a tab is activated automatically or manually. |
+| `value?` | `string \| undefined` | The value for the selected tab, if controlled |
+| `defaultValue?` | `string \| undefined` | The value of the tab to select by default, if uncontrolled |
+| `dir?` | `RovingFocusGroupProps['dir'] \| undefined` | The direction of navigation between toolbar items. |
+| `onValueChange?` | `{ bivarianceHack(value: string): void; }['bivarianceHack'] \| undefined` | A function called when a new tab is selected |
+| `asChild?` | `boolean \| undefined` | — |
+| `orientation?` | `RovingFocusGroupProps['orientation'] \| undefined` | The orientation the tabs are layed out. |
+| `activationMode?` | `ActivationMode \| undefined` | Whether a tab is activated automatically or manually. |
 
 ##### `TabsContent`
 
@@ -2760,8 +2761,8 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Content>`, `
 | Prop | Type | Description |
 |---|---|---|
 | `value` | `string` | — |
-| `asChild?` | `boolean` | — |
-| `forceMount?` | `true` | Used to force mounting when more control is needed. |
+| `asChild?` | `boolean \| undefined` | — |
+| `forceMount?` | `true \| undefined` | Used to force mounting when more control is needed. |
 
 ##### `TabsList`
 
@@ -2778,8 +2779,8 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof List>`, `Var
 | `indicator?` | `"item" \| "slide"` | `underline` variant only. `"item"` (default): the active trigger draws its own bottom border, so it jumps. `"slide"`: the list owns ONE underline that glides to the active trigger (transform only; moves without animation under `prefers-reduced-motion`) and triggers draw no border of their own. |
 | `indicatorThickness?` | `"default" \| "thick" \| "thin"` | `indicator="slide"` only. |
 | `indicatorRounded?` | `boolean` | `indicator="slide"` only. |
-| `asChild?` | `boolean` | — |
-| `loop?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
+| `loop?` | `RovingFocusGroupProps['loop'] \| undefined` | — |
 
 ##### `TabsTrigger`
 
@@ -2794,7 +2795,7 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Trigger>`, `
 | `iconOnly?` | `boolean` | With `icon`: show only the icon, in a square tab. |
 | `labelMaxWidth?` | `string` | Cap this trigger's label width (any CSS length). |
 | `value` | `string` | — |
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 #### `TitleBar`
 
@@ -2814,7 +2815,7 @@ Also accepts everything from `Omit<HTMLAttributes<HTMLElement>, "title">`.
 |---|---|---|---|
 | `CommandPalette` | `my-you-eye` | — | Basic, With groups, Descriptions and links, Stress, Translated |
 | `ContextMenu` | `my-you-eye` | — | Row menu, Icon sizing, Close on scroll, Stress |
-| `Dialog` | `my-you-eye` | size: full / lg / **md** / sm / xl | Sizes, Form example, Scrolling body, Without DialogBody, Without close button, Starts with a picked segment, Stress |
+| `Dialog` | `my-you-eye` | size: full / lg / **md** / sm / xl | Sizes, Edge to edge on a phone, Form example, Scrolling body, Without DialogBody, Without close button, Starts with a picked segment, Stress |
 | `Drawer` | `my-you-eye` | — | Left & Right, Sizes, Bottom sheet, Full-height sheet, Full-bleed player, Drag from buttons, Close label, Whole window, Without outline, Full width, Stress |
 | `DropdownMenu` | `my-you-eye` | — | Default, With submenu, Submenu with icons, Icon sizing, Checkbox items, Radio items, Trailing slot, Media and description, Close on scroll, Stress |
 | `FindWidget` | `my-you-eye` | — | Live demo over sample text, Stress, Translated |
@@ -2845,11 +2846,11 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `children?` | `React.ReactNode` | — |
-| `open?` | `boolean` | — |
-| `onOpenChange?` | `(open: boolean) => void` | — |
-| `dir?` | `"ltr" \| "rtl"` | — |
-| `modal?` | `boolean` | — |
+| `children?` | `React.ReactNode \| undefined` | — |
+| `open?` | `boolean \| undefined` | — |
+| `onOpenChange?` | `{ bivarianceHack(open: boolean): void; }['bivarianceHack'] \| undefined` | — |
+| `dir?` | `Direction \| undefined` | — |
+| `modal?` | `boolean \| undefined` | — |
 
 ##### `ContextMenuContent`
 
@@ -2858,22 +2859,26 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Content>`.
 | Prop | Type | Description |
 |---|---|---|
 | `closeOnScroll?` | `boolean` | Close when an ancestor of the trigger area (the page included) scrolls; never for a scroll inside the menu. |
-| `asChild?` | `boolean` | — |
-| `updatePositionStrategy?` | `'optimized' \| 'always'` | — |
-| `alignOffset?` | `number` | — |
-| `arrowPadding?` | `number` | — |
-| `avoidCollisions?` | `boolean` | — |
-| `collisionBoundary?` | `Boundary \| Boundary[]` | — |
-| `collisionPadding?` | `number \| Partial<Record<Side, number>>` | — |
-| `sticky?` | `'partial' \| 'always'` | — |
-| `hideWhenDetached?` | `boolean` | — |
-| `onCloseAutoFocus?` | `(event: Event) => void` | Event handler called when auto-focusing on close. |
-| `loop?` | `boolean` | Whether keyboard navigation should loop around |
-| `onEscapeKeyDown?` | `(event: KeyboardEvent) => void` | — |
-| `onPointerDownOutside?` | `(event: PointerDownOutsideEvent) => void` | — |
-| `onFocusOutside?` | `(event: FocusOutsideEvent) => void` | — |
-| `onInteractOutside?` | `(event: PointerDownOutsideEvent \| FocusOutsideEvent) => void` | — |
-| `forceMount?` | `true` | Used to force mounting when more control is needed. |
+| `asChild?` | `boolean \| undefined` | — |
+| `align?` | `Align \| undefined` | — |
+| `updatePositionStrategy?` | `UpdatePositionStrategy \| undefined` | — |
+| `side?` | `Side \| undefined` | — |
+| `sideOffset?` | `number \| undefined` | — |
+| `alignOffset?` | `number \| undefined` | — |
+| `arrowPadding?` | `number \| undefined` | — |
+| `avoidCollisions?` | `boolean \| undefined` | — |
+| `collisionBoundary?` | `Boundary \| Boundary[] \| undefined` | — |
+| `collisionPadding?` | `number \| Partial<Record<Side, number>> \| undefined` | — |
+| `collisionStrategy?` | `CollisionStrategy \| undefined` | — |
+| `sticky?` | `Sticky \| undefined` | — |
+| `hideWhenDetached?` | `boolean \| undefined` | — |
+| `onCloseAutoFocus?` | `FocusScopeProps['onUnmountAutoFocus'] \| undefined` | Event handler called when auto-focusing on close. |
+| `loop?` | `RovingFocusGroupProps['loop'] \| undefined` | Whether keyboard navigation should loop around |
+| `onEscapeKeyDown?` | `DismissableLayerProps['onEscapeKeyDown'] \| undefined` | — |
+| `onPointerDownOutside?` | `DismissableLayerProps['onPointerDownOutside'] \| undefined` | — |
+| `onFocusOutside?` | `DismissableLayerProps['onFocusOutside'] \| undefined` | — |
+| `onInteractOutside?` | `DismissableLayerProps['onInteractOutside'] \| undefined` | — |
+| `forceMount?` | `true \| undefined` | Used to force mounting when more control is needed. |
 
 ##### `ContextMenuItem`
 
@@ -2881,10 +2886,10 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Item>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `disabled?` | `boolean` | — |
-| `onSelect?` | `(event: Event) => void` | — |
-| `asChild?` | `boolean` | — |
-| `textValue?` | `string` | — |
+| `disabled?` | `boolean \| undefined` | — |
+| `onSelect?` | `{ bivarianceHack(event: Event): void; }['bivarianceHack'] \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
+| `textValue?` | `string \| undefined` | — |
 | `destructive?` | `boolean` | Draw the item in the danger colour; default false. |
 | `sizeIcons?` | `boolean` | Size bare svg icons to 16px, non-shrinking; an icon with its own size class keeps it. |
 
@@ -2894,7 +2899,7 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Separator>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `ContextMenuTrigger`
 
@@ -2902,18 +2907,18 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Trigger>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `disabled?` | `boolean` | — |
-| `asChild?` | `boolean` | — |
+| `disabled?` | `boolean \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 #### `Dialog`
 
 | Prop | Type | Description |
 |---|---|---|
-| `children?` | `React.ReactNode` | — |
-| `open?` | `boolean` | — |
-| `defaultOpen?` | `boolean` | — |
-| `onOpenChange?` | `(open: boolean) => void` | — |
-| `modal?` | `boolean` | — |
+| `children?` | `React.ReactNode \| undefined` | — |
+| `open?` | `boolean \| undefined` | — |
+| `defaultOpen?` | `boolean \| undefined` | — |
+| `onOpenChange?` | `{ bivarianceHack(open: boolean): void; }['bivarianceHack'] \| undefined` | — |
+| `modal?` | `boolean \| undefined` | — |
 
 ##### `DialogBody`
 
@@ -2929,7 +2934,7 @@ Also accepts everything from `React.HTMLAttributes<HTMLDivElement>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `DialogContent`
 
@@ -2941,15 +2946,15 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Content>`, `
 |---|---|---|
 | `showClose?` | `boolean` | Render the top-right close button. |
 | `closeLabel?` | `string` | Accessible name of the built-in close button. |
-| `asChild?` | `boolean` | — |
-| `onOpenAutoFocus?` | `(event: Event) => void` | Event handler called when auto-focusing on open. |
-| `onCloseAutoFocus?` | `(event: Event) => void` | Event handler called when auto-focusing on close. |
-| `onEscapeKeyDown?` | `(event: KeyboardEvent) => void` | Event handler called when the escape key is down. |
-| `onPointerDownOutside?` | `(event: PointerDownOutsideEvent) => void` | Event handler called when the a `pointerdown` event happens outside of the `DismissableLayer`. |
-| `onFocusOutside?` | `(event: FocusOutsideEvent) => void` | Event handler called when the focus moves outside of the `DismissableLayer`. |
-| `onInteractOutside?` | `(event: PointerDownOutsideEvent \| FocusOutsideEvent) => void` | Event handler called when an interaction happens outside the `DismissableLayer`. |
-| `forceMount?` | `true` | Used to force mounting when more control is needed. |
-| `deferPointerDownOutside?` | `boolean` | When `true`, a `'pointerdown'` event outside of the layered element will wait for the interaction's click event before dispatching, allowing third-party code to stop propagation of later events and cancel dismissal. |
+| `asChild?` | `boolean \| undefined` | — |
+| `onOpenAutoFocus?` | `FocusScopeProps['onMountAutoFocus'] \| undefined` | Event handler called when auto-focusing on open. |
+| `onCloseAutoFocus?` | `FocusScopeProps['onUnmountAutoFocus'] \| undefined` | Event handler called when auto-focusing on close. |
+| `onEscapeKeyDown?` | `{ bivarianceHack(event: KeyboardEvent): void; }['bivarianceHack'] \| undefined` | Event handler called when the escape key is down. |
+| `onPointerDownOutside?` | `{ bivarianceHack(event: PointerDownOutsideEvent): void; }['bivarianceHack'] \| undefined` | Event handler called when the a `pointerdown` event happens outside of the `DismissableLayer`. |
+| `onFocusOutside?` | `{ bivarianceHack(event: FocusOutsideEvent): void; }['bivarianceHack'] \| undefined` | Event handler called when the focus moves outside of the `DismissableLayer`. |
+| `onInteractOutside?` | `{ bivarianceHack(event: PointerDownOutsideEvent \| FocusOutsideEvent): void; }['bivarianceHack'] \| undefined` | Event handler called when an interaction happens outside the `DismissableLayer`. |
+| `forceMount?` | `true \| undefined` | Used to force mounting when more control is needed. |
+| `deferPointerDownOutside?` | `boolean \| undefined` | When `true`, a `'pointerdown'` event outside of the layered element will wait for the interaction's click event before dispatching, allowing third-party code to stop propagation of later events and cancel dismissal. |
 
 ##### `DialogDescription`
 
@@ -2957,7 +2962,7 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Description>
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `DialogFooter`
 
@@ -2973,23 +2978,23 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Title>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `DialogTrigger`
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 #### `Drawer`
 
 | Prop | Type | Description |
 |---|---|---|
-| `children?` | `React.ReactNode` | — |
-| `open?` | `boolean` | — |
-| `defaultOpen?` | `boolean` | — |
-| `onOpenChange?` | `(open: boolean) => void` | — |
-| `modal?` | `boolean` | — |
+| `children?` | `React.ReactNode \| undefined` | — |
+| `open?` | `boolean \| undefined` | — |
+| `defaultOpen?` | `boolean \| undefined` | — |
+| `onOpenChange?` | `{ bivarianceHack(open: boolean): void; }['bivarianceHack'] \| undefined` | — |
+| `modal?` | `boolean \| undefined` | — |
 
 ##### `DrawerBody`
 
@@ -2999,7 +3004,7 @@ Also accepts everything from `React.HTMLAttributes<HTMLDivElement>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `DrawerContent`
 
@@ -3017,15 +3022,15 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Content>`, `
 | `grabber?` | `boolean \| "overlay"` | Bottom only: show a grab handle. `true` (default) puts it in its own strip above the content; `"overlay"` draws it over the top of the content (a translucent dark pill with a light edge, legible on any image or theme) so a full-bleed cover can run to the sheet's top edge. |
 | `swipeToDismiss?` | `boolean` | Bottom only: drag down to dismiss (>96px, or a flick: >24px and >0.6px/ms over the last 80ms). |
 | `dragArea?` | `"header" \| "content"` | Bottom only: where the dismiss drag may start. `"header"` (default): the handle and `DrawerHeader`. `"content"`: anywhere in the sheet, for a mostly vertical downward drag, but only while the scroll container under the pointer is at its top (otherwise it scrolls). |
-| `asChild?` | `boolean` | — |
-| `onOpenAutoFocus?` | `(event: Event) => void` | Event handler called when auto-focusing on open. |
-| `onCloseAutoFocus?` | `(event: Event) => void` | Event handler called when auto-focusing on close. |
-| `onEscapeKeyDown?` | `(event: KeyboardEvent) => void` | Event handler called when the escape key is down. |
-| `onPointerDownOutside?` | `(event: PointerDownOutsideEvent) => void` | Event handler called when the a `pointerdown` event happens outside of the `DismissableLayer`. |
-| `onFocusOutside?` | `(event: FocusOutsideEvent) => void` | Event handler called when the focus moves outside of the `DismissableLayer`. |
-| `onInteractOutside?` | `(event: PointerDownOutsideEvent \| FocusOutsideEvent) => void` | Event handler called when an interaction happens outside the `DismissableLayer`. |
-| `forceMount?` | `true` | Used to force mounting when more control is needed. |
-| `deferPointerDownOutside?` | `boolean` | When `true`, a `'pointerdown'` event outside of the layered element will wait for the interaction's click event before dispatching, allowing third-party code to stop propagation of later events and cancel dismissal. |
+| `asChild?` | `boolean \| undefined` | — |
+| `onOpenAutoFocus?` | `FocusScopeProps['onMountAutoFocus'] \| undefined` | Event handler called when auto-focusing on open. |
+| `onCloseAutoFocus?` | `FocusScopeProps['onUnmountAutoFocus'] \| undefined` | Event handler called when auto-focusing on close. |
+| `onEscapeKeyDown?` | `{ bivarianceHack(event: KeyboardEvent): void; }['bivarianceHack'] \| undefined` | Event handler called when the escape key is down. |
+| `onPointerDownOutside?` | `{ bivarianceHack(event: PointerDownOutsideEvent): void; }['bivarianceHack'] \| undefined` | Event handler called when the a `pointerdown` event happens outside of the `DismissableLayer`. |
+| `onFocusOutside?` | `{ bivarianceHack(event: FocusOutsideEvent): void; }['bivarianceHack'] \| undefined` | Event handler called when the focus moves outside of the `DismissableLayer`. |
+| `onInteractOutside?` | `{ bivarianceHack(event: PointerDownOutsideEvent \| FocusOutsideEvent): void; }['bivarianceHack'] \| undefined` | Event handler called when an interaction happens outside the `DismissableLayer`. |
+| `forceMount?` | `true \| undefined` | Used to force mounting when more control is needed. |
+| `deferPointerDownOutside?` | `boolean \| undefined` | When `true`, a `'pointerdown'` event outside of the layered element will wait for the interaction's click event before dispatching, allowing third-party code to stop propagation of later events and cancel dismissal. |
 
 ##### `DrawerDescription`
 
@@ -3033,7 +3038,7 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Description>
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `DrawerFooter`
 
@@ -3057,13 +3062,13 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Title>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `DrawerTrigger`
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 #### `DropdownMenu`
 
@@ -3071,12 +3076,12 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `children?` | `React.ReactNode` | — |
-| `dir?` | `"ltr" \| "rtl"` | — |
-| `open?` | `boolean` | — |
-| `defaultOpen?` | `boolean` | — |
-| `onOpenChange?` | `(open: boolean) => void` | — |
-| `modal?` | `boolean` | — |
+| `children?` | `React.ReactNode \| undefined` | — |
+| `dir?` | `Direction \| undefined` | — |
+| `open?` | `boolean \| undefined` | — |
+| `defaultOpen?` | `boolean \| undefined` | — |
+| `onOpenChange?` | `{ bivarianceHack(open: boolean): void; }['bivarianceHack'] \| undefined` | — |
+| `modal?` | `boolean \| undefined` | — |
 
 ##### `DropdownMenuCheckboxItem`
 
@@ -3088,12 +3093,12 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof CheckboxItem
 | `sizeIcons?` | `boolean` | Size bare svg icons to 16px, non-shrinking (default true, see DropdownMenuItem). |
 | `trailing?` | `ReactNode` | Content at the end of the row, such as a shortcut. |
 | `closeOnSelect?` | `boolean` | Keep the menu open after toggling (default true = close, the Radix default). |
-| `checked?` | `CheckedState` | — |
-| `disabled?` | `boolean` | — |
-| `onSelect?` | `(event: Event) => void` | — |
-| `asChild?` | `boolean` | — |
-| `onCheckedChange?` | `(checked: boolean) => void` | — |
-| `textValue?` | `string` | — |
+| `checked?` | `CheckedState \| undefined` | — |
+| `disabled?` | `boolean \| undefined` | — |
+| `onSelect?` | `{ bivarianceHack(event: Event): void; }['bivarianceHack'] \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
+| `onCheckedChange?` | `{ bivarianceHack(checked: boolean): void; }['bivarianceHack'] \| undefined` | — |
+| `textValue?` | `string \| undefined` | — |
 
 ##### `DropdownMenuContent`
 
@@ -3102,25 +3107,26 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Content>`.
 | Prop | Type | Description |
 |---|---|---|
 | `closeOnScroll?` | `boolean` | Close when an ancestor of the trigger (the page included) scrolls; never for a scroll inside the menu. |
-| `asChild?` | `boolean` | — |
-| `align?` | `"center" \| "end" \| "start"` | — |
-| `updatePositionStrategy?` | `'optimized' \| 'always'` | — |
-| `side?` | `"bottom" \| "left" \| "right" \| "top"` | — |
-| `sideOffset?` | `number` | — |
-| `alignOffset?` | `number` | — |
-| `arrowPadding?` | `number` | — |
-| `avoidCollisions?` | `boolean` | — |
-| `collisionBoundary?` | `Boundary \| Boundary[]` | — |
-| `collisionPadding?` | `number \| Partial<Record<Side, number>>` | — |
-| `sticky?` | `'partial' \| 'always'` | — |
-| `hideWhenDetached?` | `boolean` | — |
-| `onCloseAutoFocus?` | `(event: Event) => void` | Event handler called when auto-focusing on close. |
-| `loop?` | `boolean` | Whether keyboard navigation should loop around |
-| `onEscapeKeyDown?` | `(event: KeyboardEvent) => void` | — |
-| `onPointerDownOutside?` | `(event: PointerDownOutsideEvent) => void` | — |
-| `onFocusOutside?` | `(event: FocusOutsideEvent) => void` | — |
-| `onInteractOutside?` | `(event: PointerDownOutsideEvent \| FocusOutsideEvent) => void` | — |
-| `forceMount?` | `true` | Used to force mounting when more control is needed. |
+| `asChild?` | `boolean \| undefined` | — |
+| `align?` | `Align \| undefined` | — |
+| `updatePositionStrategy?` | `UpdatePositionStrategy \| undefined` | — |
+| `side?` | `Side \| undefined` | — |
+| `sideOffset?` | `number \| undefined` | — |
+| `alignOffset?` | `number \| undefined` | — |
+| `arrowPadding?` | `number \| undefined` | — |
+| `avoidCollisions?` | `boolean \| undefined` | — |
+| `collisionBoundary?` | `Boundary \| Boundary[] \| undefined` | — |
+| `collisionPadding?` | `number \| Partial<Record<Side, number>> \| undefined` | — |
+| `collisionStrategy?` | `CollisionStrategy \| undefined` | — |
+| `sticky?` | `Sticky \| undefined` | — |
+| `hideWhenDetached?` | `boolean \| undefined` | — |
+| `onCloseAutoFocus?` | `FocusScopeProps['onUnmountAutoFocus'] \| undefined` | Event handler called when auto-focusing on close. |
+| `loop?` | `RovingFocusGroupProps['loop'] \| undefined` | Whether keyboard navigation should loop around |
+| `onEscapeKeyDown?` | `DismissableLayerProps['onEscapeKeyDown'] \| undefined` | — |
+| `onPointerDownOutside?` | `DismissableLayerProps['onPointerDownOutside'] \| undefined` | — |
+| `onFocusOutside?` | `DismissableLayerProps['onFocusOutside'] \| undefined` | — |
+| `onInteractOutside?` | `DismissableLayerProps['onInteractOutside'] \| undefined` | — |
+| `forceMount?` | `true \| undefined` | Used to force mounting when more control is needed. |
 
 ##### `DropdownMenuItem`
 
@@ -3133,10 +3139,10 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Item>`.
 | `trailing?` | `ReactNode` | Content pushed to the end of the row (shortcut, direction arrow). |
 | `media?` | `ReactNode` | Leading slot sized for a 32px tile (icon tile, avatar, device glyph). |
 | `description?` | `ReactNode` | Second line under the label (`text-xs text-muted`, truncates). |
-| `disabled?` | `boolean` | — |
-| `onSelect?` | `(event: Event) => void` | — |
-| `asChild?` | `boolean` | — |
-| `textValue?` | `string` | — |
+| `disabled?` | `boolean \| undefined` | — |
+| `onSelect?` | `{ bivarianceHack(event: Event): void; }['bivarianceHack'] \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
+| `textValue?` | `string \| undefined` | — |
 
 ##### `DropdownMenuLabel`
 
@@ -3144,15 +3150,15 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Label>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `DropdownMenuRadioGroup`
 
 | Prop | Type | Description |
 |---|---|---|
-| `value?` | `string` | — |
-| `onValueChange?` | `(value: string) => void` | — |
-| `asChild?` | `boolean` | — |
+| `value?` | `string \| undefined` | — |
+| `onValueChange?` | `{ bivarianceHack(value: string): void; }['bivarianceHack'] \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `DropdownMenuRadioItem`
 
@@ -3164,10 +3170,10 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof RadioItem>`.
 | `sizeIcons?` | `boolean` | Size bare svg icons to 16px, non-shrinking (default true, see DropdownMenuItem). |
 | `trailing?` | `ReactNode` | Content at the end of the row, such as a shortcut. |
 | `value` | `string` | — |
-| `disabled?` | `boolean` | — |
-| `onSelect?` | `(event: Event) => void` | — |
-| `asChild?` | `boolean` | — |
-| `textValue?` | `string` | — |
+| `disabled?` | `boolean \| undefined` | — |
+| `onSelect?` | `{ bivarianceHack(event: Event): void; }['bivarianceHack'] \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
+| `textValue?` | `string \| undefined` | — |
 
 ##### `DropdownMenuSeparator`
 
@@ -3175,7 +3181,7 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Separator>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `DropdownMenuTrigger`
 
@@ -3183,16 +3189,16 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Trigger>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `DropdownSubmenu`
 
 | Prop | Type | Description |
 |---|---|---|
-| `children?` | `React.ReactNode` | — |
-| `open?` | `boolean` | — |
-| `defaultOpen?` | `boolean` | — |
-| `onOpenChange?` | `(open: boolean) => void` | — |
+| `children?` | `React.ReactNode \| undefined` | — |
+| `open?` | `boolean \| undefined` | — |
+| `defaultOpen?` | `boolean \| undefined` | — |
+| `onOpenChange?` | `{ bivarianceHack(open: boolean): void; }['bivarianceHack'] \| undefined` | — |
 
 ##### `DropdownSubmenuContent`
 
@@ -3200,23 +3206,24 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof SubContent>`
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
-| `align?` | `"end" \| "start"` | Controls the direction the subcontent appears from its anchor menu item Default: start |
-| `updatePositionStrategy?` | `'optimized' \| 'always'` | — |
-| `sideOffset?` | `number` | — |
-| `alignOffset?` | `number` | — |
-| `arrowPadding?` | `number` | — |
-| `avoidCollisions?` | `boolean` | — |
-| `collisionBoundary?` | `Boundary \| Boundary[]` | — |
-| `collisionPadding?` | `number \| Partial<Record<Side, number>>` | — |
-| `sticky?` | `'partial' \| 'always'` | — |
-| `hideWhenDetached?` | `boolean` | — |
-| `loop?` | `boolean` | Whether keyboard navigation should loop around |
-| `onEscapeKeyDown?` | `(event: KeyboardEvent) => void` | — |
-| `onPointerDownOutside?` | `(event: PointerDownOutsideEvent) => void` | — |
-| `onFocusOutside?` | `(event: FocusOutsideEvent) => void` | — |
-| `onInteractOutside?` | `(event: PointerDownOutsideEvent \| FocusOutsideEvent) => void` | — |
-| `forceMount?` | `true` | Used to force mounting when more control is needed. |
+| `asChild?` | `boolean \| undefined` | — |
+| `align?` | `AlignSubContent \| undefined` | Controls the direction the subcontent appears from its anchor menu item Default: start |
+| `updatePositionStrategy?` | `UpdatePositionStrategy \| undefined` | — |
+| `sideOffset?` | `number \| undefined` | — |
+| `alignOffset?` | `number \| undefined` | — |
+| `arrowPadding?` | `number \| undefined` | — |
+| `avoidCollisions?` | `boolean \| undefined` | — |
+| `collisionBoundary?` | `Boundary \| Boundary[] \| undefined` | — |
+| `collisionPadding?` | `number \| Partial<Record<Side, number>> \| undefined` | — |
+| `collisionStrategy?` | `CollisionStrategy \| undefined` | — |
+| `sticky?` | `Sticky \| undefined` | — |
+| `hideWhenDetached?` | `boolean \| undefined` | — |
+| `loop?` | `RovingFocusGroupProps['loop'] \| undefined` | Whether keyboard navigation should loop around |
+| `onEscapeKeyDown?` | `DismissableLayerProps['onEscapeKeyDown'] \| undefined` | — |
+| `onPointerDownOutside?` | `DismissableLayerProps['onPointerDownOutside'] \| undefined` | — |
+| `onFocusOutside?` | `DismissableLayerProps['onFocusOutside'] \| undefined` | — |
+| `onInteractOutside?` | `DismissableLayerProps['onInteractOutside'] \| undefined` | — |
+| `forceMount?` | `true \| undefined` | Used to force mounting when more control is needed. |
 
 ##### `DropdownSubmenuTrigger`
 
@@ -3224,9 +3231,9 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof SubTrigger>`
 
 | Prop | Type | Description |
 |---|---|---|
-| `disabled?` | `boolean` | — |
-| `asChild?` | `boolean` | — |
-| `textValue?` | `string` | — |
+| `disabled?` | `boolean \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
+| `textValue?` | `string \| undefined` | — |
 
 #### `FindWidget`
 
@@ -3256,11 +3263,11 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Root>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `children?` | `React.ReactNode` | — |
-| `open?` | `boolean` | — |
-| `defaultOpen?` | `boolean` | — |
-| `onOpenChange?` | `(open: boolean) => void` | — |
-| `modal?` | `boolean` | — |
+| `children?` | `React.ReactNode \| undefined` | — |
+| `open?` | `boolean \| undefined` | — |
+| `defaultOpen?` | `boolean \| undefined` | — |
+| `onOpenChange?` | `{ bivarianceHack(open: boolean): void; }['bivarianceHack'] \| undefined` | — |
+| `modal?` | `boolean \| undefined` | — |
 
 ##### `PopoverAnchor`
 
@@ -3270,14 +3277,14 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Anchor>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
-| `virtualRef?` | `React.RefObject<Measurable>` | — |
+| `asChild?` | `boolean \| undefined` | — |
+| `virtualRef?` | `React.RefObject<Measurable \| null> \| undefined` | — |
 
 ##### `PopoverClose`
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 ##### `PopoverContent`
 
@@ -3289,26 +3296,28 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Content>`.
 |---|---|---|
 | `closeOnScroll?` | `boolean` | Close when an ancestor of the trigger (the page included) scrolls; never for a scroll inside the popup. |
 | `kind?` | `"dialog" \| "hint"` | "hint" is for text alone (an (i) that opens on a tap): `role="tooltip"`, the focus stays where it is, and the trigger is described by the text while it is open, with no `aria-haspopup`. |
-| `asChild?` | `boolean` | — |
-| `align?` | `"center" \| "end" \| "start"` | — |
-| `updatePositionStrategy?` | `'optimized' \| 'always'` | — |
-| `onOpenAutoFocus?` | `(event: Event) => void` | Event handler called when auto-focusing on open. |
-| `side?` | `"bottom" \| "left" \| "right" \| "top"` | — |
-| `sideOffset?` | `number` | — |
-| `alignOffset?` | `number` | — |
-| `arrowPadding?` | `number` | — |
-| `avoidCollisions?` | `boolean` | — |
-| `collisionBoundary?` | `Boundary \| Boundary[]` | — |
-| `collisionPadding?` | `number \| Partial<Record<Side, number>>` | — |
-| `sticky?` | `'partial' \| 'always'` | — |
-| `hideWhenDetached?` | `boolean` | — |
-| `onCloseAutoFocus?` | `(event: Event) => void` | Event handler called when auto-focusing on close. |
-| `onEscapeKeyDown?` | `(event: KeyboardEvent) => void` | Event handler called when the escape key is down. |
-| `onPointerDownOutside?` | `(event: PointerDownOutsideEvent) => void` | Event handler called when the a `pointerdown` event happens outside of the `DismissableLayer`. |
-| `onFocusOutside?` | `(event: FocusOutsideEvent) => void` | Event handler called when the focus moves outside of the `DismissableLayer`. |
-| `onInteractOutside?` | `(event: PointerDownOutsideEvent \| FocusOutsideEvent) => void` | Event handler called when an interaction happens outside the `DismissableLayer`. |
-| `forceMount?` | `true` | Used to force mounting when more control is needed. |
-| `deferPointerDownOutside?` | `boolean` | When `true`, a `'pointerdown'` event outside of the layered element will wait for the interaction's click event before dispatching, allowing third-party code to stop propagation of later events and cancel dismissal. |
+| `asChild?` | `boolean \| undefined` | — |
+| `align?` | `Align \| undefined` | — |
+| `updatePositionStrategy?` | `UpdatePositionStrategy \| undefined` | — |
+| `onOpenAutoFocus?` | `FocusScopeProps['onMountAutoFocus'] \| undefined` | Event handler called when auto-focusing on open. |
+| `side?` | `Side \| undefined` | — |
+| `sideOffset?` | `number \| undefined` | — |
+| `alignOffset?` | `number \| undefined` | — |
+| `arrowPadding?` | `number \| undefined` | — |
+| `avoidCollisions?` | `boolean \| undefined` | — |
+| `collisionBoundary?` | `Boundary \| Boundary[] \| undefined` | — |
+| `collisionPadding?` | `number \| Partial<Record<Side, number>> \| undefined` | — |
+| `collisionStrategy?` | `CollisionStrategy \| undefined` | — |
+| `sticky?` | `Sticky \| undefined` | — |
+| `hideWhenDetached?` | `boolean \| undefined` | — |
+| `onCloseAutoFocus?` | `FocusScopeProps['onUnmountAutoFocus'] \| undefined` | Event handler called when auto-focusing on close. |
+| `onEscapeKeyDown?` | `{ bivarianceHack(event: KeyboardEvent): void; }['bivarianceHack'] \| undefined` | Event handler called when the escape key is down. |
+| `onPointerDownOutside?` | `{ bivarianceHack(event: PointerDownOutsideEvent): void; }['bivarianceHack'] \| undefined` | Event handler called when the a `pointerdown` event happens outside of the `DismissableLayer`. |
+| `onFocusOutside?` | `{ bivarianceHack(event: FocusOutsideEvent): void; }['bivarianceHack'] \| undefined` | Event handler called when the focus moves outside of the `DismissableLayer`. |
+| `onInteractOutside?` | `{ bivarianceHack(event: PointerDownOutsideEvent \| FocusOutsideEvent): void; }['bivarianceHack'] \| undefined` | Event handler called when an interaction happens outside the `DismissableLayer`. |
+| `forceMount?` | `true \| undefined` | Used to force mounting when more control is needed. |
+| `deferPointerDownOutside?` | `boolean \| undefined` | When `true`, a `'pointerdown'` event outside of the layered element will wait for the interaction's click event before dispatching, allowing third-party code to stop propagation of later events and cancel dismissal. |
+| `loopFocus?` | `FocusScopeProps['loop'] \| undefined` | When `true`, tabbing from the last item will focus the first tabbable and shift+tab from the first item will focus the last tabbable. |
 
 ##### `PopoverTrigger`
 
@@ -3316,7 +3325,7 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Trigger>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `asChild?` | `boolean` | — |
+| `asChild?` | `boolean \| undefined` | — |
 
 #### `Tooltip`
 
@@ -3338,22 +3347,23 @@ Also accepts everything from `React.ComponentPropsWithoutRef<typeof Content>`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `aria-label?` | `string` | A more descriptive label for accessibility purpose |
-| `asChild?` | `boolean` | — |
-| `align?` | `"center" \| "end" \| "start"` | — |
-| `updatePositionStrategy?` | `'optimized' \| 'always'` | — |
-| `side?` | `"bottom" \| "left" \| "right" \| "top"` | — |
-| `sideOffset?` | `number` | — |
-| `alignOffset?` | `number` | — |
-| `arrowPadding?` | `number` | — |
-| `avoidCollisions?` | `boolean` | — |
-| `collisionBoundary?` | `Boundary \| Boundary[]` | — |
-| `collisionPadding?` | `number \| Partial<Record<Side, number>>` | — |
-| `sticky?` | `'partial' \| 'always'` | — |
-| `hideWhenDetached?` | `boolean` | — |
-| `onEscapeKeyDown?` | `(event: KeyboardEvent) => void` | Event handler called when the escape key is down. |
-| `onPointerDownOutside?` | `(event: PointerDownOutsideEvent) => void` | Event handler called when the a `pointerdown` event happens outside of the `Tooltip`. |
-| `forceMount?` | `true` | Used to force mounting when more control is needed. |
+| `aria-label?` | `string \| undefined` | A more descriptive label for accessibility purpose |
+| `asChild?` | `boolean \| undefined` | — |
+| `align?` | `Align \| undefined` | — |
+| `updatePositionStrategy?` | `UpdatePositionStrategy \| undefined` | — |
+| `side?` | `Side \| undefined` | — |
+| `sideOffset?` | `number \| undefined` | — |
+| `alignOffset?` | `number \| undefined` | — |
+| `arrowPadding?` | `number \| undefined` | — |
+| `avoidCollisions?` | `boolean \| undefined` | — |
+| `collisionBoundary?` | `Boundary \| Boundary[] \| undefined` | — |
+| `collisionPadding?` | `number \| Partial<Record<Side, number>> \| undefined` | — |
+| `collisionStrategy?` | `CollisionStrategy \| undefined` | — |
+| `sticky?` | `Sticky \| undefined` | — |
+| `hideWhenDetached?` | `boolean \| undefined` | — |
+| `onEscapeKeyDown?` | `DismissableLayerProps['onEscapeKeyDown'] \| undefined` | Event handler called when the escape key is down. |
+| `onPointerDownOutside?` | `DismissableLayerProps['onPointerDownOutside'] \| undefined` | Event handler called when the a `pointerdown` event happens outside of the `Tooltip`. |
+| `forceMount?` | `true \| undefined` | Used to force mounting when more control is needed. |
 
 ##### `TooltipProvider`
 
@@ -3364,9 +3374,9 @@ Also accepts everything from `React.ComponentProps<typeof Provider>`.
 | Prop | Type | Description |
 |---|---|---|
 | `children` | `React.ReactNode` | — |
-| `delayDuration?` | `number` | The duration from when the pointer enters the trigger until the tooltip gets opened. |
-| `skipDelayDuration?` | `number` | How much time a user has to enter another trigger without incurring a delay again. |
-| `disableHoverableContent?` | `boolean` | When `true`, trying to hover the content will result in the tooltip closing as the pointer leaves the trigger. |
+| `delayDuration?` | `number \| undefined` | The duration from when the pointer enters the trigger until the tooltip gets opened. |
+| `skipDelayDuration?` | `number \| undefined` | How much time a user has to enter another trigger without incurring a delay again. |
+| `disableHoverableContent?` | `boolean \| undefined` | When `true`, trying to hover the content will result in the tooltip closing as the pointer leaves the trigger. |
 
 ## patterns
 
@@ -3418,8 +3428,8 @@ Also accepts everything from `Omit<ComponentPropsWithoutRef<typeof Item>, "title
 | `description?` | `ReactNode` | Wraps anywhere; becomes the radio's accessible description. |
 | `footer?` | `ReactNode` | Pinned to the card's bottom (`mt-auto`) so footers align across a grid row. |
 | `className?` | `string` | Class for the card (outer element); the radio overlay is internal. |
-| `checked?` | `boolean` | — |
-| `required?` | `boolean` | — |
+| `checked?` | `boolean \| undefined` | — |
+| `required?` | `boolean \| undefined` | — |
 
 ##### `ChoiceCardGroup`
 
@@ -3430,17 +3440,17 @@ Also accepts everything from `ComponentPropsWithoutRef<typeof Root>`.
 | Prop | Type | Description |
 |---|---|---|
 | `empty?` | `ReactNode` | Shown instead of the group when it has no cards. |
-| `value?` | `string \| null` | — |
-| `defaultValue?` | `string` | — |
-| `disabled?` | `boolean` | — |
-| `form?` | `string` | — |
-| `name?` | `string` | — |
-| `required?` | `boolean` | — |
-| `dir?` | `Direction` | — |
-| `onValueChange?` | `(value: string) => void` | — |
-| `asChild?` | `boolean` | — |
-| `loop?` | `boolean` | — |
-| `orientation?` | `"horizontal" \| "vertical"` | — |
+| `value?` | `string \| null \| undefined` | — |
+| `defaultValue?` | `string \| undefined` | — |
+| `disabled?` | `React.ComponentPropsWithoutRef<typeof Radio>['disabled'] \| undefined` | — |
+| `form?` | `React.ComponentPropsWithoutRef<typeof Radio>['form'] \| undefined` | — |
+| `name?` | `RadioGroupContextValue['name'] \| undefined` | — |
+| `required?` | `React.ComponentPropsWithoutRef<typeof Radio>['required'] \| undefined` | — |
+| `dir?` | `RovingFocusGroupProps['dir'] \| undefined` | — |
+| `onValueChange?` | `RadioGroupContextValue['onValueChange'] \| undefined` | — |
+| `asChild?` | `boolean \| undefined` | — |
+| `loop?` | `RovingFocusGroupProps['loop'] \| undefined` | — |
+| `orientation?` | `RovingFocusGroupProps['orientation'] \| undefined` | — |
 
 #### `Comparison`
 

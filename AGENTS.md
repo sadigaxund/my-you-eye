@@ -495,6 +495,14 @@ Runs, in order — ALL must pass:
 | Styles | `node scripts/copy-styles.mjs` | refreshes `dist/styles.css`, `dist/tokens.css` and `dist/themes/*.css` |
 | Drift report | `node scripts/audit.mjs` | duplicate `GRID` constants, per-component scrollbar overrides, orphaned `PortDot` references. Advisory — prints warnings, never fails the build |
 
+**Test with what apps install.** The dependencies are ranges (`^1.2.12`), so an app gets today's Radix while this
+repo keeps the versions of its lock file. #255 was "fixed" and tested against an old Radix and still failed in
+the app. Before a release, and always when a fix depends on how Radix behaves, run
+`npm update <every @radix-ui package in package.json>`, then validate and the showcase again, and commit the lock
+file. Do not call Radix's own event handlers or rely on its internal state: pass it `open` and `onOpenChange`.
+A report from Electron or a second window is reproduced in a real one, with the same steps before it (what was
+clicked, what was hidden), not with stopped timers.
+
 Rules about validation itself:
 
 - **Do not "simplify" the Types step back to bare `tsc --noEmit`.** Root `tsconfig.json`

@@ -18,18 +18,23 @@ const THUMB_MOZ = "[&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:b
 // On touch the engine's own track box, which is invisible, is 44px high and reaches out of the input evenly: a
 // press there counts, and the input's box, margins and drawn track stay as they are. Sliders stacked closer
 // than that can set a smaller --slider-touch-height. (A range input draws no ::after.)
-const TOUCH_WEBKIT = "pointer-coarse:[&::-webkit-slider-runnable-track]:h-[var(--slider-touch-height,var(--spacing-touch-target))]";
-const TOUCH_MOZ = "pointer-coarse:[&::-moz-range-track]:h-[var(--slider-touch-height,var(--spacing-touch-target))]";
+// Under a label of FormField, SettingsRow or the app the box starts at the knob instead (--slider-touch-above: 0px)
+// and moves down by what it loses above, so a button in that label stays free (#289). The slider's own header has
+// no button but the reset, which is above the box already.
+// --touch-half is the even share, --touch-above the real one.
+const TOUCH_BOX = "[--touch-height:var(--slider-touch-height,var(--spacing-touch-target))] [--touch-above:var(--slider-touch-above,var(--touch-half))]";
+const TOUCH_WEBKIT = "pointer-coarse:[&::-webkit-slider-runnable-track]:h-[var(--touch-height)] pointer-coarse:[&::-webkit-slider-runnable-track]:translate-y-[calc(var(--touch-half)-var(--touch-above))]";
+const TOUCH_MOZ = "pointer-coarse:[&::-moz-range-track]:h-[var(--touch-height)] pointer-coarse:[&::-moz-range-track]:translate-y-[calc(var(--touch-half)-var(--touch-above))]";
 // WebKit/Blink put the knob at the top of that box.
 const TOUCH_THUMB = {
-  sm: "pointer-coarse:[&::-webkit-slider-thumb]:mt-[calc((var(--slider-touch-height,var(--spacing-touch-target))-var(--spacing-slider-thumb-sm))/2)]",
-  md: "pointer-coarse:[&::-webkit-slider-thumb]:mt-[calc((var(--slider-touch-height,var(--spacing-touch-target))-var(--spacing-slider-thumb-md))/2)]",
+  sm: "[--touch-half:calc((var(--touch-height)-var(--spacing-slider-thumb-sm))/2)] pointer-coarse:[&::-webkit-slider-thumb]:mt-[var(--touch-above)]",
+  md: "[--touch-half:calc((var(--touch-height)-var(--spacing-slider-thumb-md))/2)] pointer-coarse:[&::-webkit-slider-thumb]:mt-[var(--touch-above)]",
 };
 
 // Pure IIFE: the template literal interpolates module constants, which bundlers cannot prove
 // side-effect free, so a bare `cva(...)` would stay in a consumer bundle that never imports Slider.
 const sliderTrackVariants = /* @__PURE__ */ (() => cva(
-  `w-full rounded-full bg-[var(--color-slider-track,var(--color-secondary))] appearance-none cursor-pointer accent-primary ${THUMB_WEBKIT} ${THUMB_MOZ} ${TOUCH_WEBKIT} ${TOUCH_MOZ}`,
+  `w-full rounded-full bg-[var(--color-slider-track,var(--color-secondary))] appearance-none cursor-pointer accent-primary ${TOUCH_BOX} ${THUMB_WEBKIT} ${THUMB_MOZ} ${TOUCH_WEBKIT} ${TOUCH_MOZ}`,
   {
     variants: {
       // "sm" is the compact/unlabelled track used when a Slider is composed
@@ -231,7 +236,7 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
         atDefault={v.current === resetValue}
         onReset={() => { v.setValue(resetValue); onReset?.(); }}
         size={resetSize}
-        className={resetEnd ? "ms-0" : undefined}
+        className={resetEnd ? "ms-0" : "[--touch-max-y:calc(100%+var(--spacing)*4)] [--touch-shift-y:calc(var(--spacing)*-2)]"}
       />
     ) : reserveResetSpace ? (
       <span aria-hidden="true" className={cn(resetSize === "md" ? "size-6" : "size-5", "shrink-0", !resetEnd && "ms-auto")} />

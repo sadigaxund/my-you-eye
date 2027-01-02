@@ -76,7 +76,7 @@ const PHONE_TITLE_BESIDE = "phone-wide:order-1 phone-wide:min-w-0 phone-wide:bas
 const PHONE_DESC_BESIDE = "phone-wide:order-2 phone-wide:basis-full phone-wide:mt-[calc(var(--spacing-tight)-var(--spacing-inline))]";
 /** Width of the control in the phone layout only (`phoneControlWidth`), through `--settings-control-w-phone`. */
 export const PHONE_CONTROL_W = "phone:w-[var(--settings-control-w-phone)] phone:[&>*]:w-full";
-const PHONE_CONTROL = "phone-short:order-2 phone-short:ms-auto phone-short:self-center phone-wide:order-3";
+const PHONE_CONTROL = "phone-wide:[--slider-touch-above:0px] phone-short:order-2 phone-short:ms-auto phone-short:self-center phone-wide:order-3";
 // A wide control takes the whole line unless `phoneControlWidth` sizes it.
 const PHONE_CONTROL_FILL = "phone-wide:basis-full phone-wide:w-full phone-wide:[&>*]:w-full";
 // `auto` only: a wide radio group fills the line (cells `flex: 1 1 auto`).

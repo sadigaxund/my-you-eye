@@ -24,8 +24,10 @@ const rangeSliderVariants = cva("relative flex w-full select-none items-center",
   defaultVariants: { size: "md", disabled: false },
 });
 
-/** The whole track is a 44px press target on touch, caps included; a `::before`, so the thumbs stay on top. */
-export const TRACK_TOUCH = "pointer-coarse:before:absolute pointer-coarse:before:-inset-y-2.5 pointer-coarse:before:content-['']";
+/** The whole track is a 44px press target on touch, caps included; a `::before`, so the thumbs stay on top.
+ *  `--slider-touch-above` is Slider's: how much of it lies above the knob, 0px under a label (#289). The knob
+ *  starts one `--spacing` below the top of the box. */
+export const TRACK_TOUCH = "pointer-coarse:before:absolute pointer-coarse:before:top-[calc(var(--spacing)-var(--slider-touch-above,(var(--spacing-touch-target)-var(--spacing-slider-thumb-md))/2))] pointer-coarse:before:h-11 pointer-coarse:before:content-['']";
 
 export const trackVariants = cva("absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-full bg-[var(--color-slider-track,var(--color-secondary))]", {
   variants: { size: { sm: "h-1", md: "h-2" } },

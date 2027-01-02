@@ -82,7 +82,7 @@ export function ScrubLayer({
             aria-valuenow={handleValue}
             aria-valuetext={format(handleValue)}
             className={cn(
-              "absolute left-0 top-1/2 z-0 h-5 w-[var(--slider-playhead-width)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg touch-none before:absolute before:-inset-x-3 before:-inset-y-1 pointer-coarse:before:-inset-y-3 before:content-[''] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
+              "absolute left-0 top-1/2 z-0 h-5 w-[var(--slider-playhead-width)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg touch-none before:absolute before:-inset-x-3 before:-inset-y-1 pointer-coarse:before:top-[calc(var(--slider-touch-above,calc(var(--spacing)*3))*-1)] pointer-coarse:before:bottom-auto pointer-coarse:before:h-11 before:content-[''] focus-ring focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-ring",
               disabled ? "pointer-events-none" : "pointer-events-auto cursor-grab active:cursor-grabbing",
             )}
           />

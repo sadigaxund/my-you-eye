@@ -11,7 +11,7 @@ import { viewOf } from "../../lib/view-of";
  *
  * - focus opens only for keyboard focus (`:focus-visible`), never on `(hover: none)` devices;
  * - after a pointerdown on the trigger, pointer moves stay shut until the pointer is geometrically
- *   outside the trigger (document pointermove vs its rect), and focus stays shut until a key is
+ *   outside the trigger (document pointermove vs its rect) or out of the window, and focus stays shut until a key is
  *   pressed (so focus returned after an outside click never opens it);
  * - after an Esc closed it, focus stays shut until the next key: one press can close the tooltip and
  *   the popover its trigger opened (#219), and the focus handed back must not bring the tooltip back.
@@ -47,14 +47,23 @@ const useTooltipGuard = () => {
           doc.removeEventListener("pointermove", move);
         }
       };
+      // Straight out of the window from a button near its edge: no move outside the button is ever seen.
+      // Nothing was entered then, unlike the "leave" a modal layer causes, which enters the page.
+      const out = (ev: globalThis.PointerEvent) => {
+        if (ev.relatedTarget) return;
+        shut.current = false;
+        doc.removeEventListener("pointerout", out);
+      };
       const done = () => {
         shut.current = pointerMode.current = false;
+        doc.removeEventListener("pointerout", out);
         doc.removeEventListener("pointermove", move);
         doc.removeEventListener("keydown", done, true);
         release.current = () => {};
       };
       release.current = done;
       doc.addEventListener("pointermove", move);
+      doc.addEventListener("pointerout", out);
       doc.addEventListener("keydown", done, true);
     },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {

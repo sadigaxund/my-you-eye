@@ -143,6 +143,12 @@
   --spacing-safe-right: env(safe-area-inset-right, 0px);
   /* Gap kept between a viewport-capped overlay (Dialog) and the window edge, per side. */
   --spacing-viewport-margin: 2rem;
+  /* Optional overrides, deliberately not declared, so that each follows its default where it is used:
+     `--dialog-margin-inline` is the margin at a Dialog's sides alone (default: the line above; write 0px, not 0).
+     `--slider-touch-height` is the height of a slider's touch area (default: --spacing-touch-target), and
+     `--slider-touch-above` how much of it lies above the knob (default: half of what the knob leaves; 0px under
+     a label that holds a button). `--chip-remove-touch` is the touch area of the x on a TagInput chip and a
+     removable Badge (default 1.5rem, which keeps clear of the chip's own text and its neighbours). */
   /* The strip of page a side Drawer leaves uncovered on a narrow screen, to press on (#270). */
   --spacing-drawer-strip: 2.5rem;
   /* Extra Toaster distance from the top/bottom edge, ADDED to --spacing-panel

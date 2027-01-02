@@ -4638,7 +4638,7 @@
           "doc": "Shown without an image; only its first two characters, upper-cased."
         },
         "asChild": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         }
       },
@@ -7366,23 +7366,23 @@
       },
       "props": {
         "checked": {
-          "type": "CheckedState",
+          "type": "CheckedState | undefined",
           "optional": true
         },
         "required": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "defaultChecked": {
-          "type": "CheckedState",
+          "type": "CheckedState | undefined",
           "optional": true
         },
         "asChild": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "onCheckedChange": {
-          "type": "(checked: CheckedState) => void",
+          "type": "{ bivarianceHack(checked: CheckedState): void; }['bivarianceHack'] | undefined",
           "optional": true
         },
         "label": {
@@ -7984,7 +7984,7 @@
       "variants": {},
       "props": {
         "asChild": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         }
       },
@@ -8242,47 +8242,47 @@
       "variants": {},
       "props": {
         "value": {
-          "type": "string | null",
+          "type": "string | null | undefined",
           "optional": true
         },
         "defaultValue": {
-          "type": "string",
+          "type": "string | undefined",
           "optional": true
         },
         "disabled": {
-          "type": "boolean",
+          "type": "React.ComponentPropsWithoutRef<typeof Radio>['disabled'] | undefined",
           "optional": true
         },
         "form": {
-          "type": "string",
+          "type": "React.ComponentPropsWithoutRef<typeof Radio>['form'] | undefined",
           "optional": true
         },
         "name": {
-          "type": "string",
+          "type": "RadioGroupContextValue['name'] | undefined",
           "optional": true
         },
         "required": {
-          "type": "boolean",
+          "type": "React.ComponentPropsWithoutRef<typeof Radio>['required'] | undefined",
           "optional": true
         },
         "dir": {
-          "type": "Direction",
+          "type": "RovingFocusGroupProps['dir'] | undefined",
           "optional": true
         },
         "onValueChange": {
-          "type": "(value: string) => void",
+          "type": "RadioGroupContextValue['onValueChange'] | undefined",
           "optional": true
         },
         "asChild": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "loop": {
-          "type": "boolean",
+          "type": "RovingFocusGroupProps['loop'] | undefined",
           "optional": true
         },
         "orientation": {
-          "type": "\"horizontal\" | \"vertical\"",
+          "type": "RovingFocusGroupProps['orientation'] | undefined",
           "optional": true
         }
       },
@@ -8304,15 +8304,15 @@
               "optional": false
             },
             "checked": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "required": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "label": {
@@ -8690,51 +8690,51 @@
           "doc": "Goes to the trigger, like `id`, with its `invalid` edge."
         },
         "open": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "defaultOpen": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "onOpenChange": {
-          "type": "(open: boolean) => void",
+          "type": "{ bivarianceHack(open: boolean): void; }['bivarianceHack'] | undefined",
           "optional": true
         },
         "dir": {
-          "type": "\"ltr\" | \"rtl\"",
+          "type": "Direction | undefined",
           "optional": true
         },
         "name": {
-          "type": "string",
+          "type": "string | undefined",
           "optional": true
         },
         "autoComplete": {
-          "type": "string",
+          "type": "string | undefined",
           "optional": true
         },
         "disabled": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "required": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "form": {
-          "type": "string",
+          "type": "string | undefined",
           "optional": true
         },
         "value": {
-          "type": "string",
+          "type": "string | undefined",
           "optional": true
         },
         "defaultValue": {
-          "type": "string",
+          "type": "string | undefined",
           "optional": true
         },
         "onValueChange": {
-          "type": "(value: string) => void",
+          "type": "{ bivarianceHack(value: string): void; }['bivarianceHack'] | undefined",
           "optional": true
         }
       },
@@ -8768,75 +8768,79 @@
               "doc": "List width. `\"trigger\"` (default): exactly the trigger's width (at least 8rem), so item text and the check line up with the trigger's text and chevron; long options truncate (full text on hover). `\"content\"`: at least the trigger's width, growing with the longest option up to the space on screen."
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "align": {
-              "type": "\"center\" | \"end\" | \"start\"",
+              "type": "Align | undefined",
               "optional": true
             },
             "updatePositionStrategy": {
-              "type": "'optimized' | 'always'",
+              "type": "UpdatePositionStrategy | undefined",
               "optional": true
             },
             "side": {
-              "type": "\"bottom\" | \"left\" | \"right\" | \"top\"",
+              "type": "Side | undefined",
               "optional": true
             },
             "sideOffset": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "alignOffset": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "arrowPadding": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "avoidCollisions": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "collisionBoundary": {
-              "type": "Boundary | Boundary[]",
+              "type": "Boundary | Boundary[] | undefined",
               "optional": true
             },
             "collisionPadding": {
-              "type": "number | Partial<Record<Side, number>>",
+              "type": "number | Partial<Record<Side, number>> | undefined",
+              "optional": true
+            },
+            "collisionStrategy": {
+              "type": "CollisionStrategy | undefined",
               "optional": true
             },
             "sticky": {
-              "type": "'partial' | 'always'",
+              "type": "Sticky | undefined",
               "optional": true
             },
             "hideWhenDetached": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "onCloseAutoFocus": {
-              "type": "(event: Event) => void",
+              "type": "FocusScopeProps['onUnmountAutoFocus'] | undefined",
               "optional": true,
               "doc": "Event handler called when auto-focusing on close."
             },
             "onEscapeKeyDown": {
-              "type": "(event: KeyboardEvent) => void",
+              "type": "DismissableLayerProps['onEscapeKeyDown'] | undefined",
               "optional": true,
               "doc": "Event handler called when the escape key is down."
             },
             "onPointerDownOutside": {
-              "type": "(event: PointerDownOutsideEvent) => void",
+              "type": "DismissableLayerProps['onPointerDownOutside'] | undefined",
               "optional": true,
               "doc": "Event handler called when the a `pointerdown` event happens outside of the `DismissableLayer`."
             },
             "forceMount": {
-              "type": "true",
+              "type": "true | undefined",
               "optional": true,
               "doc": "Used to force mounting when more control is needed."
             },
             "position": {
-              "type": "'item-aligned' | 'popper'",
+              "type": "Position | undefined",
               "optional": true
             }
           },
@@ -8849,7 +8853,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           }
@@ -8868,15 +8872,15 @@
               "optional": false
             },
             "disabled": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "textValue": {
-              "type": "string",
+              "type": "string | undefined",
               "optional": true
             }
           },
@@ -8889,7 +8893,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -8902,7 +8906,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -8925,7 +8929,7 @@
               "doc": "Labels of every option."
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -8944,11 +8948,11 @@
           "entry": "my-you-eye",
           "props": {
             "placeholder": {
-              "type": "React.ReactNode",
+              "type": "React.ReactNode | undefined",
               "optional": true
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           }
@@ -9215,6 +9219,7 @@
         "Reset",
         "Form rows",
         "Track colour",
+        "Under a label with a button",
         "Stress"
       ],
       "parent": "Slider",
@@ -9240,23 +9245,23 @@
       },
       "props": {
         "checked": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "required": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "defaultChecked": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "asChild": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "onCheckedChange": {
-          "type": "(checked: boolean) => void",
+          "type": "{ bivarianceHack(checked: boolean): void; }['bivarianceHack'] | undefined",
           "optional": true
         },
         "label": {
@@ -9440,6 +9445,7 @@
         "Inset label states",
         "Enter hint",
         "Duplicate values",
+        "Larger remove area on touch",
         "Trailing slot",
         "suggestOnEmpty={false}",
         "Beside other fields",
@@ -10248,36 +10254,36 @@
       },
       "props": {
         "value": {
-          "type": "string",
+          "type": "string | undefined",
           "optional": true,
           "doc": "The value for the selected tab, if controlled"
         },
         "defaultValue": {
-          "type": "string",
+          "type": "string | undefined",
           "optional": true,
           "doc": "The value of the tab to select by default, if uncontrolled"
         },
         "dir": {
-          "type": "Direction",
+          "type": "RovingFocusGroupProps['dir'] | undefined",
           "optional": true,
           "doc": "The direction of navigation between toolbar items."
         },
         "onValueChange": {
-          "type": "(value: string) => void",
+          "type": "{ bivarianceHack(value: string): void; }['bivarianceHack'] | undefined",
           "optional": true,
           "doc": "A function called when a new tab is selected"
         },
         "asChild": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "orientation": {
-          "type": "\"horizontal\" | \"vertical\"",
+          "type": "RovingFocusGroupProps['orientation'] | undefined",
           "optional": true,
           "doc": "The orientation the tabs are layed out."
         },
         "activationMode": {
-          "type": "'automatic' | 'manual'",
+          "type": "ActivationMode | undefined",
           "optional": true,
           "doc": "Whether a tab is activated automatically or manually."
         }
@@ -10312,11 +10318,11 @@
               "optional": false
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "forceMount": {
-              "type": "true",
+              "type": "true | undefined",
               "optional": true,
               "doc": "Used to force mounting when more control is needed."
             }
@@ -10376,11 +10382,11 @@
               "doc": "`indicator=\"slide\"` only."
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "loop": {
-              "type": "boolean",
+              "type": "RovingFocusGroupProps['loop'] | undefined",
               "optional": true
             }
           },
@@ -10428,7 +10434,7 @@
               "optional": false
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -10573,23 +10579,23 @@
       "variants": {},
       "props": {
         "children": {
-          "type": "React.ReactNode",
+          "type": "React.ReactNode | undefined",
           "optional": true
         },
         "open": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "onOpenChange": {
-          "type": "(open: boolean) => void",
+          "type": "{ bivarianceHack(open: boolean): void; }['bivarianceHack'] | undefined",
           "optional": true
         },
         "dir": {
-          "type": "\"ltr\" | \"rtl\"",
+          "type": "Direction | undefined",
           "optional": true
         },
         "modal": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         }
       },
@@ -10615,69 +10621,85 @@
               "doc": "Close when an ancestor of the trigger area (the page included) scrolls; never for a scroll inside the menu."
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
+              "optional": true
+            },
+            "align": {
+              "type": "Align | undefined",
               "optional": true
             },
             "updatePositionStrategy": {
-              "type": "'optimized' | 'always'",
+              "type": "UpdatePositionStrategy | undefined",
+              "optional": true
+            },
+            "side": {
+              "type": "Side | undefined",
+              "optional": true
+            },
+            "sideOffset": {
+              "type": "number | undefined",
               "optional": true
             },
             "alignOffset": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "arrowPadding": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "avoidCollisions": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "collisionBoundary": {
-              "type": "Boundary | Boundary[]",
+              "type": "Boundary | Boundary[] | undefined",
               "optional": true
             },
             "collisionPadding": {
-              "type": "number | Partial<Record<Side, number>>",
+              "type": "number | Partial<Record<Side, number>> | undefined",
+              "optional": true
+            },
+            "collisionStrategy": {
+              "type": "CollisionStrategy | undefined",
               "optional": true
             },
             "sticky": {
-              "type": "'partial' | 'always'",
+              "type": "Sticky | undefined",
               "optional": true
             },
             "hideWhenDetached": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "onCloseAutoFocus": {
-              "type": "(event: Event) => void",
+              "type": "FocusScopeProps['onUnmountAutoFocus'] | undefined",
               "optional": true,
               "doc": "Event handler called when auto-focusing on close."
             },
             "loop": {
-              "type": "boolean",
+              "type": "RovingFocusGroupProps['loop'] | undefined",
               "optional": true,
               "doc": "Whether keyboard navigation should loop around"
             },
             "onEscapeKeyDown": {
-              "type": "(event: KeyboardEvent) => void",
+              "type": "DismissableLayerProps['onEscapeKeyDown'] | undefined",
               "optional": true
             },
             "onPointerDownOutside": {
-              "type": "(event: PointerDownOutsideEvent) => void",
+              "type": "DismissableLayerProps['onPointerDownOutside'] | undefined",
               "optional": true
             },
             "onFocusOutside": {
-              "type": "(event: FocusOutsideEvent) => void",
+              "type": "DismissableLayerProps['onFocusOutside'] | undefined",
               "optional": true
             },
             "onInteractOutside": {
-              "type": "(event: PointerDownOutsideEvent | FocusOutsideEvent) => void",
+              "type": "DismissableLayerProps['onInteractOutside'] | undefined",
               "optional": true
             },
             "forceMount": {
-              "type": "true",
+              "type": "true | undefined",
               "optional": true,
               "doc": "Used to force mounting when more control is needed."
             }
@@ -10691,19 +10713,19 @@
           "entry": "my-you-eye",
           "props": {
             "disabled": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "onSelect": {
-              "type": "(event: Event) => void",
+              "type": "{ bivarianceHack(event: Event): void; }['bivarianceHack'] | undefined",
               "optional": true
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "textValue": {
-              "type": "string",
+              "type": "string | undefined",
               "optional": true
             },
             "destructive": {
@@ -10726,7 +10748,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -10739,11 +10761,11 @@
           "entry": "my-you-eye",
           "props": {
             "disabled": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -10770,28 +10792,29 @@
       },
       "props": {
         "children": {
-          "type": "React.ReactNode",
+          "type": "React.ReactNode | undefined",
           "optional": true
         },
         "open": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "defaultOpen": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "onOpenChange": {
-          "type": "(open: boolean) => void",
+          "type": "{ bivarianceHack(open: boolean): void; }['bivarianceHack'] | undefined",
           "optional": true
         },
         "modal": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         }
       },
       "demos": [
         "Sizes",
+        "Edge to edge on a phone",
         "Form example",
         "Scrolling body",
         "Without DialogBody",
@@ -10824,7 +10847,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           }
@@ -10844,46 +10867,46 @@
               "doc": "Accessible name of the built-in close button."
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "onOpenAutoFocus": {
-              "type": "(event: Event) => void",
+              "type": "FocusScopeProps['onMountAutoFocus'] | undefined",
               "optional": true,
               "doc": "Event handler called when auto-focusing on open."
             },
             "onCloseAutoFocus": {
-              "type": "(event: Event) => void",
+              "type": "FocusScopeProps['onUnmountAutoFocus'] | undefined",
               "optional": true,
               "doc": "Event handler called when auto-focusing on close."
             },
             "onEscapeKeyDown": {
-              "type": "(event: KeyboardEvent) => void",
+              "type": "{ bivarianceHack(event: KeyboardEvent): void; }['bivarianceHack'] | undefined",
               "optional": true,
               "doc": "Event handler called when the escape key is down."
             },
             "onPointerDownOutside": {
-              "type": "(event: PointerDownOutsideEvent) => void",
+              "type": "{ bivarianceHack(event: PointerDownOutsideEvent): void; }['bivarianceHack'] | undefined",
               "optional": true,
               "doc": "Event handler called when the a `pointerdown` event happens outside of the `DismissableLayer`."
             },
             "onFocusOutside": {
-              "type": "(event: FocusOutsideEvent) => void",
+              "type": "{ bivarianceHack(event: FocusOutsideEvent): void; }['bivarianceHack'] | undefined",
               "optional": true,
               "doc": "Event handler called when the focus moves outside of the `DismissableLayer`."
             },
             "onInteractOutside": {
-              "type": "(event: PointerDownOutsideEvent | FocusOutsideEvent) => void",
+              "type": "{ bivarianceHack(event: PointerDownOutsideEvent | FocusOutsideEvent): void; }['bivarianceHack'] | undefined",
               "optional": true,
               "doc": "Event handler called when an interaction happens outside the `DismissableLayer`."
             },
             "forceMount": {
-              "type": "true",
+              "type": "true | undefined",
               "optional": true,
               "doc": "Used to force mounting when more control is needed."
             },
             "deferPointerDownOutside": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true,
               "doc": "When `true`, a `'pointerdown'` event outside of the layered element will wait for the interaction's click event before dispatching, allowing third-party code to stop propagation of later events and cancel dismissal."
             }
@@ -10910,7 +10933,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -10939,7 +10962,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -10952,7 +10975,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           }
@@ -10968,23 +10991,23 @@
       "variants": {},
       "props": {
         "children": {
-          "type": "React.ReactNode",
+          "type": "React.ReactNode | undefined",
           "optional": true
         },
         "open": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "defaultOpen": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "onOpenChange": {
-          "type": "(open: boolean) => void",
+          "type": "{ bivarianceHack(open: boolean): void; }['bivarianceHack'] | undefined",
           "optional": true
         },
         "modal": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         }
       },
@@ -11015,7 +11038,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           }
@@ -11065,46 +11088,46 @@
               "doc": "Bottom only: where the dismiss drag may start. `\"header\"` (default): the handle and `DrawerHeader`. `\"content\"`: anywhere in the sheet, for a mostly vertical downward drag, but only while the scroll container under the pointer is at its top (otherwise it scrolls)."
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "onOpenAutoFocus": {
-              "type": "(event: Event) => void",
+              "type": "FocusScopeProps['onMountAutoFocus'] | undefined",
               "optional": true,
               "doc": "Event handler called when auto-focusing on open."
             },
             "onCloseAutoFocus": {
-              "type": "(event: Event) => void",
+              "type": "FocusScopeProps['onUnmountAutoFocus'] | undefined",
               "optional": true,
               "doc": "Event handler called when auto-focusing on close."
             },
             "onEscapeKeyDown": {
-              "type": "(event: KeyboardEvent) => void",
+              "type": "{ bivarianceHack(event: KeyboardEvent): void; }['bivarianceHack'] | undefined",
               "optional": true,
               "doc": "Event handler called when the escape key is down."
             },
             "onPointerDownOutside": {
-              "type": "(event: PointerDownOutsideEvent) => void",
+              "type": "{ bivarianceHack(event: PointerDownOutsideEvent): void; }['bivarianceHack'] | undefined",
               "optional": true,
               "doc": "Event handler called when the a `pointerdown` event happens outside of the `DismissableLayer`."
             },
             "onFocusOutside": {
-              "type": "(event: FocusOutsideEvent) => void",
+              "type": "{ bivarianceHack(event: FocusOutsideEvent): void; }['bivarianceHack'] | undefined",
               "optional": true,
               "doc": "Event handler called when the focus moves outside of the `DismissableLayer`."
             },
             "onInteractOutside": {
-              "type": "(event: PointerDownOutsideEvent | FocusOutsideEvent) => void",
+              "type": "{ bivarianceHack(event: PointerDownOutsideEvent | FocusOutsideEvent): void; }['bivarianceHack'] | undefined",
               "optional": true,
               "doc": "Event handler called when an interaction happens outside the `DismissableLayer`."
             },
             "forceMount": {
-              "type": "true",
+              "type": "true | undefined",
               "optional": true,
               "doc": "Used to force mounting when more control is needed."
             },
             "deferPointerDownOutside": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true,
               "doc": "When `true`, a `'pointerdown'` event outside of the layered element will wait for the interaction's click event before dispatching, allowing third-party code to stop propagation of later events and cancel dismissal."
             }
@@ -11132,7 +11155,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -11173,7 +11196,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -11186,7 +11209,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           }
@@ -11202,27 +11225,27 @@
       "variants": {},
       "props": {
         "children": {
-          "type": "React.ReactNode",
+          "type": "React.ReactNode | undefined",
           "optional": true
         },
         "dir": {
-          "type": "\"ltr\" | \"rtl\"",
+          "type": "Direction | undefined",
           "optional": true
         },
         "open": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "defaultOpen": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "onOpenChange": {
-          "type": "(open: boolean) => void",
+          "type": "{ bivarianceHack(open: boolean): void; }['bivarianceHack'] | undefined",
           "optional": true
         },
         "modal": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         }
       },
@@ -11269,27 +11292,27 @@
               "doc": "Keep the menu open after toggling (default true = close, the Radix default)."
             },
             "checked": {
-              "type": "CheckedState",
+              "type": "CheckedState | undefined",
               "optional": true
             },
             "disabled": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "onSelect": {
-              "type": "(event: Event) => void",
+              "type": "{ bivarianceHack(event: Event): void; }['bivarianceHack'] | undefined",
               "optional": true
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "onCheckedChange": {
-              "type": "(checked: boolean) => void",
+              "type": "{ bivarianceHack(checked: boolean): void; }['bivarianceHack'] | undefined",
               "optional": true
             },
             "textValue": {
-              "type": "string",
+              "type": "string | undefined",
               "optional": true
             }
           },
@@ -11307,81 +11330,85 @@
               "doc": "Close when an ancestor of the trigger (the page included) scrolls; never for a scroll inside the menu."
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "align": {
-              "type": "\"center\" | \"end\" | \"start\"",
+              "type": "Align | undefined",
               "optional": true
             },
             "updatePositionStrategy": {
-              "type": "'optimized' | 'always'",
+              "type": "UpdatePositionStrategy | undefined",
               "optional": true
             },
             "side": {
-              "type": "\"bottom\" | \"left\" | \"right\" | \"top\"",
+              "type": "Side | undefined",
               "optional": true
             },
             "sideOffset": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "alignOffset": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "arrowPadding": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "avoidCollisions": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "collisionBoundary": {
-              "type": "Boundary | Boundary[]",
+              "type": "Boundary | Boundary[] | undefined",
               "optional": true
             },
             "collisionPadding": {
-              "type": "number | Partial<Record<Side, number>>",
+              "type": "number | Partial<Record<Side, number>> | undefined",
+              "optional": true
+            },
+            "collisionStrategy": {
+              "type": "CollisionStrategy | undefined",
               "optional": true
             },
             "sticky": {
-              "type": "'partial' | 'always'",
+              "type": "Sticky | undefined",
               "optional": true
             },
             "hideWhenDetached": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "onCloseAutoFocus": {
-              "type": "(event: Event) => void",
+              "type": "FocusScopeProps['onUnmountAutoFocus'] | undefined",
               "optional": true,
               "doc": "Event handler called when auto-focusing on close."
             },
             "loop": {
-              "type": "boolean",
+              "type": "RovingFocusGroupProps['loop'] | undefined",
               "optional": true,
               "doc": "Whether keyboard navigation should loop around"
             },
             "onEscapeKeyDown": {
-              "type": "(event: KeyboardEvent) => void",
+              "type": "DismissableLayerProps['onEscapeKeyDown'] | undefined",
               "optional": true
             },
             "onPointerDownOutside": {
-              "type": "(event: PointerDownOutsideEvent) => void",
+              "type": "DismissableLayerProps['onPointerDownOutside'] | undefined",
               "optional": true
             },
             "onFocusOutside": {
-              "type": "(event: FocusOutsideEvent) => void",
+              "type": "DismissableLayerProps['onFocusOutside'] | undefined",
               "optional": true
             },
             "onInteractOutside": {
-              "type": "(event: PointerDownOutsideEvent | FocusOutsideEvent) => void",
+              "type": "DismissableLayerProps['onInteractOutside'] | undefined",
               "optional": true
             },
             "forceMount": {
-              "type": "true",
+              "type": "true | undefined",
               "optional": true,
               "doc": "Used to force mounting when more control is needed."
             }
@@ -11420,19 +11447,19 @@
               "doc": "Second line under the label (`text-xs text-muted`, truncates)."
             },
             "disabled": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "onSelect": {
-              "type": "(event: Event) => void",
+              "type": "{ bivarianceHack(event: Event): void; }['bivarianceHack'] | undefined",
               "optional": true
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "textValue": {
-              "type": "string",
+              "type": "string | undefined",
               "optional": true
             }
           },
@@ -11445,7 +11472,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -11458,15 +11485,15 @@
           "entry": "my-you-eye",
           "props": {
             "value": {
-              "type": "string",
+              "type": "string | undefined",
               "optional": true
             },
             "onValueChange": {
-              "type": "(value: string) => void",
+              "type": "{ bivarianceHack(value: string): void; }['bivarianceHack'] | undefined",
               "optional": true
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           }
@@ -11495,19 +11522,19 @@
               "optional": false
             },
             "disabled": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "onSelect": {
-              "type": "(event: Event) => void",
+              "type": "{ bivarianceHack(event: Event): void; }['bivarianceHack'] | undefined",
               "optional": true
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "textValue": {
-              "type": "string",
+              "type": "string | undefined",
               "optional": true
             }
           },
@@ -11520,7 +11547,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -11533,7 +11560,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -11546,19 +11573,19 @@
           "entry": "my-you-eye",
           "props": {
             "children": {
-              "type": "React.ReactNode",
+              "type": "React.ReactNode | undefined",
               "optional": true
             },
             "open": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "defaultOpen": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "onOpenChange": {
-              "type": "(open: boolean) => void",
+              "type": "{ bivarianceHack(open: boolean): void; }['bivarianceHack'] | undefined",
               "optional": true
             }
           }
@@ -11568,73 +11595,77 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "align": {
-              "type": "\"end\" | \"start\"",
+              "type": "AlignSubContent | undefined",
               "optional": true,
               "doc": "Controls the direction the subcontent appears from its anchor menu item Default: start"
             },
             "updatePositionStrategy": {
-              "type": "'optimized' | 'always'",
+              "type": "UpdatePositionStrategy | undefined",
               "optional": true
             },
             "sideOffset": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "alignOffset": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "arrowPadding": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "avoidCollisions": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "collisionBoundary": {
-              "type": "Boundary | Boundary[]",
+              "type": "Boundary | Boundary[] | undefined",
               "optional": true
             },
             "collisionPadding": {
-              "type": "number | Partial<Record<Side, number>>",
+              "type": "number | Partial<Record<Side, number>> | undefined",
+              "optional": true
+            },
+            "collisionStrategy": {
+              "type": "CollisionStrategy | undefined",
               "optional": true
             },
             "sticky": {
-              "type": "'partial' | 'always'",
+              "type": "Sticky | undefined",
               "optional": true
             },
             "hideWhenDetached": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "loop": {
-              "type": "boolean",
+              "type": "RovingFocusGroupProps['loop'] | undefined",
               "optional": true,
               "doc": "Whether keyboard navigation should loop around"
             },
             "onEscapeKeyDown": {
-              "type": "(event: KeyboardEvent) => void",
+              "type": "DismissableLayerProps['onEscapeKeyDown'] | undefined",
               "optional": true
             },
             "onPointerDownOutside": {
-              "type": "(event: PointerDownOutsideEvent) => void",
+              "type": "DismissableLayerProps['onPointerDownOutside'] | undefined",
               "optional": true
             },
             "onFocusOutside": {
-              "type": "(event: FocusOutsideEvent) => void",
+              "type": "DismissableLayerProps['onFocusOutside'] | undefined",
               "optional": true
             },
             "onInteractOutside": {
-              "type": "(event: PointerDownOutsideEvent | FocusOutsideEvent) => void",
+              "type": "DismissableLayerProps['onInteractOutside'] | undefined",
               "optional": true
             },
             "forceMount": {
-              "type": "true",
+              "type": "true | undefined",
               "optional": true,
               "doc": "Used to force mounting when more control is needed."
             }
@@ -11648,15 +11679,15 @@
           "entry": "my-you-eye",
           "props": {
             "disabled": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "textValue": {
-              "type": "string",
+              "type": "string | undefined",
               "optional": true
             }
           },
@@ -11769,23 +11800,23 @@
       "variants": {},
       "props": {
         "children": {
-          "type": "React.ReactNode",
+          "type": "React.ReactNode | undefined",
           "optional": true
         },
         "open": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "defaultOpen": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "onOpenChange": {
-          "type": "(open: boolean) => void",
+          "type": "{ bivarianceHack(open: boolean): void; }['bivarianceHack'] | undefined",
           "optional": true
         },
         "modal": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         }
       },
@@ -11809,11 +11840,11 @@
           "description": "Positions `PopoverContent` against an element that is not the trigger (for example a text field a suggestion list opens under).",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "virtualRef": {
-              "type": "React.RefObject<Measurable>",
+              "type": "React.RefObject<Measurable | null> | undefined",
               "optional": true
             }
           },
@@ -11826,7 +11857,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           }
@@ -11847,92 +11878,101 @@
               "doc": "\"hint\" is for text alone (an (i) that opens on a tap): `role=\"tooltip\"`, the focus stays where it is, and the trigger is described by the text while it is open, with no `aria-haspopup`."
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "align": {
-              "type": "\"center\" | \"end\" | \"start\"",
+              "type": "Align | undefined",
               "optional": true
             },
             "updatePositionStrategy": {
-              "type": "'optimized' | 'always'",
+              "type": "UpdatePositionStrategy | undefined",
               "optional": true
             },
             "onOpenAutoFocus": {
-              "type": "(event: Event) => void",
+              "type": "FocusScopeProps['onMountAutoFocus'] | undefined",
               "optional": true,
               "doc": "Event handler called when auto-focusing on open."
             },
             "side": {
-              "type": "\"bottom\" | \"left\" | \"right\" | \"top\"",
+              "type": "Side | undefined",
               "optional": true
             },
             "sideOffset": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "alignOffset": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "arrowPadding": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "avoidCollisions": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "collisionBoundary": {
-              "type": "Boundary | Boundary[]",
+              "type": "Boundary | Boundary[] | undefined",
               "optional": true
             },
             "collisionPadding": {
-              "type": "number | Partial<Record<Side, number>>",
+              "type": "number | Partial<Record<Side, number>> | undefined",
+              "optional": true
+            },
+            "collisionStrategy": {
+              "type": "CollisionStrategy | undefined",
               "optional": true
             },
             "sticky": {
-              "type": "'partial' | 'always'",
+              "type": "Sticky | undefined",
               "optional": true
             },
             "hideWhenDetached": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "onCloseAutoFocus": {
-              "type": "(event: Event) => void",
+              "type": "FocusScopeProps['onUnmountAutoFocus'] | undefined",
               "optional": true,
               "doc": "Event handler called when auto-focusing on close."
             },
             "onEscapeKeyDown": {
-              "type": "(event: KeyboardEvent) => void",
+              "type": "{ bivarianceHack(event: KeyboardEvent): void; }['bivarianceHack'] | undefined",
               "optional": true,
               "doc": "Event handler called when the escape key is down."
             },
             "onPointerDownOutside": {
-              "type": "(event: PointerDownOutsideEvent) => void",
+              "type": "{ bivarianceHack(event: PointerDownOutsideEvent): void; }['bivarianceHack'] | undefined",
               "optional": true,
               "doc": "Event handler called when the a `pointerdown` event happens outside of the `DismissableLayer`."
             },
             "onFocusOutside": {
-              "type": "(event: FocusOutsideEvent) => void",
+              "type": "{ bivarianceHack(event: FocusOutsideEvent): void; }['bivarianceHack'] | undefined",
               "optional": true,
               "doc": "Event handler called when the focus moves outside of the `DismissableLayer`."
             },
             "onInteractOutside": {
-              "type": "(event: PointerDownOutsideEvent | FocusOutsideEvent) => void",
+              "type": "{ bivarianceHack(event: PointerDownOutsideEvent | FocusOutsideEvent): void; }['bivarianceHack'] | undefined",
               "optional": true,
               "doc": "Event handler called when an interaction happens outside the `DismissableLayer`."
             },
             "forceMount": {
-              "type": "true",
+              "type": "true | undefined",
               "optional": true,
               "doc": "Used to force mounting when more control is needed."
             },
             "deferPointerDownOutside": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true,
               "doc": "When `true`, a `'pointerdown'` event outside of the layered element will wait for the interaction's click event before dispatching, allowing third-party code to stop propagation of later events and cancel dismissal."
+            },
+            "loopFocus": {
+              "type": "FocusScopeProps['loop'] | undefined",
+              "optional": true,
+              "doc": "When `true`, tabbing from the last item will focus the first tabbable and shift+tab from the first item will focus the last tabbable."
             }
           },
           "extends": [
@@ -11944,7 +11984,7 @@
           "entry": "my-you-eye",
           "props": {
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             }
           },
@@ -12014,70 +12054,74 @@
           "description": "The tooltip bubble, for a composed tooltip.",
           "props": {
             "aria-label": {
-              "type": "string",
+              "type": "string | undefined",
               "optional": true,
               "doc": "A more descriptive label for accessibility purpose"
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "align": {
-              "type": "\"center\" | \"end\" | \"start\"",
+              "type": "Align | undefined",
               "optional": true
             },
             "updatePositionStrategy": {
-              "type": "'optimized' | 'always'",
+              "type": "UpdatePositionStrategy | undefined",
               "optional": true
             },
             "side": {
-              "type": "\"bottom\" | \"left\" | \"right\" | \"top\"",
+              "type": "Side | undefined",
               "optional": true
             },
             "sideOffset": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "alignOffset": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "arrowPadding": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true
             },
             "avoidCollisions": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "collisionBoundary": {
-              "type": "Boundary | Boundary[]",
+              "type": "Boundary | Boundary[] | undefined",
               "optional": true
             },
             "collisionPadding": {
-              "type": "number | Partial<Record<Side, number>>",
+              "type": "number | Partial<Record<Side, number>> | undefined",
+              "optional": true
+            },
+            "collisionStrategy": {
+              "type": "CollisionStrategy | undefined",
               "optional": true
             },
             "sticky": {
-              "type": "'partial' | 'always'",
+              "type": "Sticky | undefined",
               "optional": true
             },
             "hideWhenDetached": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "onEscapeKeyDown": {
-              "type": "(event: KeyboardEvent) => void",
+              "type": "DismissableLayerProps['onEscapeKeyDown'] | undefined",
               "optional": true,
               "doc": "Event handler called when the escape key is down."
             },
             "onPointerDownOutside": {
-              "type": "(event: PointerDownOutsideEvent) => void",
+              "type": "DismissableLayerProps['onPointerDownOutside'] | undefined",
               "optional": true,
               "doc": "Event handler called when the a `pointerdown` event happens outside of the `Tooltip`."
             },
             "forceMount": {
-              "type": "true",
+              "type": "true | undefined",
               "optional": true,
               "doc": "Used to force mounting when more control is needed."
             }
@@ -12096,17 +12140,17 @@
               "optional": false
             },
             "delayDuration": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true,
               "doc": "The duration from when the pointer enters the trigger until the tooltip gets opened."
             },
             "skipDelayDuration": {
-              "type": "number",
+              "type": "number | undefined",
               "optional": true,
               "doc": "How much time a user has to enter another trigger without incurring a delay again."
             },
             "disableHoverableContent": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true,
               "doc": "When `true`, trying to hover the content will result in the tooltip closing as the pointer leaves the trigger."
             }
@@ -12236,11 +12280,11 @@
           "doc": "Class for the card (outer element); the radio overlay is internal."
         },
         "checked": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         },
         "required": {
-          "type": "boolean",
+          "type": "boolean | undefined",
           "optional": true
         }
       },
@@ -12272,47 +12316,47 @@
               "doc": "Shown instead of the group when it has no cards."
             },
             "value": {
-              "type": "string | null",
+              "type": "string | null | undefined",
               "optional": true
             },
             "defaultValue": {
-              "type": "string",
+              "type": "string | undefined",
               "optional": true
             },
             "disabled": {
-              "type": "boolean",
+              "type": "React.ComponentPropsWithoutRef<typeof Radio>['disabled'] | undefined",
               "optional": true
             },
             "form": {
-              "type": "string",
+              "type": "React.ComponentPropsWithoutRef<typeof Radio>['form'] | undefined",
               "optional": true
             },
             "name": {
-              "type": "string",
+              "type": "RadioGroupContextValue['name'] | undefined",
               "optional": true
             },
             "required": {
-              "type": "boolean",
+              "type": "React.ComponentPropsWithoutRef<typeof Radio>['required'] | undefined",
               "optional": true
             },
             "dir": {
-              "type": "Direction",
+              "type": "RovingFocusGroupProps['dir'] | undefined",
               "optional": true
             },
             "onValueChange": {
-              "type": "(value: string) => void",
+              "type": "RadioGroupContextValue['onValueChange'] | undefined",
               "optional": true
             },
             "asChild": {
-              "type": "boolean",
+              "type": "boolean | undefined",
               "optional": true
             },
             "loop": {
-              "type": "boolean",
+              "type": "RovingFocusGroupProps['loop'] | undefined",
               "optional": true
             },
             "orientation": {
-              "type": "\"horizontal\" | \"vertical\"",
+              "type": "RovingFocusGroupProps['orientation'] | undefined",
               "optional": true
             }
           },
