@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2027.1.3] - 2027-01-02
+
 ### Added
 - `--dialog-margin-inline`: the margin at a Dialog's sides alone, by default `--spacing-viewport-margin` as before. For a dialog from edge to edge on a phone set it to `0px`, with the unit (#290).
 - `--slider-touch-above`: how much of a slider's touch area lies above the knob. `0px` keeps a button in a label above it free; FormField and SettingsRow set it where their label stands above. For Slider, RangeSlider and SeekBar (#289).
