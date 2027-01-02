@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2027.1.2] - 2027-01-02
+
 ### Added
 - PageHeader: the bar at the top of a page, with `leading`, `title`, `description`, `actions` and children. Sticky, solid in every theme, clear of a phone's notch; `ground="theme"` takes the theme's see-through surface (#286).
 - Token `--slider-playhead-width` (default 2px) for the playhead of SeekBar and the marker of RangeSlider. The ends of a SeekBar stay half of it inside the box (#287).
